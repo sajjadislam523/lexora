@@ -516,7 +516,7 @@ _As built._ A learner's state for one saved sense: its stage, whether it's due, 
 
     No index was added.
 
-- **Practice selection (Phase 7.3):** what a review session takes first, and why. Code: `rankPracticeCandidates` in `src/learning/selection.ts` (pure) and `selectPracticeCandidates(userId, now, limit)` in `src/server/learning/selection.ts`. It's called only by `loadReviewSession`; there's no endpoint.
+- **Practice selection (Phase 7.3):** what a review session takes first, and why. Code: `rankPracticeCandidates` in `src/learning/selection.ts` (pure) and `selectPracticeCandidates(userId, now, limit)` in `src/server/learning/selection.ts`. It's called only by `loadSessionPlan`, the session plan Practice and Home share (Phase 7.4); there's no endpoint.
   - **Candidates:** the learner's saved senses that Review can take now, which is Review's own due queue (`reviewQueue`, due and published, new saves included).
     - Senses that aren't due are never selected. Spec §14 has no early reviews, and an early answer is refused with `409 not_due`; the owner chose this on 26 October 2026 over "practise anyway" (unrecorded) and early review (rescheduled). So the brief's "learning" and "known reinforcement" priorities apply only to senses that are due.
     - Unsaved public content is never a candidate.
@@ -538,6 +538,28 @@ _As built._ A learner's state for one saved sense: its stage, whether it's due, 
     - the two statements execute in about 2 ms and 7 ms;
     - a whole session read: 12–26 ms.
   - **No AI:** the tiers are three rules over recorded answers and the schedule, each one explained in words. A model would add nothing a learner could check.
+
+- **Home (Phase 7.4):** Home describes the session Practice will open, and the bank as the bank counts it. It interprets nothing itself (decision #94).
+  - **One session plan:** `loadSessionPlan(userId, now, options)` in `src/server/learning/review.ts` owns the whole sequence:
+    1. the due pool and its practice selection (`selectPracticeCandidates`);
+    2. exercise availability (`withExercises`: a sense whose content generates no exercise is left out);
+    3. the session: the first five offerable senses among the first ten in selection order, each with its exercise and reason, and `more`.
+
+    `loadReviewSession` (Practice) maps the plan to browser prompts; `loadHome` reads the same plan. Neither ranks, filters or words anything of its own.
+
+  - **Ready count:** Home asks the plan to `countAvailable`, which checks the whole pool (up to 200 senses, the same four-statement material read) instead of ten. The session is still taken from the first ten, so Home's five are exactly Practice's five. The count is the number of due senses Practice can offer; "or more" when the pool was full. A due sense with no exercise is never counted as ready, and when nothing due has one, Home shows the caught-up state with the next review, as Practice does.
+  - **Reasons:** the session's `PracticeReason`s in `practiceReasonText`'s words, grouped in the session's order ("1 meaning: Missed the last 2 times.", "2 meanings: Not practised yet."). Home receives only the words and counts, never prompts, keys or exercise data.
+  - **Bank line:** the bank's own filter counts (`bankCounts().filters`): saved, learning, known and due, zeros left out, each a link to its filter (`bankPath`). A due sense counts under its stage too, as on the bank's chips. This replaces the Phase 5 line, whose learning and known counts left out due senses and so contradicted the chips.
+  - **Due-only rule:** Home's only review action is _Start review_ → `/practice`, shown only when the plan has a session. Nothing on Home offers a sense that isn't due: learning, known, missed or saved doesn't make a sense reviewable. Recurring mistakes still link to their language pages; connecting mistakes to Practice is Phase 7.5.
+  - **Reads:** the plan runs alongside Home's own reads (the bank counts, the latest saves and the recurring mistakes, then the material of the senses those name, and the mistakes' notes).
+    - Something due: 14 statements (the plan's 6, Home's 3 + 4 + 1 for notes when there are recurring mistakes), in three rounds.
+    - Nothing due: 14 or 15 (the plan's 7: due queue, saved count, next review and its material), in up to four rounds.
+    - Nothing grows with the bank; the integration tests assert these counts.
+  - **Measured** locally (2 December 2026; Postgres 17 in Docker Desktop on WSL 2; 62.6k saves and 737.7k logged answers, synthetic published senses each with an exercise; 60 runs after 5 warm-ups, two runs per bank):
+    - 7 and 50 saves, and a caught-up 500-save bank: p95 32–45 ms (within the 50 ms budget);
+    - 500-save banks with 200 or more due: p95 65–164 ms. The budget is **not met** for these banks. The old Home on the same data: p95 45–59 ms (mixed, due-heavy) and 143 ms (miss-heavy, its recurring-mistakes read).
+    - The extra time is counting availability over the 200-sense pool (the plan's material read for 200 senses: about 16 ms alone, more under Home's parallel reads). Practice's own session read is unchanged: p95 22–48 ms.
+    - No index was added. Options for the owner: accept it; record exercise availability per sense at content import, so the count becomes SQL (a migration); or count only the ten senses Practice considers ("5 or more").
 
 ## 10. Writing & Speaking labs (Phase 7–8)
 
@@ -656,3 +678,4 @@ _As built._ A learner's state for one saved sense: its stage, whether it's due, 
 | 91  | 2026-10-26 | Learning state (§9.1) derived, not stored: stage from the review card through the bank's own rule (`learningStage`), evidence from `review_log` across saves in one aggregated statement, reasons as observed facts; no table, migration, index, endpoint or UI                                                             | Phase 7.1. Card and log already hold every fact; a second mastery rule or table would drift from the scheduler. Measured fast on existing indexes                                                 |
 | 92  | 2026-10-26 | The bank reads each row's learning state from `loadLearningStates` for its page (one batched statement) and filters by stage or due in SQL (`?show=`), keeping its order and pages; stage-and-due filter chips with counts replace the Phase 5 summary line                                                                 | Phase 7.2. One source for stage, due and reason; filtering in SQL keeps pages of 50 without reading the whole bank; the old summary's partition would contradict stage counts                     |
 | 93  | 2026-10-26 | Practice selection (§9.1) orders Review's due queue by tier from the learning state (missed, more misses first; due, learning before known; new), ties in Review's order; never selects what isn't due; reasons on each session item; no endpoint, index or scheduler change                                                | Phase 7.3. Owner chose to keep spec §14's no-early-reviews rule over practising or reviewing not-due senses; one due definition, one learning state, one exercise generator                       |
+| 94  | 2026-12-02 | Home reads Phase 7 learning intelligence, not its own: one session plan (`loadSessionPlan`: selection, exercises, first five) serves Practice and Home; Home shows the offerable count, the next session's reasons and the bank's filter counts as links; Quick actions removed; no early-review action                     | Phase 7.4. Home's counts contradicted the bank's chips and could count senses Practice can't offer. Rejected: a Home-side ranking or count, stat tiles                                            |

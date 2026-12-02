@@ -4,10 +4,11 @@ import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 /**
- * Home against PostgreSQL (Phase 5 Step 7; specification §18, D15): every number and row is the
- * learner's own — counts that match the bank, the next review, the latest saves with their real
- * status, and only recurring mistakes the learner actually made. Throwaway rows with unique IDs,
- * removed afterwards. Skipped without a database.
+ * Home against PostgreSQL (Phase 5 Step 7; specification §18, D15; Phase 7.4, decision #94):
+ * every number and row is the learner's own — the session Practice will open and why, bank counts
+ * that are the bank's own filter counts, the next review, the latest saves with their real status,
+ * and only recurring mistakes the learner actually made. Throwaway rows with unique IDs, removed
+ * afterwards. Skipped without a database.
  */
 const hasDatabase = Boolean(process.env.DATABASE_URL);
 const DAY = 24 * 60 * 60 * 1000;
@@ -21,13 +22,18 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
     saved: typeof import("@/server/repositories/saved-senses");
     bank: typeof import("@/server/learning/bank");
     home: typeof import("@/server/learning/home");
+    review: typeof import("@/server/learning/review");
+    reasons: typeof import("@/learning/selection");
   };
   const run = randomUUID().slice(0, 8);
   const sourceId = `it-source-${run}`;
   const itemId = `it-home-${run}`;
   const sense = (key: string) => `${itemId}.${key}`;
-  const KEYS = ["a", "b", "c", "d", "e", "bare"] as const;
-  const [alice, bob, carol, dave] = ["a", "b", "c", "d"].map((k) => `it-home-${k}-${run}`) as [
+  const KEYS = ["a", "b", "c", "d", "e", "f", "g", "bare"] as const;
+  const USERS = ["a", "b", "c", "d", "e", "f"].map((k) => `it-home-${k}-${run}`);
+  const [alice, bob, carol, dave, erin, frank] = USERS as [
+    string,
+    string,
     string,
     string,
     string,
@@ -82,13 +88,13 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
       saved: await import("@/server/repositories/saved-senses"),
       bank: await import("@/server/learning/bank"),
       home: await import("@/server/learning/home"),
+      review: await import("@/server/learning/review"),
+      reasons: await import("@/learning/selection"),
     };
     const { db, schema } = mod;
     await db
       .insert(schema.users)
-      .values(
-        [alice, bob, carol, dave].map((id) => ({ id, name: "Home", email: `${id}@lexora.test` })),
-      );
+      .values(USERS.map((id) => ({ id, name: "Home", email: `${id}@lexora.test` })));
     await db.insert(schema.contentSources).values({
       id: sourceId,
       name: "Integration test",
@@ -140,7 +146,7 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
   afterAll(async () => {
     if (!mod) return;
     const { db, schema } = mod;
-    await db.delete(schema.users).where(inArray(schema.users.id, [alice, bob, carol, dave]));
+    await db.delete(schema.users).where(inArray(schema.users.id, USERS));
     await db.delete(schema.mistakes).where(inArray(schema.mistakes.senseId, KEYS.map(sense)));
     await db.delete(schema.senses).where(eq(schema.senses.itemId, itemId));
     await db.delete(schema.languageItems).where(eq(schema.languageItems.id, itemId));
@@ -168,11 +174,38 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
     expect(home.kind).toBe("learner");
     if (home.kind !== "learner") return;
 
-    const bankPage = await mod.bank.loadBankPage(alice, 1, NOW);
-    expect(home.counts).toEqual(bankPage.counts);
-    expect(home.counts.total).toBe(await mod.saved.countSavedSenses(alice));
-    expect(home.ready).toBe(2); // b (due) and c (new)
-    expect(home.nextReview).toBeNull(); // only given when nothing is ready
+    // The bank line is the bank's own chips: a due sense also counts under its stage, so "b"
+    // (learning, due) is both learning and due, as the bank's filters count it.
+    const { filters } = (await mod.bank.loadBankPage(alice, 1, NOW)).counts;
+    expect(filters.all).toBe(await mod.saved.countSavedSenses(alice));
+    expect(home.bank).toEqual([
+      { filter: "all", count: filters.all, label: "saved", href: "/bank" },
+      {
+        filter: "learning",
+        count: filters.learning,
+        label: "learning",
+        href: "/bank?show=learning",
+      },
+      { filter: "known", count: filters.known, label: "known", href: "/bank?show=known" },
+      { filter: "due", count: filters.due, label: "due", href: "/bank?show=due" },
+    ]);
+    expect(home.bank.map((link) => link.count)).toEqual([5, 3, 1, 2]);
+    // Each link's filtered view lists that many senses.
+    for (const link of home.bank) {
+      const page = await mod.bank.loadBankPage(alice, 1, NOW, undefined, link.filter);
+      expect(page.rows, link.filter).toHaveLength(link.count);
+    }
+
+    // Ready: "b" (due, missed twice in a row) and "c" (new), in Practice's order and words.
+    expect(home.ready).toEqual({
+      kind: "session",
+      count: 2,
+      atLeast: false,
+      reasons: [
+        { text: "Missed the last 2 times.", count: 1 },
+        { text: "Not practised yet.", count: 1 },
+      ],
+    });
 
     expect(home.recent.map((r) => [r.senseLabel, r.status])).toEqual([
       ["d", "learning"],
@@ -208,7 +241,15 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
     await save(bob, "a", at(-30), { box: 3, dueAt: at(3) });
     await save(bob, "d", at(-20), { box: 2, dueAt: at(5) });
     const home = await mod.home.loadHome(bob, NOW);
-    expect(home).toMatchObject({ kind: "learner", ready: 0, nextReview: { due: false, days: 3 } });
+    expect(home).toMatchObject({
+      kind: "learner",
+      ready: { kind: "caught_up", nextReview: { due: false, days: 3 } },
+    });
+    // No zeros: nothing is known or due, so the line names only what there is.
+    expect(home.kind === "learner" && home.bank.map((link) => link.label)).toEqual([
+      "saved",
+      "learning",
+    ]);
     // Saved senses with authored mistakes, but none made: no mistakes shown.
     expect(home.kind === "learner" && home.mistakes).toEqual([]);
   });
@@ -228,5 +269,124 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
     // Bob saved "a" and "d" too, and Alice made mistakes on them: Bob sees none of them.
     const bobs = await mod.home.loadHome(bob, NOW);
     expect(bobs.kind === "learner" && bobs.mistakes).toEqual([]);
+  });
+
+  describe("the session Practice opens", () => {
+    /** Practice's reasons as Home groups them: each reason's words, counted, in order. */
+    function grouped(reasons: Parameters<typeof mod.reasons.practiceReasonText>[0][]) {
+      const groups: { text: string; count: number }[] = [];
+      for (const reason of reasons) {
+        const text = mod.reasons.practiceReasonText(reason);
+        const group = groups.find((g) => g.text === text);
+        if (group) group.count += 1;
+        else groups.push({ text, count: 1 });
+      }
+      return groups;
+    }
+
+    it("describes the first five items of Practice's session and counts all it can offer", async () => {
+      // Seven due senses with an exercise and one ("bare") without: missed, due and new mixed.
+      for (const [index, key] of ["a", "b", "c"].entries()) {
+        await save(erin, key, at(-40), { box: 2, dueAt: at(-10 + index) });
+        await missed(erin, key, at(-12 + index));
+      }
+      await missed(erin, "a", at(-11.5)); // "a" is missed twice in a row
+      await save(erin, "d", at(-40), { box: 4, dueAt: at(-3) }); // known and due
+      for (const key of ["e", "f", "g", "bare"]) await save(erin, key, at(-8));
+
+      const home = await mod.home.loadHome(erin, NOW);
+      const practice = await mod.review.loadReviewSession(erin, NOW);
+      const plan = await mod.review.loadSessionPlan(erin, NOW, { countAvailable: true });
+      if (home.kind !== "learner" || practice.kind !== "session" || plan.kind !== "session") {
+        throw new Error("expected a learner Home and a session");
+      }
+
+      // One plan: Practice's session is the plan's first five, in the plan's order.
+      expect(practice.items.map((item) => item.senseId)).toEqual(
+        plan.items.map((item) => item.entry.senseId),
+      );
+      expect(practice.items.map((item) => item.senseId)).toEqual(
+        ["a", "b", "c", "d", "e"].map(sense),
+      );
+      expect(practice.more).toBe(true);
+      // Home's reasons are exactly those five's, grouped in Practice's order and words.
+      expect(home.ready).toEqual({
+        kind: "session",
+        count: 7, // "bare" has no exercise, so it isn't ready
+        atLeast: false,
+        reasons: grouped(practice.items.map((item) => item.reason)),
+      });
+      expect(home.ready.kind === "session" && home.ready.reasons).toEqual([
+        { text: "Missed the last 2 times.", count: 1 },
+        { text: "Missed last time.", count: 2 },
+        { text: "Due for review.", count: 1 },
+        { text: "Not practised yet.", count: 1 },
+      ]);
+
+      // Deterministic: the same data at the same moment gives the same Home.
+      expect(await mod.home.loadHome(erin, NOW)).toEqual(home);
+    });
+
+    it("summarises fewer than five, and never what isn't due", async () => {
+      await save(frank, "e", at(-3)); // new, due
+      await save(frank, "bare", at(-2)); // due, but no exercise
+      await save(frank, "f", at(-20), { box: 3, dueAt: at(4) }); // learning, not due
+      await save(frank, "g", at(-20), { box: 5, dueAt: at(20) }); // known, not due
+      await missed(frank, "f", at(-4)); // missed, but not due
+      const practice = await mod.review.loadReviewSession(frank, NOW);
+      expect(practice).toMatchObject({ kind: "session", more: false });
+      expect(practice.kind === "session" && practice.items.map((item) => item.senseId)).toEqual([
+        sense("e"),
+      ]);
+      expect(await mod.home.loadHome(frank, NOW)).toMatchObject({
+        kind: "learner",
+        ready: {
+          kind: "session",
+          count: 1,
+          atLeast: false,
+          reasons: [{ text: "Not practised yet.", count: 1 }],
+        },
+      });
+    });
+
+    it("is caught up when nothing due has an exercise, as Practice is", async () => {
+      await mod.db.delete(mod.schema.savedSenses).where(eq(mod.schema.savedSenses.userId, frank));
+      await save(frank, "bare", at(-2)); // the only due sense, and it has no exercise
+      await save(frank, "a", at(-20), { box: 2, dueAt: at(2) }); // learning, back in two days
+      expect(await mod.review.loadReviewSession(frank, NOW)).toEqual({
+        kind: "caught_up",
+        nextReview: { due: false, days: 2 },
+      });
+      const home = await mod.home.loadHome(frank, NOW);
+      expect(home).toMatchObject({
+        kind: "learner",
+        ready: { kind: "caught_up", nextReview: { due: false, days: 2 } },
+      });
+      // The bank's Due chip still counts "bare": due isn't the same as offerable.
+      expect(home.kind === "learner" && home.bank.find((l) => l.filter === "due")?.count).toBe(1);
+    });
+
+    it("reads a fixed number of statements, whatever the bank's size", async () => {
+      const client = mod.db.$client as unknown as {
+        options: { debug?: (connection: number, query: string) => void };
+      };
+      const counted = async (userId: string) => {
+        const statements: string[] = [];
+        client.options.debug = (_connection, query) => statements.push(query);
+        try {
+          await mod.home.loadHome(userId, NOW);
+          return statements.length;
+        } finally {
+          delete client.options.debug;
+        }
+      };
+      // Something due: counts, saves and mistakes (3); the plan: due queue, learning state and
+      // the pool's practice material (2 + 4); then the saves' and mistakes' material and notes.
+      expect(await counted(erin)).toBe(3 + 6 + 4 + 1);
+      expect(await counted(alice)).toBe(3 + 6 + 4 + 1);
+      // Nothing due: the plan reads the due queue, the saved count, the next review and its
+      // material instead (1 + 1 + 1 + 4); no mistakes, so no notes.
+      expect(await counted(bob)).toBe(3 + 7 + 4);
+    });
   });
 });

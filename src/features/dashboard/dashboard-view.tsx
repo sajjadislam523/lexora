@@ -9,10 +9,7 @@ import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
 import { evidenceText, type NextReview } from "@/learning/status";
-import type { BankCounts } from "@/server/repositories/review-cards";
-import type { Home } from "@/server/learning/home";
-
-import { SavedLanguageLink } from "./saved-language-link";
+import type { Home, HomeBankLink, HomeReady } from "@/server/learning/home";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -23,15 +20,64 @@ function nextReviewSentence(next: NextReview | null) {
     : "Nothing is scheduled yet.";
 }
 
-/** "12 saved · 5 learning · 2 known": text, not tiles, and no zeros. */
-function bankLine(counts: BankCounts) {
-  return [
-    `${counts.total} saved`,
-    counts.learning > 0 ? `${counts.learning} learning` : null,
-    counts.known > 0 ? `${counts.known} known` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+/** "3 meanings", or "200 or more meanings" when the backlog may be larger than the pool. */
+function readyCount(ready: Extract<HomeReady, { kind: "session" }>) {
+  return ready.atLeast ? `${ready.count} or more meanings` : plural(ready.count, "meaning");
+}
+
+/** The header line: what is ready to review, or when the next review comes. */
+function readySentence(ready: HomeReady) {
+  if (ready.kind === "caught_up") {
+    return `Nothing is due right now. ${nextReviewSentence(ready.nextReview)}`;
+  }
+  return `${readyCount(ready)} ${ready.count === 1 && !ready.atLeast ? "is" : "are"} ready to review.`;
+}
+
+/**
+ * "12 saved · 8 learning · 2 known · 5 due": the bank's own filter counts, as text links into
+ * those filters. No tiles and no zeros; a due sense is also counted under its stage, as in the
+ * bank.
+ */
+function BankLine({ links }: { links: HomeBankLink[] }) {
+  return (
+    <p className="type-body text-muted-foreground">
+      {links.map((link, index) => (
+        <span key={link.filter}>
+          {index > 0 ? <span aria-hidden> · </span> : null}
+          <Link
+            href={link.href}
+            className="-my-1 rounded-sm py-1 text-ink underline-offset-4 hover:underline"
+          >
+            {link.count} {link.label}
+            <span className="sr-only">
+              {link.filter === "all" ? ": open your language bank" : ": show in your language bank"}
+            </span>
+          </Link>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/**
+ * The next session's reasons, in Practice's words and order: "2 meanings: Missed last time."
+ * Muted secondary text under the ready count.
+ */
+function SessionReasons({ reasons }: { reasons: { text: string; count: number }[] }) {
+  return (
+    <div className="type-caption text-muted-foreground">
+      <p id="next-session" className="type-label text-foreground">
+        Your next session
+      </p>
+      <ul aria-labelledby="next-session" className="mt-1 space-y-0.5">
+        {reasons.map((reason) => (
+          <li key={reason.text}>
+            {plural(reason.count, "meaning")}: {reason.text}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 function SectionHeading({
@@ -96,9 +142,11 @@ function StartReview() {
 }
 
 /**
- * The learner's Home (Phase 5 specification §18): what is ready to review, the bank in one
- * line, recurring mistakes and the latest saves — all read from the learner's own data. With
- * nothing saved, one sentence on what the bank does and where to start.
+ * The learner's Home (Phase 5 specification §18; Phase 7.4, decision #94): what is ready to
+ * review and why — the session Practice will open — the bank line as linked filter counts,
+ * recurring mistakes and the latest saves, all read from the learner's own data. With nothing
+ * saved, one sentence on what the bank does and where to start. The only review action opens
+ * /practice; nothing here offers a review before it's due.
  */
 export function DashboardView({
   firstName,
@@ -153,120 +201,92 @@ export function DashboardView({
     );
   }
 
-  const { counts, ready, nextReview, recent, mistakes } = home;
+  const { ready, bank, recent, mistakes } = home;
+  const session = ready.kind === "session" ? ready : null;
   return (
     <PageContainer className="space-y-10">
       <PageHeader
         title={firstName ? `Welcome back, ${firstName}` : "Welcome back"}
-        description={
-          ready > 0
-            ? `${plural(ready, "meaning")} ${ready === 1 ? "is" : "are"} ready to review.`
-            : `Nothing is due right now. ${nextReviewSentence(nextReview)}`
-        }
+        description={readySentence(ready)}
         actions={
           <>
             <FindLanguage />
-            {ready > 0 ? <StartReview /> : null}
+            {session ? <StartReview /> : null}
           </>
         }
       />
       {reminder}
 
-      <div className="grid gap-x-10 gap-y-10 lg:grid-cols-3">
-        <div className="min-w-0 space-y-10 lg:col-span-2">
-          <section
-            aria-labelledby="ready-title"
-            className="space-y-4 rounded-lg bg-highlight p-5 sm:p-6"
-          >
-            <div>
-              <p className="type-overline text-muted-foreground">Ready to review</p>
-              <h2 id="ready-title" className="mt-1.5 type-heading text-highlight-foreground">
-                {ready > 0 ? `${plural(ready, "meaning")} ready now` : "Nothing is due right now"}
-              </h2>
-              <p className="mt-1 type-body text-foreground">
-                {ready > 0
-                  ? "A session takes up to five, one exercise each."
-                  : nextReviewSentence(nextReview)}
-              </p>
-            </div>
-            {ready > 0 ? (
-              <StartReview />
-            ) : (
-              <Button asChild variant="outline">
-                <Link href="/bank">Open language bank</Link>
-              </Button>
-            )}
-          </section>
-
-          <section aria-labelledby="bank-title">
-            <SectionHeading
-              id="bank-title"
-              title="Your language bank"
-              link={{ href: "/bank", label: "Open language bank" }}
-            />
-            <p className="type-body text-muted-foreground">{bankLine(counts)}</p>
-          </section>
-
-          {mistakes.length > 0 ? (
-            <section aria-labelledby="mistakes-title">
-              <SectionHeading id="mistakes-title" title="Recurring mistakes" />
-              <ul className="divide-y divide-border-subtle rounded-lg border border-border bg-card">
-                {mistakes.map((mistake) => (
-                  <li key={`${mistake.term}:${mistake.kind}:${mistake.wrong}`}>
-                    <MistakeRow
-                      wrong={mistake.wrong}
-                      right={mistake.right}
-                      why={[mistake.why, evidenceText(mistake)].filter(Boolean).join(" ")}
-                      action={{ label: `Open “${mistake.term}”`, href: mistake.href }}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {recent.length > 0 ? (
-            <section aria-labelledby="recent-title">
-              <SectionHeading id="recent-title" title="Recently saved" />
-              <div className="rounded-lg border border-border bg-card p-1">
-                {recent.map((row) => (
-                  <LanguageRow
-                    key={row.senseId}
-                    href={row.href}
-                    term={row.senseLabel ? `${row.term} (${row.senseLabel})` : row.term}
-                    category={CATEGORY_BY_KIND[row.kind]}
-                    context={row.context}
-                    status={row.status}
-                  />
-                ))}
-              </div>
-            </section>
-          ) : null}
-        </div>
-
-        <aside
-          aria-labelledby="quick-actions"
-          className="space-y-3 lg:sticky lg:top-16 lg:self-start"
+      <div className="max-w-reading min-w-0 space-y-10">
+        <section
+          aria-labelledby="ready-title"
+          className="space-y-4 rounded-lg bg-highlight p-5 sm:p-6"
         >
-          <h2 id="quick-actions" className="type-subheading text-foreground">
-            Quick actions
-          </h2>
-          <nav aria-label="Quick actions" className="rounded-lg border border-border bg-card p-1">
-            <Link
-              href="/finder"
-              className="flex items-center gap-3 rounded-md px-3 py-3 transition-colors duration-120 outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Search aria-hidden className="size-4 shrink-0 text-subtle-foreground" />
-              <span className="min-w-0 flex-1">
-                <span className="block type-label text-foreground">Find language</span>
-                <span className="block type-caption text-muted-foreground">
-                  Describe what you want to say
-                </span>
-              </span>
-            </Link>
-            <SavedLanguageLink count={counts.total} />
-          </nav>
-        </aside>
+          <div>
+            <p className="type-overline text-muted-foreground">Ready to review</p>
+            <h2 id="ready-title" className="mt-1.5 type-heading text-highlight-foreground">
+              {session ? `${readyCount(session)} ready now` : "Nothing is due right now"}
+            </h2>
+            <p className="mt-1 type-body text-foreground">
+              {session
+                ? "A session takes up to five, one exercise each."
+                : nextReviewSentence(ready.kind === "caught_up" ? ready.nextReview : null)}
+            </p>
+          </div>
+          {session ? <SessionReasons reasons={session.reasons} /> : null}
+          {session ? (
+            <StartReview />
+          ) : (
+            <Button asChild variant="outline">
+              <Link href="/bank">Open language bank</Link>
+            </Button>
+          )}
+        </section>
+
+        <section aria-labelledby="bank-title">
+          <SectionHeading
+            id="bank-title"
+            title="Your language bank"
+            link={{ href: "/bank", label: "Open language bank" }}
+          />
+          <BankLine links={bank} />
+        </section>
+
+        {mistakes.length > 0 ? (
+          <section aria-labelledby="mistakes-title">
+            <SectionHeading id="mistakes-title" title="Recurring mistakes" />
+            <ul className="divide-y divide-border-subtle rounded-lg border border-border bg-card">
+              {mistakes.map((mistake) => (
+                <li key={`${mistake.term}:${mistake.kind}:${mistake.wrong}`}>
+                  <MistakeRow
+                    wrong={mistake.wrong}
+                    right={mistake.right}
+                    why={[mistake.why, evidenceText(mistake)].filter(Boolean).join(" ")}
+                    action={{ label: `Open “${mistake.term}”`, href: mistake.href }}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {recent.length > 0 ? (
+          <section aria-labelledby="recent-title">
+            <SectionHeading id="recent-title" title="Recently saved" />
+            <div className="rounded-lg border border-border bg-card p-1">
+              {recent.map((row) => (
+                <LanguageRow
+                  key={row.senseId}
+                  href={row.href}
+                  term={row.senseLabel ? `${row.term} (${row.senseLabel})` : row.term}
+                  category={CATEGORY_BY_KIND[row.kind]}
+                  context={row.context}
+                  status={row.status}
+                />
+              ))}
+            </div>
+          </section>
+        ) : null}
       </div>
     </PageContainer>
   );
