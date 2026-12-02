@@ -256,10 +256,10 @@ Checked automatically, for drafts as well as published content (drafts only skip
 
 `pnpm content:import` validates, then writes the content into PostgreSQL in one transaction:
 
-1. It stops early if the content is unchanged since the last import (same checksum).
+1. It stops early if the content is unchanged since the last import (same checksum). The checksum includes the importer version, so an import after the importer changes always runs.
 2. It refuses, and changes nothing, if a published or retired item or sense is missing, published content is set back to draft, or a slug changed without listing the old one in `previous_slugs`.
 3. It upserts everything by ID, touching only rows whose values changed, and deletes child rows (examples, collocations, patterns, frames, mistakes, relations, intent triggers and entries) that are no longer authored. Drafts that were never published are deleted when their file goes.
-4. It writes inverse relations, rebuilds the full-text search vectors and records a release (git commit, checksum, counts) in `content_releases`.
+4. It writes inverse relations, rebuilds the full-text search vectors, stores whether Practice can offer each sense (`has_exercise`: published, with at least one exercise its content generates) and records a release (git commit, checksum, counts) in `content_releases`.
 
 The production procedure is in the main [README](../README.md#production-vercel--neon).
 

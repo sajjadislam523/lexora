@@ -23,7 +23,7 @@ export type MistakeEvidence = {
 /** Null when the authored mistake is no longer in the sense's content. */
 export function describeEvidence(
   recurring: RecurringMistake,
-  material: PracticeMaterial | undefined,
+  material: Pick<PracticeMaterial, "mistakes"> | undefined,
 ): MistakeEvidence | null {
   if (recurring.mistakeId === null) {
     if (recurring.answer === null) return null;

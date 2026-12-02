@@ -1,0 +1,1 @@
+ALTER TABLE "senses" ADD COLUMN "has_exercise" boolean;
