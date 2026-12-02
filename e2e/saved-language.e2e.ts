@@ -141,12 +141,12 @@ describe("saving language", () => {
 
   it("shows the learner's real saved count on the dashboard", async () => {
     await change("PUT", "important.main", alice.cookie);
-    expect(await html("/home", alice.cookie)).toContain("1 meaning saved");
+    expect(await html("/home", alice.cookie)).toMatch(/href="\/bank"[^>]*>1 saved</);
     await change("DELETE", "important.main", alice.cookie);
     // An empty bank shows where to start, not a zero.
     const empty = await html("/home", alice.cookie);
     expect(empty).toContain("Start your language bank");
-    expect(empty).not.toContain("0 meanings saved");
+    expect(empty).not.toMatch(/>0 saved</);
   });
 
   it("gives a saved sense a review card, and removes it with the save", async () => {

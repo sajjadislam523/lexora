@@ -469,15 +469,19 @@ The core screens. They reuse the shell, `PageContainer`, `PageHeader` and the co
 
 ### 10.1 Home (`/home`)
 
-The learner's starting point (Phase 5 Step 7): only what is true for this learner, each line changing what they do next.
+The learner's starting point (Phase 5 Step 7; Phase 7.4): only what is true for this learner, each line changing what they do next. Home describes the session Practice will open and the bank as the bank counts it; it works nothing out on its own (ARCHITECTURE §9, decision #94).
 
-- **Header:** "Welcome back, {first name}" and one line: "3 meanings are ready to review." or "Nothing is due right now. Your next review is in 2 days." Actions: _Find language_ (outline) and, when something is ready, _Start review_ (primary).
+- **Layout:** one column at `max-w-reading` under the full-width header, at every width. There's no side column.
+- **Header:** "Welcome back, {first name}" and one line: "3 meanings are ready to review." or "Nothing is due right now. Your next review is in 2 days." Actions: _Find language_ (outline) and, when Practice has a session, _Start review_ (primary).
 - **Verification reminder:** only while the email is unverified, an info `Callout` under the header: "Verify your email when it suits you", the address the link went to, "Everything in Lexora works in the meantime", and a link to Settings for a new one. It never blocks anything and disappears once the address is verified.
-- **Ready to review:** the single **highlighter panel**: "n meanings ready now" with _Start review_, or "Nothing is due right now" with the next review and _Open language bank_. "Ready" is due plus new, as the bank counts it.
-- **Your language bank:** one text line, no tiles and no zeros: "12 saved · 5 learning · 2 known", with _Open language bank_.
+- **Ready to review:** the single **highlighter panel**.
+  - With a session: "n meanings ready now", "A session takes up to five, one exercise each.", then **Your next session** (`type-label`) over a muted `type-caption` list of the session's reasons in Practice's words and order: "1 meaning: Missed the last 2 times.", "2 meanings: Not practised yet." Then _Start review_.
+  - "Ready" counts the due meanings Practice can offer (an exercise exists); "n or more" when the backlog is larger than Practice's pool.
+  - Otherwise: "Nothing is due right now" with the next review and _Open language bank_. There's never an action to review something before it's due.
+- **Your language bank:** one text line, no tiles and no zeros: "12 saved · 8 learning · 2 known · 5 due". Each count is a `text-ink` link to that bank filter (`/bank`, `?show=learning`, `known`, `due`), underlined on hover, with a visually hidden suffix (": show in your language bank"; ": open your language bank" for _saved_) so each link is named on its own, and the global `:focus-visible` ring. The numbers are the bank's chip counts, so a due meaning also counts under its stage. _Open language bank_ sits at the heading's right.
 - **Recurring mistakes:** up to three `MistakeRow`s, the most recent first: the wrong → right versions, the authored explanation, "You've made this mistake 2 times in the last 30 days", and _Open “term”_. Hidden when there are none.
 - **Recently saved:** up to four `LanguageRow`s (term, kind, best-when line, status), newest first. Hidden for an empty bank.
-- **Quick actions:** _Find language_ and _Open language bank_ ("n meanings saved"), a compact list in the side column from `lg`.
+- **No Quick actions:** Phase 7.4 removed the side list. _Find language_ is in the header, and the bank line and its heading link open the bank.
 - **Empty bank:** "Welcome to Lexora", "Save language from the Finder to start reviewing it.", _Find language_, and one highlighter panel saying what the bank does. No counts.
 - **Unavailable:** a danger `Callout` with _Try again_; never stand-in data.
 - **Not here:** weekly focus, weak areas, minutes, "reviewed today", percentages, progress bars, charts or streaks.

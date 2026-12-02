@@ -11,7 +11,11 @@ import { languageHref } from "@/language/links";
 import { db } from "@/server/db/client";
 import { senseIdSchema } from "@/server/http/responses";
 import { describeEvidence, sameResponse, type MistakeEvidence } from "@/server/learning/evidence";
-import { selectPracticeCandidates } from "@/server/learning/selection";
+import {
+  PRACTICE_POOL_LIMIT,
+  selectPracticeCandidates,
+  type PracticeCandidate,
+} from "@/server/learning/selection";
 import { loadPracticeMaterial, loadSenseNotes } from "@/server/repositories/language/practice";
 import {
   ensureCard,
@@ -191,6 +195,30 @@ export type ReviewSession =
   | { kind: "empty" }
   | { kind: "caught_up"; nextReview: NextReview | null };
 
+/** A planned session item: the selected candidate with the exercise its card is on. */
+export type SessionPlanItem = PracticeCandidate & { exercise: Exercise };
+
+/**
+ * The next review session as the server plans it (Phase 7.4, decision #94): the one plan that
+ * both Practice and Home read, so Home describes exactly the session Practice opens.
+ *
+ * - `session`: up to five items in practice-selection order, each with its exercise and reason.
+ *   `more` when the candidates considered hold more than one session.
+ * - `available` (only when asked for): how many due senses Practice can offer at all — due, in
+ *   the selection pool and with an exercise. `atLeast` when the pool was full, so the backlog may
+ *   be larger than the pool.
+ * - `empty`: nothing saved. `caught_up`: nothing Practice can offer now, and the next review.
+ */
+export type SessionPlan =
+  | {
+      kind: "session";
+      items: SessionPlanItem[];
+      more: boolean;
+      available: { count: number; atLeast: boolean } | null;
+    }
+  | { kind: "empty" }
+  | { kind: "caught_up"; nextReview: NextReview | null };
+
 /** The queue's entries that have an exercise, each with the exercise for its next review. */
 async function withExercises<T extends { entry: QueueEntry }>(queue: T[]) {
   const materials = new Map(
@@ -209,24 +237,33 @@ async function withExercises<T extends { entry: QueueEntry }>(queue: T[]) {
 }
 
 /**
- * The learner's review session at `now` (§14): up to five due senses that have an exercise, in
+ * The learner's next session at `now` (§14): up to five due senses that have an exercise, in
  * practice-selection order (Phase 7.3: missed, then other due, then new; ties in review order),
- * each with the exercise its card is on and why it was chosen. When nothing is due, whether
- * anything is saved at all, and when the next review comes. Reads only; a card is created at its
- * first answer.
+ * each with the exercise its card is on and why it was chosen. When nothing can be offered,
+ * whether anything is saved at all, and when the next review comes. Reads only.
+ *
+ * The session is always taken from the first `QUEUE_LIMIT` candidates in selection order, so
+ * asking for `countAvailable` (Home) checks more candidates without changing the session: it
+ * only adds the count of everything in the pool that has an exercise (the same four-statement
+ * material read, for up to `PRACTICE_POOL_LIMIT` senses).
  */
-export async function loadReviewSession(userId: string, now: Date): Promise<ReviewSession> {
-  const due = await withExercises(await selectPracticeCandidates(userId, now, QUEUE_LIMIT));
-  if (due.length > 0) {
+export async function loadSessionPlan(
+  userId: string,
+  now: Date,
+  options: { countAvailable?: boolean } = {},
+): Promise<SessionPlan> {
+  const considered = options.countAvailable ? PRACTICE_POOL_LIMIT : QUEUE_LIMIT;
+  const ranked = await selectPracticeCandidates(userId, now, considered);
+  const offerable = await withExercises(ranked.map((candidate, rank) => ({ ...candidate, rank })));
+  const window = offerable.filter((candidate) => candidate.rank < QUEUE_LIMIT);
+  if (window.length > 0) {
     return {
       kind: "session",
-      items: due.slice(0, REVIEW_SESSION_SIZE).map(({ entry, exercise, reason }) => ({
-        senseId: entry.senseId,
-        expectedReviews: entry.card.reviews,
-        prompt: browserPrompt(exercise.prompt),
-        reason,
-      })),
-      more: due.length > REVIEW_SESSION_SIZE,
+      items: window.slice(0, REVIEW_SESSION_SIZE).map(({ rank: _rank, ...item }) => item),
+      more: window.length > REVIEW_SESSION_SIZE,
+      available: options.countAvailable
+        ? { count: offerable.length, atLeast: ranked.length === PRACTICE_POOL_LIMIT }
+        : null,
     };
   }
   if ((await countSavedSenses(userId)) === 0) return { kind: "empty" };
@@ -236,6 +273,25 @@ export async function loadReviewSession(userId: string, now: Date): Promise<Revi
     })),
   );
   return { kind: "caught_up", nextReview: upcoming ? nextReview(upcoming.entry.card, now) : null };
+}
+
+/**
+ * The learner's review session at `now`, as the browser gets it: the session plan's items with
+ * their prompts and reasons, never an answer key.
+ */
+export async function loadReviewSession(userId: string, now: Date): Promise<ReviewSession> {
+  const plan = await loadSessionPlan(userId, now);
+  if (plan.kind !== "session") return plan;
+  return {
+    kind: "session",
+    items: plan.items.map(({ entry, exercise, reason }) => ({
+      senseId: entry.senseId,
+      expectedReviews: entry.card.reviews,
+      prompt: browserPrompt(exercise.prompt),
+      reason,
+    })),
+    more: plan.more,
+  };
 }
 
 /** What the learner sees after answering: from the server's record and authored content only. */

@@ -1,24 +1,30 @@
 import "server-only";
 
 import { generateExercises } from "@/learning/exercises";
-import { nextReview, reviewStatus, type NextReview, type ReviewStatus } from "@/learning/status";
+import { practiceReasonText } from "@/learning/selection";
+import { reviewStatus, type NextReview, type ReviewStatus } from "@/learning/status";
 import { languageHref } from "@/language/links";
 import type { ItemKind } from "@/language/schema/vocabulary";
 import { db } from "@/server/db/client";
+import { bankPath, type BankFilter } from "@/server/learning/bank";
 import { describeEvidence, type MistakeEvidence } from "@/server/learning/evidence";
+import { loadSessionPlan, type SessionPlan } from "@/server/learning/review";
 import { loadPracticeMaterial, loadSenseNotes } from "@/server/repositories/language/practice";
 import {
   bankCounts,
   recentlySaved,
   recurringMistakes,
-  reviewQueue,
   type BankCounts,
 } from "@/server/repositories/review-cards";
 
 /**
- * Home (specification §18, D15): only numbers that are persisted or derived from persisted data,
- * each one changing what the learner does next. No sample data, percentages, streaks or
- * "reviewed today". Nothing here schedules or writes.
+ * Home (Phase 5 specification §18, D15; Phase 7.4, decision #94): only numbers that are persisted
+ * or derived from persisted data, each one changing what the learner does next. No sample data,
+ * percentages, streaks or "reviewed today". Nothing here schedules or writes.
+ *
+ * Home interprets nothing itself. What is ready, and why, comes from the session plan Practice
+ * opens (`loadSessionPlan`); the bank line uses the bank's own filter counts and links to those
+ * filters. Home never offers a review before it's due: its only review action opens /practice.
  */
 const RECENT = 4;
 const MISTAKES = 3;
@@ -36,48 +42,105 @@ export type HomeRecent = {
 
 export type HomeMistake = MistakeEvidence & { term: string; href: string };
 
+/** One reason in the next session, in Practice's words, and how many items have it. */
+export type HomeReason = { text: string; count: number };
+
+export type HomeReady =
+  | {
+      kind: "session";
+      /** Due senses Practice can offer now; `atLeast` when the backlog may be larger. */
+      count: number;
+      atLeast: boolean;
+      /** The next session's reasons, in its order: what Practice will show, grouped. */
+      reasons: HomeReason[];
+    }
+  /** Nothing Practice can offer now, and when the next review comes, if one is scheduled. */
+  | { kind: "caught_up"; nextReview: NextReview | null };
+
+/** A bank-line count: the bank's own filter count and its filtered view. */
+export type HomeBankLink = { filter: BankFilter; count: number; label: string; href: string };
+
 export type Home =
   | { kind: "empty" }
   | {
       kind: "learner";
-      counts: BankCounts;
-      /** Due now: reviewed cards that are due, and new saves (as the bank counts them). */
-      ready: number;
-      /** When nothing is ready: the soonest review, if any is scheduled. */
-      nextReview: NextReview | null;
+      ready: HomeReady;
+      /** Saved, then learning, known and due when there are any: the bank's chip counts. */
+      bank: HomeBankLink[];
       recent: HomeRecent[];
       /** Up to three recurring mistakes (§16), most recent first. */
       mistakes: HomeMistake[];
     };
 
-/**
- * The learner's Home at `now`: counts (one statement), the next review, the latest saves and the
- * recurring mistakes (one each, in parallel), then the practice material and slugs of the
- * senses those name (five, batched).
- */
-export async function loadHome(userId: string, now: Date): Promise<Home> {
-  const [counts, upcoming, recent, recurring] = await Promise.all([
+const BANK_LINE: { filter: BankFilter; label: string }[] = [
+  { filter: "all", label: "saved" },
+  { filter: "learning", label: "learning" },
+  { filter: "known", label: "known" },
+  { filter: "due", label: "due" },
+];
+
+/** The bank line from the bank's filter counts: "saved" always, the others when not zero. */
+export function bankLinks(counts: BankCounts): HomeBankLink[] {
+  return BANK_LINE.flatMap(({ filter, label }) => {
+    const count = counts.filters[filter];
+    return filter === "all" || count > 0 ? [{ filter, count, label, href: bankPath(filter) }] : [];
+  });
+}
+
+/** What the session plan says is ready, with the next session's reasons grouped in order. */
+export function readyFrom(plan: SessionPlan): HomeReady {
+  if (plan.kind !== "session") {
+    return { kind: "caught_up", nextReview: plan.kind === "caught_up" ? plan.nextReview : null };
+  }
+  const reasons: HomeReason[] = [];
+  for (const item of plan.items) {
+    const text = practiceReasonText(item.reason);
+    const group = reasons.find((reason) => reason.text === text);
+    if (group) group.count += 1;
+    else reasons.push({ text, count: 1 });
+  }
+  return {
+    kind: "session",
+    count: plan.available?.count ?? plan.items.length,
+    atLeast: plan.available?.atLeast ?? plan.more,
+    reasons,
+  };
+}
+
+/** The bank's counts, the latest saves and the recurring mistakes, with their content. */
+async function loadOwnReads(userId: string, now: Date) {
+  const [counts, recent, recurring] = await Promise.all([
     bankCounts(userId, now),
-    reviewQueue(userId, now, { when: "upcoming", limit: 1 }),
     recentlySaved(userId, RECENT),
     recurringMistakes(db, userId, null, now),
   ]);
-  if (counts.total === 0) return { kind: "empty" };
-
   const mistakeSenses = recurring.map((r) => r.senseId);
   const [materials, notes] = await Promise.all([
     loadPracticeMaterial(db, [...recent.map((entry) => entry.senseId), ...mistakeSenses]),
     loadSenseNotes(db, mistakeSenses),
   ]);
+  return { counts, recent, recurring, materials, notes };
+}
+
+/**
+ * The learner's Home at `now`: the session plan (shared with Practice) alongside Home's own
+ * reads — the bank's counts, the latest saves and the recurring mistakes, then the practice
+ * material and slugs of the senses those name. Bounded, batched, no read per saved sense.
+ */
+export async function loadHome(userId: string, now: Date): Promise<Home> {
+  const [plan, { counts, recent, recurring, materials, notes }] = await Promise.all([
+    loadSessionPlan(userId, now, { countAvailable: true }),
+    loadOwnReads(userId, now),
+  ]);
+  if (counts.total === 0) return { kind: "empty" };
+
   const material = new Map(materials.map((m) => [m.senseId, m]));
   const note = new Map(notes.map((n) => [n.senseId, n]));
 
-  const ready = counts.due + counts.new;
   return {
     kind: "learner",
-    counts,
-    ready,
-    nextReview: ready === 0 && upcoming[0] ? nextReview(upcoming[0].card, now) : null,
+    ready: readyFrom(plan),
+    bank: bankLinks(counts),
     recent: recent.map((entry) => {
       const senseMaterial = material.get(entry.senseId);
       return {
