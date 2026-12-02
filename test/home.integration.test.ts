@@ -29,9 +29,11 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
   const sourceId = `it-source-${run}`;
   const itemId = `it-home-${run}`;
   const sense = (key: string) => `${itemId}.${key}`;
-  const KEYS = ["a", "b", "c", "d", "e", "f", "g", "bare"] as const;
-  const USERS = ["a", "b", "c", "d", "e", "f"].map((k) => `it-home-${k}-${run}`);
-  const [alice, bob, carol, dave, erin, frank] = USERS as [
+  const KEYS = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "bare"] as const;
+  const USERS = ["a", "b", "c", "d", "e", "f", "g", "h"].map((k) => `it-home-${k}-${run}`);
+  const [alice, bob, carol, dave, erin, frank, gina, hana] = USERS as [
+    string,
+    string,
     string,
     string,
     string,
@@ -60,20 +62,23 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
       });
     }
   }
-  /** One wrong answer that matched this sense's authored mistake, at a known time. */
-  async function missed(userId: string, key: string, reviewedAt: Date) {
+  /**
+   * One wrong answer that matched this sense's authored mistake, at a known time; or, with
+   * `mistake`, another one that is no longer in the content.
+   */
+  async function missed(userId: string, key: string, reviewedAt: Date, mistake = "m") {
     await mod.db.insert(mod.schema.reviewLog).values({
       userId,
       cardId: "00000000-0000-4000-8000-000000000000",
       senseId: sense(key),
       reviewNumber: ++number,
-      exerciseId: `mistake:${sense(key)}:m`,
+      exerciseId: `mistake:${sense(key)}:${mistake}`,
       exerciseType: "mistake",
       outcome: "incorrect",
       answerMatch: "mistake",
       answer: null,
       expected: `right ${key}`,
-      mistakeId: `${sense(key)}:m`,
+      mistakeId: `${sense(key)}:${mistake}`,
       boxBefore: 1,
       boxAfter: 1,
       dueAfter: reviewedAt,
@@ -126,6 +131,8 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
         ieltsRelevance: "core" as const,
         ieltsTasks: ["writing-2" as const],
         bestWhen: `Best when ${key}.`,
+        // As the importer stores it (test/practice-material.integration.test.ts checks that).
+        hasExercise: key !== "bare",
       })),
     );
     // Every sense but "bare" has one authored mistake, so it has an exercise.
@@ -271,6 +278,23 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
     expect(bobs.kind === "learner" && bobs.mistakes).toEqual([]);
   });
 
+  it("looks past recurring mistakes it can't show, a few at a time", async () => {
+    // Six recent recurring mistakes whose authored mistake is gone from the content (more than
+    // one batch's worth that can't be shown), then an older one that can.
+    for (const [index, key] of ["a", "b", "c", "d", "e", "f"].entries()) {
+      await save(gina, key, at(-30), { box: 1, dueAt: at(1) });
+      await missed(gina, key, at(-3 + index / 10), "gone");
+      await missed(gina, key, at(-2 + index / 10), "gone");
+    }
+    await save(gina, "g", at(-30), { box: 1, dueAt: at(1) });
+    await missed(gina, "g", at(-9));
+    await missed(gina, "g", at(-8));
+    const home = await mod.home.loadHome(gina, NOW);
+    expect(home.kind === "learner" && home.mistakes).toEqual([
+      expect.objectContaining({ kind: "authored", wrong: "wrong g", times: 2 }),
+    ]);
+  });
+
   describe("the session Practice opens", () => {
     /** Practice's reasons as Home groups them: each reason's words, counted, in order. */
     function grouped(reasons: Parameters<typeof mod.reasons.practiceReasonText>[0][]) {
@@ -366,6 +390,49 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
       expect(home.kind === "learner" && home.bank.find((l) => l.filter === "due")?.count).toBe(1);
     });
 
+    it("counts what it can offer beyond the senses a session considers", async () => {
+      // Eleven new senses with an exercise and one without, all due: a session considers the
+      // first ten; the count covers every one of them that has an exercise.
+      const keys = ["a", "b", "c", "d", "e", "bare", "f", "g", "h", "i", "j", "k"];
+      for (const [index, key] of keys.entries()) await save(hana, key, at(-20 + index));
+      const plan = await mod.review.loadSessionPlan(hana, NOW, { countAvailable: true });
+      expect(plan).toMatchObject({ kind: "session", more: true });
+      expect(plan.kind === "session" && plan.available).toEqual({ count: 11, atLeast: false });
+      expect(await mod.home.loadHome(hana, NOW)).toMatchObject({
+        kind: "learner",
+        ready: { kind: "session", count: 11, atLeast: false },
+      });
+      // Practice's session is unchanged by counting: the first five it would open anyway.
+      const practice = await mod.review.loadReviewSession(hana, NOW);
+      expect(practice.kind === "session" && practice.items.map((item) => item.senseId)).toEqual(
+        ["a", "b", "c", "d", "e"].map(sense),
+      );
+    });
+
+    it("is the same before an import has stored whether senses have an exercise", async () => {
+      const { db, schema } = mod;
+      const flagged = [await mod.home.loadHome(erin, NOW), await mod.home.loadHome(hana, NOW)];
+      await db
+        .update(schema.senses)
+        .set({ hasExercise: null })
+        .where(eq(schema.senses.itemId, itemId));
+      try {
+        // Read from the material instead: the same count, reasons and statuses ("bare" included).
+        expect([await mod.home.loadHome(erin, NOW), await mod.home.loadHome(hana, NOW)]).toEqual(
+          flagged,
+        );
+      } finally {
+        await db
+          .update(schema.senses)
+          .set({ hasExercise: true })
+          .where(eq(schema.senses.itemId, itemId));
+        await db
+          .update(schema.senses)
+          .set({ hasExercise: false })
+          .where(eq(schema.senses.id, sense("bare")));
+      }
+    });
+
     it("reads a fixed number of statements, whatever the bank's size", async () => {
       const client = mod.db.$client as unknown as {
         options: { debug?: (connection: number, query: string) => void };
@@ -380,13 +447,16 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
           delete client.options.debug;
         }
       };
-      // Something due: counts, saves and mistakes (3); the plan: due queue, learning state and
-      // the pool's practice material (2 + 4); then the saves' and mistakes' material and notes.
-      expect(await counted(erin)).toBe(3 + 6 + 4 + 1);
-      expect(await counted(alice)).toBe(3 + 6 + 4 + 1);
+      // Something due: counts, saves and mistakes (3); the plan: the due queue (which carries
+      // each sense's exercise flag, so counting reads nothing more), the learning state and the
+      // session's practice material (2 + 4); then what names the first mistakes (1). The latest
+      // saves' statuses come from the same flag: no material read for them.
+      expect(await counted(erin)).toBe(3 + 6 + 1);
+      expect(await counted(alice)).toBe(3 + 6 + 1);
+      expect(await counted(hana)).toBe(3 + 6);
       // Nothing due: the plan reads the due queue, the saved count, the next review and its
-      // material instead (1 + 1 + 1 + 4); no mistakes, so no notes.
-      expect(await counted(bob)).toBe(3 + 7 + 4);
+      // material instead (1 + 1 + 1 + 4); no mistakes, so nothing more.
+      expect(await counted(bob)).toBe(3 + 7);
     });
   });
 });

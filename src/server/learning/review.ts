@@ -16,7 +16,11 @@ import {
   selectPracticeCandidates,
   type PracticeCandidate,
 } from "@/server/learning/selection";
-import { loadPracticeMaterial, loadSenseNotes } from "@/server/repositories/language/practice";
+import {
+  countWithExercises,
+  loadPracticeMaterial,
+  loadSenseNotes,
+} from "@/server/repositories/language/practice";
 import {
   ensureCard,
   findAnswer,
@@ -243,9 +247,9 @@ async function withExercises<T extends { entry: QueueEntry }>(queue: T[]) {
  * whether anything is saved at all, and when the next review comes. Reads only.
  *
  * The session is always taken from the first `QUEUE_LIMIT` candidates in selection order, so
- * asking for `countAvailable` (Home) checks more candidates without changing the session: it
- * only adds the count of everything in the pool that has an exercise (the same four-statement
- * material read, for up to `PRACTICE_POOL_LIMIT` senses).
+ * asking for `countAvailable` (Home) considers more candidates without changing the session: it
+ * only adds how many in the pool have an exercise, from the flag the importer stores, which the
+ * due queue reads with each sense (`countWithExercises`: no further statement).
  */
 export async function loadSessionPlan(
   userId: string,
@@ -254,16 +258,24 @@ export async function loadSessionPlan(
 ): Promise<SessionPlan> {
   const considered = options.countAvailable ? PRACTICE_POOL_LIMIT : QUEUE_LIMIT;
   const ranked = await selectPracticeCandidates(userId, now, considered);
-  const offerable = await withExercises(ranked.map((candidate, rank) => ({ ...candidate, rank })));
-  const window = offerable.filter((candidate) => candidate.rank < QUEUE_LIMIT);
-  if (window.length > 0) {
+  const [offerable, available] = await Promise.all([
+    withExercises(ranked.slice(0, QUEUE_LIMIT)),
+    options.countAvailable
+      ? countWithExercises(
+          db,
+          ranked.map((candidate) => candidate.entry),
+        )
+      : null,
+  ]);
+  if (offerable.length > 0) {
     return {
       kind: "session",
-      items: window.slice(0, REVIEW_SESSION_SIZE).map(({ rank: _rank, ...item }) => item),
-      more: window.length > REVIEW_SESSION_SIZE,
-      available: options.countAvailable
-        ? { count: offerable.length, atLeast: ranked.length === PRACTICE_POOL_LIMIT }
-        : null,
+      items: offerable.slice(0, REVIEW_SESSION_SIZE),
+      more: offerable.length > REVIEW_SESSION_SIZE,
+      available:
+        available === null
+          ? null
+          : { count: available, atLeast: ranked.length === PRACTICE_POOL_LIMIT },
     };
   }
   if ((await countSavedSenses(userId)) === 0) return { kind: "empty" };

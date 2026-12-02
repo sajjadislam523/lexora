@@ -2,12 +2,14 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
+import { generateExercises } from "@/learning/exercises";
 import { normaliseTerm } from "@/language/normalise";
 import type { FramePartFile, ItemFile, SenseFile } from "@/language/schema/content";
 import { INVERSE_RELATION, type RelationType, type SlotType } from "@/language/schema/vocabulary";
 import type * as schema from "@/server/db/schema";
 import type { HighlightSpan, StoredFramePart } from "@/server/db/schema/language";
 
+import { practiceMaterialFromContent } from "./practice";
 import type { ValidatedContent } from "./validate";
 
 /**
@@ -15,8 +17,11 @@ import type { ValidatedContent } from "./validate";
  * produces the same rows in the same order, which is what makes the import repeatable.
  */
 
-/** Bump when the row-building rules change, so the next import runs even if content didn't. */
-export const IMPORTER_VERSION = 2; // 2: examples carry `practice` (Phase 5 Step 3)
+/**
+ * Bump when the row-building rules change, so the next import runs even if content didn't.
+ * 2: examples carry `practice` (Phase 5 Step 3). 3: senses carry `has_exercise` (Phase 7.4).
+ */
+export const IMPORTER_VERSION = 3;
 
 type Insert<T extends { $inferInsert: unknown }> = T["$inferInsert"];
 
@@ -137,6 +142,14 @@ export function buildRows(content: ValidatedContent): ContentRows {
       }
     }
   }
+
+  // Whether Practice can offer each sense, from the same material and exercises it uses.
+  const offerable = new Set(
+    practiceMaterialFromContent(rows)
+      .filter((material) => generateExercises(material).length > 0)
+      .map((material) => material.senseId),
+  );
+  for (const sense of rows.senses) sense.hasExercise = offerable.has(sense.id);
 
   return rows;
 }

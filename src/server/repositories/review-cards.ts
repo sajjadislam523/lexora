@@ -349,7 +349,11 @@ export async function listBank(
 
 // ── Review selection (specification §14) ─────────────────────────────────────────────────────
 
-export type QueueEntry = ReviewState & { senseId: string };
+export type QueueEntry = ReviewState & {
+  senseId: string;
+  /** Whether Practice can offer the sense, as the importer stored it; null before it did. */
+  hasExercise: boolean | null;
+};
 
 /**
  * The learner's saved senses that can be reviewed (published sense and item), in review order.
@@ -372,7 +376,7 @@ export async function reviewQueue(
         ]
       : [dueAt];
   const rows = await db
-    .select({ ...cardColumns, senseId: savedSenses.senseId })
+    .select({ ...cardColumns, senseId: savedSenses.senseId, hasExercise: senses.hasExercise })
     .from(savedSenses)
     .innerJoin(senses, eq(senses.id, savedSenses.senseId))
     .innerJoin(languageItems, eq(languageItems.id, senses.itemId))
@@ -390,7 +394,11 @@ export async function reviewQueue(
     )
     .orderBy(...order, asc(savedSenses.senseId))
     .limit(options.limit);
-  return rows.map((row) => ({ ...toState(row), senseId: row.senseId }));
+  return rows.map((row) => ({
+    ...toState(row),
+    senseId: row.senseId,
+    hasExercise: row.hasExercise,
+  }));
 }
 
 // ── Personal mistake evidence (specification §16, D14) ───────────────────────────────────────
@@ -609,6 +617,7 @@ export async function recentlySaved(userId: string, limit: number): Promise<Rece
     .select({
       ...cardColumns,
       senseId: savedSenses.senseId,
+      hasExercise: senses.hasExercise,
       slug: languageItems.slug,
       headword: languageItems.headword,
       kind: languageItems.kind,
@@ -634,6 +643,7 @@ export async function recentlySaved(userId: string, limit: number): Promise<Rece
   return rows.map((row) => ({
     ...toState(row),
     senseId: row.senseId,
+    hasExercise: row.hasExercise,
     slug: row.slug,
     headword: row.headword,
     kind: row.kind,

@@ -210,6 +210,12 @@ export const senses = pgTable(
     standaloneReason: text(),
     /** Built by the importer from the definition, best-when note and examples ('english'). */
     searchVector: tsvector(),
+    /**
+     * Set by the importer: whether Practice can offer this sense, i.e. it is published and its
+     * content supports at least one exercise (`generateExercises`, src/learning/exercises.ts).
+     * Null until the first import that sets it; readers then use the practice material instead.
+     */
+    hasExercise: boolean(),
   },
   (table) => [
     index("senses_item_position_idx").on(table.itemId, table.position),

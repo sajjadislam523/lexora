@@ -9,12 +9,13 @@ import { db } from "@/server/db/client";
 import { bankPath, type BankFilter } from "@/server/learning/bank";
 import { describeEvidence, type MistakeEvidence } from "@/server/learning/evidence";
 import { loadSessionPlan, type SessionPlan } from "@/server/learning/review";
-import { loadPracticeMaterial, loadSenseNotes } from "@/server/repositories/language/practice";
+import { loadMistakeNotes, loadPracticeMaterial } from "@/server/repositories/language/practice";
 import {
   bankCounts,
   recentlySaved,
   recurringMistakes,
   type BankCounts,
+  type RecurringMistake,
 } from "@/server/repositories/review-cards";
 
 /**
@@ -28,6 +29,8 @@ import {
  */
 const RECENT = 4;
 const MISTAKES = 3;
+/** Recurring mistakes whose senses are read at once: room for a few that can't be shown. */
+const MISTAKE_BATCH = 6;
 
 export type HomeRecent = {
   senseId: string;
@@ -107,42 +110,70 @@ export function readyFrom(plan: SessionPlan): HomeReady {
   };
 }
 
-/** The bank's counts, the latest saves and the recurring mistakes, with their content. */
+/**
+ * Up to three recurring mistakes, most recent first, each named from its sense's content: read
+ * a few senses at a time (a mistake whose content is gone can't be shown), so a long list costs
+ * no more than a short one.
+ */
+async function loadMistakes(recurring: RecurringMistake[]) {
+  const mistakes: HomeMistake[] = [];
+  for (let start = 0; start < recurring.length; start += MISTAKE_BATCH) {
+    const batch = recurring.slice(start, start + MISTAKE_BATCH);
+    const read = await loadMistakeNotes(
+      db,
+      batch.map((r) => r.senseId),
+    );
+    const notes = new Map(read.map((n) => [n.senseId, n]));
+    for (const r of batch) {
+      const sense = notes.get(r.senseId);
+      const evidence = describeEvidence(r, sense);
+      if (!sense || !evidence) continue;
+      const href = languageHref(sense.slug, { id: r.senseId, label: sense.label ?? undefined });
+      mistakes.push({ ...evidence, term: sense.term, href });
+      if (mistakes.length === MISTAKES) return mistakes;
+    }
+  }
+  return mistakes;
+}
+
+/** The bank's counts, the latest saves and up to three recurring mistakes, with their content. */
 async function loadOwnReads(userId: string, now: Date) {
   const [counts, recent, recurring] = await Promise.all([
     bankCounts(userId, now),
     recentlySaved(userId, RECENT),
     recurringMistakes(db, userId, null, now),
   ]);
-  const mistakeSenses = recurring.map((r) => r.senseId);
-  const [materials, notes] = await Promise.all([
-    loadPracticeMaterial(db, [...recent.map((entry) => entry.senseId), ...mistakeSenses]),
-    loadSenseNotes(db, mistakeSenses),
+  // A save's status needs its material only if the importer hasn't stored `has_exercise` yet.
+  const [mistakes, materials] = await Promise.all([
+    loadMistakes(recurring),
+    loadPracticeMaterial(
+      db,
+      recent.filter((entry) => entry.hasExercise === null).map((entry) => entry.senseId),
+    ),
   ]);
-  return { counts, recent, recurring, materials, notes };
+  return { counts, recent, mistakes, materials };
 }
 
 /**
  * The learner's Home at `now`: the session plan (shared with Practice) alongside Home's own
- * reads — the bank's counts, the latest saves and the recurring mistakes, then the practice
- * material and slugs of the senses those name. Bounded, batched, no read per saved sense.
+ * reads — the bank's counts, the latest saves and the recurring mistakes, then the content that
+ * names the mistakes shown. Bounded, batched, no read per saved sense.
  */
 export async function loadHome(userId: string, now: Date): Promise<Home> {
-  const [plan, { counts, recent, recurring, materials, notes }] = await Promise.all([
+  const [plan, { counts, recent, mistakes, materials }] = await Promise.all([
     loadSessionPlan(userId, now, { countAvailable: true }),
     loadOwnReads(userId, now),
   ]);
   if (counts.total === 0) return { kind: "empty" };
 
   const material = new Map(materials.map((m) => [m.senseId, m]));
-  const note = new Map(notes.map((n) => [n.senseId, n]));
 
   return {
     kind: "learner",
     ready: readyFrom(plan),
     bank: bankLinks(counts),
     recent: recent.map((entry) => {
-      const senseMaterial = material.get(entry.senseId);
+      const senseMaterial = entry.hasExercise === null ? material.get(entry.senseId) : undefined;
       return {
         senseId: entry.senseId,
         term: entry.headword,
@@ -157,21 +188,14 @@ export async function loadHome(userId: string, now: Date): Promise<Home> {
           {
             card: entry.card,
             retired: false,
-            hasExercise: senseMaterial ? generateExercises(senseMaterial).length > 0 : false,
+            hasExercise:
+              entry.hasExercise ??
+              (senseMaterial ? generateExercises(senseMaterial).length > 0 : false),
           },
           now,
         ),
       };
     }),
-    mistakes: recurring
-      .flatMap((r) => {
-        const evidence = describeEvidence(r, material.get(r.senseId));
-        const sense = note.get(r.senseId);
-        const term = material.get(r.senseId)?.term;
-        if (!evidence || !sense || !term) return [];
-        const href = languageHref(sense.slug, { id: r.senseId, label: sense.label ?? undefined });
-        return [{ ...evidence, term, href }];
-      })
-      .slice(0, MISTAKES),
+    mistakes,
   };
 }
