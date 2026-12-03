@@ -418,6 +418,10 @@ export type RecurringMistake = {
   expected: string;
   times: number;
   lastAt: Date;
+  /** The exercise the latest occurrence was answered in (Phase 7.5: Practice re-asks it). */
+  lastExerciseId: string;
+  /** The card the latest occurrence was recorded on: not the current one after a re-save. */
+  lastCardId: string;
 };
 
 /**
@@ -426,7 +430,8 @@ export type RecurringMistake = {
  * at least twice in the 30 days before `now`, unless resolved — the sense's two latest answers
  * both correct and both after the latest occurrence. Read from `review_log` only, so it counts
  * only answers that were recorded (never a refused, duplicate or rate-limited request), and it
- * outlives a removed save, as the log does. One statement.
+ * outlives a removed save, as the log does. Most recent first (latest occurrence, then sense and
+ * response), each with where its latest occurrence was made. One statement.
  */
 export async function recurringMistakes(
   executor: Executor,
@@ -444,12 +449,16 @@ export async function recurringMistakes(
     expected: string;
     times: number;
     last_at: string | Date;
+    last_exercise_id: string;
+    last_card_id: string;
   }>(sql`
     with wrong as (
       select ${reviewLog.senseId} as sense_id,
              coalesce(${reviewLog.mistakeId}, 'answer:' || ${reviewLog.answer}) as response,
              ${reviewLog.mistakeId} as mistake_id, ${reviewLog.answer} as answer,
-             ${reviewLog.expected} as expected, ${reviewLog.reviewedAt} as reviewed_at
+             ${reviewLog.expected} as expected, ${reviewLog.reviewedAt} as reviewed_at,
+             ${reviewLog.reviewNumber} as review_number,
+             ${reviewLog.exerciseId} as exercise_id, ${reviewLog.cardId} as card_id
       from ${reviewLog}
       where ${reviewLog.userId} = ${userId}
         and ${senseIds ? inArray(reviewLog.senseId, [...new Set(senseIds)]) : sql`true`}
@@ -458,15 +467,18 @@ export async function recurringMistakes(
         and ${reviewLog.reviewedAt} > ${since}::timestamptz
         and ${reviewLog.reviewedAt} <= ${until}::timestamptz
     ), recurring as (
+      -- Latest first as the resolution check below orders answers: by time, then review number.
       select sense_id, response, count(*)::int as times, max(reviewed_at) as last_at,
-             (array_agg(mistake_id order by reviewed_at desc))[1] as mistake_id,
-             (array_agg(answer order by reviewed_at desc) filter (where answer is not null))[1] as answer,
-             (array_agg(expected order by reviewed_at desc))[1] as expected
+             (array_agg(mistake_id order by reviewed_at desc, review_number desc))[1] as mistake_id,
+             (array_agg(answer order by reviewed_at desc, review_number desc) filter (where answer is not null))[1] as answer,
+             (array_agg(expected order by reviewed_at desc, review_number desc))[1] as expected,
+             (array_agg(exercise_id order by reviewed_at desc, review_number desc))[1] as last_exercise_id,
+             (array_agg(card_id order by reviewed_at desc, review_number desc))[1] as last_card_id
       from wrong
       group by sense_id, response
       having count(*) >= ${EVIDENCE_THRESHOLD}
     )
-    select sense_id, mistake_id, answer, expected, times, last_at
+    select sense_id, mistake_id, answer, expected, times, last_at, last_exercise_id, last_card_id
     from recurring r
     where (
       select count(*) from (
@@ -489,6 +501,8 @@ export async function recurringMistakes(
     expected: row.expected,
     times: Number(row.times),
     lastAt: new Date(row.last_at),
+    lastExerciseId: row.last_exercise_id,
+    lastCardId: row.last_card_id,
   }));
 }
 

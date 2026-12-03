@@ -20,9 +20,15 @@ import { learningReasonText, type LearningReason, type LearningState } from "./s
  */
 export type PracticeTier = "missed" | "due" | "new";
 
-/** Why a sense was selected: its learning-state reason, or "Due for review." for tier 2. */
+/**
+ * Why a sense was selected: its learning-state reason, or "Due for review." for tier 2. The
+ * session replaces it with `recurring_mistake` when the card re-asks a recurring mistake (Phase
+ * 7.5, ./focus.ts); ranking never gives that reason and never reads it.
+ */
 export type PracticeReason =
-  Extract<LearningReason, { code: "missed" | "not_practised" | "saved_again" }> | { code: "due" };
+  | Extract<LearningReason, { code: "missed" | "not_practised" | "saved_again" }>
+  | { code: "due" }
+  | { code: "recurring_mistake" };
 
 /** The sense's tier, or null when Review can't take it now (not due, or retired). */
 export function practiceTier(state: LearningState): PracticeTier | null {
@@ -78,7 +84,13 @@ export function rankPracticeCandidates<T extends { state: LearningState }>(
   }));
 }
 
-/** "Due for review.", "Missed the last 2 times.", "Not practised yet." */
+/**
+ * "Due for review.", "Missed the last 2 times.", "Not practised yet." A re-asked recurring
+ * mistake is named neutrally: it is shown before the answer, so it never quotes the mistake or
+ * its correction.
+ */
 export function practiceReasonText(reason: PracticeReason) {
-  return reason.code === "due" ? "Due for review." : learningReasonText(reason);
+  if (reason.code === "due") return "Due for review.";
+  if (reason.code === "recurring_mistake") return "A mistake you’ve made more than once.";
+  return learningReasonText(reason);
 }
