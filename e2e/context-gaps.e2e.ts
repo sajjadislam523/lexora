@@ -141,7 +141,8 @@ describe("the gap reader on Explore", () => {
     const page = await html(explore("Cars are responsible ___ pollution and depend ___ oil"));
     expect(page).toContain("Gap 1 · Prepositions after “responsible”");
     expect(page).toContain("Gap 2 · Prepositions after “depend”");
-    expect(verdictsIn(page)).toEqual(["likely_fits", "depends", "likely_fits", "depends"]);
+    // Phase 6B: "pollution" is an authored noun, so "for" fits; "oil" isn't, so "on" likely fits.
+    expect(verdictsIn(page)).toEqual(["fits", "depends", "likely_fits", "depends"]);
   });
 
   it("filters after judging, and says what the filters hid", async () => {
@@ -165,15 +166,17 @@ describe("context coverage on Explore (Step 4.4)", () => {
 
   it("doesn't offer the learner's own word, and hedges what it can't check", async () => {
     const page = await html(explore("Governments must take ___ measures"));
-    expect(fillsIn(page)).toEqual(["urgent", "steps"]);
-    expect(verdictsIn(page)).toEqual(["fits", "likely_fits"]);
+    // Content expansion: "effective measures" and "strict measures" are authored collocations too.
+    expect(fillsIn(page)).toEqual(["urgent", "effective", "strict", "steps"]);
+    expect(verdictsIn(page)).toEqual(["fits", "fits", "fits", "likely_fits"]);
     expect(page).toContain("other_side_unchecked");
   });
 
   it("reads a preposition after an inflected phrase", async () => {
     const page = await html(explore("Plastic waste poses a threat ___ marine life"));
     expect(page).toContain("Prepositions after “pose a threat”");
-    expect(verdictsIn(page)).toEqual(["likely_fits"]);
+    // Content expansion: the noun threat's own "threat to" pattern answers too.
+    expect(verdictsIn(page)).toEqual(["likely_fits", "likely_fits"]);
   });
 
   it("reads the preposition after a verb frame's object", async () => {
