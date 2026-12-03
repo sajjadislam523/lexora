@@ -16,6 +16,8 @@ const recurring = (overrides: Partial<RecurringMistake> = {}): RecurringMistake 
   expected: "rely on",
   times: 2,
   lastAt: new Date("2026-11-02T12:00:00Z"),
+  lastExerciseId: "mistake:rely.depend:of",
+  lastCardId: "00000000-0000-4000-8000-000000000001",
   ...overrides,
 });
 

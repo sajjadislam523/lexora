@@ -137,11 +137,11 @@ async function loadMistakes(recurring: RecurringMistake[]) {
 }
 
 /** The bank's counts, the latest saves and up to three recurring mistakes, with their content. */
-async function loadOwnReads(userId: string, now: Date) {
+async function loadOwnReads(userId: string, now: Date, allRecurring: Promise<RecurringMistake[]>) {
   const [counts, recent, recurring] = await Promise.all([
     bankCounts(userId, now),
     recentlySaved(userId, RECENT),
-    recurringMistakes(db, userId, null, now),
+    allRecurring,
   ]);
   // A save's status needs its material only if the importer hasn't stored `has_exercise` yet.
   const [mistakes, materials] = await Promise.all([
@@ -157,12 +157,14 @@ async function loadOwnReads(userId: string, now: Date) {
 /**
  * The learner's Home at `now`: the session plan (shared with Practice) alongside Home's own
  * reads — the bank's counts, the latest saves and the recurring mistakes, then the content that
- * names the mistakes shown. Bounded, batched, no read per saved sense.
+ * names the mistakes shown. Bounded, batched, no read per saved sense. The recurring mistakes are
+ * read once: the plan re-asks from the same read (Phase 7.5) instead of reading its own.
  */
 export async function loadHome(userId: string, now: Date): Promise<Home> {
+  const recurring = recurringMistakes(db, userId, null, now);
   const [plan, { counts, recent, mistakes, materials }] = await Promise.all([
-    loadSessionPlan(userId, now, { countAvailable: true }),
-    loadOwnReads(userId, now),
+    loadSessionPlan(userId, now, { countAvailable: true, recurring }),
+    loadOwnReads(userId, now, recurring),
   ]);
   if (counts.total === 0) return { kind: "empty" };
 
