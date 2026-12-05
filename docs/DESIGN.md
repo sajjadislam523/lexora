@@ -458,7 +458,7 @@ Components for language and practice. They are presentational and take data as p
 
 ### 9.16 Planned
 
-- **Writing Lab annotations** 🔜 _(Phase 7)_: wavy warning underline = repetition; solid danger = preposition or collocation error; dotted info = suggestion. Each opens a popover with a one-click apply.
+- **Writing Lab annotations** 🔜 _(planned, not yet scheduled)_: wavy warning underline = repetition; solid danger = preposition or collocation error; dotted info = suggestion. Each opens a popover with a one-click apply.
 - **Toasts** 🔜: bottom-right on desktop, at most one at a time, 4s, with Undo when the action can be reversed. Until then, saving confirms with the calm bottom notice (§10.7): "Saved “…” to your language bank.", "Removed …", or, when the server refuses, "Couldn’t update “…”. Please try again." with the button restored.
 
 ---

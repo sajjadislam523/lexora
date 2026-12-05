@@ -6,7 +6,7 @@ Lexora is an IELTS Academic language-retrieval SaaS. Promise: **Find the right E
 
 ## Read before any significant change
 
-1. [docs/ROADMAP.md](docs/ROADMAP.md): which phase we are in and what is in or out of scope. The current phase's approved specification is in [docs/specs/](docs/specs/) (Phase 5: [phase-5-retrieval-loop.md](docs/specs/phase-5-retrieval-loop.md)).
+1. [docs/ROADMAP.md](docs/ROADMAP.md): which phase we are in and what is in or out of scope. The current phase is Phase 7, Learning Intelligence (built; released after Phase 6). It has no single specification: its steps were approved as briefs, its decisions are #91–#96 in [ARCHITECTURE.md → Decision log](docs/ARCHITECTURE.md#12-decision-log), its design is ARCHITECTURE.md §9.1, and its release steps are in [phase-7-release-runbook.md](docs/specs/phase-7-release-runbook.md). Earlier phases' specifications are in [docs/specs/](docs/specs/).
 2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): boundaries, folder layout, data and intelligence layers.
 3. [docs/DESIGN.md](docs/DESIGN.md): the visual source of truth (tokens, components, states).
 4. [docs/UX_PRINCIPLES.md](docs/UX_PRINCIPLES.md): how the product should feel and behave.
