@@ -2,7 +2,9 @@
 
 > Incremental phases. **Each phase ends with a review and explicit approval from the product owner before the next begins.** Claude Code must not start a later phase on its own.
 
-**Current release: `v0.4.0` — Phase 4, Search Depth (complete)** · In progress: Phase 5 — Retrieval Loop (specification approved; branch `phase/5-retrieval-loop`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0`
+**Current release: `v0.5.0` — Phase 5, Retrieval Loop** · Built and awaiting release, in this order: Phase 6 — Content Coverage and Retrieval Intelligence (PR #61 → `v0.6.0`), then Phase 7 — Learning Intelligence (→ `v0.7.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0`
+
+_Status as of 5 December 2026._
 
 Legend: ✅ done · 🔜 next · ⬜ not started
 
@@ -10,21 +12,21 @@ Legend: ✅ done · 🔜 next · ⬜ not started
 
 ## Current release
 
-**v0.4.0 — Phase 4: Search Depth**
+**v0.5.0 — Phase 5: Retrieval Loop**
 
-Phase 4 is complete, approved (PR #38) and released to `main` on 21 October 2026.
+Phase 5 is complete, approved (PR #50) and released to `main` on 24 October 2026, following its [release runbook](specs/phase-5-release-runbook.md).
 
 Delivered:
 
-- a 71-case golden suite and a ranking snapshot;
-- the topics and functions content model;
-- browse and filters on Explore and the Finder;
-- context-gap analysis: preposition, collocation, verb-frame and linker gaps; two-gap pairs; "It is ___ that"; five explained verdicts; an honest fallback;
-- the F3 countability correction and the two final-audit closure fixes.
+- a real language bank, with each saved meaning's status and next review;
+- review sessions of five, built only from authored content: complete the sentence, type the preposition, which is correct?;
+- the Leitner scheduler (1 / 3 / 7 / 14 / 30 days);
+- personal mistake evidence: the same wrong answer on the same meaning, twice in 30 days;
+- an honest Home, and save copy that tells the truth about what happens next.
 
-The re-scoped items listed under Phase 4 → _Deferred from Phase 4_ were not built.
+`main` also has the settings redesign (PR #51), merged on 24 October 2026 after `v0.5.0` and not tagged.
 
-Phase 4 is closed.
+**Next releases.** Phase 6 and Phase 7 are built and waiting, and are released in order. Phase 7's branch already contains Phase 6 (PR #60), so releasing Phase 7 first would ship both as one release and skip `v0.6.0`. Phase 6 is released (PR #61, `v0.6.0`) and smoke-tested first; then Phase 7 follows its [release runbook](specs/phase-7-release-runbook.md).
 
 ---
 
@@ -284,13 +286,13 @@ Phase 4 is complete when (measurable details in the specification, §16):
 
 ---
 
-## Phase 5 — Retrieval Loop 🔜 (code-complete, awaiting owner approval)
+## Phase 5 — Retrieval Loop ✅ (approved, PR #50, `v0.5.0`)
 
-**Status:** Specification **approved** (PR #39): [docs/specs/phase-5-retrieval-loop.md](specs/phase-5-retrieval-loop.md) · Integration branch `phase/5-retrieval-loop` · Built one step at a time (spec §38): Step 0 (hardening, PR #40) and Step 1 (the scheduler and review data model, spec Steps 1–2, PR #41) merged; Step 3 (the exercise generator, spec Step 3a, PR #42) merged; Step 3b (the authored accept lists, PR #43) merged; Step 4 (the language bank, PR #44) merged; Step 5 (the review session, PR #45) merged; Step 6 (personal mistake evidence, PR #46) merged; Step 7 (an honest Home, PR #47) merged; Step 8 (save and review copy, PR #48) merged. Step 9: the [final audit](specs/phase-5-final-audit.md) found no release blockers, and the [release runbook](specs/phase-5-release-runbook.md) lists the owner's production steps (migrations 0005–0007 and the content import before the merge, email, Firewall, smoke test). The phase PR into `main` awaits the owner's approval.
+**Status:** Specification **approved** (PR #39): [docs/specs/phase-5-retrieval-loop.md](specs/phase-5-retrieval-loop.md) · Integration branch `phase/5-retrieval-loop` · Built one step at a time (spec §38): Step 0 (hardening, PR #40) and Step 1 (the scheduler and review data model, spec Steps 1–2, PR #41) merged; Step 3 (the exercise generator, spec Step 3a, PR #42) merged; Step 3b (the authored accept lists, PR #43) merged; Step 4 (the language bank, PR #44) merged; Step 5 (the review session, PR #45) merged; Step 6 (personal mistake evidence, PR #46) merged; Step 7 (an honest Home, PR #47) merged; Step 8 (save and review copy, PR #48) merged. Step 9: the [final audit](specs/phase-5-final-audit.md) found no release blockers, and the [release runbook](specs/phase-5-release-runbook.md) lists the owner's production steps (migrations 0005–0007 and the content import before the merge, email, Firewall, smoke test). The owner approved the phase PR (#50), and it was released as `v0.5.0` on 24 October 2026.
 
-**Goal:** saved language comes back at the right time. This replaces the earlier "Personal Learning" outline, and takes from Phase 6 only the three exercise types a review loop needs.
+**Goal:** saved language comes back at the right time. This replaces the earlier "Personal Learning" outline, and takes from the Practice outline (now under [Planned, not yet scheduled](#planned-not-yet-scheduled)) only the three exercise types a review loop needs.
 
-**Scope (proposed):**
+**Scope (as approved):**
 
 - Step 0 hardening:
   - the "for example" false mistake;
@@ -328,9 +330,79 @@ Phase 4 is complete when (measurable details in the specification, §16):
 
 ---
 
-## Phase 6 — Practice ⬜
+## Phase 6 — Content Coverage and Retrieval Intelligence 🔜 (complete, awaiting owner approval: PR #61)
 
-**Goal:** deterministic exercises generated from the language data. The three Phase 5 review exercises (sentence completion, typed preposition, authored mistake choice) come first. Phase 6 adds the rest of this list, plus the items Phase 5 defers (spec §40).
+**Status:** No separate specification was written; the work is described in its PRs and in [ARCHITECTURE.md](ARCHITECTURE.md) (§7.1, decisions #89–#90). Integration branch `phase/6-content-coverage`, head `848c9d2`. Merged: Wave 2 content (PR #52), retrieval intelligence, Phase 6B (PR #53), and the synonym-fallback fix (PR #54). The phase PR into `main` (#61) awaits the owner's approval; its description gives the release order: the content import from `848c9d2` (no migrations), then `owner-approved`, which tags `v0.6.0`.
+
+**Goal:** cover the IELTS Academic language learners look for, and make search answer what a learner means, not only the words they typed. Still deterministic, explained and AI-free.
+
+**Delivered:**
+
+- **Wave 2 content:** 420 published items, 442 meanings and 17 intents. They cover Task 1 trends, Task 2 argument, linkers, preposition patterns and the ten IELTS topics. Every meaning generates review exercises (1,364 in all); `pnpm content:check --stats` prints the counts.
+- **Planner statistics after import** (decision #89): the importer runs `analyze` on the content tables it writes.
+- **Retrieval intelligence, Phase 6B** (decision #90): request framing and IELTS task; size, speed and intensity descriptors; a looser intent pass; word classes in context gaps; ranking by word class and register first; a pattern in use leads in longer queries; results used in a named task come first. Four batched reads; no table, migration or index.
+- **A retrieval benchmark** (`pnpm test:retrieval`), and the **synonym fallback**: a synonym request for a known word with no authored alternatives returns the word itself, and says so.
+
+**Not in Phase 6:** AI; tables or migrations; changes to saving, review or the scheduler.
+
+**Exit criteria** (recorded after the fact, from what the PRs measured):
+
+- `pnpm content:check` passes for the 420 items;
+- the retrieval benchmark passes 128/128;
+- the golden search suite passes in memory and on PostgreSQL, within its 50 ms p95 check;
+- the full CI suite passes on the phase head.
+
+---
+
+## Phase 7 — Learning Intelligence 🔜 (complete; released after Phase 6)
+
+**Status:** No single specification document: the owner approved each step as a brief. Its decisions are #91–#96 in [ARCHITECTURE.md → Decision log](ARCHITECTURE.md#12-decision-log), and the design is in ARCHITECTURE.md §9.1. Integration branch `phase/7-learning-intelligence`, cut from `main` before Phase 6 was released; Phase 6 was merged into it (PR #60). Merged steps:
+
+- 7.1 learning state (PR #55);
+- 7.2 language bank intelligence (PR #56);
+- 7.3 intelligent practice (PR #57);
+- 7.4 Home as a learning overview (PR #58), and its performance fix (PR #59);
+- 7.5 mistake-focused practice (PR #62).
+
+The production steps are in the [Phase 7 release runbook](specs/phase-7-release-runbook.md): migration 0008, then the content import, then `owner-approved`, which tags `v0.7.0`. The phase PR is approved only after Phase 6 is released as `v0.6.0` and smoke-tested.
+
+**Goal:** turn what Lexora already records (saves, review cards, recorded answers) into what the learner sees: the state of each meaning, what to practise first and why, and the mistakes worth testing again. No new stored state, scoring system or AI.
+
+**Delivered:**
+
+- **7.1 Learning state** (decision #91): each saved meaning's stage (new, learning, known), whether it's due, its next review, the evidence in its recorded answers, and the reason in observed facts ("Missed the last 2 times."). Derived from the review card and `review_log` in one statement; nothing is stored.
+- **7.2 Language bank** (decision #92): stage and due filters with counts; every row's state comes from the learning state; filtered in SQL, in pages of 50.
+- **7.3 Practice selection** (decision #93): due meanings in three tiers (missed, due, new), ties in Review's order, with a reason on each item. Nothing that isn't due is ever offered.
+- **7.4 Home** (decisions #94–#95): Home describes the session Practice will open, from one shared session plan; the bank line uses the bank's own filter counts; Quick actions removed. Senses store `has_exercise` (migration 0008), set by the content import.
+- **7.5 Mistake-focused practice** (decision #96): a due meaning with an unresolved recurring mistake re-asks it, captioned "A mistake you’ve made more than once."; the server checks the exercise again when the answer arrives; two correct answers resolve it.
+
+**Not in Phase 7:**
+
+- early review or a practise-anything mode: spec §14's no-early-review rule stands;
+- a new tier, score or priority for mistakes;
+- stored learning state, or a mistake table;
+- streaks, charts, stat tiles or Quick actions on Home;
+- AI;
+- Writing or Speaking.
+
+**Exit criteria** (recorded after the fact, from the step briefs):
+
+- the learning state, the bank, Practice and Home agree on stage, due and exercise availability (integration tests assert it);
+- Practice never offers or accepts a review before it's due, and never for a retired or unsaved meaning;
+- Home describes exactly the session Practice opens;
+- a recurring mistake is re-asked and resolved as spec §16 defines it, without changing which meanings a session takes or their order;
+- Home p95 ≤ 50 ms on the documented local benchmark (500-save banks, about 739,000 answers);
+- the full CI suite passes on the phase head.
+
+---
+
+## Planned, not yet scheduled
+
+These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved.
+
+### Practice: more exercise types ⬜
+
+**Goal:** deterministic exercises generated from the language data. The three review exercises (sentence completion, typed preposition, authored mistake choice) were built in Phase 5. This outline adds the rest of the list, plus the items Phase 5 defers (spec §40).
 
 - Fill-in-the-blank, multiple choice, sentence correction
 - Collocation and preposition drills
@@ -339,9 +411,7 @@ Phase 4 is complete when (measurable details in the specification, §16):
 
 **Exit criteria:** practice sessions run end-to-end and update personal learning data.
 
----
-
-## Phase 7 — Writing Lab ⬜
+### Writing Lab ⬜
 
 **Goal:** audit the learner's own writing with rules, not AI.
 
@@ -352,9 +422,7 @@ Phase 4 is complete when (measurable details in the specification, §16):
 
 **Exit criteria:** a pasted Task 2 essay produces accurate, actionable findings.
 
----
-
-## Phase 8 — Speaking Lab ⬜
+### Speaking Lab ⬜
 
 **Goal:** speaking practice with a transcript-based language analysis.
 
@@ -365,9 +433,7 @@ Phase 4 is complete when (measurable details in the specification, §16):
 
 **Exit criteria:** a learner can record, review the transcript and findings, and retry.
 
----
-
-## Phase 9 — Optional AI ⬜
+### Optional AI ⬜
 
 **Only after the non-AI product is useful on its own.**
 
@@ -378,9 +444,7 @@ Phase 4 is complete when (measurable details in the specification, §16):
 
 **Exit criteria:** with AI disabled, nothing degrades; with AI enabled, measurable improvements.
 
----
-
-## Phase 10 — Production QA ⬜
+### Production QA ⬜
 
 - Accessibility audit (WCAG 2.1 AA, keyboard, screen readers, zoom)
 - Performance budgets and profiling
@@ -414,5 +478,5 @@ Phase 4 is complete when (measurable details in the specification, §16):
 | Ranking changes               | Phase 4 step 1                | ✅ Golden suite and snapshot first; fix demonstrated failures only (D8)                                   |
 | New discourse functions       | Phase 4 step 2                | ✅ comparison, decrease, opinion, hedging (owner, 17 October 2026; D11)                                   |
 | Content sourcing & licensing  | Phase 3                       | ✅ Mixed: Lexora's curated data is the source of truth; provenance kept                                   |
-| SRS algorithm                 | Phase 5                       | Leitner, five boxes (proposed in the Phase 5 spec, D1); FSRS and SM-2 considered and not chosen           |
-| Dark mode timing              | Any                           | Phase 10 (current plan)                                                                                   |
+| SRS algorithm                 | Phase 5                       | ✅ Leitner, five boxes (Phase 5 spec D1, built in Phase 5); FSRS and SM-2 considered and not chosen       |
+| Dark mode timing              | Any                           | Production QA outline (current plan)                                                                      |

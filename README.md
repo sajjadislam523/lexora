@@ -49,7 +49,7 @@ To start again from an empty database: `pnpm db:reset && pnpm db:migrate`.
 
 ## Production (Vercel + Neon)
 
-For a phase release, follow that phase's runbook, which is authoritative for the order and the checks (Phase 5: [docs/specs/phase-5-release-runbook.md](docs/specs/phase-5-release-runbook.md)). The general order is migrations, then content, then the merge that deploys.
+For a phase release, follow that phase's runbook, which is authoritative for the order and the checks (Phase 5: [docs/specs/phase-5-release-runbook.md](docs/specs/phase-5-release-runbook.md); Phase 7: [docs/specs/phase-7-release-runbook.md](docs/specs/phase-7-release-runbook.md)). The general order is migrations, then content, then the merge that deploys.
 
 1. **Database:** create a Neon project (or add the Neon integration in Vercel). You need two connection strings: the **pooled** one (host contains `-pooler`) and the **direct** one.
 2. **Environment variables** in Vercel → Project → Settings → Environment Variables (Production):

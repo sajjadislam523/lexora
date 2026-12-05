@@ -34,11 +34,11 @@
 | ORM / migrations           | **Drizzle ORM** 0.45 + **drizzle-kit** (SQL migrations in `drizzle/`), postgres.js driver  | ✅           |
 | Auth                       | **Better Auth** 1.7 (email + password; social providers later)                             | ✅           |
 | Fuzzy search               | Postgres full-text search + `pg_trgm` (typo candidates, labelled fallback)                 | ✅ Phase 3   |
-| Semantic search (optional) | `pgvector` + embeddings (local model or AI provider)                                       | Phase 9      |
-| Spaced repetition          | FSRS (`ts-fsrs`) or SM-2, decided in Phase 5                                               | Phase 5      |
+| Semantic search (optional) | `pgvector` + embeddings (local model or AI provider)                                       | Optional AI  |
+| Spaced repetition          | Leitner, five boxes (pure, `src/learning/scheduler.ts`); FSRS and SM-2 not chosen          | ✅ Phase 5   |
 | Unit / integration tests   | **Vitest** — unit tests plus integration tests against Postgres                            | ✅           |
-| E2E / a11y tests           | HTTP checks (Vitest + `fetch`, production build) ✅; browser: Playwright + axe             | Phase 6–10   |
-| Speech                     | Browser `MediaRecorder` + Web Speech API (no paid STT)                                     | Phase 8      |
+| E2E / a11y tests           | HTTP checks (Vitest + `fetch`, production build) ✅; browser: Playwright + axe             | Later        |
+| Speech                     | Browser `MediaRecorder` + Web Speech API (no paid STT)                                     | Speaking Lab |
 | Hosting                    | **Vercel** (app) + **Neon** (PostgreSQL)                                                   | Configured   |
 
 ---
@@ -206,10 +206,10 @@ users ─┬─ learner_profiles (1:1)          Phase 2 ✅
        │    └─ review_cards (1:1 per save) Leitner box, due at (cascade)        Phase 5 ✅
        ├─ review_log (1:n)                every answer; kept when a save is removed  Phase 5 ✅
        ├─ request_limits (1:n)            per-user write limits                  Phase 5 ✅
-       ├─ mistakes (1:n)                  personal mistakes: derived from review_log in Phase 5; a table only if Writing Lab needs one  Phase 7
-       ├─ practice_sessions (1:n) ─ practice_answers (1:n)                       Phase 6 (if needed)
-       ├─ writing_submissions (1:n) ─ audit_findings (1:n)                       Phase 7
-       └─ speaking_sessions (1:n) ─ speaking_attempts (1:n)                      Phase 8
+       ├─ mistakes (1:n)                  personal mistakes: derived from review_log in Phase 5; a table only if Writing Lab needs one  Writing Lab
+       ├─ practice_sessions (1:n) ─ practice_answers (1:n)                       Later (if needed)
+       ├─ writing_submissions (1:n) ─ audit_findings (1:n)                       Writing Lab
+       └─ speaking_sessions (1:n) ─ speaking_attempts (1:n)                      Speaking Lab
 ```
 
 Language content (§6) is **global**, not per user. Phase 4 added `senses.topics` (Step 2). The unmatched-search counts table (Phase 4 specification §8) was deferred with the re-scope and doesn't exist. Phase 5 proposes three optional practice columns on `examples` (authored accept lists; [Phase 5 spec §13](specs/phase-5-retrieval-loop.md)).
@@ -458,7 +458,7 @@ interface ExplanationProvider {
 
 ---
 
-## 9. Learning engine (Phase 5–6)
+## 9. Learning engine (Phases 5 and 7)
 
 _As built in Phase 5 ([Retrieval Loop specification](specs/phase-5-retrieval-loop.md)); it supersedes the notes below where they differ:_
 
@@ -629,7 +629,7 @@ _As built._ A learner's state for one saved sense: its stage, whether it's due, 
     - quoting the mistake in the reason: it would give the answer away;
     - re-asking after a single wrong answer: it would disagree with Home, the bank and resolution, which all start at two.
 
-## 10. Writing & Speaking labs (Phase 7–8)
+## 10. Writing & Speaking labs (planned, not yet scheduled)
 
 - **Writing audit** is a rule pipeline over tokenised text: repetition (lemma frequency), preposition checks against `preposition_patterns`, collocation checks against `collocations`, linker variety, register mismatches. Each rule returns a `Finding { span, type, message, suggestions[] }`.
 - **Speaking:** record with `MediaRecorder`, transcribe with the browser Web Speech API where available, and fall back to a typed or pasted transcript. The transcript then goes through the same `TextAnalyzer`.
@@ -647,7 +647,7 @@ _As built._ A learner's state for one saved sense: its stage, whether it's due, 
 - **Env:** validated with Zod in `src/server/env.ts` (server-only). No secrets in client bundles. See §4.6.
 - **Errors:** route-level `error.tsx` and `not-found.tsx`, plus typed result objects from actions. Avoid a shell-wide `loading.tsx`: a Suspense boundary above a page makes `notFound()` stream with status 200. Add Suspense boundaries inside pages that genuinely load data.
 - **Performance:** fonts self-hosted, static rendering where possible, search run on the server per submitted query over indexed lookups (Phase 4 measures it against a latency budget before any caching).
-- **Security:** auth on every server action and route handler, row ownership checks in repositories, rate limiting on auth (Better Auth, database-backed), on signed-in writes (`request_limits`) and on public search (Vercel Firewall), CSP in Phase 10.
+- **Security:** auth on every server action and route handler, row ownership checks in repositories, rate limiting on auth (Better Auth, database-backed), on signed-in writes (`request_limits`) and on public search (Vercel Firewall), CSP in the Production QA work (ROADMAP → Planned, not yet scheduled).
 
 ---
 
