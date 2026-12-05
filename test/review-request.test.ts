@@ -51,6 +51,11 @@ describe("review answer request", () => {
       { correct: true },
       { nextBox: 5 },
       { cardId: "x" },
+      // Which exercise a card asks is the server's too (Phase 7.5): no focus, mistake or reason.
+      { mistakeId: "significant.notable:significance" },
+      { focused: true },
+      { reason: "recurring_mistake" },
+      { expectedExerciseId: "mistake:significant.notable:significance" },
     ]) {
       expect(answerRequestSchema.safeParse(body(extra)).success, Object.keys(extra)[0]).toBe(false);
     }

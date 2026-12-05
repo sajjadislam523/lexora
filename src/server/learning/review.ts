@@ -3,15 +3,33 @@ import "server-only";
 import { z } from "zod";
 
 import { evaluateAnswer } from "@/learning/answers";
-import { exerciseFor, type Exercise, type ExercisePrompt } from "@/learning/exercises";
+import {
+  exerciseFor,
+  generateExercises,
+  type Exercise,
+  type ExercisePrompt,
+} from "@/learning/exercises";
+import { cardExercise, type FocusCard } from "@/learning/focus";
 import { isDue, schedule, type Outcome } from "@/learning/scheduler";
+import type { PracticeReason } from "@/learning/selection";
 import { nextReview, type NextReview } from "@/learning/status";
 import { languageHref } from "@/language/links";
 import { db } from "@/server/db/client";
 import { senseIdSchema } from "@/server/http/responses";
 import { describeEvidence, sameResponse, type MistakeEvidence } from "@/server/learning/evidence";
-import { loadPracticeMaterial, loadSenseNotes } from "@/server/repositories/language/practice";
 import {
+  PRACTICE_POOL_LIMIT,
+  selectPracticeCandidates,
+  type PracticeCandidate,
+} from "@/server/learning/selection";
+import {
+  countWithExercises,
+  loadPracticeMaterial,
+  loadSenseNotes,
+} from "@/server/repositories/language/practice";
+import {
+  EVIDENCE_THRESHOLD,
+  EVIDENCE_WINDOW_MS,
   ensureCard,
   findAnswer,
   insertAnswer,
@@ -21,6 +39,7 @@ import {
   updateCard,
   type AnswerRow,
   type QueueEntry,
+  type RecurringMistake,
 } from "@/server/repositories/review-cards";
 import { countSavedSenses } from "@/server/repositories/saved-senses";
 
@@ -37,9 +56,9 @@ import { countSavedSenses } from "@/server/repositories/saved-senses";
  *    already recorded with that number and exercise returns the stored answer (`duplicate`) and
  *    changes nothing; anything else for an already-used number is `stale`;
  * 4. the card must be due (`not_due`);
- * 5. a pending submission is evaluated now, against the exercise for `expectedReviews`
- *    (`exercise_changed` when that isn't the exercise answered, `invalid_answer` when the answer
- *    isn't one at all — nothing is recorded for either);
+ * 5. a pending submission is evaluated now, with the locked card, against the exercise that card
+ *    asks for `expectedReviews` (`exercise_changed` when that isn't the exercise answered,
+ *    `invalid_answer` when the answer isn't one at all — nothing is recorded for either);
  * 6. the scheduler computes the next state at `now`; the card is updated and the answer logged.
  *
  * `unique (card_id, review_number)` backs the row lock: an answer can never be logged twice.
@@ -61,11 +80,17 @@ export type AnswerSubmission = {
 /** What evaluating an answer adds to the review number and exercise it was given for. */
 export type Evaluation = Omit<AnswerSubmission, "expectedReviews" | "exerciseId">;
 
-/** An answer not yet checked: `evaluate` runs inside the transaction, once the card is due. */
+/**
+ * An answer not yet checked: `evaluate` runs inside the transaction, once the card is due, with
+ * the locked card (which exercise it asks can depend on the card: `cardExercise`).
+ */
 export type PendingSubmission = {
   expectedReviews: number;
   exerciseId: string;
-  evaluate: () => Evaluation | "exercise_changed" | "invalid_answer";
+  evaluate: (card: {
+    cardId: string;
+    reviews: number;
+  }) => Evaluation | "exercise_changed" | "invalid_answer";
 };
 
 export type RecordedAnswer = Pick<
@@ -128,7 +153,10 @@ export async function recordAnswer(
     }
     if (!isDue(locked.card, now)) return { status: "not_due" };
 
-    const evaluation = "evaluate" in submission ? submission.evaluate() : submission;
+    const evaluation =
+      "evaluate" in submission
+        ? submission.evaluate({ cardId: locked.cardId, reviews: locked.card.reviews })
+        : submission;
     if (typeof evaluation === "string") return { status: evaluation };
     const next = schedule(locked.card, evaluation.outcome, now);
     await updateCard(tx, locked.cardId, next);
@@ -172,6 +200,8 @@ export type ReviewItem = {
   /** The card's answers so far: the answer is recorded as review number + 1. */
   expectedReviews: number;
   prompt: ReviewPrompt;
+  /** Why practice selection chose it (Phase 7.3): "Missed the last 2 times." */
+  reason: PracticeReason;
 };
 
 function browserPrompt({ term, ...prompt }: ExercisePrompt): ReviewPrompt {
@@ -187,48 +217,181 @@ export type ReviewSession =
   | { kind: "empty" }
   | { kind: "caught_up"; nextReview: NextReview | null };
 
+/**
+ * A planned session item: the selected candidate with the exercise its card asks next. Its
+ * `reason` is selection's, or `recurring_mistake` when the exercise re-asks a recurring mistake
+ * (Phase 7.5); its `tier` and place in the session are always selection's.
+ */
+export type SessionPlanItem = PracticeCandidate & { exercise: Exercise };
+
+/**
+ * The next review session as the server plans it (Phase 7.4, decision #94): the one plan that
+ * both Practice and Home read, so Home describes exactly the session Practice opens.
+ *
+ * - `session`: up to five items in practice-selection order, each with its exercise and reason.
+ *   `more` when the candidates considered hold more than one session.
+ * - `available` (only when asked for): how many due senses Practice can offer at all — due, in
+ *   the selection pool and with an exercise. `atLeast` when the pool was full, so the backlog may
+ *   be larger than the pool.
+ * - `empty`: nothing saved. `caught_up`: nothing Practice can offer now, and the next review.
+ */
+export type SessionPlan =
+  | {
+      kind: "session";
+      items: SessionPlanItem[];
+      more: boolean;
+      available: { count: number; atLeast: boolean } | null;
+    }
+  | { kind: "empty" }
+  | { kind: "caught_up"; nextReview: NextReview | null };
+
 /** The queue's entries that have an exercise, each with the exercise for its next review. */
-async function withExercises(queue: QueueEntry[]) {
+async function withExercises<T extends { entry: QueueEntry }>(queue: T[]) {
   const materials = new Map(
     (
       await loadPracticeMaterial(
         db,
-        queue.map((entry) => entry.senseId),
+        queue.map(({ entry }) => entry.senseId),
       )
     ).map((material) => [material.senseId, material]),
   );
-  return queue.flatMap((entry) => {
-    const material = materials.get(entry.senseId);
-    const exercise = material ? exerciseFor(material, entry.card.reviews) : null;
-    return exercise ? [{ entry, exercise }] : [];
+  return queue.flatMap((candidate) => {
+    const material = materials.get(candidate.entry.senseId);
+    const exercise = material ? exerciseFor(material, candidate.entry.card.reviews) : null;
+    return exercise ? [{ ...candidate, exercise }] : [];
+  });
+}
+
+const focusCard = (entry: QueueEntry): FocusCard => ({
+  cardId: entry.cardId,
+  reviews: entry.card.reviews,
+});
+
+/**
+ * Whether a candidate can have a recurring mistake to re-ask, from what selection has already
+ * read: an answer on this card, at least two wrong answers on the sense, the latest answer inside
+ * the evidence window. Every focused card passes, so the evidence is read only for these.
+ */
+function mayRecur({ entry, state }: PracticeCandidate, now: Date) {
+  const latest = state.evidence.lastPractisedAt;
+  return (
+    entry.cardId !== null &&
+    entry.card.reviews > 0 &&
+    state.evidence.incorrect >= EVIDENCE_THRESHOLD &&
+    latest !== null &&
+    latest.getTime() > now.getTime() - EVIDENCE_WINDOW_MS
+  );
+}
+
+/**
+ * The selected candidates that have an exercise, in selection's order, each with the exercise
+ * its card asks next (`cardExercise`): a due card whose sense has an unresolved recurring mistake
+ * re-asks it, with that reason (Phase 7.5, decision #96); any other keeps its rotation and
+ * selection's reason. The learner's recurring mistakes are read only for candidates that can
+ * have one, alongside the practice material: no further round trip. `known` is a read of them
+ * over all senses at the same `now` that the caller has already started (Home's own): the same
+ * query, so the same result for these senses, and no statement of the plan's.
+ */
+async function planItems(
+  userId: string,
+  candidates: PracticeCandidate[],
+  now: Date,
+  known?: Promise<readonly RecurringMistake[]>,
+): Promise<SessionPlanItem[]> {
+  const [materials, recurring] = await Promise.all([
+    loadPracticeMaterial(
+      db,
+      candidates.map(({ entry }) => entry.senseId),
+    ),
+    known ??
+      recurringMistakes(
+        db,
+        userId,
+        candidates.filter((candidate) => mayRecur(candidate, now)).map((c) => c.entry.senseId),
+        now,
+      ),
+  ]);
+  const material = new Map(materials.map((m) => [m.senseId, m]));
+  return candidates.flatMap((candidate) => {
+    const senseMaterial = material.get(candidate.entry.senseId);
+    const next = senseMaterial
+      ? cardExercise(senseMaterial, focusCard(candidate.entry), recurring)
+      : null;
+    if (!next) return [];
+    const reason: PracticeReason = next.focused ? { code: "recurring_mistake" } : candidate.reason;
+    return [{ ...candidate, reason, exercise: next.exercise }];
   });
 }
 
 /**
- * The learner's review session at `now` (§14): up to five due senses that have an exercise, in
- * review order, each with the exercise its card is on. When nothing is due, whether anything is
- * saved at all, and when the next review comes. Reads only; a card is created at its first answer.
+ * The learner's next session at `now` (§14): up to five due senses that have an exercise, in
+ * practice-selection order (Phase 7.3: missed, then other due, then new; ties in review order),
+ * each with the exercise its card asks next and why: a recurring mistake re-asked (Phase 7.5),
+ * else why it was chosen. Which senses, and their order, are selection's alone. When nothing can
+ * be offered, whether anything is saved at all, and when the next review comes. Reads only.
+ *
+ * The session is always taken from the first `QUEUE_LIMIT` candidates in selection order, so
+ * asking for `countAvailable` (Home) considers more candidates without changing the session: it
+ * only adds how many in the pool have an exercise, from the flag the importer stores, which the
+ * due queue reads with each sense (`countWithExercises`: no further statement).
+ *
+ * `recurring` (Home): this learner's recurring mistakes over all senses at this `now`
+ * (`recurringMistakes(db, userId, null, now)`), already being read; the plan re-asks from it
+ * instead of reading the session's own.
  */
-export async function loadReviewSession(userId: string, now: Date): Promise<ReviewSession> {
-  const due = await withExercises(
-    await reviewQueue(userId, now, { when: "due", limit: QUEUE_LIMIT }),
-  );
-  if (due.length > 0) {
+export async function loadSessionPlan(
+  userId: string,
+  now: Date,
+  options: { countAvailable?: boolean; recurring?: Promise<readonly RecurringMistake[]> } = {},
+): Promise<SessionPlan> {
+  const considered = options.countAvailable ? PRACTICE_POOL_LIMIT : QUEUE_LIMIT;
+  const ranked = await selectPracticeCandidates(userId, now, considered);
+  const [offerable, available] = await Promise.all([
+    planItems(userId, ranked.slice(0, QUEUE_LIMIT), now, options.recurring),
+    options.countAvailable
+      ? countWithExercises(
+          db,
+          ranked.map((candidate) => candidate.entry),
+        )
+      : null,
+  ]);
+  if (offerable.length > 0) {
     return {
       kind: "session",
-      items: due.slice(0, REVIEW_SESSION_SIZE).map(({ entry, exercise }) => ({
-        senseId: entry.senseId,
-        expectedReviews: entry.card.reviews,
-        prompt: browserPrompt(exercise.prompt),
-      })),
-      more: due.length > REVIEW_SESSION_SIZE,
+      items: offerable.slice(0, REVIEW_SESSION_SIZE),
+      more: offerable.length > REVIEW_SESSION_SIZE,
+      available:
+        available === null
+          ? null
+          : { count: available, atLeast: ranked.length === PRACTICE_POOL_LIMIT },
     };
   }
   if ((await countSavedSenses(userId)) === 0) return { kind: "empty" };
   const [upcoming] = await withExercises(
-    await reviewQueue(userId, now, { when: "upcoming", limit: QUEUE_LIMIT }),
+    (await reviewQueue(userId, now, { when: "upcoming", limit: QUEUE_LIMIT })).map((entry) => ({
+      entry,
+    })),
   );
   return { kind: "caught_up", nextReview: upcoming ? nextReview(upcoming.entry.card, now) : null };
+}
+
+/**
+ * The learner's review session at `now`, as the browser gets it: the session plan's items with
+ * their prompts and reasons, never an answer key.
+ */
+export async function loadReviewSession(userId: string, now: Date): Promise<ReviewSession> {
+  const plan = await loadSessionPlan(userId, now);
+  if (plan.kind !== "session") return plan;
+  return {
+    kind: "session",
+    items: plan.items.map(({ entry, exercise, reason }) => ({
+      senseId: entry.senseId,
+      expectedReviews: entry.card.reviews,
+      prompt: browserPrompt(exercise.prompt),
+      reason,
+    })),
+    more: plan.more,
+  };
 }
 
 /** What the learner sees after answering: from the server's record and authored content only. */
@@ -290,20 +453,24 @@ function explanationFor(
 }
 
 /**
- * Answers one review (§15): the exercise is regenerated for `expectedReviews` from authored
- * content, the answer is checked against its key and recorded once, in one transaction with the
- * card locked. The feedback comes from the recorded answer, so a retry gets the same result.
+ * Answers one review (§15): the exercise is regenerated on the server, as the session chose it —
+ * from authored content, the locked card and the learner's recurring mistakes on the sense at
+ * `now` (`cardExercise`, Phase 7.5) — and the answer is checked against its key and recorded
+ * once, in one transaction with the card locked. Nothing the client sends decides the exercise:
+ * an answer to any other one (a mistake since resolved or aged out included) is
+ * `exercise_changed`. The feedback comes from the recorded answer, so a retry gets the same
+ * result.
  */
 export async function answerReview(
   userId: string,
   input: AnswerInput,
   now: Date,
 ): Promise<ReviewAnswerResult> {
-  const [[material], [notes]] = await Promise.all([
+  const [[material], [notes], recurring] = await Promise.all([
     loadPracticeMaterial(db, [input.senseId]),
     loadSenseNotes(db, [input.senseId]),
+    recurringMistakes(db, userId, [input.senseId], now),
   ]);
-  const exercise = material ? exerciseFor(material, input.expectedReviews) : null;
 
   const result = await recordAnswer(
     userId,
@@ -311,7 +478,8 @@ export async function answerReview(
     {
       expectedReviews: input.expectedReviews,
       exerciseId: input.exerciseId,
-      evaluate: () => {
+      evaluate: (card) => {
+        const exercise = material ? cardExercise(material, card, recurring)?.exercise : null;
         if (!exercise || exercise.prompt.id !== input.exerciseId) return "exercise_changed";
         const checked = evaluateAnswer(exercise.key, input.answer);
         if (!checked.valid) return "invalid_answer";
@@ -337,8 +505,12 @@ export async function answerReview(
           .filter((recurring) => sameResponse(recurring, answer))
           .map((recurring) => describeEvidence(recurring, material))[0] ?? null)
       : null;
-  // The exercise only if it's still the one answered (content can change between retries).
-  const shown = exercise?.prompt.id === answer.exerciseId ? exercise : null;
+  // The exercise answered, as it was shown (content can change between retries: then none).
+  const shown = material
+    ? (generateExercises(material, answer.reviewNumber - 1).find(
+        (e) => e.prompt.id === answer.exerciseId,
+      ) ?? null)
+    : null;
   const pattern =
     answer.exerciseType === "preposition" && material
       ? (material.patterns.find(

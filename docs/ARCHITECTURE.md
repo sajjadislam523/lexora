@@ -34,11 +34,11 @@
 | ORM / migrations           | **Drizzle ORM** 0.45 + **drizzle-kit** (SQL migrations in `drizzle/`), postgres.js driver  | ✅           |
 | Auth                       | **Better Auth** 1.7 (email + password; social providers later)                             | ✅           |
 | Fuzzy search               | Postgres full-text search + `pg_trgm` (typo candidates, labelled fallback)                 | ✅ Phase 3   |
-| Semantic search (optional) | `pgvector` + embeddings (local model or AI provider)                                       | Phase 9      |
-| Spaced repetition          | FSRS (`ts-fsrs`) or SM-2, decided in Phase 5                                               | Phase 5      |
+| Semantic search (optional) | `pgvector` + embeddings (local model or AI provider)                                       | Optional AI  |
+| Spaced repetition          | Leitner, five boxes (pure, `src/learning/scheduler.ts`); FSRS and SM-2 not chosen          | ✅ Phase 5   |
 | Unit / integration tests   | **Vitest** — unit tests plus integration tests against Postgres                            | ✅           |
-| E2E / a11y tests           | HTTP checks (Vitest + `fetch`, production build) ✅; browser: Playwright + axe             | Phase 6–10   |
-| Speech                     | Browser `MediaRecorder` + Web Speech API (no paid STT)                                     | Phase 8      |
+| E2E / a11y tests           | HTTP checks (Vitest + `fetch`, production build) ✅; browser: Playwright + axe             | Later        |
+| Speech                     | Browser `MediaRecorder` + Web Speech API (no paid STT)                                     | Speaking Lab |
 | Hosting                    | **Vercel** (app) + **Neon** (PostgreSQL)                                                   | Configured   |
 
 ---
@@ -206,10 +206,10 @@ users ─┬─ learner_profiles (1:1)          Phase 2 ✅
        │    └─ review_cards (1:1 per save) Leitner box, due at (cascade)        Phase 5 ✅
        ├─ review_log (1:n)                every answer; kept when a save is removed  Phase 5 ✅
        ├─ request_limits (1:n)            per-user write limits                  Phase 5 ✅
-       ├─ mistakes (1:n)                  personal mistakes: derived from review_log in Phase 5; a table only if Writing Lab needs one  Phase 7
-       ├─ practice_sessions (1:n) ─ practice_answers (1:n)                       Phase 6 (if needed)
-       ├─ writing_submissions (1:n) ─ audit_findings (1:n)                       Phase 7
-       └─ speaking_sessions (1:n) ─ speaking_attempts (1:n)                      Phase 8
+       ├─ mistakes (1:n)                  personal mistakes: derived from review_log in Phase 5; a table only if Writing Lab needs one  Writing Lab
+       ├─ practice_sessions (1:n) ─ practice_answers (1:n)                       Later (if needed)
+       ├─ writing_submissions (1:n) ─ audit_findings (1:n)                       Writing Lab
+       └─ speaking_sessions (1:n) ─ speaking_attempts (1:n)                      Speaking Lab
 ```
 
 Language content (§6) is **global**, not per user. Phase 4 added `senses.topics` (Step 2). The unmatched-search counts table (Phase 4 specification §8) was deferred with the re-scope and doesn't exist. Phase 5 proposes three optional practice columns on `examples` (authored accept lists; [Phase 5 spec §13](specs/phase-5-retrieval-loop.md)).
@@ -362,6 +362,8 @@ IDs are authored and permanent; published content is retired, never deleted (dec
 
 **Practice (Phase 5, Step 3):** examples carry optional authored `practice` data — `practice_accept`, `practice_accept_preposition` and `practice_exclude` (arrays, empty by default; migration 0007) — for review exercises; search never reads them.
 
+**Exercise availability (Phase 7.4):** `senses.has_exercise` (migration 0008) records whether Practice can offer the sense: it is published and its content generates at least one exercise (`generateExercises`). The importer sets it from the same material Practice reads (`practiceMaterialFromContent`, `IMPORTER_VERSION` 3, so the next import runs even if content didn't change); an integration test checks it against the exercises generated from the database for every sense. It is null until that import, and readers then use the practice material instead (decision #95).
+
 **Topics (Phase 4, Step 2):** `senses.topics`, an array of the `topic` enum (10 values, `TOPICS` in the vocabulary): 1–3 distinct values per sense, or none for general language. Validated in content; the database checks the limit of three (`senses_topics_max`). Not yet used by search. **User data (Phase 5 onward):** see §4.5.
 
 **Content pipeline:** `content/*.yaml` → Zod and cross-file validation (`pnpm content:check`, in CI) → `pnpm content:import` into PostgreSQL in one transaction. The app never reads YAML at runtime. External lexical sources may only inform the choice of items, after a recorded licence check.
@@ -456,7 +458,7 @@ interface ExplanationProvider {
 
 ---
 
-## 9. Learning engine (Phase 5–6)
+## 9. Learning engine (Phases 5 and 7)
 
 _As built in Phase 5 ([Retrieval Loop specification](specs/phase-5-retrieval-loop.md)); it supersedes the notes below where they differ:_
 
@@ -474,17 +476,17 @@ _As built in Phase 5 ([Retrieval Loop specification](specs/phase-5-retrieval-loo
 
 - **Bank** (`/bank`; `src/server/learning/bank.ts`, `listBank` / `bankCounts` in `review-cards.ts`):
   - saved senses left-joined to their cards (a save without one reads as new), ordered in SQL as §14 and §17 describe;
-  - statuses from `reviewStatus`, next reviews from `nextReview`; whether a sense has an exercise comes from its practice material;
+  - statuses from `reviewStatus`, next reviews from `nextReview`; whether a sense has an exercise comes from its practice material. Since Phase 7.2 both come from each row's learning state instead (§9.1);
   - one statement for the counts, one for a page of 50 rows, four for the page's practice material;
   - removing goes through the existing save flow; nothing in the bank schedules or writes;
   - _Start review_ (with the number ready) links to `/practice` when something is due or new.
 - **Review session** (`/practice`; `loadReviewSession` / `answerReview` in `src/server/learning/review.ts`, `reviewQueue` in `review-cards.ts`):
-  - a session is up to five due senses that have an exercise, in §14 order (reviewed and due by due time, then new by save time, ties by sense ID), from one ten-row read plus four statements of practice material. Reading creates no card; the first answer does;
+  - a session is up to five due senses that have an exercise, in §14 order (reviewed and due by due time, then new by save time, ties by sense ID), from one ten-row read plus four statements of practice material. Reading creates no card; the first answer does. Since Phase 7.3 the order within the due senses is practice selection's (§9.1);
   - the browser gets prompts only: no keys, no card ids, and no headword on a typed exercise, where it would be the answer. Sense and exercise ids are authored ids, so they do name the item;
   - `POST /api/review/answers` (route handler, D21): same origin → session → `review_answer` limit (30 a minute) → a strict Zod body of `senseId`, `exerciseId`, `expectedReviews` and `answer` (≤ 2 KB) → `answerReview`. Inside `recordAnswer`'s transaction, with the card locked, the exercise is regenerated for `expectedReviews` and the answer checked (`exercise_changed` and `invalid_answer` record nothing), then scheduled and logged once. Responses: 200 (with `duplicate: true` for a retry), 400, 401, 403, 404 `not_saved`, 409 `retired` / `stale` / `not_due` / `exercise_changed`, 429, 503;
   - feedback is built from the recorded answer and authored content only (the matched mistake's explanation, the pattern's note, or the sense's best-when); the UI never decides correctness;
   - `json`, `guarded` and `unauthenticated` now live in `src/server/http/responses.ts`, shared by both handlers. The demo session (`src/demo/practice.ts`, `?step=`) is gone (D19).
-- **Mistake evidence** (`recurringMistakes` in `review-cards.ts`, `src/server/learning/evidence.ts`): no table (D14). One bounded query over `review_log`: the same wrong response (the matched authored mistake, otherwise the exact normalised typed answer) on one sense at least twice in the 30 days before `now`, unless the sense's two latest answers are correct and after it. Shown in the answer's feedback and as `MistakeRow`s in bank rows, with authored text read from content; "Missed n times" comes from the card's `lapses`. It never changes scheduling.
+- **Mistake evidence** (`recurringMistakes` in `review-cards.ts`, `src/server/learning/evidence.ts`): no table (D14). One bounded query over `review_log`: the same wrong response (the matched authored mistake, otherwise the exact normalised typed answer) on one sense at least twice in the 30 days before `now`, unless the sense's two latest answers are correct and after it. Shown in the answer's feedback and as `MistakeRow`s in bank rows, with authored text read from content; "Missed n times" comes from the card's `lapses`. It never changes scheduling. Since Phase 7.5 it decides which exercise a due card asks, never which cards or when (§9.1).
 - **Home** (`/home`; `loadHome` in `src/server/learning/home.ts`): no sample data (D15). The bank's counts, the soonest upcoming review, the four latest saves (`recentlySaved`) and the learner's recurring mistakes (`recurringMistakes` over all senses) in parallel, then the practice material and slugs of the senses they name. "Ready" is due plus new, as the bank counts it. An empty bank shows a first-use panel, not zeros; a failed read shows an error, never stand-in data. `src/demo/` and its lint rules are gone, and Progress has left the sidebar and command palette (`HIDDEN_NAV`, D20) while `/progress` stays an honest placeholder.
 - **Save copy** (Step 8): `PUT /api/bank/saved/[senseId]` answers `review: "ready"` when the card is due now, otherwise `"scheduled"`. The shared save notice says "It's ready to review." only on `"ready"` and links to the bank; the removal notice says the review history is kept. The save gate and the landing promise only a bank and review when it's due.
 - **Release:** the [final audit](specs/phase-5-final-audit.md) and the [production runbook](specs/phase-5-release-runbook.md) (Step 9). Migrations 0005–0007 and the content import run on Neon before the merge into `main` deploys.
@@ -493,7 +495,141 @@ _As built in Phase 5 ([Retrieval Loop specification](specs/phase-5-retrieval-loo
 - **Scheduler (earlier note):** FSRS (`ts-fsrs`) was the leading option over SM-2. Either way it's a pure function: `(card state, rating, now) → next state`.
 - **Practice generation** is deterministic from language data: fill-in-the-blank from examples (their `highlight` spans), multiple choice from relations (distractors drawn from same-category items and known mistakes' `wrong` forms), preposition drills from `preposition_patterns`, and so on.
 
-## 10. Writing & Speaking labs (Phase 7–8)
+### 9.1 Learning state (Phase 7.1, Learning Intelligence)
+
+_As built._ A learner's state for one saved sense: its stage, whether it's due, what their recorded answers show, and why, in observed facts. It's the foundation later Phase 7 work reads; nothing displays it yet. Derived, never stored, and with no schema change.
+
+- **Sources** (no new table, nothing duplicated):
+  - `saved_senses`: only saved senses have a learning state;
+  - `review_cards`: the stage and the due time, exactly as the scheduler leaves them;
+  - `review_log`: the evidence. That's every recorded answer on the sense, including answers from before it was removed and saved again (spec §9.4: history still counts as evidence).
+- **Rules** (`src/learning/state.ts`, pure):
+  - **stage**, by `learningStage`, which `reviewStatus` now also uses, so the bank and the learning state can't disagree:
+    - `new` until the card's first answer;
+    - `known` in box 4–5, which the scheduler reaches only after at least three right answers in a row (four from new);
+    - `learning` otherwise. Any wrong answer goes back to box 1, so it's `learning`.
+  - **due**: `due_at ≤ now`, and never for a retired sense, matching the review queue.
+  - **evidence**: attempts, correct, incorrect, the last answer's time, and the latest outcome with how many answers in a row had it. `evidenceFrom` is the reference rule.
+  - **reason**, in priority order, with its wording in `learningReasonText`:
+    1. `not_practised`: "Not practised yet.";
+    2. `saved_again`: the new card has no answers but earlier ones exist;
+    3. `missed`: "Missed last time." or "Missed the last n times.";
+    4. `correct`: "Answered correctly the last n times.".
+
+  Reasons describe answers and never judge the learner or name boxes.
+
+- **Read:** `learningEvidence` in `review-cards.ts` takes given senses or all saved ones. It's one statement: a window over the learner's log rows, aggregated per sense, so no answer rows leave the database. `loadLearningStates` and `loadLearningState` in `src/server/learning/state.ts` apply the rules at `now`. Measured on a local database with 486k logged answers (no new index; the existing user/sense indexes are used):
+  - a page of 50 senses: about 2 ms of execution;
+  - a 500-sense bank with 6,000 answers: about 22 ms.
+- **Practice and Review:** a recorded answer (`recordAnswer`) is the only evidence. Learning state reads the log and the card; it never schedules or writes, and the scheduler is unchanged. Tests assert the SQL evidence equals `evidenceFrom` over the log, the card's `reviews`/`lapses`, and that stage and due agree with `bankCounts` and `reviewQueue`.
+- **Privacy:**
+  - Learning state is server-only (`import "server-only"`).
+  - Every read is scoped by the user ID the caller takes from the session.
+  - It's exposed through no route or endpoint, and public routes and features can't import it (§4.2).
+- **Not in Phase 7.1:**
+  - any UI (Home, Bank and Practice are unchanged);
+  - recommendations;
+  - an HTTP endpoint;
+  - evidence for senses that aren't saved;
+  - stored scores or streaks.
+- **Language bank (Phase 7.2):** the first consumer. `loadBankPage` keeps the bank's order and its pages of 50, and computes no learning state of its own.
+  - **Reads:**
+    1. the counts (one statement, now with each filter's count);
+    2. one page from `listBank`;
+    3. then, in parallel and for that page's sense IDs only: `loadLearningStates`, the practice material and the recurring mistakes.
+
+    That's 8 statements whatever the page's size, filter or number. There's never a read per row, and normal rendering never reads the whole bank.
+
+  - **Rows:** stage, due, next review and reason are the learning state's. Status is `statusOf` over the state's stage and due: the same order `reviewStatus` applies to a card. "Missed n times" still reads the card's stored `lapses` (Phase 5 spec §16).
+  - **Filters** (`?show=new|learning|known|due`): `bankFilterTerm` is their SQL form, so a page is filtered before it's read. Stages exclude retired senses. Due includes new saves, as the review queue does. Tests assert each filter selects exactly the senses whose learning state matches, at two times and across pages.
+  - **Measured** locally with 727k logged answers, end to end:
+    - a page of 1, 7 or 50 rows: about 17–25 ms median;
+    - the learning-state read for 50 senses: about 6 ms;
+    - an empty filter: one statement.
+
+    No index was added.
+
+- **Practice selection (Phase 7.3):** what a review session takes first, and why. Code: `rankPracticeCandidates` in `src/learning/selection.ts` (pure) and `selectPracticeCandidates(userId, now, limit)` in `src/server/learning/selection.ts`. It's called only by `loadSessionPlan`, the session plan Practice and Home share (Phase 7.4); there's no endpoint.
+  - **Candidates:** the learner's saved senses that Review can take now, which is Review's own due queue (`reviewQueue`, due and published, new saves included).
+    - Senses that aren't due are never selected. Spec §14 has no early reviews, and an early answer is refused with `409 not_due`; the owner chose this on 26 October 2026 over "practise anyway" (unrecorded) and early review (rescheduled). So the brief's "learning" and "known reinforcement" priorities apply only to senses that are due.
+    - Unsaved public content is never a candidate.
+    - The pool is the 200 most due senses in Review's order; a larger backlog is reached as those are answered.
+  - **Tiers:** each candidate is in exactly one, the first that applies, read from its learning state:
+    1. `missed`: answered, and the latest answer was wrong. More misses in a row come first. Reason: the learning state's, "Missed the last 2 times.";
+    2. `due`: answered, latest answer right. Learning before known. Reason: "Due for review.";
+    3. `new`: no answer on this save. Reason: the learning state's, "Not practised yet." or "Saved again, so its reviews start over.".
+  - **Order and overlap:** a sense appears once; "due + learning", "due + known", "missed + learning" and "new + due" each fall in one tier. Ties keep Review's order (most overdue first, then new by save time, then sense ID). There's no score and no randomness: the same data at the same `now` gives the same list.
+  - **Reads:** two statements, the due queue and one `loadLearningStates` for the pool; an empty pool needs only the first. A session adds the practice material for the ten candidates it considers (four statements), so it's six statements in all.
+    - Exercises still come from `exerciseFor` on the card's review count, and answers still go through `answerReview` and the unchanged scheduler. Since Phase 7.5 a card with a recurring mistake re-asks it instead; selection doesn't read mistakes (see Mistake-focused practice below).
+    - Each session item carries its reason, shown as one caption under the exercise heading.
+  - **Fallbacks:**
+    - nothing saved: Practice's existing empty state;
+    - nothing due: the existing "caught up" state with the next review;
+    - no candidate with an exercise: the same, never invented content.
+  - **Measured** locally (61.5k saves, 739k logged answers; no index added):
+    - selection: about 10 ms median for 7 or 50 saves, and 22–24 ms for 500-save banks that are due-heavy or miss-heavy;
+    - the two statements execute in about 2 ms and 7 ms;
+    - a whole session read: 12–26 ms.
+  - **No AI:** the tiers are three rules over recorded answers and the schedule, each one explained in words. A model would add nothing a learner could check.
+
+- **Home (Phase 7.4):** Home describes the session Practice will open, and the bank as the bank counts it. It interprets nothing itself (decision #94).
+  - **One session plan:** `loadSessionPlan(userId, now, options)` in `src/server/learning/review.ts` owns the whole sequence:
+    1. the due pool and its practice selection (`selectPracticeCandidates`);
+    2. exercise availability (a sense whose content generates no exercise is left out) and each card's exercise: its rotation's, or a recurring mistake's (Phase 7.5, `planItems`);
+    3. the session: the first five offerable senses among the first ten in selection order, each with its exercise and reason, and `more`.
+
+    `loadReviewSession` (Practice) maps the plan to browser prompts; `loadHome` reads the same plan. Neither ranks, filters or words anything of its own.
+
+  - **Ready count:** Home asks the plan to `countAvailable`, which counts the whole pool (up to 200 senses) instead of ten, from the `has_exercise` flag the due queue reads with each sense (`countWithExercises`: no further statement; the material only for a sense whose flag isn't set yet). The session is still taken from the first ten, so Home's five are exactly Practice's five. The count is the number of due senses Practice can offer; "or more" when the pool was full. A due sense with no exercise is never counted as ready, and when nothing due has one, Home shows the caught-up state with the next review, as Practice does.
+  - **Reasons:** the session's `PracticeReason`s in `practiceReasonText`'s words, grouped in the session's order ("1 meaning: Missed the last 2 times.", "2 meanings: Not practised yet."). Home receives only the words and counts, never prompts, keys or exercise data.
+  - **Bank line:** the bank's own filter counts (`bankCounts().filters`): saved, learning, known and due, zeros left out, each a link to its filter (`bankPath`). A due sense counts under its stage too, as on the bank's chips. This replaces the Phase 5 line, whose learning and known counts left out due senses and so contradicted the chips.
+  - **Due-only rule:** Home's only review action is _Start review_ → `/practice`, shown only when the plan has a session. Nothing on Home offers a sense that isn't due: learning, known, missed or saved doesn't make a sense reviewable. Recurring mistakes still link to their language pages. Since Phase 7.5, Practice re-asks them when their meaning is due; Home shows that only through the plan's reason ("1 meaning: A mistake you’ve made more than once."), with no marker of its own.
+  - **Reads:** the plan runs alongside Home's own reads: the bank counts, the latest saves and the recurring mistakes, then one statement that names the first mistakes (`loadMistakeNotes`: term, page and authored mistakes, for six senses at a time until three can be shown). The latest saves' statuses use the same `has_exercise` flag, so Home reads no practice material of its own.
+    - Something due: 10 statements (the plan's 6, Home's 3 + 1 when there are recurring mistakes), in three rounds. The plan re-asks recurring mistakes (Phase 7.5) from Home's own read of them, so Home reads no evidence twice.
+    - Nothing due: 10 or 11 (the plan's 7: due queue, saved count, next review and its material), in up to four rounds.
+    - Nothing grows with the bank: the integration tests assert these counts. Only mistakes that can't be shown (content removed) can add a statement, one per six of them.
+  - **Measured** locally (3 December 2026; Postgres 17 in Docker Desktop on WSL 2; 62.6k saves and 737.7k logged answers, 520 synthetic published senses each with an exercise; 400 runs after 20 warm-ups, two runs per bank): Home's p95 is 25–35 ms for 7- and 50-save banks and a caught-up 500-save bank, and 42–47 ms for 500-save banks with 200 or more due, within the 50 ms budget. Practice's session read on the same banks: p95 21–37 ms.
+    - The first version, which read the content of all 200 pool senses to count them and the content of every recurring mistake, measured 65–164 ms for those banks (the old Home: 45–143 ms).
+    - Each concurrent statement costs a few milliseconds here, so the gain came from reading less, not from an index: none was added.
+
+- **Mistake-focused practice (Phase 7.5):** when a due card's sense has an unresolved recurring mistake, the card re-asks that mistake (decision #96). This changes only which exercise a card that selection already chose shows, and the reason it gives.
+  - **Evidence:** the §16 definition, unchanged: `recurringMistakes` (the same wrong response twice in 30 days, unless the sense's two latest answers are correct and after it). The query also returns where each mistake's latest occurrence was made: `lastExerciseId` and `lastCardId`. Its "latest" aggregates now break a tie in time by review number, as its resolution check already did.
+  - **Which exercise:** `mistakeFocus` in `src/learning/focus.ts` (pure). It takes the sense's recurring mistakes in the query's order (latest occurrence first, ties by response key) and asks the first that qualifies:
+    1. only a mistake whose latest occurrence was recorded on this card. A meaning removed and saved again starts over ("Saved again, so its reviews start over.") and isn't focused on earlier mistakes until the learner makes one again on the new save. The log counts across saves, as §16 says, so that new occurrence makes it recur;
+    2. asked in the exercise that occurrence was answered in, if the content still generates it;
+    3. otherwise, for an authored mistake, in its own "Which is correct?" (`mistake:<id>`);
+    4. otherwise the next mistake; with none left, the card keeps its rotation (`exerciseFor`).
+
+    `cardExercise` returns the focus or the rotation. A single wrong answer never qualifies: a mistake recurs at two. Every exercise comes from the sense's own material; nothing is invented.
+
+  - **Selection unchanged:** `loadSessionPlan` applies the focus after `selectPracticeCandidates` has chosen and ordered the senses (`planItems`). Nothing else changes:
+    - no tier, score, reordering or extra candidate;
+    - the due-only rule, the 200-sense pool, the ten considered, the five per session and `more` stay as they were;
+    - a sense appears once, however many mistakes it has.
+
+    An integration test gives two learners the same outcomes, one repeating a response and one not, and gets the same senses in the same order and tiers.
+
+  - **Reason:** "A mistake you’ve made more than once." (`recurring_mistake`) replaces selection's reason for that item. It is shown before the answer, so it never quotes the mistake or its correction. The evidence line after a wrong answer is unchanged, and no feedback note was added. Home's "Your next session" groups it like any other reason; Home has no new marker.
+  - **Answering:** `answerReview` reads the sense's recurring mistakes at `now` alongside its content (one bounded statement, in the same round). Inside the transaction it computes `cardExercise` for the locked card (`PendingSubmission.evaluate` now receives the card).
+    - Only that exercise is accepted; any other is `exercise_changed`, and nothing is recorded.
+    - That includes a re-asked mistake that resolved, or aged out of the 30 days, after the session was read. Practice then skips the item as it does for changed content. Aging out needs the oldest occurrence to be about 29 days old, so it's rare (owner-accepted).
+    - The strict request body has no focus, mistake or reason field: the client can't choose.
+    - Scheduling and logging are unchanged.
+  - **Resolution:** the §16 rule. One correct answer leaves the mistake recurring, so it's re-asked when the card is next due (box 2: three days). A second resolves it: the card returns to its rotation and selection's reason, and the mistake leaves Home and the bank.
+  - **Reads:** the evidence is read only for those of the ten considered senses that can have a recurring mistake, judged from what selection already read: an answer on this card, two wrong answers on the sense, the latest within 30 days. It runs in parallel with the practice material.
+    - Practice: 6 statements, or 7 when such a sense is in the ten.
+    - Home: still 10. `loadHome` passes its own recurring-mistakes read (all senses, at the same `now`) into the plan, which re-asks from it instead of reading again; both screens get the same plan.
+    - Answering: one more statement, in the content's round.
+    - No index or migration.
+  - **Measured** (local benchmark database: six 500-save banks, about 739,000 answers; 400 timed runs each, baseline and 7.5 interleaved on the same data). Home p95 was 36–49 ms on the large banks (before: 38–44 ms) and 24–29 ms on the small ones. Practice p95 was 19–33 ms (before: 18–36 ms). Medians are within about 1 ms of before. Home reads 10 statements as before; Practice reads 7 where it re-asks a mistake.
+  - **Rejected:**
+    - a mistake tier or tie-break: it would change 7.3's order for little gain, since an unresolved mistake's card is already missed, or due within three days of its last answer;
+    - a "practise this mistake" action or mode: that is early review;
+    - a stored focus or mistake table: focus is derived, like the evidence;
+    - quoting the mistake in the reason: it would give the answer away;
+    - re-asking after a single wrong answer: it would disagree with Home, the bank and resolution, which all start at two.
+
+## 10. Writing & Speaking labs (planned, not yet scheduled)
 
 - **Writing audit** is a rule pipeline over tokenised text: repetition (lemma frequency), preposition checks against `preposition_patterns`, collocation checks against `collocations`, linker variety, register mismatches. Each rule returns a `Finding { span, type, message, suggestions[] }`.
 - **Speaking:** record with `MediaRecorder`, transcribe with the browser Web Speech API where available, and fall back to a typed or pasted transcript. The transcript then goes through the same `TextAnalyzer`.
@@ -511,7 +647,7 @@ _As built in Phase 5 ([Retrieval Loop specification](specs/phase-5-retrieval-loo
 - **Env:** validated with Zod in `src/server/env.ts` (server-only). No secrets in client bundles. See §4.6.
 - **Errors:** route-level `error.tsx` and `not-found.tsx`, plus typed result objects from actions. Avoid a shell-wide `loading.tsx`: a Suspense boundary above a page makes `notFound()` stream with status 200. Add Suspense boundaries inside pages that genuinely load data.
 - **Performance:** fonts self-hosted, static rendering where possible, search run on the server per submitted query over indexed lookups (Phase 4 measures it against a latency budget before any caching).
-- **Security:** auth on every server action and route handler, row ownership checks in repositories, rate limiting on auth (Better Auth, database-backed), on signed-in writes (`request_limits`) and on public search (Vercel Firewall), CSP in Phase 10.
+- **Security:** auth on every server action and route handler, row ownership checks in repositories, rate limiting on auth (Better Auth, database-backed), on signed-in writes (`request_limits`) and on public search (Vercel Firewall), CSP in the Production QA work (ROADMAP → Planned, not yet scheduled).
 
 ---
 
@@ -609,3 +745,9 @@ _As built in Phase 5 ([Retrieval Loop specification](specs/phase-5-retrieval-loo
 | 88  | 2026-10-24 | Phase 5 release order: migrations 0005–0007, then the content import, both on Neon from the phase PR's head, before the owner approves the merge that deploys; rollback is Vercel Instant Rollback, never schema changes                                                                                                    | Saving writes review cards and the bank, Practice and Home read the review tables, so the schema must exist first; it is additive, so v0.4.0 runs on it unchanged                                                                                                                             |
 | 89  | 2026-10-24 | The content import ends with `analyze` on the content tables it writes (`src/server/content/import.ts`, step 6), after the transaction commits.                                                                                                                                                                             | With 420 items, a freshly imported database planned typo correction and mistake lookup for the old row counts: p95 golden-query latency rose from about 20 ms to 87 ms, back to baseline once analysed. Autovacuum would fix it eventually; an import shouldn't leave search slow until then. |
 | 90  | 2026-10-25 | Retrieval intelligence (Phase 6B, §7.1): request reading, a descriptor table, word-class exclusions in gaps, class- and register-first relation ranking, pattern-in-use choice, task-first order; four batched reads                                                                                                        | Learners ask for meaning; explicit rules joined to authored content keep results explainable and AI-free. A 118-query benchmark measures ranking before and after. No dependency, table, migration or index                                                                                   |
+| 91  | 2026-10-26 | Learning state (§9.1) derived, not stored: stage from the review card through the bank's own rule (`learningStage`), evidence from `review_log` across saves in one aggregated statement, reasons as observed facts; no table, migration, index, endpoint or UI                                                             | Phase 7.1. Card and log already hold every fact; a second mastery rule or table would drift from the scheduler. Measured fast on existing indexes                                                                                                                                             |
+| 92  | 2026-10-26 | The bank reads each row's learning state from `loadLearningStates` for its page (one batched statement) and filters by stage or due in SQL (`?show=`), keeping its order and pages; stage-and-due filter chips with counts replace the Phase 5 summary line                                                                 | Phase 7.2. One source for stage, due and reason; filtering in SQL keeps pages of 50 without reading the whole bank; the old summary's partition would contradict stage counts                                                                                                                 |
+| 93  | 2026-10-26 | Practice selection (§9.1) orders Review's due queue by tier from the learning state (missed, more misses first; due, learning before known; new), ties in Review's order; never selects what isn't due; reasons on each session item; no endpoint, index or scheduler change                                                | Phase 7.3. Owner chose to keep spec §14's no-early-reviews rule over practising or reviewing not-due senses; one due definition, one learning state, one exercise generator                                                                                                                   |
+| 94  | 2026-12-02 | Home reads Phase 7 learning intelligence, not its own: one session plan (`loadSessionPlan`: selection, exercises, first five) serves Practice and Home; Home shows the offerable count, the next session's reasons and the bank's filter counts as links; Quick actions removed; no early-review action                     | Phase 7.4. Home's counts contradicted the bank's chips and could count senses Practice can't offer. Rejected: a Home-side ranking or count, stat tiles                                                                                                                                        |
+| 95  | 2026-12-03 | Senses store `has_exercise` (migration 0008), set at import by the `generateExercises` Practice uses (`IMPORTER_VERSION` 3); Home's ready count and save statuses read it, not the content; null until that import, when the material decides. Home names mistakes in one statement, a few at a time                        | Phase 7.4. Reading 200 senses' content to count them, and every recurring mistake's, put Home at p95 65–164 ms on big backlogs; now 42–47 ms. Availability is content, so import computes it                                                                                                  |
+| 96  | 2026-12-03 | A due card whose sense has an unresolved recurring mistake (§16) re-asks it where it was last made on this save, else as the authored "Which is correct?", else rotates; reason "A mistake you’ve made more than once."; rechecked on the server at answer time; selection and scheduler unchanged; no migration            | Phase 7.5. Closes evidence → practice → resolution with existing data. Rejected: a mistake tier (changes 7.3 order), a mistake mode (early review), quoting the mistake (gives the answer)                                                                                                    |

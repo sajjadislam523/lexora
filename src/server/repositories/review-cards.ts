@@ -3,8 +3,9 @@ import "server-only";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
-import type { Box, CardState } from "@/learning/scheduler";
+import type { Box, CardState, Outcome } from "@/learning/scheduler";
 import { newCard } from "@/learning/scheduler";
+import { NO_EVIDENCE, type PracticeEvidence } from "@/learning/state";
 import { db } from "@/server/db/client";
 import { languageItems, reviewCards, reviewLog, savedSenses, senses } from "@/server/db/schema";
 
@@ -177,6 +178,35 @@ function bankTerms(now: Date) {
   return { retired, reviewed, dueAt, due };
 }
 
+/**
+ * The bank's filters (Phase 7.2): every saved sense, or the reviewed ones (not retired) in one
+ * learning stage, or those that are due (new ones included, as the review queue takes them).
+ * Stage and due are orthogonal, so a due sense is also under its stage.
+ */
+export const BANK_FILTERS = ["all", "new", "learning", "known", "due"] as const;
+export type BankFilter = (typeof BANK_FILTERS)[number];
+
+/**
+ * Which saved senses a filter selects: the SQL form of `learningStage` and the learning state's
+ * `due` (src/learning/state.ts), so a page can be filtered before it's read. Tests assert every
+ * row it selects has that stage or due in `loadLearningStates`.
+ */
+function bankFilterTerm(filter: BankFilter, now: Date) {
+  const { retired, reviewed, due } = bankTerms(now);
+  switch (filter) {
+    case "all":
+      return sql`true`;
+    case "new":
+      return sql`(not ${retired} and not ${reviewed})`;
+    case "learning":
+      return sql`(not ${retired} and ${reviewed} and ${reviewCards.box} between 1 and 3)`;
+    case "known":
+      return sql`(not ${retired} and ${reviewed} and ${reviewCards.box} >= 4)`;
+    case "due":
+      return sql`(not ${retired} and ${due})`;
+  }
+}
+
 export type BankCounts = {
   total: number;
   due: number;
@@ -184,11 +214,15 @@ export type BankCounts = {
   learning: number;
   known: number;
   retired: number;
+  /** How many saved senses each filter shows. */
+  filters: Record<BankFilter, number>;
 };
 
-/** How many saved senses the learner has in each scheduling state. One statement. */
+/** How many saved senses the learner has in each scheduling state and filter. One statement. */
 export async function bankCounts(userId: string, now: Date): Promise<BankCounts> {
   const { retired, reviewed, due } = bankTerms(now);
+  const inFilter = (filter: BankFilter) =>
+    sql<number>`count(*) filter (where ${bankFilterTerm(filter, now)})::int`;
   const [row] = await db
     .select({
       total: sql<number>`count(*)::int`,
@@ -197,6 +231,10 @@ export async function bankCounts(userId: string, now: Date): Promise<BankCounts>
       learning: sql<number>`count(*) filter (where not ${retired} and ${reviewed} and not ${due} and ${reviewCards.box} between 1 and 3)::int`,
       known: sql<number>`count(*) filter (where not ${retired} and ${reviewed} and not ${due} and ${reviewCards.box} >= 4)::int`,
       retired: sql<number>`count(*) filter (where ${retired})::int`,
+      filterNew: inFilter("new"),
+      filterLearning: inFilter("learning"),
+      filterKnown: inFilter("known"),
+      filterDue: inFilter("due"),
     })
     .from(savedSenses)
     .innerJoin(senses, eq(senses.id, savedSenses.senseId))
@@ -206,7 +244,17 @@ export async function bankCounts(userId: string, now: Date): Promise<BankCounts>
       and(eq(reviewCards.userId, savedSenses.userId), eq(reviewCards.senseId, savedSenses.senseId)),
     )
     .where(eq(savedSenses.userId, userId));
-  return row!;
+  const { filterNew, filterLearning, filterKnown, filterDue, ...counts } = row!;
+  return {
+    ...counts,
+    filters: {
+      all: counts.total,
+      new: filterNew,
+      learning: filterLearning,
+      known: filterKnown,
+      due: filterDue,
+    },
+  };
 }
 
 export type BankEntry = ReviewState & {
@@ -231,12 +279,12 @@ export type BankEntry = ReviewState & {
  * One page of the learner's saved senses in bank order (specification §14, §17): reviewed cards
  * that are due (oldest due first), then new ones (oldest save first), then the rest by when they
  * come back, then retired ones; ties by sense ID. Saves without a card are included, as new.
- * One statement.
+ * `filter` keeps only the senses it selects, in the same order. One statement.
  */
 export async function listBank(
   userId: string,
   now: Date,
-  page: { limit: number; offset: number },
+  page: { limit: number; offset: number; filter?: BankFilter },
 ): Promise<BankEntry[]> {
   const { retired, reviewed, dueAt, due } = bankTerms(now);
   const rank = sql`case when ${retired} then 3 when not ${reviewed} then 1 when ${due} then 0 else 2 end`;
@@ -269,7 +317,7 @@ export async function listBank(
       replacementItem,
       and(eq(replacementItem.id, replacementSense.itemId), eq(replacementItem.status, "published")),
     )
-    .where(eq(savedSenses.userId, userId))
+    .where(and(eq(savedSenses.userId, userId), bankFilterTerm(page.filter ?? "all", now)))
     .orderBy(
       rank,
       sql`case when ${rank} in (1, 3) then ${savedSenses.savedAt} else ${dueAt} end`,
@@ -301,7 +349,11 @@ export async function listBank(
 
 // ── Review selection (specification §14) ─────────────────────────────────────────────────────
 
-export type QueueEntry = ReviewState & { senseId: string };
+export type QueueEntry = ReviewState & {
+  senseId: string;
+  /** Whether Practice can offer the sense, as the importer stored it; null before it did. */
+  hasExercise: boolean | null;
+};
 
 /**
  * The learner's saved senses that can be reviewed (published sense and item), in review order.
@@ -324,7 +376,7 @@ export async function reviewQueue(
         ]
       : [dueAt];
   const rows = await db
-    .select({ ...cardColumns, senseId: savedSenses.senseId })
+    .select({ ...cardColumns, senseId: savedSenses.senseId, hasExercise: senses.hasExercise })
     .from(savedSenses)
     .innerJoin(senses, eq(senses.id, savedSenses.senseId))
     .innerJoin(languageItems, eq(languageItems.id, senses.itemId))
@@ -342,7 +394,11 @@ export async function reviewQueue(
     )
     .orderBy(...order, asc(savedSenses.senseId))
     .limit(options.limit);
-  return rows.map((row) => ({ ...toState(row), senseId: row.senseId }));
+  return rows.map((row) => ({
+    ...toState(row),
+    senseId: row.senseId,
+    hasExercise: row.hasExercise,
+  }));
 }
 
 // ── Personal mistake evidence (specification §16, D14) ───────────────────────────────────────
@@ -362,6 +418,10 @@ export type RecurringMistake = {
   expected: string;
   times: number;
   lastAt: Date;
+  /** The exercise the latest occurrence was answered in (Phase 7.5: Practice re-asks it). */
+  lastExerciseId: string;
+  /** The card the latest occurrence was recorded on: not the current one after a re-save. */
+  lastCardId: string;
 };
 
 /**
@@ -370,7 +430,8 @@ export type RecurringMistake = {
  * at least twice in the 30 days before `now`, unless resolved — the sense's two latest answers
  * both correct and both after the latest occurrence. Read from `review_log` only, so it counts
  * only answers that were recorded (never a refused, duplicate or rate-limited request), and it
- * outlives a removed save, as the log does. One statement.
+ * outlives a removed save, as the log does. Most recent first (latest occurrence, then sense and
+ * response), each with where its latest occurrence was made. One statement.
  */
 export async function recurringMistakes(
   executor: Executor,
@@ -388,12 +449,16 @@ export async function recurringMistakes(
     expected: string;
     times: number;
     last_at: string | Date;
+    last_exercise_id: string;
+    last_card_id: string;
   }>(sql`
     with wrong as (
       select ${reviewLog.senseId} as sense_id,
              coalesce(${reviewLog.mistakeId}, 'answer:' || ${reviewLog.answer}) as response,
              ${reviewLog.mistakeId} as mistake_id, ${reviewLog.answer} as answer,
-             ${reviewLog.expected} as expected, ${reviewLog.reviewedAt} as reviewed_at
+             ${reviewLog.expected} as expected, ${reviewLog.reviewedAt} as reviewed_at,
+             ${reviewLog.reviewNumber} as review_number,
+             ${reviewLog.exerciseId} as exercise_id, ${reviewLog.cardId} as card_id
       from ${reviewLog}
       where ${reviewLog.userId} = ${userId}
         and ${senseIds ? inArray(reviewLog.senseId, [...new Set(senseIds)]) : sql`true`}
@@ -402,15 +467,18 @@ export async function recurringMistakes(
         and ${reviewLog.reviewedAt} > ${since}::timestamptz
         and ${reviewLog.reviewedAt} <= ${until}::timestamptz
     ), recurring as (
+      -- Latest first as the resolution check below orders answers: by time, then review number.
       select sense_id, response, count(*)::int as times, max(reviewed_at) as last_at,
-             (array_agg(mistake_id order by reviewed_at desc))[1] as mistake_id,
-             (array_agg(answer order by reviewed_at desc) filter (where answer is not null))[1] as answer,
-             (array_agg(expected order by reviewed_at desc))[1] as expected
+             (array_agg(mistake_id order by reviewed_at desc, review_number desc))[1] as mistake_id,
+             (array_agg(answer order by reviewed_at desc, review_number desc) filter (where answer is not null))[1] as answer,
+             (array_agg(expected order by reviewed_at desc, review_number desc))[1] as expected,
+             (array_agg(exercise_id order by reviewed_at desc, review_number desc))[1] as last_exercise_id,
+             (array_agg(card_id order by reviewed_at desc, review_number desc))[1] as last_card_id
       from wrong
       group by sense_id, response
       having count(*) >= ${EVIDENCE_THRESHOLD}
     )
-    select sense_id, mistake_id, answer, expected, times, last_at
+    select sense_id, mistake_id, answer, expected, times, last_at, last_exercise_id, last_card_id
     from recurring r
     where (
       select count(*) from (
@@ -433,7 +501,118 @@ export async function recurringMistakes(
     expected: row.expected,
     times: Number(row.times),
     lastAt: new Date(row.last_at),
+    lastExerciseId: row.last_exercise_id,
+    lastCardId: row.last_card_id,
   }));
+}
+
+// ── Learning state (Phase 7.1) ───────────────────────────────────────────────────────────────
+
+export type LearningEvidenceEntry = ReviewState & { senseId: string; evidence: PracticeEvidence };
+
+/**
+ * The learner's saved senses among `senseIds` (or all of them, with `null`), each with its review
+ * state and the evidence in its recorded answers (`evidenceFrom` in src/learning/state.ts): every
+ * answer on the sense in `review_log`, including those from before it was saved again. Senses
+ * the learner hasn't saved are left out. Retired senses are included. Counted and ranked in SQL
+ * (no answer rows are returned), ordered by sense ID. One statement, whatever the number of
+ * senses.
+ */
+export async function learningEvidence(
+  executor: Executor,
+  userId: string,
+  senseIds: readonly string[] | null,
+): Promise<LearningEvidenceEntry[]> {
+  if (senseIds?.length === 0) return [];
+  const rows = await executor.execute<{
+    sense_id: string;
+    saved_at: string | Date;
+    card_id: string | null;
+    box: number | null;
+    due_at: string | Date | null;
+    reviews: number | null;
+    lapses: number | null;
+    last_reviewed_at: string | Date | null;
+    sense_status: string;
+    item_status: string;
+    attempts: number | null;
+    correct: number | null;
+    last_at: string | Date | null;
+    latest_outcome: Outcome | null;
+    in_a_row: number | null;
+  }>(sql`
+    with saved as (
+      select ${savedSenses.senseId} as sense_id, ${savedSenses.savedAt} as saved_at
+      from ${savedSenses}
+      where ${savedSenses.userId} = ${userId}
+        and ${senseIds ? inArray(savedSenses.senseId, [...new Set(senseIds)]) : sql`true`}
+    ), answers as (
+      select l.${sql.identifier("sense_id")} as sense_id, l.${sql.identifier("outcome")} as outcome,
+             l.${sql.identifier("reviewed_at")} as reviewed_at,
+             row_number() over latest_first as recency,
+             first_value(l.${sql.identifier("outcome")}) over latest_first as latest_outcome
+      from ${reviewLog} l
+      where l.${sql.identifier("user_id")} = ${userId}
+        and l.${sql.identifier("sense_id")} in (select sense_id from saved)
+      window latest_first as (
+        partition by l.${sql.identifier("sense_id")}
+        order by l.${sql.identifier("reviewed_at")} desc, l.${sql.identifier("review_number")} desc
+      )
+    ), evidence as (
+      select sense_id,
+             count(*)::int as attempts,
+             count(*) filter (where outcome = 'correct')::int as correct,
+             max(reviewed_at) as last_at,
+             min(latest_outcome::text) as latest_outcome,
+             -- the answers before the latest one with a different outcome, or all of them
+             coalesce(min(recency) filter (where outcome <> latest_outcome) - 1, count(*))::int as in_a_row
+      from answers
+      group by sense_id
+    )
+    select saved.sense_id, saved.saved_at,
+           c.${sql.identifier("id")} as card_id, c.${sql.identifier("box")} as box,
+           c.${sql.identifier("due_at")} as due_at, c.${sql.identifier("reviews")} as reviews,
+           c.${sql.identifier("lapses")} as lapses,
+           c.${sql.identifier("last_reviewed_at")} as last_reviewed_at,
+           s.${sql.identifier("status")} as sense_status, i.${sql.identifier("status")} as item_status,
+           e.attempts, e.correct, e.last_at, e.latest_outcome, e.in_a_row
+    from saved
+    join ${senses} s on s.${sql.identifier("id")} = saved.sense_id
+    join ${languageItems} i on i.${sql.identifier("id")} = s.${sql.identifier("item_id")}
+    left join ${reviewCards} c
+      on c.${sql.identifier("user_id")} = ${userId} and c.${sql.identifier("sense_id")} = saved.sense_id
+    left join evidence e on e.sense_id = saved.sense_id
+    order by saved.sense_id
+  `);
+  const date = (value: string | Date | null) => (value === null ? null : new Date(value));
+  return rows.map((row) => {
+    const attempts = Number(row.attempts ?? 0);
+    const correct = Number(row.correct ?? 0);
+    return {
+      ...toState({
+        savedAt: date(row.saved_at)!,
+        cardId: row.card_id,
+        box: row.box,
+        dueAt: date(row.due_at),
+        reviews: row.reviews,
+        lapses: row.lapses,
+        lastReviewedAt: date(row.last_reviewed_at),
+        senseStatus: row.sense_status,
+        itemStatus: row.item_status,
+      }),
+      senseId: row.sense_id,
+      evidence:
+        attempts === 0 || row.latest_outcome === null
+          ? NO_EVIDENCE
+          : {
+              attempts,
+              correct,
+              incorrect: attempts - correct,
+              lastPractisedAt: date(row.last_at),
+              latest: { outcome: row.latest_outcome, inARow: Number(row.in_a_row) },
+            },
+    };
+  });
 }
 
 // ── Home (specification §18) ─────────────────────────────────────────────────────────────────
@@ -452,6 +631,7 @@ export async function recentlySaved(userId: string, limit: number): Promise<Rece
     .select({
       ...cardColumns,
       senseId: savedSenses.senseId,
+      hasExercise: senses.hasExercise,
       slug: languageItems.slug,
       headword: languageItems.headword,
       kind: languageItems.kind,
@@ -477,6 +657,7 @@ export async function recentlySaved(userId: string, limit: number): Promise<Rece
   return rows.map((row) => ({
     ...toState(row),
     senseId: row.senseId,
+    hasExercise: row.hasExercise,
     slug: row.slug,
     headword: row.headword,
     kind: row.kind,

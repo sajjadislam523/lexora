@@ -85,6 +85,23 @@ describe.skipIf(!hasDatabase)("content import", () => {
 
     const items = await db.select().from(s.languageItems);
     expect(items.every((item) => item.releaseId === result.releaseId)).toBe(true);
+
+    // Whether Practice can offer each sense, from the same material and exercises it uses.
+    const { buildRows } = await import("@/server/content/build");
+    const { practiceMaterialFromContent } = await import("@/server/content/practice");
+    const { generateExercises } = await import("@/learning/exercises");
+    const offerable = practiceMaterialFromContent(buildRows(contentOf(fixtureContent())))
+      .filter((material) => generateExercises(material).length > 0)
+      .map((material) => material.senseId);
+    const flags = await db
+      .select({ id: s.senses.id, hasExercise: s.senses.hasExercise })
+      .from(s.senses)
+      .orderBy(asc(s.senses.id));
+    expect(flags.map((f) => [f.id, f.hasExercise])).toEqual(
+      flags.map((f) => [f.id, offerable.includes(f.id)]),
+    );
+    // Both answers occur in the fixture.
+    expect(new Set(flags.map((f) => f.hasExercise))).toEqual(new Set([true, false]));
   });
 
   it("does nothing when the content is unchanged", async () => {
@@ -185,7 +202,12 @@ describe.skipIf(!hasDatabase)("content import", () => {
       .select()
       .from(mod.schema.senses)
       .where(eq(mod.schema.senses.id, "crucial.extra"));
-    expect(extra).toMatchObject({ status: "retired", replacedBy: "crucial.essential" });
+    // Retired, so Practice can't offer it, whatever its content supports.
+    expect(extra).toMatchObject({
+      status: "retired",
+      replacedBy: "crucial.essential",
+      hasExercise: false,
+    });
   });
 
   it("retires an item with a replacement, and refuses to return it to draft", async () => {

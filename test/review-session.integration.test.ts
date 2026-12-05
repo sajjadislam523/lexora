@@ -638,13 +638,26 @@ describe.skipIf(!hasDatabase)("review sessions and answers (PostgreSQL)", () => 
         );
       expect(await bankRow(at(11))).toMatchObject({ missed: 2, mistakes: [evidence] });
 
-      // Two correct answers after it resolve it; the wrong answers still count as missed.
-      expect((await answer({ expectedReviews: 4 }, at(12))).status).toBe("recorded");
+      // Due again, the card re-asks the mistake where it was last made (Phase 7.5), not the
+      // rotation's next exercise: an answer to that one is refused and records nothing.
+      expect(await answer({ expectedReviews: 4 }, at(12))).toEqual({
+        status: "exercise_changed",
+      });
+      expect(await logs(learner)).toBe(4);
+      // Two correct answers after it resolve it; the wrong answers still count as missed. With
+      // reviews = 4 and the mistake at position 1, its right version is `b`; at 5, `a`.
+      const focused = { exerciseId: `mistake:${SPELLING}`, expectedReviews: 4, answer: "b" };
+      expect((await answer(focused, at(12))).status).toBe("recorded");
       expect((await bankRow(at(12)))!.mistakes).toHaveLength(1);
-      // Box 2 now: due three days later.
-      const resolving = { exerciseId: PREPOSITION, expectedReviews: 5, answer: "on" };
+      // Box 2 now: due three days later, and still unresolved, so asked again.
+      const resolving = { exerciseId: `mistake:${SPELLING}`, expectedReviews: 5, answer: "a" };
       expect((await answer(resolving, at(15))).status).toBe("recorded");
       expect(await bankRow(at(15))).toMatchObject({ missed: 2, mistakes: [] });
+      // Resolved: the card is back on its rotation.
+      expect(await mod.review.loadReviewSession(learner, at(30))).toMatchObject({
+        kind: "session",
+        items: [{ senseId: sense("main"), expectedReviews: 6, prompt: { id: MISTAKE_OF } }],
+      });
     });
   });
 });

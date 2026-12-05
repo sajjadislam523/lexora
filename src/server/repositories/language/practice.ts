@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, inArray, sql } from "drizzle-orm";
 
-import type { PracticeMaterial } from "@/learning/exercises";
+import { generateExercises, type PracticeMaterial } from "@/learning/exercises";
 import { assemblePracticeMaterial } from "@/server/content/practice";
 import type { Database } from "@/server/db/client";
 import { examples, languageItems, mistakes, prepositionPatterns, senses } from "@/server/db/schema";
@@ -69,6 +69,62 @@ export async function loadPracticeMaterial(
     },
     senseIds,
   );
+}
+
+/**
+ * How many of these senses Practice can offer, from the `has_exercise` flag the importer stores
+ * (read along with the senses, so this reads nothing more). A sense imported before the flag
+ * existed (null) is checked against its practice material instead, so the count is right before
+ * the next import too: the material read, only for such senses. Pass each sense once.
+ */
+export async function countWithExercises(
+  db: Database,
+  senses: readonly { senseId: string; hasExercise: boolean | null }[],
+): Promise<number> {
+  const unknown = senses.filter((s) => s.hasExercise === null).map((s) => s.senseId);
+  const checked = (await loadPracticeMaterial(db, unknown)).filter(
+    (material) => generateExercises(material).length > 0,
+  ).length;
+  return senses.filter((s) => s.hasExercise === true).length + checked;
+}
+
+/** What naming a recurring mistake needs: the sense's term, page and authored mistakes. */
+export type MistakeNotes = Pick<PracticeMaterial, "senseId" | "term" | "mistakes"> & {
+  slug: string;
+  label: string | null;
+};
+
+/**
+ * The term, language page (item slug and sense label) and authored mistakes of these senses, in
+ * authored order: what Home shows for a recurring mistake, without the rest of the practice
+ * material. Published senses of published items only; one statement.
+ */
+export async function loadMistakeNotes(
+  db: Database,
+  senseIds: readonly string[],
+): Promise<MistakeNotes[]> {
+  if (senseIds.length === 0) return [];
+  return db
+    .select({
+      senseId: senses.id,
+      term: languageItems.headword,
+      slug: languageItems.slug,
+      label: senses.label,
+      mistakes: sql<PracticeMaterial["mistakes"]>`coalesce((
+        select json_agg(json_build_object('id', m.id, 'wrong', m.wrong, 'right', m."right",
+                                          'type', m.type, 'explanation', m.explanation)
+                        order by m.position)
+        from mistakes m where m.sense_id = ${senses.id}), '[]'::json)`,
+    })
+    .from(senses)
+    .innerJoin(languageItems, eq(languageItems.id, senses.itemId))
+    .where(
+      and(
+        inArray(senses.id, [...new Set(senseIds)]),
+        eq(senses.status, "published"),
+        eq(languageItems.status, "published"),
+      ),
+    );
 }
 
 export type SenseNotes = { senseId: string; slug: string; label: string | null; bestWhen: string };

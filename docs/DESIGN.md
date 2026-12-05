@@ -348,6 +348,7 @@ All have an accessible label. Placeholders are prompts ("What do you want to say
 | Pattern               | Component                  | Use                                                                                                                                                                      |
 | --------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **FilterChip**        | `lexora/filter-chip`       | Multi-select filters (Finder categories). Pill, 28px (32 on mobile). Inactive: hairline outline. Active: charcoal fill. Optional category dot and count. `aria-pressed`. |
+| **FilterChipLink**    | `lexora/filter-chip`       | The same pill as a link, for single-select views with their own URL (language bank filters). The current one has the charcoal fill and `aria-current="page"`.            |
 | **Underline tabs**    | `ui/tabs` `variant="line"` | Page sections (Overview / Examples / Mistakes). Full-width hairline with a 2px foreground bar on the active tab.                                                         |
 | **Segmented control** | `ui/tabs` (default)        | Two or three views of the same content (Writing / Speaking). Recessed track; the active segment is raised white with `shadow-xs`.                                        |
 
@@ -355,14 +356,14 @@ All have an accessible label. Placeholders are prompts ("What do you want to say
 
 **Rectangles say what something is. Pills say where you are with it.**
 
-| Component               | Shape              | Use                                                                                                         |
-| ----------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `lexora/category-badge` | Rectangle, `xs`    | The kind of language. `soft` chip or quiet `dot` variant                                                    |
-| `lexora/tag-badge`      | Rectangle, neutral | Register (academic / formal / neutral / informal) and skill (writing / speaking)                            |
-| `lexora/status-badge`   | Pill               | New (ink), Learning (warning), Due (charcoal), Known (success); retired, no exercise (muted)                |
-| `lexora/fit-badge`      | Pill               | The Phase 3 verb-frame fit: Fits (success), Different preposition (warning), Doesn’t fit (neutral)          |
-| `lexora/verdict-badge`  | Pill               | Context-fit verdict: Fits · Likely fits · Depends · Unlikely · Not supported. Icon and label, never a score |
-| `ui/badge`              | Rectangle          | Generic labels (`default`, `secondary`, `ink`, `outline`, `destructive`)                                    |
+| Component               | Shape              | Use                                                                                                                                                |
+| ----------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lexora/category-badge` | Rectangle, `xs`    | The kind of language. `soft` chip or quiet `dot` variant                                                                                           |
+| `lexora/tag-badge`      | Rectangle, neutral | Register (academic / formal / neutral / informal) and skill (writing / speaking)                                                                   |
+| `lexora/status-badge`   | Pill               | New (ink), Learning (warning), Due (charcoal), Known (success); retired, no exercise (muted). The bank shows the stage and says "Due now" in words |
+| `lexora/fit-badge`      | Pill               | The Phase 3 verb-frame fit: Fits (success), Different preposition (warning), Doesn’t fit (neutral)                                                 |
+| `lexora/verdict-badge`  | Pill               | Context-fit verdict: Fits · Likely fits · Depends · Unlikely · Not supported. Icon and label, never a score                                        |
+| `ui/badge`              | Rectangle          | Generic labels (`default`, `secondary`, `ink`, `outline`, `destructive`)                                                                           |
 
 All badges are 20px tall with `type-micro` text.
 
@@ -457,7 +458,7 @@ Components for language and practice. They are presentational and take data as p
 
 ### 9.16 Planned
 
-- **Writing Lab annotations** 🔜 _(Phase 7)_: wavy warning underline = repetition; solid danger = preposition or collocation error; dotted info = suggestion. Each opens a popover with a one-click apply.
+- **Writing Lab annotations** 🔜 _(planned, not yet scheduled)_: wavy warning underline = repetition; solid danger = preposition or collocation error; dotted info = suggestion. Each opens a popover with a one-click apply.
 - **Toasts** 🔜: bottom-right on desktop, at most one at a time, 4s, with Undo when the action can be reversed. Until then, saving confirms with the calm bottom notice (§10.7): "Saved “…” to your language bank.", "Removed …", or, when the server refuses, "Couldn’t update “…”. Please try again." with the button restored.
 
 ---
@@ -468,15 +469,19 @@ The core screens. They reuse the shell, `PageContainer`, `PageHeader` and the co
 
 ### 10.1 Home (`/home`)
 
-The learner's starting point (Phase 5 Step 7): only what is true for this learner, each line changing what they do next.
+The learner's starting point (Phase 5 Step 7; Phase 7.4): only what is true for this learner, each line changing what they do next. Home describes the session Practice will open and the bank as the bank counts it; it works nothing out on its own (ARCHITECTURE §9, decision #94).
 
-- **Header:** "Welcome back, {first name}" and one line: "3 meanings are ready to review." or "Nothing is due right now. Your next review is in 2 days." Actions: _Find language_ (outline) and, when something is ready, _Start review_ (primary).
+- **Layout:** one column at `max-w-reading` under the full-width header, at every width. There's no side column.
+- **Header:** "Welcome back, {first name}" and one line: "3 meanings are ready to review." or "Nothing is due right now. Your next review is in 2 days." Actions: _Find language_ (outline) and, when Practice has a session, _Start review_ (primary).
 - **Verification reminder:** only while the email is unverified, an info `Callout` under the header: "Verify your email when it suits you", the address the link went to, "Everything in Lexora works in the meantime", and a link to Settings for a new one. It never blocks anything and disappears once the address is verified.
-- **Ready to review:** the single **highlighter panel**: "n meanings ready now" with _Start review_, or "Nothing is due right now" with the next review and _Open language bank_. "Ready" is due plus new, as the bank counts it.
-- **Your language bank:** one text line, no tiles and no zeros: "12 saved · 5 learning · 2 known", with _Open language bank_.
+- **Ready to review:** the single **highlighter panel**.
+  - With a session: "n meanings ready now", "A session takes up to five, one exercise each.", then **Your next session** (`type-label`) over a muted `type-caption` list of the session's reasons in Practice's words and order: "1 meaning: Missed the last 2 times.", "2 meanings: Not practised yet." Then _Start review_.
+  - "Ready" counts the due meanings Practice can offer (an exercise exists); "n or more" when the backlog is larger than Practice's pool.
+  - Otherwise: "Nothing is due right now" with the next review and _Open language bank_. There's never an action to review something before it's due.
+- **Your language bank:** one text line, no tiles and no zeros: "12 saved · 8 learning · 2 known · 5 due". Each count is a `text-ink` link to that bank filter (`/bank`, `?show=learning`, `known`, `due`), underlined on hover, with a visually hidden suffix (": show in your language bank"; ": open your language bank" for _saved_) so each link is named on its own, and the global `:focus-visible` ring. The numbers are the bank's chip counts, so a due meaning also counts under its stage. _Open language bank_ sits at the heading's right.
 - **Recurring mistakes:** up to three `MistakeRow`s, the most recent first: the wrong → right versions, the authored explanation, "You've made this mistake 2 times in the last 30 days", and _Open “term”_. Hidden when there are none.
 - **Recently saved:** up to four `LanguageRow`s (term, kind, best-when line, status), newest first. Hidden for an empty bank.
-- **Quick actions:** _Find language_ and _Open language bank_ ("n meanings saved"), a compact list in the side column from `lg`.
+- **No Quick actions:** Phase 7.4 removed the side list. _Find language_ is in the header, and the bank line and its heading link open the bank.
 - **Empty bank:** "Welcome to Lexora", "Save language from the Finder to start reviewing it.", _Find language_, and one highlighter panel saying what the bank does. No counts.
 - **Unavailable:** a danger `Callout` with _Try again_; never stand-in data.
 - **Not here:** weekly focus, weak areas, minutes, "reviewed today", percentages, progress bars, charts or streaks.
@@ -526,7 +531,11 @@ One view, two homes: `/finder` inside the app shell and `/explore` in the public
 The learner's saved meanings and when each comes back (Phase 5 Step 4).
 
 - **Header:** `PageHeader`: "Language bank", "Everything you've saved, and when it comes back."
-- **Summary:** one text line, not tiles: "12 meanings · 3 due now · 2 new · 5 learning · 2 known". Beside it, a primary _Start review_ with "n due" (due plus new) links to Practice, only when something is.
+- **Filters (Phase 7.2):** one row of `FilterChipLink`s with counts, in a `nav` named "Filter by learning state": _All_, _New_, _Learning_, _Known_, then _Due_. The stages exclude retired senses. _Due_ overlaps them and includes new saves, as the review queue does, so its count is the _Start review_ number.
+  - Each is a link (`/bank`, `/bank?show=due`, …; `?show=` before `?page=`, one URL per view), and pages count the filtered rows.
+  - They replace the Phase 5 summary line, whose partition ("3 due now · 5 learning") would disagree with stage counts that include due senses.
+  - Beside them, a primary _Start review_ with "n due" (due plus new) links to Practice, only when something is.
+  - A filter with nothing in it says so in one line, with _Show all_: "Nothing is due right now.", "No new meanings right now.", "No meanings in Learning right now.", "No known meanings yet."
 - **Sections:** in order, each an `h2` and one bordered list (`rounded-lg border bg-card p-1`, rows divided by `border-subtle`):
   - _Ready to review_: Due, then New;
   - _Coming up_: Learning, Known, and senses with no exercise yet, by when they come back;
@@ -534,7 +543,11 @@ The learner's saved meanings and when each comes back (Phase 5 Step 4).
 - **Row:**
   - the term (`type-term-sm`, the link to its language page), the kind dot and the sense label;
   - the definition (`type-body`, muted), the first authored pattern (`type-mono` chip), and the first authored example (`type-example`, highlighted);
-  - a `StatusBadge` and the next review in caption: "Due now", "Next review in 3 days" (whole days, no timezones), and "Missed n times" once a card has two wrong answers;
+  - the row's learning state (Phase 7.1, read for the page in one batch):
+    - a `StatusBadge` with its stage (New, Learning or Known; or No longer reviewed / No exercise yet), even when it's due;
+    - the next review in caption, "Due now" in `text-foreground` medium so due is said in words, not colour: "Due now", "Next review in 3 days" (whole days, no timezones);
+    - the reason when it adds something: "Missed the last 2 times.", "Answered correctly the last 4 times.", "Saved again, so its reviews start over." ("Not practised yet" isn't repeated beside New);
+    - "Missed n times" once a card has two wrong answers, unless the reason already says the same number;
   - each recurring mistake (§16 of the Phase 5 spec) as a `MistakeRow` in a `bg-muted` well: "Your mistake", the wrong → right versions, the authored explanation and "You've made this mistake 2 times in the last 30 days" (or "You typed “at” 2 times…");
   - a ghost icon button that removes it, named "Remove “term (label)” from your language bank", 44px on touch.
 - **Removing:** it goes through the shared save flow (the same endpoint and notices as the Finder). The list refreshes only once the server confirms. On failure, including the rate limit, the row stays and the notice says why.
@@ -553,6 +566,8 @@ The learner's review session (Phase 5 Step 5): up to five due meanings, one exer
   - one exercise at a time at `max-w-reading`, no intro screen;
   - "Review n of 5 · mode" with a `ProgressTrack` above, _End session_ on the right;
   - the mode as the card heading (`h1`): _Complete the sentence_, _Type the preposition_, _Which is correct?_
+  - under it, why practice selection chose the item (Phase 7.3), in one muted `type-caption`: "Missed the last 2 times.", "Due for review.", "Not practised yet." Observed facts only: never "recommended", never a judgement.
+  - when the exercise re-asks a recurring mistake (Phase 7.5), the same caption reads "A mistake you’ve made more than once." It is shown before the answer, so it never quotes the mistake, its correction or a hint. There is no badge, colour or extra marker, on Practice or Home.
 - **Complete the sentence / Type the preposition:** the cue (the definition, with the meaning label when the item has several; or the pattern with its preposition hidden, as `type-mono`), the sentence in a `bg-muted` well as a `GapSentence`, and one input with _Check_. The input's label carries the sentence ("Missing word in: There was a … increase…"), and "2 words" is shown under it when the blank holds more than one. The headword isn't shown before answering: it would be the answer.
 - **Which is correct?:** the term (serif) and meaning label, then the two authored versions as `ChoiceOption`s in the language voice.
 - **Feedback** comes only from the server's answer, in a `Callout` (`role="status"`): _Correct_ (success) or _Not quite_ (danger), each with an icon and text. It says what Lexora was looking for, the authored explanation (the matched mistake's, the pattern's note, or the sense's best-when), "Also accepted here: …" when the content accepts other answers, the next review ("Next review in 3 days"), and _How to use “term”_ to its language page. Answered options lock, and focus moves to _Continue_.

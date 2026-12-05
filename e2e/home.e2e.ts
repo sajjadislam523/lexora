@@ -88,19 +88,31 @@ describe("home", () => {
     expect(page).toContain("1 meaning is ready to review.");
     expect(page).toContain("1 meaning ready now");
     expect(page).toMatch(/href="\/practice"[^>]*>Start review/);
-    expect(page).toContain("1 saved");
-    expect(page).toContain("1 meaning saved");
-    expect(page).toContain('href="/bank"');
+    // The next session's reason, in Practice's words — the same one Practice shows.
+    expect(page).toContain("Your next session");
+    expect(page).toContain("1 meaning: Not practised yet.");
+    const practice = await fetch(`${BASE_URL}/practice`, { headers: { cookie: learner.cookie } });
+    expect(await practice.text()).toMatch(/<\/h1><p[^>]*>Not practised yet\.<\/p>/);
+    // The bank line: the bank's own counts, each linking to its filter; no zeros.
+    expect(page).toMatch(/href="\/bank"[^>]*>1 saved<span class="sr-only">/);
+    expect(page).toMatch(/href="\/bank\?show=due"[^>]*>1 due<span class="sr-only">/);
+    expect(page).not.toContain('href="/bank?show=learning"');
+    expect(page).not.toContain('href="/bank?show=known"');
+    expect(page).not.toContain("Quick actions");
     expect(page).toContain("Recently saved");
     expect(page).toContain('href="/language/significant#sense-notable"');
     expect(page).toMatch(/data-slot="status-badge"[^>]*>.*?New/);
   });
 
-  it("names the next review once nothing is due", async () => {
+  it("names the next review once nothing is due, and offers no early review", async () => {
     expect((await answer("term:significant.notable:ex1", 0, "significance")).status).toBe(200);
     const page = await home();
     expect(page).toContain("Nothing is due right now. Your next review is in 1 day.");
+    // Learning but not due: counted under its stage, never offered for review.
+    expect(page).toMatch(/href="\/bank\?show=learning"[^>]*>1 learning<span class="sr-only">/);
+    expect(page).not.toContain('href="/bank?show=due"');
     expect(page).not.toContain("Start review");
+    expect(page).not.toContain("Your next session");
     expect(page).not.toContain("Recurring mistakes"); // one wrong answer isn't one
   });
 
