@@ -36,8 +36,11 @@ const results = (response: SearchResponse | null) =>
 describe("4.4-1 collocation guards", () => {
   it("never offers the learner's own neighbouring word or an inflection of it (A1)", async () => {
     const response = await service.search("Governments must take ___ measures");
+    // Content expansion: "effective measures" and "strict measures" are authored collocations too.
     expect(verdicts(response)).toEqual([
       "urgent{take-measures.act}=fits",
+      "effective{effective.works}=fits",
+      "strict{measure.action}=fits",
       "steps{take-measures.act}=likely_fits",
     ]);
     const fills = results(response).map((r) => r.fill?.word);
@@ -75,8 +78,9 @@ describe("4.4-2 inflected multiword bases", () => {
     [
       "Plastic waste poses a threat ___ marine life",
       "Prepositions after “pose a threat”",
-      ["to{pose-a-threat.danger}=likely_fits"],
-      ["pose a threat for wildlife"],
+      // Content expansion: the noun threat has its own "threat to" pattern.
+      ["to{pose-a-threat.danger}=likely_fits", "to{threat.danger}=likely_fits"],
+      ["pose a threat for wildlife", "Plastic is a threat for marine life."],
     ],
     [
       "Tourism plays a crucial role ___ the economy",
@@ -99,7 +103,8 @@ describe("4.4-2 inflected multiword bases", () => {
     [
       "The government takes measures ___ crime",
       "Prepositions after “take measures”",
-      ["against{take-measures.act}=likely_fits"],
+      // Phase 6B: "crime" is an authored noun, so a noun phrase follows: fits.
+      ["against{take-measures.act}=fits"],
       [],
     ],
   ])("%j (B1–B3)", async (query, label, expected, mistakes) => {
@@ -115,17 +120,18 @@ describe("4.4-3 prepositions after a verb frame's object", () => {
   it("offers the frame's prepositions after an authored object (C1, C2)", async () => {
     const response = await service.search("The council allocated money ___ education");
     expect(response?.groups.map((g) => g.label)).toEqual(["Prepositions after “allocated money”"]);
+    // Phase 6B: "education" is an authored noun, so a noun phrase follows: fits.
     expect(verdicts(response)).toEqual([
-      "to{allocate.distribute}=likely_fits",
-      "for{allocate.distribute}=likely_fits",
+      "to{allocate.distribute}=fits",
+      "for{allocate.distribute}=fits",
     ]);
     const [to] = results(response);
     expect(to?.gapMatch).toEqual({
       gap: 0,
       type: "preposition",
       evidence: "allocate.distribute:money-to",
-      verdict: "likely_fits",
-      signals: ["frame_object", "noun_unchecked"],
+      verdict: "fits",
+      signals: ["frame_object", "noun_phrase_follows"],
     });
     expect(to?.pattern).toBe("allocate something to / for + noun");
     expect(response?.mistakes.map((m) => m.wrong)).toEqual([
@@ -173,7 +179,9 @@ describe("4.4-4 collocations anchored by any content word", () => {
     ["Plastic waste ___ a threat to marine life", ["pose{pose-a-threat.danger}=fits"]],
     [
       "Rising sea levels ___ a serious threat to coastal cities",
-      ["pose{pose-a-threat.danger}=fits"],
+      // Content expansion: "level off" matches "levels" only through the stemmer, so it only
+      // likely fits (noun and verb uses aren't told apart yet).
+      ["pose{pose-a-threat.danger}=fits", "off{level-off.stop-changing}=likely_fits"],
     ],
     ["Teachers ___ a crucial role in shaping attitudes", ["play{play-a-crucial-role.main}=fits"]],
     ["Teachers ___ a key role", ["play{play-a-crucial-role.main}=fits"]],
@@ -206,8 +214,11 @@ describe("4.4-4 collocations anchored by any content word", () => {
     "never fits %j: the function word before a collocation's first word is unchecked",
     async (query, candidate, word) => {
       const response = await service.search(query);
-      expect(verdicts(response)).toEqual([`${candidate}=likely_fits`]);
-      const [result] = results(response);
+      // Since the content expansion, other collocations can answer too ("the develop skills"):
+      // none of them fits, and the authored one keeps its hedge and its reason.
+      expect(verdicts(response)).toContain(`${candidate}=likely_fits`);
+      expect(verdicts(response).filter((v) => v.endsWith("=fits"))).toEqual([]);
+      const result = results(response).find((r) => `${r.fill?.word}{${r.senseId}}` === candidate);
       expect(result?.gapMatch?.signals).toEqual(["collocation", "other_side_unchecked"]);
       expect(result?.reason).toContain(`Lexora can't check “${word}” before it`);
     },
@@ -242,11 +253,16 @@ describe("4.4-5 first words the content authors as inflections", () => {
     ],
     [
       "Prices rose ___ in 2020",
+      // Phase 6B: a preposition can't come straight before "in", so rise's "in / by / to" are
+      // unlikely and their group comes after the adverbs that fit.
       [
         "sharply{rise-sharply.increase}=fits",
         "dramatically{rise-sharply.increase}=fits",
         "gradually{rise-sharply.increase}=fits",
         "steadily{rise-sharply.increase}=fits",
+        "in{rise.noun}=unlikely",
+        "by{rise.verb}=unlikely",
+        "to{rise.verb}=unlikely",
       ],
     ],
     [
@@ -254,6 +270,12 @@ describe("4.4-5 first words the content authors as inflections", () => {
       [
         "detrimental{have-a-detrimental-effect-on.harm}=fits",
         "negative{have-a-detrimental-effect-on.harm}=fits",
+        // Content expansion: more authored collocations with "effect".
+        "beneficial{beneficial.helpful}=fits",
+        "knock-on{effect.result}=fits",
+        "long-term{effect.result}=likely_fits",
+        "side{effect.result}=likely_fits",
+        "harmful{harmful.damaging}=likely_fits",
       ],
     ],
   ])("%j (E1, E2)", async (query, expected) => {
