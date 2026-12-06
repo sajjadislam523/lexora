@@ -1,0 +1,38 @@
+name: Release gate
+
+# A check for PRs into main that passes only for the commit the owner approved with the
+# `owner-approved` label (docs/WORKFLOW.md → Merge checkpoint). Required by the ruleset on main, it
+# keeps GitHub's Merge button disabled until then.
+#
+# It is a separate workflow without job conditions on purpose: GitHub counts a skipped job as a
+# passed check, so a run that skipped this job (a push to the phase branch, say) would open the gate.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+# The newest event on a PR decides.
+concurrency:
+  group: release-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  release-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the owner's approval of this commit
+        # Only the event of adding the label counts, not its presence: a label left from before a
+        # push doesn't approve the new commit. Any later push or label change closes the gate again.
+        env:
+          APPROVED: >-
+            ${{ github.event.action == 'labeled' &&
+            github.event.label.name == 'owner-approved' &&
+            github.event.sender.login == github.repository_owner }}
+        run: |
+          if [ "$APPROVED" != "true" ]; then
+            echo "::error::Waiting for the owner to add the owner-approved label to this commit. If it is already there, remove it and add it again."
+            exit 1
+          fi
+          echo "The owner approved this commit."

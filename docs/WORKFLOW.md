@@ -39,12 +39,28 @@ Nothing reaches `main` without the owner's explicit approval, recorded on the PR
 2. CI runs the complete `verify` job (format, lint, typecheck, migrations, drift check, tests, build, end-to-end) on that commit.
 3. If it passes, CI merges with a merge commit and creates the release tag.
 
+**Use the label, not the Merge button.** Merging deploys production, so finish the phase's database steps (its release runbook) before adding the label. The Merge button on its own adds no label, so nothing creates the tag.
+
 Safeguards:
 
 - **Owner only.** The job runs only when the label is added by the repository owner, on a branch of this repository, from a `phase/*` branch into `main`.
 - **Exact commit.** The merge is pinned to the commit that was labelled (`--match-head-commit`). Anything pushed afterwards isn't merged: remove and re-add the label to approve the new commit.
+- **Release gate.** `.github/workflows/release-gate.yml` adds a `release-gate` check to every PR into `main`. It fails until the owner adds the label, and any later push or label change closes it again. It blocks the Merge button only while the [ruleset on `main`](#ruleset-on-main) requires it.
+- **The tag isn't lost.** If the owner clicks Merge after labelling, while CI is still running, the job tags that merge once the checks pass, provided it is the labelled commit. If tagging fails, re-run the failed job: it keeps an existing correct tag and never moves one.
+- **Merges don't cancel each other.** Each commit the owner pushes or merges to `main` gets its own CI run. A merge made by CI starts none; the labelled run already tested it.
 - **Claude Code never adds this label.** It runs with the owner's GitHub credentials, so this is a working rule (also in `CLAUDE.md`), not something GitHub can enforce. Claude Code opens the PR, reports, and stops.
 - If a merge conflict appears, the job fails and nothing is merged. Merge `main` into the phase branch, push, and label again.
+
+### Ruleset on `main`
+
+**Not enabled yet.** The owner turns it on in GitHub (Settings → Rules → Rulesets) after `release-gate.yml` has reached `main`; before that, PRs without the workflow would wait for a check that never reports. Until it is on, `main` is protected only by the working rules above.
+
+- Target: `main`. Enforcement: active. Bypass list: empty.
+- Require a pull request before merging, with 0 required approvals (GitHub doesn't let the owner approve their own PR; the label is the approval).
+- Require the status checks `verify` and `release-gate`, both from GitHub Actions.
+- Block force pushes and restrict deletions.
+
+A required check must never be skipped by a job-level `if`: GitHub counts a skipped job as passed. Keep `verify` and `release-gate` unconditional.
 
 ## Feature auto-merge
 
@@ -101,4 +117,4 @@ CI (`.github/workflows/ci.yml`) runs the same checks on every push and PR. Also 
 
 ## Hotfixes
 
-For an urgent fix to `main`, cut `fix/<n>-<slug>` from `main`, open a PR into `main`, then merge `main` back into the active phase branch.
+For an urgent fix to `main`, cut `fix/<n>-<slug>` from `main` and open a PR into `main`. The owner adds `owner-approved`, waits for the checks, and clicks Merge: CI merges and tags only `phase/*` PRs. Then merge `main` back into the active phase branch.
