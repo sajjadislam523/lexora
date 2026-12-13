@@ -32,12 +32,31 @@ const env = serverEnv();
 const SAME_ORIGIN_ONLY = new Set(["/request-password-reset", "/reset-password"]);
 
 /**
+ * Better Auth routes for social sign-in and linked OAuth accounts. Lexora has no social providers
+ * and never calls these, but Better Auth serves them anyway, and two of them (`/sign-in/social`,
+ * open to anyone, and `/link-social`) validate an unbounded `scopes` array in full before refusing
+ * the request: one large request costs seconds of CPU and a very large error response.
+ *
+ * A disabled route answers 404 before its body is read. Matching is exact after trailing slashes
+ * are removed, so `/callback/:id` can't be listed; with no providers it can't complete a sign-in.
+ */
+export const DISABLED_AUTH_PATHS = [
+  "/sign-in/social",
+  "/link-social",
+  "/unlink-account",
+  "/get-access-token",
+  "/refresh-token",
+  "/account-info",
+];
+
+/**
  * Better Auth configuration — the only place authentication is configured.
  * Password hashing (scrypt), session tokens, CSRF/origin checks and cookie handling are all
  * Better Auth's built-in mechanisms; Lexora adds no custom crypto.
  *
- * Extending later: add `socialProviders: { google: { clientId, clientSecret } }` — the `accounts`
- * table already supports one user with several providers.
+ * Extending later: add `socialProviders: { google: { clientId, clientSecret } }` and re-enable the
+ * routes it needs in `DISABLED_AUTH_PATHS` — the `accounts` table already supports one user with
+ * several providers.
  */
 export const auth = betterAuth({
   appName: "Lexora",
@@ -46,6 +65,7 @@ export const auth = betterAuth({
   // The app URL, plus the branch URL on Vercel Preview — from configuration, never a request.
   trustedOrigins: env.APP_ORIGINS,
   database: drizzleAdapter(db, { provider: "pg", schema, usePlural: true }),
+  disabledPaths: DISABLED_AUTH_PATHS,
 
   emailAndPassword: {
     enabled: true,

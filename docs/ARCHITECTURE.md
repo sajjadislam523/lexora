@@ -1,6 +1,6 @@
 # Lexora Architecture
 
-> Technical architecture, boundaries, and decisions. Status: **Phase 4 — Search Depth released (`v0.4.0`); Phase 5 — Retrieval Loop code-complete, awaiting owner approval** ([approved specification](specs/phase-5-retrieval-loop.md); built: hardening, the scheduler and review data model, the exercise generator with its accept lists, the language bank, the review session, personal mistake evidence, an honest Home and truthful save copy). Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine and sense-level saving exist. Anything marked _Target_ or _Planned_ is agreed direction, not built code.
+> Technical architecture, boundaries, and decisions. Status: **Phase 7 — Learning Intelligence released (`v0.7.0`); Phase 7.1 — Release Closure (CI release gate, decision #97) awaiting owner approval.** Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine, sense-level saving, the language bank, review sessions with a Leitner scheduler, and learning intelligence derived from them exist. Anything marked _Target_ or _Planned_ is agreed direction, not built code.
 
 ---
 
@@ -106,7 +106,7 @@ lexora/
 ### 4.1 Authentication
 
 - **Library:** Better Auth 1.7 with the Drizzle adapter (`provider: "pg"`, plural table names). Configured only in `src/server/auth/auth.ts`.
-- **Method:** email + password. The `accounts` table already models "one user, many providers", so Google OAuth is added by configuring `socialProviders` — no schema or architecture change.
+- **Method:** email + password. The `accounts` table already models "one user, many providers", so Google OAuth is added by configuring `socialProviders` — no schema or architecture change. The unused social sign-in and account-linking routes are disabled (`DISABLED_AUTH_PATHS` in `src/server/auth/auth.ts`), so adding Google also means removing the routes it needs from that list.
 - **Passwords:** Better Auth's built-in **scrypt** (salted). 8–128 characters. No custom crypto.
 - **Sessions:** opaque random tokens stored in the `sessions` table; 7-day expiry, refreshed at most daily. The cookie (`lexora.session_token`) is `HttpOnly`, `SameSite=Lax`, and `Secure` whenever the app URL is https. No cookie cache: every request validates against the database, so sign-out and revocation take effect immediately. The token is stripped from JSON session responses (`customSession` plugin), so client code never sees it.
 - **Endpoints:** `/api/auth/*` via `toNextJsHandler`. Browser code uses `src/lib/auth-client.ts` (same origin, no secrets).
