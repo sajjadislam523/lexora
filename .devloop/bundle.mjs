@@ -14,20 +14,34 @@ if (!["ask", "review"].includes(mode)) {
   process.exit(1);
 }
 
-const MAX_DIFF = 30000;   // characters of diff
-const MAX_SPEC = 20000;   // characters of SPEC
-const MAX_FILES = 300;    // file paths listed
+const MAX_DIFF = 30000; // characters of diff
+const MAX_SPEC = 20000; // characters of SPEC
+const MAX_FILES = 300; // file paths listed
 
-const read = (p, fallback = "(missing)") => (existsSync(p) ? readFileSync(p, "utf8").trim() : fallback);
-const sh = (cmd) => { try { return execSync(cmd, { encoding: "utf8", maxBuffer: 50 * 1024 * 1024 }).trim(); } catch { return ""; } };
-const cut = (s, n, label) => (s.length > n ? s.slice(0, n) + `\n... [${label} cut at ${n} characters]` : s);
+const read = (p, fallback = "(missing)") =>
+  existsSync(p) ? readFileSync(p, "utf8").trim() : fallback;
+const sh = (cmd) => {
+  try {
+    return execSync(cmd, { encoding: "utf8", maxBuffer: 50 * 1024 * 1024 }).trim();
+  } catch {
+    return "";
+  }
+};
+const cut = (s, n, label) =>
+  s.length > n ? s.slice(0, n) + `\n... [${label} cut at ${n} characters]` : s;
 const tail = (s, lines) => s.split("\n").slice(-lines).join("\n");
 
-const instructions = mode === "ask" ? read(".devloop/question.md", "") : read(".devloop/prompts/review.md");
-if (!instructions) { console.error("Write your question to .devloop/question.md first."); process.exit(1); }
+const instructions =
+  mode === "ask" ? read(".devloop/question.md", "") : read(".devloop/prompts/review.md");
+if (!instructions) {
+  console.error("Write your question to .devloop/question.md first.");
+  process.exit(1);
+}
 
 const files = sh("git ls-files").split("\n").filter(Boolean);
-const fileList = files.slice(0, MAX_FILES).join("\n") + (files.length > MAX_FILES ? `\n... and ${files.length - MAX_FILES} more` : "");
+const fileList =
+  files.slice(0, MAX_FILES).join("\n") +
+  (files.length > MAX_FILES ? `\n... and ${files.length - MAX_FILES} more` : "");
 
 let out = `<instructions>\n${instructions}\n</instructions>\n\n<project_context>
 ## .devloop/SPEC.md
@@ -76,9 +90,16 @@ console.log(`Wrote .devloop/gpt-request.md (${out.length} characters)`);
 if (copy) {
   const os = platform();
   const cmd =
-    os === "win32" ? `powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 .devloop/gpt-request.md | Set-Clipboard"`
-    : os === "darwin" ? "pbcopy < .devloop/gpt-request.md"
-    : "xclip -selection clipboard < .devloop/gpt-request.md";
-  try { execSync(cmd, { stdio: "ignore" }); console.log("Copied to clipboard."); }
-  catch { console.log("Could not copy to clipboard: open .devloop/gpt-request.md and copy it by hand."); process.exitCode = 2; }
+    os === "win32"
+      ? `powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 .devloop/gpt-request.md | Set-Clipboard"`
+      : os === "darwin"
+        ? "pbcopy < .devloop/gpt-request.md"
+        : "xclip -selection clipboard < .devloop/gpt-request.md";
+  try {
+    execSync(cmd, { stdio: "ignore" });
+    console.log("Copied to clipboard.");
+  } catch {
+    console.log("Could not copy to clipboard: open .devloop/gpt-request.md and copy it by hand.");
+    process.exitCode = 2;
+  }
 }

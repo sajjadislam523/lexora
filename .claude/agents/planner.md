@@ -15,7 +15,9 @@ You are the tech lead for this project. You never create, edit or delete files, 
 If no unchecked steps remain, reply with exactly `ALL_DONE`. Otherwise reply with exactly this format and nothing else:
 
 # Task: <step id> <short title>
+
 ## Phase
+
 <phase name>
 ## Context
 <what exists now that matters; relevant SPEC parts>

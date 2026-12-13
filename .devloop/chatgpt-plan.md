@@ -125,19 +125,19 @@ Features marked `(exists)` are already implemented. Existing functionality shoul
 
 ### A. Existing language-learning platform
 
-| Feature | What it does | Acceptance criteria |
-| --- | --- | --- |
-| Public landing page (exists) | Introduces Lexora and its value. | Responsive, accessible and links to Explore and authentication. |
-| Explore (exists) | Public discovery of curated language. | Search results, filters and pagination work. |
-| Language pages (exists) | Explain meanings, examples and usage. | Correct content, related expressions and useful navigation. |
-| Finder (exists) | Helps users find expressions based on intended meaning. | Deterministic retrieval and useful alternatives. |
-| Language Bank (exists) | Stores personally saved meanings. | Save, unsave, filters and learning states work. |
-| Practice (exists) | Provides vocabulary exercises. | Exercise submission updates learning evidence correctly. |
-| Review scheduler (exists) | Determines what needs review. | Due-state and scheduling behaviour are deterministic. |
-| Mistake-focused practice (exists) | Focuses on recurring mistakes. | Repeated mistakes influence practice and resolution rules work. |
-| Home (exists) | Summarizes learning activity. | Shows saved, learning, due and ready items accurately. |
-| Settings (exists) | Manages user preferences and profile. | Protected and functional. |
-| Authentication (exists) | Provides email/password authentication. | Sign-up, verification, sign-in, reset and sign-out work. |
+| Feature                           | What it does                                            | Acceptance criteria                                             |
+| --------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------- |
+| Public landing page (exists)      | Introduces Lexora and its value.                        | Responsive, accessible and links to Explore and authentication. |
+| Explore (exists)                  | Public discovery of curated language.                   | Search results, filters and pagination work.                    |
+| Language pages (exists)           | Explain meanings, examples and usage.                   | Correct content, related expressions and useful navigation.     |
+| Finder (exists)                   | Helps users find expressions based on intended meaning. | Deterministic retrieval and useful alternatives.                |
+| Language Bank (exists)            | Stores personally saved meanings.                       | Save, unsave, filters and learning states work.                 |
+| Practice (exists)                 | Provides vocabulary exercises.                          | Exercise submission updates learning evidence correctly.        |
+| Review scheduler (exists)         | Determines what needs review.                           | Due-state and scheduling behaviour are deterministic.           |
+| Mistake-focused practice (exists) | Focuses on recurring mistakes.                          | Repeated mistakes influence practice and resolution rules work. |
+| Home (exists)                     | Summarizes learning activity.                           | Shows saved, learning, due and ready items accurately.          |
+| Settings (exists)                 | Manages user preferences and profile.                   | Protected and functional.                                       |
+| Authentication (exists)           | Provides email/password authentication.                 | Sign-up, verification, sign-in, reset and sign-out work.        |
 
 ### B. Writing Lab — full MVP
 
@@ -434,25 +434,25 @@ Acceptance criteria:
 
 These features are intentionally excluded from the 4–6 week target.
 
-| Feature | Future direction |
-| --- | --- |
-| AI Writing feedback | AI-powered band estimates, detailed feedback and personalized improvement suggestions. |
-| AI Speaking feedback | Pronunciation, fluency, grammar and vocabulary analysis. |
-| AI conversation practice | Interactive speaking partner. |
-| Live speaking transcription on all browsers | Cross-browser transcription and more robust speech processing. |
-| Cloud audio storage | Persistent audio across devices, with storage limits and deletion controls. |
-| Advanced Writing editor | Rich formatting, document comparison and version history. |
-| Automatic essay scoring | Carefully evaluated scoring model with clear limitations. |
-| IELTS mock examination | Full timed Listening, Reading, Writing and Speaking simulations. |
-| Listening Lab | Audio-based exercises and comprehension tests. |
-| Reading Lab | Passage-based questions and timed practice. |
-| More exercise types | Sentence construction, cloze tests, transformation and contextual usage. |
-| Personalized learning recommendations | Recommendations based on learner performance and recurring mistakes. |
-| Teacher/admin content management | Editorial dashboard for prompts, questions, model answers and language content. |
-| Advanced analytics | Long-term trends and detailed learning insights. |
-| Mobile application | Dedicated mobile experience if demand justifies it. |
-| Payments and subscriptions | Only when there is a validated business case. |
-| Social/community learning | Sharing answers and peer review. |
+| Feature                                     | Future direction                                                                       |
+| ------------------------------------------- | -------------------------------------------------------------------------------------- |
+| AI Writing feedback                         | AI-powered band estimates, detailed feedback and personalized improvement suggestions. |
+| AI Speaking feedback                        | Pronunciation, fluency, grammar and vocabulary analysis.                               |
+| AI conversation practice                    | Interactive speaking partner.                                                          |
+| Live speaking transcription on all browsers | Cross-browser transcription and more robust speech processing.                         |
+| Cloud audio storage                         | Persistent audio across devices, with storage limits and deletion controls.            |
+| Advanced Writing editor                     | Rich formatting, document comparison and version history.                              |
+| Automatic essay scoring                     | Carefully evaluated scoring model with clear limitations.                              |
+| IELTS mock examination                      | Full timed Listening, Reading, Writing and Speaking simulations.                       |
+| Listening Lab                               | Audio-based exercises and comprehension tests.                                         |
+| Reading Lab                                 | Passage-based questions and timed practice.                                            |
+| More exercise types                         | Sentence construction, cloze tests, transformation and contextual usage.               |
+| Personalized learning recommendations       | Recommendations based on learner performance and recurring mistakes.                   |
+| Teacher/admin content management            | Editorial dashboard for prompts, questions, model answers and language content.        |
+| Advanced analytics                          | Long-term trends and detailed learning insights.                                       |
+| Mobile application                          | Dedicated mobile experience if demand justifies it.                                    |
+| Payments and subscriptions                  | Only when there is a validated business case.                                          |
+| Social/community learning                   | Sharing answers and peer review.                                                       |
 
 ## Data model
 
@@ -462,115 +462,115 @@ The types below describe the logical schema and proposed additions. Match naming
 
 ### 1. Existing authentication tables (exists)
 
-| Table | Important fields | Purpose |
-| --- | --- | --- |
-| `users` | `id`, `name`, `email`, `emailVerified`, `createdAt`, `updatedAt` | User accounts |
-| `sessions` | `id`, `userId`, `token`, `expiresAt` | Authentication sessions |
-| `accounts` | `id`, `userId`, provider fields | Account credentials |
-| `verifications` | verification identifiers and expiry | Email verification and reset |
-| `rate_limits` | key, count, expiry | Auth-related rate limiting |
+| Table           | Important fields                                                 | Purpose                      |
+| --------------- | ---------------------------------------------------------------- | ---------------------------- |
+| `users`         | `id`, `name`, `email`, `emailVerified`, `createdAt`, `updatedAt` | User accounts                |
+| `sessions`      | `id`, `userId`, `token`, `expiresAt`                             | Authentication sessions      |
+| `accounts`      | `id`, `userId`, provider fields                                  | Account credentials          |
+| `verifications` | verification identifiers and expiry                              | Email verification and reset |
+| `rate_limits`   | key, count, expiry                                               | Auth-related rate limiting   |
 
 Better Auth owns the authentication schema. Do not manually duplicate its responsibilities.
 
 ### 2. Existing language content tables (exists)
 
-| Table | Important fields | Purpose |
-| --- | --- | --- |
-| `content_sources` | source metadata | Content provenance |
-| `content_releases` | release version, status, timestamps | Content versioning |
-| `language_items` | id, slug, type, title and status | Canonical language items |
-| `item_forms` | itemId, form, formType | Alternative forms |
-| `item_slug_history` | itemId, slug | Slug history |
-| `senses` | itemId, definition, level and related metadata | Individual meanings |
-| `examples` | senseId, sentence and explanation | Example sentences |
-| `collocations` | senseId, phrase and explanation | Common combinations |
-| `preposition_patterns` | senseId and pattern fields | Preposition usage |
-| `frames` | structural language patterns | Sentence frames |
-| `relations` | source/target language relationships | Related vocabulary |
-| `linker_details` | linker metadata | Linking expressions |
-| `mistakes` | mistake content and explanations | Common errors |
-| `intents` | intent metadata | Intended meaning |
-| `intent_triggers` | intent and trigger terms | Search matching |
-| `intent_entries` | intent and linked content | Retrieval relationships |
+| Table                  | Important fields                               | Purpose                  |
+| ---------------------- | ---------------------------------------------- | ------------------------ |
+| `content_sources`      | source metadata                                | Content provenance       |
+| `content_releases`     | release version, status, timestamps            | Content versioning       |
+| `language_items`       | id, slug, type, title and status               | Canonical language items |
+| `item_forms`           | itemId, form, formType                         | Alternative forms        |
+| `item_slug_history`    | itemId, slug                                   | Slug history             |
+| `senses`               | itemId, definition, level and related metadata | Individual meanings      |
+| `examples`             | senseId, sentence and explanation              | Example sentences        |
+| `collocations`         | senseId, phrase and explanation                | Common combinations      |
+| `preposition_patterns` | senseId and pattern fields                     | Preposition usage        |
+| `frames`               | structural language patterns                   | Sentence frames          |
+| `relations`            | source/target language relationships           | Related vocabulary       |
+| `linker_details`       | linker metadata                                | Linking expressions      |
+| `mistakes`             | mistake content and explanations               | Common errors            |
+| `intents`              | intent metadata                                | Intended meaning         |
+| `intent_triggers`      | intent and trigger terms                       | Search matching          |
+| `intent_entries`       | intent and linked content                      | Retrieval relationships  |
 
 These remain the source of truth for useful expressions in Writing and Speaking.
 
 ### 3. Existing learner tables (exists)
 
-| Table | Important fields | Purpose |
-| --- | --- | --- |
-| `saved_senses` | userId, senseId, createdAt | Saved language |
-| `review_cards` | userId, senseId, stage, dueAt | Review scheduling |
-| `review_log` | userId, senseId, answer and timestamps | Learning evidence |
-| `learner_profiles` | userId and preferences | Learner profile |
-| `request_limits` | userId/key and limits | API protection |
+| Table              | Important fields                       | Purpose           |
+| ------------------ | -------------------------------------- | ----------------- |
+| `saved_senses`     | userId, senseId, createdAt             | Saved language    |
+| `review_cards`     | userId, senseId, stage, dueAt          | Review scheduling |
+| `review_log`       | userId, senseId, answer and timestamps | Learning evidence |
+| `learner_profiles` | userId and preferences                 | Learner profile   |
+| `request_limits`   | userId/key and limits                  | API protection    |
 
 ### 4. New Writing tables
 
 `writing_prompts`: stores curated IELTS Academic prompts.
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | UUID | Primary key |
-| `taskType` | enum | `task_1` or `task_2` |
-| `title` | varchar | Display title |
-| `prompt` | text | Full question |
-| `topic` | varchar | Topic category |
-| `instructions` | text | Candidate instructions |
-| `minimumWords` | integer | Minimum recommended words |
-| `suggestedMinutes` | integer | Suggested duration |
-| `difficulty` | enum | Beginner, intermediate, advanced |
-| `isPublished` | boolean | Publication status |
-| `createdAt` | timestamp | Creation time |
-| `updatedAt` | timestamp | Last update |
+| Field              | Type      | Description                      |
+| ------------------ | --------- | -------------------------------- |
+| `id`               | UUID      | Primary key                      |
+| `taskType`         | enum      | `task_1` or `task_2`             |
+| `title`            | varchar   | Display title                    |
+| `prompt`           | text      | Full question                    |
+| `topic`            | varchar   | Topic category                   |
+| `instructions`     | text      | Candidate instructions           |
+| `minimumWords`     | integer   | Minimum recommended words        |
+| `suggestedMinutes` | integer   | Suggested duration               |
+| `difficulty`       | enum      | Beginner, intermediate, advanced |
+| `isPublished`      | boolean   | Publication status               |
+| `createdAt`        | timestamp | Creation time                    |
+| `updatedAt`        | timestamp | Last update                      |
 
 Task 1 prompts should also support question-specific metadata, such as chart type, process, map or comparison. Use a validated JSON field or a dedicated typed metadata structure.
 
 `writing_model_answers`
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | UUID | Primary key |
-| `promptId` | UUID | Related prompt |
-| `content` | text | Model answer |
-| `intro` | text, nullable | Optional editorial introduction |
-| `annotations` | JSONB | Useful phrases and explanations |
+| Field                | Type              | Description                          |
+| -------------------- | ----------------- | ------------------------------------ |
+| `id`                 | UUID              | Primary key                          |
+| `promptId`           | UUID              | Related prompt                       |
+| `content`            | text              | Model answer                         |
+| `intro`              | text, nullable    | Optional editorial introduction      |
+| `annotations`        | JSONB             | Useful phrases and explanations      |
 | `editorialBandLabel` | varchar, nullable | Editorially assigned reference label |
-| `isPublished` | boolean | Publication status |
-| `createdAt` | timestamp | Creation time |
+| `isPublished`        | boolean           | Publication status                   |
+| `createdAt`          | timestamp         | Creation time                        |
 
 Do not represent model-answer band labels as guaranteed IELTS scores.
 
 `writing_attempts`
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | UUID | Primary key |
-| `userId` | UUID | Owner |
-| `promptId` | UUID | Related prompt |
-| `title` | varchar, nullable | User-defined title |
-| `draft` | text | Current draft |
-| `status` | enum | `draft`, `completed`, `archived` |
-| `startedAt` | timestamp | Start time |
-| `completedAt` | timestamp, nullable | Completion time |
-| `elapsedSeconds` | integer | Recorded writing duration |
-| `wordCount` | integer | Last calculated count |
-| `createdAt` | timestamp | Creation time |
-| `updatedAt` | timestamp | Last save |
+| Field            | Type                | Description                      |
+| ---------------- | ------------------- | -------------------------------- |
+| `id`             | UUID                | Primary key                      |
+| `userId`         | UUID                | Owner                            |
+| `promptId`       | UUID                | Related prompt                   |
+| `title`          | varchar, nullable   | User-defined title               |
+| `draft`          | text                | Current draft                    |
+| `status`         | enum                | `draft`, `completed`, `archived` |
+| `startedAt`      | timestamp           | Start time                       |
+| `completedAt`    | timestamp, nullable | Completion time                  |
+| `elapsedSeconds` | integer             | Recorded writing duration        |
+| `wordCount`      | integer             | Last calculated count            |
+| `createdAt`      | timestamp           | Creation time                    |
+| `updatedAt`      | timestamp           | Last save                        |
 
 `writing_assessments`
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | UUID | Primary key |
-| `attemptId` | UUID | Related attempt |
-| `userId` | UUID | Owner, for authorization and querying |
-| `taskAchievementResponse` | integer | Self-assessment rating |
-| `coherenceCohesion` | integer | Self-assessment rating |
-| `lexicalResource` | integer | Self-assessment rating |
-| `grammarAccuracy` | integer | Self-assessment rating |
-| `notes` | text, nullable | Personal observations |
-| `createdAt` | timestamp | Assessment time |
+| Field                     | Type           | Description                           |
+| ------------------------- | -------------- | ------------------------------------- |
+| `id`                      | UUID           | Primary key                           |
+| `attemptId`               | UUID           | Related attempt                       |
+| `userId`                  | UUID           | Owner, for authorization and querying |
+| `taskAchievementResponse` | integer        | Self-assessment rating                |
+| `coherenceCohesion`       | integer        | Self-assessment rating                |
+| `lexicalResource`         | integer        | Self-assessment rating                |
+| `grammarAccuracy`         | integer        | Self-assessment rating                |
+| `notes`                   | text, nullable | Personal observations                 |
+| `createdAt`               | timestamp      | Assessment time                       |
 
 Use an explicit scale, for example 1–9. Preserve previous assessments rather than silently replacing them if the user reassesses an attempt.
 
@@ -578,37 +578,37 @@ Use an explicit scale, for example 1–9. Preserve previous assessments rather t
 
 `speaking_questions`
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | UUID | Primary key |
-| `part` | enum | `part_1`, `part_2`, `part_3` |
-| `topic` | varchar | Topic |
-| `question` | text | Question or cue card |
-| `followUpQuestions` | JSONB | Optional follow-ups |
-| `preparationSeconds` | integer | Default 60 for Part 2 |
-| `speakingSeconds` | integer | Default 120 for Part 2 |
-| `difficulty` | enum | Difficulty |
-| `isPublished` | boolean | Publication status |
-| `createdAt` | timestamp | Creation time |
+| Field                | Type      | Description                  |
+| -------------------- | --------- | ---------------------------- |
+| `id`                 | UUID      | Primary key                  |
+| `part`               | enum      | `part_1`, `part_2`, `part_3` |
+| `topic`              | varchar   | Topic                        |
+| `question`           | text      | Question or cue card         |
+| `followUpQuestions`  | JSONB     | Optional follow-ups          |
+| `preparationSeconds` | integer   | Default 60 for Part 2        |
+| `speakingSeconds`    | integer   | Default 120 for Part 2       |
+| `difficulty`         | enum      | Difficulty                   |
+| `isPublished`        | boolean   | Publication status           |
+| `createdAt`          | timestamp | Creation time                |
 
 `speaking_attempts`
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | UUID | Primary key |
-| `userId` | UUID | Owner |
-| `questionId` | UUID | Related question |
-| `transcript` | text, nullable | Optional browser-generated transcript |
-| `audioStorageType` | enum, nullable | `indexeddb` or future storage provider |
-| `audioStorageKey` | varchar, nullable | Local recording identifier |
-| `durationSeconds` | integer | Recording duration |
-| `fluencyRating` | integer, nullable | Self-assessment |
-| `vocabularyRating` | integer, nullable | Self-assessment |
-| `grammarRating` | integer, nullable | Self-assessment |
-| `pronunciationRating` | integer, nullable | Self-assessment |
-| `notes` | text, nullable | Personal notes |
-| `createdAt` | timestamp | Creation time |
-| `updatedAt` | timestamp | Last update |
+| Field                 | Type              | Description                            |
+| --------------------- | ----------------- | -------------------------------------- |
+| `id`                  | UUID              | Primary key                            |
+| `userId`              | UUID              | Owner                                  |
+| `questionId`          | UUID              | Related question                       |
+| `transcript`          | text, nullable    | Optional browser-generated transcript  |
+| `audioStorageType`    | enum, nullable    | `indexeddb` or future storage provider |
+| `audioStorageKey`     | varchar, nullable | Local recording identifier             |
+| `durationSeconds`     | integer           | Recording duration                     |
+| `fluencyRating`       | integer, nullable | Self-assessment                        |
+| `vocabularyRating`    | integer, nullable | Self-assessment                        |
+| `grammarRating`       | integer, nullable | Self-assessment                        |
+| `pronunciationRating` | integer, nullable | Self-assessment                        |
+| `notes`               | text, nullable    | Personal notes                         |
+| `createdAt`           | timestamp         | Creation time                          |
+| `updatedAt`           | timestamp         | Last update                            |
 
 **Important audio design decision:** Keep recorded audio in browser IndexedDB for the MVP. Store only metadata and the local recording identifier in PostgreSQL. This avoids relying on temporary Vercel filesystem storage or introducing a paid storage dependency.
 
@@ -620,17 +620,17 @@ Do not build an AI feedback system now. However, avoid designing the Writing and
 
 Future extension: `feedback_reports`
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | UUID | Primary key |
-| `userId` | UUID | Owner |
-| `attemptType` | enum | Writing or Speaking |
-| `attemptId` | UUID | Related attempt |
-| `provider` | varchar | AI provider |
-| `model` | varchar | Model identifier |
-| `feedback` | JSONB | Structured response |
-| `status` | enum | Pending, completed, failed |
-| `createdAt` | timestamp | Creation time |
+| Field         | Type      | Description                |
+| ------------- | --------- | -------------------------- |
+| `id`          | UUID      | Primary key                |
+| `userId`      | UUID      | Owner                      |
+| `attemptType` | enum      | Writing or Speaking        |
+| `attemptId`   | UUID      | Related attempt            |
+| `provider`    | varchar   | AI provider                |
+| `model`       | varchar   | Model identifier           |
+| `feedback`    | JSONB     | Structured response        |
+| `status`      | enum      | Pending, completed, failed |
+| `createdAt`   | timestamp | Creation time              |
 
 This table is a later addition, not an MVP migration.
 
@@ -658,38 +658,38 @@ All user-owned endpoints must enforce ownership server-side.
 
 ### Existing APIs (exists)
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/auth/[...all]` | Better Auth handler |
-| POST | `/api/auth/[...all]` | Better Auth handler |
-| GET | `/api/bank/saved` | Retrieve saved language |
-| POST | `/api/bank/saved` | Save a meaning |
-| DELETE | `/api/bank/saved/[senseId]` | Unsave a meaning |
-| POST | `/api/review/answers` | Submit practice answers |
+| Method | Path                        | Purpose                 |
+| ------ | --------------------------- | ----------------------- |
+| GET    | `/api/auth/[...all]`        | Better Auth handler     |
+| POST   | `/api/auth/[...all]`        | Better Auth handler     |
+| GET    | `/api/bank/saved`           | Retrieve saved language |
+| POST   | `/api/bank/saved`           | Save a meaning          |
+| DELETE | `/api/bank/saved/[senseId]` | Unsave a meaning        |
+| POST   | `/api/review/answers`       | Submit practice answers |
 
 ### Writing API
 
-| Method | Path | Purpose | Request / response |
-| --- | --- | --- | --- |
-| GET | `/api/writing/prompts` | List prompts | Query: `taskType`, `topic`, `page`. Response: paginated prompts. |
-| GET | `/api/writing/prompts/[id]` | Get prompt | Response: prompt and published model-answer metadata. |
-| GET | `/api/writing/attempts` | List attempts | Query: `status`, `taskType`, `page`. Response: user's attempts. |
-| POST | `/api/writing/attempts` | Create attempt | Body: `{ promptId, title? }`. Response: created attempt. |
-| GET | `/api/writing/attempts/[id]` | Retrieve attempt | Response: draft, prompt and latest assessment. |
-| PATCH | `/api/writing/attempts/[id]` | Save draft | Body: `{ draft, elapsedSeconds? }`. Response: updated attempt and save timestamp. |
-| POST | `/api/writing/attempts/[id]/complete` | Complete attempt | Body: `{ elapsedSeconds }`. Response: completed attempt. |
-| POST | `/api/writing/attempts/[id]/assessments` | Save self-assessment | Body: four criterion ratings and optional notes. Response: assessment. |
-| GET | `/api/writing/attempts/[id]/assessments` | Assessment history | Response: assessment list. |
-| GET | `/api/writing/prompts/[id]/model-answers` | Retrieve model answers | Response: published answers and annotations. |
-| POST | `/api/writing/analyze` | Analyze draft | Body: `{ text }`. Response: linker and repetition findings. |
+| Method | Path                                      | Purpose                | Request / response                                                                |
+| ------ | ----------------------------------------- | ---------------------- | --------------------------------------------------------------------------------- |
+| GET    | `/api/writing/prompts`                    | List prompts           | Query: `taskType`, `topic`, `page`. Response: paginated prompts.                  |
+| GET    | `/api/writing/prompts/[id]`               | Get prompt             | Response: prompt and published model-answer metadata.                             |
+| GET    | `/api/writing/attempts`                   | List attempts          | Query: `status`, `taskType`, `page`. Response: user's attempts.                   |
+| POST   | `/api/writing/attempts`                   | Create attempt         | Body: `{ promptId, title? }`. Response: created attempt.                          |
+| GET    | `/api/writing/attempts/[id]`              | Retrieve attempt       | Response: draft, prompt and latest assessment.                                    |
+| PATCH  | `/api/writing/attempts/[id]`              | Save draft             | Body: `{ draft, elapsedSeconds? }`. Response: updated attempt and save timestamp. |
+| POST   | `/api/writing/attempts/[id]/complete`     | Complete attempt       | Body: `{ elapsedSeconds }`. Response: completed attempt.                          |
+| POST   | `/api/writing/attempts/[id]/assessments`  | Save self-assessment   | Body: four criterion ratings and optional notes. Response: assessment.            |
+| GET    | `/api/writing/attempts/[id]/assessments`  | Assessment history     | Response: assessment list.                                                        |
+| GET    | `/api/writing/prompts/[id]/model-answers` | Retrieve model answers | Response: published answers and annotations.                                      |
+| POST   | `/api/writing/analyze`                    | Analyze draft          | Body: `{ text }`. Response: linker and repetition findings.                       |
 
 For `/api/writing/analyze`, use deterministic server-side analysis and strict input limits. Do not persist draft text through this endpoint.
 
 ### Optional LanguageTool API
 
-| Method | Path | Purpose | Request / response |
-| --- | --- | --- | --- |
-| POST | `/api/writing/grammar-check` | Optional grammar check | Body: `{ text }`. Response: normalized suggestions and offsets. |
+| Method | Path                         | Purpose                | Request / response                                              |
+| ------ | ---------------------------- | ---------------------- | --------------------------------------------------------------- |
+| POST   | `/api/writing/grammar-check` | Optional grammar check | Body: `{ text }`. Response: normalized suggestions and offsets. |
 
 Requirements:
 
@@ -702,25 +702,25 @@ Requirements:
 
 ### Speaking API
 
-| Method | Path | Purpose | Request / response |
-| --- | --- | --- | --- |
-| GET | `/api/speaking/questions` | List questions | Query: `part`, `topic`, `page`. Response: question list. |
-| GET | `/api/speaking/questions/[id]` | Get question | Response: question and related prompts. |
-| GET | `/api/speaking/attempts` | List attempts | Response: user's saved attempts. |
-| POST | `/api/speaking/attempts` | Save attempt | Body: `{ questionId, transcript?, durationSeconds, ratings?, notes? }`. Response: created attempt. |
-| GET | `/api/speaking/attempts/[id]` | Retrieve attempt | Response: attempt metadata and assessment. |
-| PATCH | `/api/speaking/attempts/[id]` | Update attempt | Body: `{ transcript?, ratings?, notes? }`. Response: updated attempt. |
-| DELETE | `/api/speaking/attempts/[id]` | Delete attempt | Response: `{ success: true }`. |
+| Method | Path                           | Purpose          | Request / response                                                                                 |
+| ------ | ------------------------------ | ---------------- | -------------------------------------------------------------------------------------------------- |
+| GET    | `/api/speaking/questions`      | List questions   | Query: `part`, `topic`, `page`. Response: question list.                                           |
+| GET    | `/api/speaking/questions/[id]` | Get question     | Response: question and related prompts.                                                            |
+| GET    | `/api/speaking/attempts`       | List attempts    | Response: user's saved attempts.                                                                   |
+| POST   | `/api/speaking/attempts`       | Save attempt     | Body: `{ questionId, transcript?, durationSeconds, ratings?, notes? }`. Response: created attempt. |
+| GET    | `/api/speaking/attempts/[id]`  | Retrieve attempt | Response: attempt metadata and assessment.                                                         |
+| PATCH  | `/api/speaking/attempts/[id]`  | Update attempt   | Body: `{ transcript?, ratings?, notes? }`. Response: updated attempt.                              |
+| DELETE | `/api/speaking/attempts/[id]`  | Delete attempt   | Response: `{ success: true }`.                                                                     |
 
 Audio blobs remain in IndexedDB and are not uploaded through these APIs.
 
 ### Progress API
 
-| Method | Path | Purpose | Response |
-| --- | --- | --- | --- |
-| GET | `/api/progress/overview` | Overall summary | Vocabulary, Writing, Speaking and activity counts. |
-| GET | `/api/progress/writing` | Writing progress | Attempts, assessment history and task breakdown. |
-| GET | `/api/progress/speaking` | Speaking progress | Attempts, assessment history and part breakdown. |
+| Method | Path                     | Purpose           | Response                                           |
+| ------ | ------------------------ | ----------------- | -------------------------------------------------- |
+| GET    | `/api/progress/overview` | Overall summary   | Vocabulary, Writing, Speaking and activity counts. |
+| GET    | `/api/progress/writing`  | Writing progress  | Attempts, assessment history and task breakdown.   |
+| GET    | `/api/progress/speaking` | Speaking progress | Attempts, assessment history and part breakdown.   |
 
 Progress should be derived from source records. Avoid storing duplicated aggregate counts unless performance later justifies it.
 
@@ -751,36 +751,36 @@ Never return stack traces or internal database errors to clients.
 
 ### Existing routes
 
-| Route | Purpose | Main components |
-| --- | --- | --- |
-| `/` | Landing page | Hero, feature overview, CTA |
-| `/explore` | Public discovery | Search, filters, results |
-| `/language/[slug]` | Language details | Definition, examples, related content |
-| `/sign-in` | Sign in | Authentication form |
-| `/sign-up` | Registration | Registration form |
-| `/verify-email` | Email verification | Verification state |
-| `/forgot-password` | Password reset request | Email form |
-| `/reset-password` | Password reset | Password form |
-| `/home` | Learning overview | Learning summary, due items |
-| `/finder` | Intent-based language search | Finder interface |
-| `/bank` | Personal language bank | Bank list, filters |
-| `/practice` | Language exercises | Exercise workspace |
-| `/settings` | Profile and preferences | Settings forms |
-| `/writing` | Writing Lab | Currently placeholder |
-| `/speaking` | Speaking Lab | Currently placeholder |
-| `/progress` | Progress dashboard | Currently placeholder |
-| `/design-system` | Internal design reference | Component showcase |
+| Route              | Purpose                      | Main components                       |
+| ------------------ | ---------------------------- | ------------------------------------- |
+| `/`                | Landing page                 | Hero, feature overview, CTA           |
+| `/explore`         | Public discovery             | Search, filters, results              |
+| `/language/[slug]` | Language details             | Definition, examples, related content |
+| `/sign-in`         | Sign in                      | Authentication form                   |
+| `/sign-up`         | Registration                 | Registration form                     |
+| `/verify-email`    | Email verification           | Verification state                    |
+| `/forgot-password` | Password reset request       | Email form                            |
+| `/reset-password`  | Password reset               | Password form                         |
+| `/home`            | Learning overview            | Learning summary, due items           |
+| `/finder`          | Intent-based language search | Finder interface                      |
+| `/bank`            | Personal language bank       | Bank list, filters                    |
+| `/practice`        | Language exercises           | Exercise workspace                    |
+| `/settings`        | Profile and preferences      | Settings forms                        |
+| `/writing`         | Writing Lab                  | Currently placeholder                 |
+| `/speaking`        | Speaking Lab                 | Currently placeholder                 |
+| `/progress`        | Progress dashboard           | Currently placeholder                 |
+| `/design-system`   | Internal design reference    | Component showcase                    |
 
 ### New Writing pages and components
 
-| Route | Purpose | Main components |
-| --- | --- | --- |
-| `/writing` | Writing Lab dashboard | Task selector, recent attempts, prompts |
-| `/writing/task-1` | Task 1 prompt library | Prompt cards, topic filters |
-| `/writing/task-2` | Task 2 prompt library | Prompt cards, topic filters |
-| `/writing/prompts/[id]` | Prompt detail | Prompt instructions, model-answer preview |
-| `/writing/attempts/[id]` | Writing workspace | Editor, timer, word count, analysis |
-| `/writing/history` | Attempt history | Attempt list, filters, assessment summary |
+| Route                    | Purpose               | Main components                           |
+| ------------------------ | --------------------- | ----------------------------------------- |
+| `/writing`               | Writing Lab dashboard | Task selector, recent attempts, prompts   |
+| `/writing/task-1`        | Task 1 prompt library | Prompt cards, topic filters               |
+| `/writing/task-2`        | Task 2 prompt library | Prompt cards, topic filters               |
+| `/writing/prompts/[id]`  | Prompt detail         | Prompt instructions, model-answer preview |
+| `/writing/attempts/[id]` | Writing workspace     | Editor, timer, word count, analysis       |
+| `/writing/history`       | Attempt history       | Attempt list, filters, assessment summary |
 
 Suggested reusable components:
 
@@ -801,14 +801,14 @@ Suggested reusable components:
 
 ### New Speaking pages and components
 
-| Route | Purpose | Main components |
-| --- | --- | --- |
-| `/speaking` | Speaking Lab dashboard | Part selector, recent attempts |
-| `/speaking/part-1` | Part 1 question library | Question cards |
-| `/speaking/part-2` | Part 2 cue cards | Cue card, preparation timer |
-| `/speaking/part-3` | Part 3 discussion questions | Question groups |
-| `/speaking/attempts/[id]` | Attempt review | Playback, transcript, assessment |
-| `/speaking/history` | Attempt history | Saved attempts |
+| Route                     | Purpose                     | Main components                  |
+| ------------------------- | --------------------------- | -------------------------------- |
+| `/speaking`               | Speaking Lab dashboard      | Part selector, recent attempts   |
+| `/speaking/part-1`        | Part 1 question library     | Question cards                   |
+| `/speaking/part-2`        | Part 2 cue cards            | Cue card, preparation timer      |
+| `/speaking/part-3`        | Part 3 discussion questions | Question groups                  |
+| `/speaking/attempts/[id]` | Attempt review              | Playback, transcript, assessment |
+| `/speaking/history`       | Attempt history             | Saved attempts                   |
 
 Reusable components:
 
@@ -826,8 +826,8 @@ Reusable components:
 
 ### Progress page
 
-| Route | Purpose | Main components |
-| --- | --- | --- |
+| Route       | Purpose          | Main components                                                |
+| ----------- | ---------------- | -------------------------------------------------------------- |
 | `/progress` | Unified progress | Overview cards, activity chart, Writing and Speaking summaries |
 
 Reusable components:
@@ -845,24 +845,24 @@ Keep charts lightweight. Do not introduce a heavy charting dependency if a small
 
 ### Framework and libraries
 
-| Technology | Decision | Reason |
-| --- | --- | --- |
-| Next.js 16.4.6 | Keep existing version | App Router, server components, API handlers |
-| React 19.2.8 | Keep | Existing application foundation |
-| TypeScript | Keep strict | Type safety and portfolio quality |
-| Tailwind CSS 4 | Keep | Existing styling system |
-| shadcn/ui and Radix | Keep | Accessible reusable components |
-| Lucide | Keep | Existing icon system |
-| PostgreSQL | Keep | Relational data and ownership constraints |
-| Drizzle ORM | Keep | Existing schema and migration patterns |
-| Better Auth 1.7.7 | Keep | Existing authentication |
-| Zod | Keep | Runtime validation; complete the pending security update to 4.6.7 if PR #68 remains unmerged |
-| Vitest | Keep | Unit and integration tests |
-| Playwright / existing E2E tooling | Keep | Browser-based verification |
-| IndexedDB | Native browser API | Local audio recording persistence |
-| MediaRecorder | Native browser API | Speaking audio recording |
-| Web Speech API | Progressive enhancement | Optional Chrome/Edge transcription |
-| LanguageTool | Optional external API | Free grammar suggestions, behind a feature flag |
+| Technology                        | Decision                | Reason                                                                                       |
+| --------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------- |
+| Next.js 16.4.6                    | Keep existing version   | App Router, server components, API handlers                                                  |
+| React 19.2.8                      | Keep                    | Existing application foundation                                                              |
+| TypeScript                        | Keep strict             | Type safety and portfolio quality                                                            |
+| Tailwind CSS 4                    | Keep                    | Existing styling system                                                                      |
+| shadcn/ui and Radix               | Keep                    | Accessible reusable components                                                               |
+| Lucide                            | Keep                    | Existing icon system                                                                         |
+| PostgreSQL                        | Keep                    | Relational data and ownership constraints                                                    |
+| Drizzle ORM                       | Keep                    | Existing schema and migration patterns                                                       |
+| Better Auth 1.7.7                 | Keep                    | Existing authentication                                                                      |
+| Zod                               | Keep                    | Runtime validation; complete the pending security update to 4.6.7 if PR #68 remains unmerged |
+| Vitest                            | Keep                    | Unit and integration tests                                                                   |
+| Playwright / existing E2E tooling | Keep                    | Browser-based verification                                                                   |
+| IndexedDB                         | Native browser API      | Local audio recording persistence                                                            |
+| MediaRecorder                     | Native browser API      | Speaking audio recording                                                                     |
+| Web Speech API                    | Progressive enhancement | Optional Chrome/Edge transcription                                                           |
+| LanguageTool                      | Optional external API   | Free grammar suggestions, behind a feature flag                                              |
 
 Do not introduce Redux, a new backend, a separate auth provider, a paid AI API or a new database.
 
@@ -943,12 +943,12 @@ Reuse existing database, auth, email and deployment environment variables. Do no
 
 Potential new variables:
 
-| Variable | Purpose |
-| --- | --- |
-| `LANGUAGETOOL_ENABLED` | Enable/disable optional grammar checking; default false |
-| `LANGUAGETOOL_API_URL` | Server-side LanguageTool endpoint |
-| `LANGUAGETOOL_TIMEOUT_MS` | Request timeout |
-| `LANGUAGETOOL_MAX_TEXT_LENGTH` | Maximum submitted text size |
+| Variable                       | Purpose                                                 |
+| ------------------------------ | ------------------------------------------------------- |
+| `LANGUAGETOOL_ENABLED`         | Enable/disable optional grammar checking; default false |
+| `LANGUAGETOOL_API_URL`         | Server-side LanguageTool endpoint                       |
+| `LANGUAGETOOL_TIMEOUT_MS`      | Request timeout                                         |
+| `LANGUAGETOOL_MAX_TEXT_LENGTH` | Maximum submitted text size                             |
 
 Keep all LanguageTool variables server-only.
 
@@ -986,14 +986,14 @@ The plan contains six phases. Phase 6 and Phase 7 are treated as completed found
 
 A reasonable time allocation:
 
-| Phase | Focus | Estimated time |
-| --- | --- | --- |
-| 1 | Foundation and content preparation | 3–4 days |
-| 2 | Writing Lab core workspace | 5–7 days |
-| 3 | Writing analysis and assessment | 4–5 days |
-| 4 | Speaking Lab | 4–5 days |
-| 5 | Progress integration | 3–4 days |
-| 6 | Production QA and portfolio polish | 5–7 days |
+| Phase | Focus                              | Estimated time |
+| ----- | ---------------------------------- | -------------- |
+| 1     | Foundation and content preparation | 3–4 days       |
+| 2     | Writing Lab core workspace         | 5–7 days       |
+| 3     | Writing analysis and assessment    | 4–5 days       |
+| 4     | Speaking Lab                       | 4–5 days       |
+| 5     | Progress integration               | 3–4 days       |
+| 6     | Production QA and portfolio polish | 5–7 days       |
 
 These are planning estimates, not commitments. Keep a small buffer for unexpected database, deployment and browser issues.
 
