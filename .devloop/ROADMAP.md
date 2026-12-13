@@ -15,7 +15,7 @@ Imported from `.devloop/chatgpt-plan.md` on 2026-12-14. The plan's Phases 1–6 
 
 These are planning estimates, not commitments. Keep a small buffer for unexpected database, deployment and browser issues.
 
-**Every phase** is built on `phase/<n>-<slug>`, one commit per step, and ends with a phase PR into `main`. Only the owner merges, deploys and tags it (docs/WORKFLOW.md). Content drafted by Claude stays `status: draft` until the owner reviews and publishes it; locally it can be previewed with the draft mode from P8.11.
+**Every phase** is built on `phase/<n>-<slug>` (Phase 8: `phase/8-labs-foundation`), one PR per step into it, and ends with a phase PR into `main`. Only the owner merges, deploys and tags it (docs/WORKFLOW.md). Content drafted by Claude stays `status: draft` until the owner reviews and publishes it; locally it can be previewed with the draft mode from P8.11.
 
 **Content review checklist** (part of every "Close the phase" step): the owner has reviewed the draft content this phase adds or uses, and set what is ready to `status: published`; the release runbook lists `pnpm content:import`.
 

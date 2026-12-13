@@ -20,7 +20,9 @@ and docs/ still apply and win if they conflict with this file.
 
 - Never commit roadmap work directly to `main`: Vercel deploys `main` to production.
 - One branch per roadmap phase: `phase/<number>-<short-name>`, for example `phase/8-labs-foundation`.
-- Each step = one commit on the phase branch: `<step id>: <title>`.
+- Each step = one PR into the phase branch, from `feat/<n>-<slug>`, `fix/…`, `docs/…` or `chore/…`, as CLAUDE.md →
+  Git workflow requires. Commits use Conventional Commits with the step ID: `feat(content): P8.3 writing prompt schema`.
+  CI merges the PR once `verify` passes (docs/WORKFLOW.md → Feature auto-merge); never merge it yourself.
 - At the end of a phase: push the branch and open a PR to `main`. Merging, deploying, tagging and releases need
   the owner's explicit approval, as in the existing release process.
 
