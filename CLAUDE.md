@@ -89,3 +89,5 @@ Before reporting work as done, run `pnpm format:check && pnpm lint && pnpm typec
 ## Next.js version note
 
 This project uses **Next.js 16** (App Router, Turbopack by default, async request APIs, `proxy.ts` replaces `middleware.ts`). Check `node_modules/next/dist/docs/` before relying on older conventions (see AGENTS.md).
+
+@.devloop/WORKFLOW.md
