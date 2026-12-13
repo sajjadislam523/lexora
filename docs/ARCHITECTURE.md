@@ -106,7 +106,7 @@ lexora/
 ### 4.1 Authentication
 
 - **Library:** Better Auth 1.7 with the Drizzle adapter (`provider: "pg"`, plural table names). Configured only in `src/server/auth/auth.ts`.
-- **Method:** email + password. The `accounts` table already models "one user, many providers", so Google OAuth is added by configuring `socialProviders` — no schema or architecture change. The unused social sign-in and account-linking routes are disabled (`DISABLED_AUTH_PATHS` in `src/server/auth/auth.ts`), so adding Google also re-enables the routes it needs.
+- **Method:** email + password. The `accounts` table already models "one user, many providers", so Google OAuth is added by configuring `socialProviders` — no schema or architecture change. The unused social sign-in and account-linking routes are disabled (`DISABLED_AUTH_PATHS` in `src/server/auth/auth.ts`), so adding Google also means removing the routes it needs from that list.
 - **Passwords:** Better Auth's built-in **scrypt** (salted). 8–128 characters. No custom crypto.
 - **Sessions:** opaque random tokens stored in the `sessions` table; 7-day expiry, refreshed at most daily. The cookie (`lexora.session_token`) is `HttpOnly`, `SameSite=Lax`, and `Secure` whenever the app URL is https. No cookie cache: every request validates against the database, so sign-out and revocation take effect immediately. The token is stripped from JSON session responses (`customSession` plugin), so client code never sees it.
 - **Endpoints:** `/api/auth/*` via `toNextJsHandler`. Browser code uses `src/lib/auth-client.ts` (same origin, no secrets).

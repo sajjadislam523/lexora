@@ -14,7 +14,7 @@ Legend: ✅ done · 🔜 next · ⬜ not started
 
 **v0.7.0 — Phase 7: Learning Intelligence**
 
-Phase 6 (PR #61, `v0.6.0`) and Phase 7 (PR #64, `v0.7.0`) were released to `main` on 5 December 2026, in that order. Both were merged with GitHub's Merge button rather than the `owner-approved` label, so CI created no tags; the owner tagged both on 8 December 2026. Production also deployed Phase 7 before its migration 0008 (see its [release runbook](specs/phase-7-release-runbook.md)). Phase 7.1 closes that gap (decision #97).
+Phase 6 (PR #61, `v0.6.0`) and Phase 7 (PR #64, `v0.7.0`) were released to `main` on 5 December 2026, in that order. Both were merged with GitHub's Merge button rather than the `owner-approved` label, so CI created no tags; the owner tagged both on 8 December 2026. Production also deployed Phase 7 before its migration 0008 (decision #97; the [release runbook](specs/phase-7-release-runbook.md) gives the safe order). Phase 7.1 closes that gap.
 
 Delivered in Phase 7:
 
@@ -332,7 +332,7 @@ Phase 4 is complete when (measurable details in the specification, §16):
 
 ## Phase 6 — Content Coverage and Retrieval Intelligence ✅ (approved, PR #61, `v0.6.0`)
 
-**Status:** No separate specification was written; the work is described in its PRs and in [ARCHITECTURE.md](ARCHITECTURE.md) (§7.1, decisions #89–#90). Integration branch `phase/6-content-coverage`, head `848c9d2`. Merged: Wave 2 content (PR #52), retrieval intelligence, Phase 6B (PR #53), and the synonym-fallback fix (PR #54). The phase PR (#61) was merged into `main` on 5 December 2026 with the Merge button, so CI created no tag; the owner tagged the merge `v0.6.0` on 8 December 2026. The release had no migrations, only the content import.
+**Status:** No separate specification was written; the work is described in its PRs and in [ARCHITECTURE.md](ARCHITECTURE.md) (§7.1, decisions #89–#90). Integration branch `phase/6-content-coverage`, head `848c9d2`. Merged: Wave 2 content (PR #52), retrieval intelligence, Phase 6B (PR #53), and the synonym-fallback fix (PR #54). The phase PR (#61) was merged into `main` on 5 December 2026 and tagged `v0.6.0` by hand on 8 December 2026 (see [Current release](#current-release)). The release had no migrations, only the content import.
 
 **Release:** `v0.6.0` (5 December 2026)
 
@@ -366,7 +366,7 @@ Phase 4 is complete when (measurable details in the specification, §16):
 - 7.4 Home as a learning overview (PR #58), and its performance fix (PR #59);
 - 7.5 mistake-focused practice (PR #62).
 
-The production steps are in the [Phase 7 release runbook](specs/phase-7-release-runbook.md): migration 0008, then the content import, then `owner-approved`. Phase 7 was released on 5 December 2026 through PR #64 (head `afc316d`), right after Phase 6. It was merged with the Merge button, so CI didn't tag it and production deployed before migration 0008; the owner tagged the merge `v0.7.0` on 8 December 2026. Phase 7.1 makes that path impossible once the ruleset on `main` is on (decision #97).
+The production steps are in the [Phase 7 release runbook](specs/phase-7-release-runbook.md): migration 0008, then the content import, then `owner-approved`. Phase 7 was released on 5 December 2026 through PR #64 (head `afc316d`), right after Phase 6, and tagged `v0.7.0` by hand on 8 December 2026 (see [Current release](#current-release)).
 
 **Release:** `v0.7.0` (5 December 2026)
 
