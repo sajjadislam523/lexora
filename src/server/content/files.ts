@@ -9,11 +9,19 @@ export type ContentFile = { path: string; source: string };
 export const CONTENT_DIR = path.join(process.cwd(), "content");
 
 /** Folders of one-file-per-record YAML, in the order they're read. A missing folder is empty. */
-const CONTENT_FOLDERS = ["items", "intents", "writing/prompts"];
+const CONTENT_FOLDERS = [
+  "items",
+  "intents",
+  "writing/prompts",
+  "speaking/part-1",
+  "speaking/part-2",
+  "speaking/part-3",
+];
 
 /**
- * Reads `sources.yaml`, then `items/*.yaml`, `intents/*.yaml` and `writing/prompts/*.yaml`, sorted
- * by path so validation and import see the same order on every machine. Paths always use `/`.
+ * Reads `sources.yaml`, then `items/*.yaml`, `intents/*.yaml`, `writing/prompts/*.yaml` and
+ * `speaking/part-{1,2,3}/*.yaml`, sorted by path so validation and import see the same order on
+ * every machine. Paths always use `/`.
  * Other files (README.md, SOURCES.md) are ignored.
  */
 export async function readContentDir(dir = CONTENT_DIR): Promise<ContentFile[]> {

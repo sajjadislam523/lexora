@@ -22,6 +22,8 @@ import {
 import { generateExercises, type PracticeMaterial } from "@/learning/exercises";
 import { normaliseAnswer } from "@/learning/answers";
 import type { PracticeBlank } from "@/language/schema/vocabulary";
+import { speakingQuestionSchema, type SpeakingQuestionFile } from "@/speaking/schema/content";
+import { SPEAKING_PART_DEFAULTS } from "@/speaking/schema/vocabulary";
 import { writingPromptSchema, type WritingPromptFile } from "@/writing/schema/content";
 
 import { buildRows } from "./build";
@@ -48,6 +50,8 @@ export type ValidatedContent = {
   intents: IntentFile[];
   /** Validated from P8.3; imported from P8.10a. */
   writingPrompts: WritingPromptFile[];
+  /** Validated from P8.4; imported from P8.10b. */
+  speakingQuestions: SpeakingQuestionFile[];
 };
 
 export type ValidationResult =
@@ -114,6 +118,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
   const items: { data: ItemFile; map: SourceMap }[] = [];
   const intents: { data: IntentFile; map: SourceMap }[] = [];
   const writingPrompts: { data: WritingPromptFile; map: SourceMap }[] = [];
+  const speakingQuestions: { data: SpeakingQuestionFile; map: SourceMap }[] = [];
 
   // Stage 1: YAML syntax and per-file schema.
   for (const file of files) {
@@ -138,7 +143,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       issues.add(
         map,
         [],
-        "unexpected file: content is sources.yaml, items/, intents/ and writing/prompts/",
+        "unexpected file: content is sources.yaml, items/, intents/, writing/prompts/ and speaking/part-{1,2,3}/",
       );
       continue;
     }
@@ -154,14 +159,23 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
     if (file.path === "sources.yaml") {
       sources.push({ data: parsed.data as SourceFile[], map });
     } else {
-      const data = parsed.data as ItemFile | IntentFile | WritingPromptFile;
+      const data = parsed.data as ItemFile | IntentFile | WritingPromptFile | SpeakingQuestionFile;
       const expected = file.path.slice(folder.length + 1, -".yaml".length);
       if (data.id !== expected) {
         issues.add(map, ["id"], `must match the file name: "${expected}"`);
       }
       if (folder === "items") items.push({ data: data as ItemFile, map });
       else if (folder === "intents") intents.push({ data: data as IntentFile, map });
-      else writingPrompts.push({ data: data as WritingPromptFile, map });
+      else if (folder === "writing/prompts") {
+        writingPrompts.push({ data: data as WritingPromptFile, map });
+      } else {
+        const question = data as SpeakingQuestionFile;
+        const home = SPEAKING_PART_DEFAULTS[question.part].folder;
+        if (folder !== home) {
+          issues.add(map, ["part"], `${question.part} belongs in ${home}/, not ${folder}/`);
+        }
+        speakingQuestions.push({ data: question, map });
+      }
     }
   }
 
@@ -185,6 +199,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       items,
       intents,
       writingPrompts,
+      speakingQuestions,
     },
     issues,
   );
@@ -210,6 +225,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       items: items.map((entry) => entry.data).sort(byId),
       intents: intents.map((entry) => entry.data).sort(byId),
       writingPrompts: writingPrompts.map((entry) => entry.data).sort(byId),
+      speakingQuestions: speakingQuestions.map((entry) => entry.data).sort(byId),
     },
   };
 }
@@ -223,6 +239,7 @@ function schemaFor(path: string): z.ZodType | undefined {
   if (/^items\/[^/]+\.yaml$/.test(path)) return itemSchema;
   if (/^intents\/[^/]+\.yaml$/.test(path)) return intentSchema;
   if (/^writing\/prompts\/[^/]+\.yaml$/.test(path)) return writingPromptSchema;
+  if (/^speaking\/part-[123]\/[^/]+\.yaml$/.test(path)) return speakingQuestionSchema;
   return undefined;
 }
 
@@ -243,6 +260,7 @@ function checkIntegrity(
     items: Entry<ItemFile>[];
     intents: Entry<IntentFile>[];
     writingPrompts: Entry<WritingPromptFile>[];
+    speakingQuestions: Entry<SpeakingQuestionFile>[];
   },
   issues: Issues,
 ) {
@@ -580,6 +598,7 @@ function checkIntegrity(
 
   checkIntents(content.intents, sensesById, issues);
   checkWritingPrompts(content.writingPrompts, sources, issues);
+  checkSpeakingQuestions(content.speakingQuestions, sources, issues);
 }
 
 /**
@@ -636,6 +655,81 @@ function checkWritingPrompts(
         issues.add(map, ["title"], `title "${prompt.title}" is already used by "${owner}"`);
       }
       if (!owner) titles.set(title, prompt.id);
+    }
+  }
+}
+
+/**
+ * Speaking questions across files (content/README.md → Speaking questions): unique IDs, an
+ * editorial source (questions are original), a review before publishing, replacements that are
+ * published questions of the same part, Part 3 questions that follow on from a Part 2 card a
+ * learner can reach, and no question asked twice. Drafts get every check except the review.
+ */
+function checkSpeakingQuestions(
+  questions: Entry<SpeakingQuestionFile>[],
+  sources: Map<string, SourceFile>,
+  issues: Issues,
+) {
+  const questionsById = new Map<string, SpeakingQuestionFile>();
+  for (const { data, map } of questions) {
+    if (questionsById.has(data.id)) {
+      issues.add(map, ["id"], `duplicate speaking question "${data.id}"`);
+    }
+    questionsById.set(data.id, data);
+  }
+
+  const texts = new Map<string, string>();
+  for (const { data: question, map } of questions) {
+    const source = sources.get(question.source);
+    if (!source) issues.add(map, ["source"], `unknown source "${question.source}"`);
+    else if (source.kind !== "editorial") {
+      issues.add(
+        map,
+        ["source"],
+        `speaking questions are original: source "${question.source}" is not editorial`,
+      );
+    }
+
+    if (question.status === "published" && (!question.review.reviewer || !question.review.on)) {
+      issues.add(map, ["review"], "published questions need a reviewer and a review date");
+    }
+
+    if (question.replaced_by !== undefined) {
+      const replacement = questionsById.get(question.replaced_by);
+      if (question.status !== "retired") {
+        issues.add(map, ["replaced_by"], "only retired questions have a replacement");
+      } else if (!replacement) {
+        issues.add(map, ["replaced_by"], `unknown question "${question.replaced_by}"`);
+      } else if (replacement.status !== "published") {
+        issues.add(map, ["replaced_by"], `"${question.replaced_by}" is not published`);
+      } else if (replacement.part !== question.part) {
+        issues.add(map, ["replaced_by"], `"${question.replaced_by}" is a different part`);
+      }
+    }
+
+    // A Part 3 discussion follows on from its card, so the card must be reachable when it is.
+    // Retired questions keep their link, like any reference to retired content.
+    if (question.part === "part_3") {
+      const card = questionsById.get(question.related_question);
+      const at = ["related_question"];
+      if (!card || card.part !== "part_2") {
+        issues.add(map, at, `unknown Part 2 card "${question.related_question}"`);
+      } else if (question.status !== "retired" && card.status === "retired") {
+        issues.add(map, at, `"${question.related_question}" is retired`);
+      } else if (question.status === "published" && card.status !== "published") {
+        issues.add(map, at, `"${question.related_question}" is not published`);
+      }
+    }
+
+    // The same question twice, even in different parts, would repeat itself in practice.
+    // Compared without case, punctuation or question marks (`normaliseTerm` keeps "?").
+    if (question.status !== "retired") {
+      const normalised = normaliseTerm(question.question).replace(/\?/g, "").trim();
+      const owner = texts.get(normalised);
+      if (owner && owner !== question.id) {
+        issues.add(map, ["question"], `same question as "${owner}"`);
+      }
+      if (!owner) texts.set(normalised, question.id);
     }
   }
 }
@@ -704,7 +798,13 @@ function checkPractice(sources: SourceFile[], items: Entry<ItemFile>[], issues: 
   for (const { data: item, map } of items) {
     if (!item.senses.some((sense) => sense.examples.some((example) => example.practice))) continue;
     const materials = practiceMaterialFromContent(
-      buildRows({ sources, items: [item], intents: [], writingPrompts: [] }),
+      buildRows({
+        sources,
+        items: [item],
+        intents: [],
+        writingPrompts: [],
+        speakingQuestions: [],
+      }),
     );
     for (const [s, sense] of item.senses.entries()) {
       const material = materials.find((m) => m.senseId === `${item.id}.${sense.key}`);

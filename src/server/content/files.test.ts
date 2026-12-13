@@ -23,7 +23,7 @@ afterAll(async () => {
 });
 
 describe("readContentDir", () => {
-  it("reads sources, items, intents and writing prompts in a stable order", async () => {
+  it("reads sources, items, intents, writing prompts and speaking questions in a stable order", async () => {
     const root = await tree([
       "sources.yaml",
       "README.md",
@@ -32,6 +32,10 @@ describe("readContentDir", () => {
       "writing/prompts/task-2-b.yaml",
       "writing/prompts/task-1-a.yaml",
       "writing/prompts/notes.md",
+      "speaking/part-3/part-3-b.yaml",
+      "speaking/part-1/part-1-a.yaml",
+      "speaking/part-2/part-2-c.yaml",
+      "speaking/part-1/notes.md",
     ]);
     const files = await readContentDir(root);
     expect(files.map((file) => file.path)).toEqual([
@@ -40,11 +44,14 @@ describe("readContentDir", () => {
       "intents/b.yaml",
       "writing/prompts/task-1-a.yaml",
       "writing/prompts/task-2-b.yaml",
+      "speaking/part-1/part-1-a.yaml",
+      "speaking/part-2/part-2-c.yaml",
+      "speaking/part-3/part-3-b.yaml",
     ]);
     expect(files[3]!.source).toBe("# writing/prompts/task-1-a.yaml\n");
   });
 
-  it("reads a tree without writing prompts", async () => {
+  it("reads a tree without writing prompts or speaking questions", async () => {
     const root = await tree(["sources.yaml", "items/a.yaml"]);
     expect((await readContentDir(root)).map((file) => file.path)).toEqual([
       "sources.yaml",
