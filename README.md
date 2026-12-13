@@ -4,7 +4,7 @@
 
 Lexora is a language-retrieval workspace for IELTS Academic candidates. It helps them find the right word, synonym, preposition, linker, collocation, or sentence pattern for what they want to say, then practise it until it comes naturally.
 
-> Status: **Phase 7 — Learning Intelligence released (`v0.7.0`); Phase 7.1 — Release Closure awaiting release.** Anyone can search and read 420 published language items from PostgreSQL. Learners save meanings to a language bank, review and practise them, and see what is due and why. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: **Phase 7.1 — Release Closure released (`v0.7.1`); Phase 8 — Foundation and Content Preparation (for the Writing and Speaking Labs) in progress.** Anyone can search and read 420 published language items from PostgreSQL. Learners save meanings to a language bank, review and practise them, and see what is due and why. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Lexora runs fully without any AI provider.
 

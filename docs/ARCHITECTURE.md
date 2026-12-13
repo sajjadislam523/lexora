@@ -1,6 +1,6 @@
 # Lexora Architecture
 
-> Technical architecture, boundaries, and decisions. Status: **Phase 7 — Learning Intelligence released (`v0.7.0`); Phase 7.1 — Release Closure (CI release gate, decision #97) awaiting owner approval.** Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine, sense-level saving, the language bank, review sessions with a Leitner scheduler, and learning intelligence derived from them exist. Anything marked _Target_ or _Planned_ is agreed direction, not built code.
+> Technical architecture, boundaries, and decisions. Status: **Phase 7.1 — Release Closure (CI release gate, decision #97) released (`v0.7.1`); Phase 8 — Foundation and Content Preparation in progress (specification: `.devloop/SPEC.md`).** Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine, sense-level saving, the language bank, review sessions with a Leitner scheduler, and learning intelligence derived from them exist. Anything marked _Target_ or _Planned_ is agreed direction, not built code.
 
 ---
 
