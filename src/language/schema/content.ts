@@ -38,18 +38,29 @@ export const KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Sense IDs: `<item id>.<sense key>` (`significant.notable`). */
 export const SENSE_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-const key = z.string().regex(KEY_PATTERN, "must be lower-case kebab-case, e.g. responsible-for");
+// Field helpers, shared with the other content formats (src/writing/schema/content.ts).
+export const key = z
+  .string()
+  .regex(KEY_PATTERN, "must be lower-case kebab-case, e.g. responsible-for");
 const senseRef = z
   .string()
   .regex(SENSE_ID_PATTERN, "must be a sense ID: <item>.<sense>, e.g. significant.notable");
-const text = z.string().trim().min(1, "must not be empty");
-const isoDate = z.iso.date("must be a date: YYYY-MM-DD");
-const nonEmptyList = <T extends z.ZodType>(schema: T) => z.array(schema).min(1);
-const uniqueList = <T extends z.ZodType<string>>(schema: T) =>
+export const text = z.string().trim().min(1, "must not be empty");
+export const isoDate = z.iso.date("must be a date: YYYY-MM-DD");
+export const nonEmptyList = <T extends z.ZodType>(schema: T) => z.array(schema).min(1);
+export const uniqueList = <T extends z.ZodType<string>>(schema: T) =>
   z
     .array(schema)
     .min(1)
     .refine((list) => new Set(list).size === list.length, "must not repeat a value");
+
+/** Who wrote a file and who reviewed it. Published content needs `reviewer` and `on`. */
+export const reviewSchema = z.strictObject({
+  author: text,
+  reviewer: text.optional(),
+  on: isoDate.optional(),
+  level: z.enum(REVIEW_LEVELS).optional(),
+});
 
 // ── Sources ────────────────────────────────────────────────────────────────────────────────
 
@@ -237,12 +248,7 @@ export const itemSchema = z.strictObject({
   source: key,
   /** External sources that informed the choice of this item (frequency lists…). */
   informed_by: uniqueList(key).optional(),
-  review: z.strictObject({
-    author: text,
-    reviewer: text.optional(),
-    on: isoDate.optional(),
-    level: z.enum(REVIEW_LEVELS).optional(),
-  }),
+  review: reviewSchema,
   forms: nonEmptyList(formSchema),
   senses: nonEmptyList(senseSchema),
 });

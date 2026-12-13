@@ -51,7 +51,7 @@ lexora/
 ├── docs/                         # DESIGN, UX_PRINCIPLES, ARCHITECTURE, ROADMAP, WORKFLOW
 │   ├── specs/                    # Approved phase specifications (Phase 4 onward)
 │   └── audits/                   # Dated project audits: snapshots, not living documents
-├── content/                      # Authored language: one YAML file per item, intents, sources (see content/README.md)
+├── content/                      # Authored content: one YAML file per item, intents, sources, Writing prompts (see content/README.md)
 ├── docker-compose.yml            # Local PostgreSQL 17 (development only)
 ├── drizzle.config.ts             # drizzle-kit: schema path, migrations dir, direct DB URL
 ├── drizzle/                      # Generated SQL migrations (committed; never edited by hand)
@@ -87,6 +87,8 @@ lexora/
     │   ├── search/               #   classify, match, rank, service: the deterministic search pipeline
     │   ├── examples.ts           #   Client-safe search modes and example searches
     │   └── index.ts              #   Server-only composition root (repository + search service)
+    ├── writing/                  # Writing engine, pure and lint-isolated (Phase 8 onward)
+    │   └── schema/               #   Writing prompt format (Zod), its closed vocabularies and limits
     ├── server/                   # Server-only (import "server-only")
     │   ├── env.ts · site-url.ts · app-url.ts  # Zod-validated environment; public origin; app URL per environment
     │   ├── auth/                 #   Better Auth config, session helpers, account-email links
@@ -333,6 +335,7 @@ app → features → domain
 - `content/` is data, imported only by seed scripts and tests.
 
 - `learning/` (the scheduler and review status) is pure TypeScript: no UI, server, app or prototype imports.
+- `writing/` (the Writing content format now, draft analysis from Phase 10) is pure in the same way. It may import the language engine's schema helpers (`language/schema`).
 - `language/` (the shared engine) imports no UI, server or app code. `language/index.ts` is server-only; client components import only the client-safe `language/examples` and types.
 - Public routes (`app/(public)`) and public features (`discovery`, `finder`, `language`) never import `server`; public routes never import `demo`.
 

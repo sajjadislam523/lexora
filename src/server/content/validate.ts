@@ -22,6 +22,7 @@ import {
 import { generateExercises, type PracticeMaterial } from "@/learning/exercises";
 import { normaliseAnswer } from "@/learning/answers";
 import type { PracticeBlank } from "@/language/schema/vocabulary";
+import { writingPromptSchema, type WritingPromptFile } from "@/writing/schema/content";
 
 import { buildRows } from "./build";
 import type { ContentFile } from "./files";
@@ -45,6 +46,8 @@ export type ValidatedContent = {
   sources: SourceFile[];
   items: ItemFile[];
   intents: IntentFile[];
+  /** Validated from P8.3; imported from P8.10a. */
+  writingPrompts: WritingPromptFile[];
 };
 
 export type ValidationResult =
@@ -110,6 +113,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
   const sources: { data: SourceFile[]; map: SourceMap }[] = [];
   const items: { data: ItemFile; map: SourceMap }[] = [];
   const intents: { data: IntentFile; map: SourceMap }[] = [];
+  const writingPrompts: { data: WritingPromptFile; map: SourceMap }[] = [];
 
   // Stage 1: YAML syntax and per-file schema.
   for (const file of files) {
@@ -128,10 +132,14 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       continue;
     }
 
-    const folder = file.path.split("/")[0];
+    const folder = file.path.slice(0, file.path.lastIndexOf("/"));
     const schema = schemaFor(file.path);
     if (!schema) {
-      issues.add(map, [], "unexpected file: content is sources.yaml, items/ and intents/");
+      issues.add(
+        map,
+        [],
+        "unexpected file: content is sources.yaml, items/, intents/ and writing/prompts/",
+      );
       continue;
     }
 
@@ -146,13 +154,14 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
     if (file.path === "sources.yaml") {
       sources.push({ data: parsed.data as SourceFile[], map });
     } else {
-      const data = parsed.data as ItemFile | IntentFile;
-      const expected = file.path.slice(folder!.length + 1, -".yaml".length);
+      const data = parsed.data as ItemFile | IntentFile | WritingPromptFile;
+      const expected = file.path.slice(folder.length + 1, -".yaml".length);
       if (data.id !== expected) {
         issues.add(map, ["id"], `must match the file name: "${expected}"`);
       }
       if (folder === "items") items.push({ data: data as ItemFile, map });
-      else intents.push({ data: data as IntentFile, map });
+      else if (folder === "intents") intents.push({ data: data as IntentFile, map });
+      else writingPrompts.push({ data: data as WritingPromptFile, map });
     }
   }
 
@@ -175,6 +184,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       ),
       items,
       intents,
+      writingPrompts,
     },
     issues,
   );
@@ -199,6 +209,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       sources: sources.flatMap((entry) => entry.data),
       items: items.map((entry) => entry.data).sort(byId),
       intents: intents.map((entry) => entry.data).sort(byId),
+      writingPrompts: writingPrompts.map((entry) => entry.data).sort(byId),
     },
   };
 }
@@ -211,6 +222,7 @@ function schemaFor(path: string): z.ZodType | undefined {
   if (path === "sources.yaml") return sourcesFileSchema;
   if (/^items\/[^/]+\.yaml$/.test(path)) return itemSchema;
   if (/^intents\/[^/]+\.yaml$/.test(path)) return intentSchema;
+  if (/^writing\/prompts\/[^/]+\.yaml$/.test(path)) return writingPromptSchema;
   return undefined;
 }
 
@@ -230,6 +242,7 @@ function checkIntegrity(
     sources: (Entry<SourceFile> & { index: number })[];
     items: Entry<ItemFile>[];
     intents: Entry<IntentFile>[];
+    writingPrompts: Entry<WritingPromptFile>[];
   },
   issues: Issues,
 ) {
@@ -566,6 +579,65 @@ function checkIntegrity(
   }
 
   checkIntents(content.intents, sensesById, issues);
+  checkWritingPrompts(content.writingPrompts, sources, issues);
+}
+
+/**
+ * Writing prompts across files (content/README.md → Writing prompts): unique IDs and titles, an
+ * editorial source (prompts are original, never adapted from published tests), a review before
+ * publishing, and replacements that are published prompts of the same task. Drafts get every
+ * check except the review, like items.
+ */
+function checkWritingPrompts(
+  prompts: Entry<WritingPromptFile>[],
+  sources: Map<string, SourceFile>,
+  issues: Issues,
+) {
+  const promptsById = new Map<string, WritingPromptFile>();
+  for (const { data, map } of prompts) {
+    if (promptsById.has(data.id)) issues.add(map, ["id"], `duplicate writing prompt "${data.id}"`);
+    promptsById.set(data.id, data);
+  }
+
+  const titles = new Map<string, string>();
+  for (const { data: prompt, map } of prompts) {
+    const source = sources.get(prompt.source);
+    if (!source) issues.add(map, ["source"], `unknown source "${prompt.source}"`);
+    else if (source.kind !== "editorial") {
+      issues.add(
+        map,
+        ["source"],
+        `writing prompts are original: source "${prompt.source}" is not editorial`,
+      );
+    }
+
+    if (prompt.status === "published" && (!prompt.review.reviewer || !prompt.review.on)) {
+      issues.add(map, ["review"], "published prompts need a reviewer and a review date");
+    }
+
+    if (prompt.replaced_by !== undefined) {
+      const replacement = promptsById.get(prompt.replaced_by);
+      if (prompt.status !== "retired") {
+        issues.add(map, ["replaced_by"], "only retired prompts have a replacement");
+      } else if (!replacement) {
+        issues.add(map, ["replaced_by"], `unknown prompt "${prompt.replaced_by}"`);
+      } else if (replacement.status !== "published") {
+        issues.add(map, ["replaced_by"], `"${prompt.replaced_by}" is not published`);
+      } else if (replacement.task_type !== prompt.task_type) {
+        issues.add(map, ["replaced_by"], `"${prompt.replaced_by}" is a different task`);
+      }
+    }
+
+    // Two live prompts with the same title would be indistinguishable in a prompt list.
+    if (prompt.status !== "retired") {
+      const title = normaliseTerm(prompt.title);
+      const owner = titles.get(title);
+      if (owner && owner !== prompt.id) {
+        issues.add(map, ["title"], `title "${prompt.title}" is already used by "${owner}"`);
+      }
+      if (!owner) titles.set(title, prompt.id);
+    }
+  }
 }
 
 function checkSlugs(items: Entry<ItemFile>[], issues: Issues) {
@@ -632,7 +704,7 @@ function checkPractice(sources: SourceFile[], items: Entry<ItemFile>[], issues: 
   for (const { data: item, map } of items) {
     if (!item.senses.some((sense) => sense.examples.some((example) => example.practice))) continue;
     const materials = practiceMaterialFromContent(
-      buildRows({ sources, items: [item], intents: [] }),
+      buildRows({ sources, items: [item], intents: [], writingPrompts: [] }),
     );
     for (const [s, sense] of item.senses.entries()) {
       const material = materials.find((m) => m.senseId === `${item.id}.${sense.key}`);
