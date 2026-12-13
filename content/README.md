@@ -1,6 +1,6 @@
 # Lexora content
 
-This folder is the source of truth for Lexora's language and practice content. Everything a learner sees on Explore, the Finder and the language pages comes from these files, and so will the Writing Lab's prompts. They are validated (`pnpm content:check`) and imported into PostgreSQL (`pnpm content:import`). The app never reads YAML at runtime.
+This folder is the source of truth for Lexora's language and practice content. Everything a learner sees on Explore, the Finder and the language pages comes from these files, and so will the Writing Lab's prompts and the Speaking Lab's questions. They are validated (`pnpm content:check`) and imported into PostgreSQL (`pnpm content:import`). The app never reads YAML at runtime.
 
 ```text
 content/
@@ -10,9 +10,16 @@ content/
 │   └── responsible-for.yaml
 ├── intents/         # expression intents ("I want to express contrast")
 │   └── express-contrast.yaml
-└── writing/
-    └── prompts/     # IELTS Academic Writing prompts (Task 1 and Task 2); the file name is the prompt ID
-        └── task-2-remote-work.yaml
+├── writing/
+│   └── prompts/     # IELTS Academic Writing prompts (Task 1 and Task 2); the file name is the prompt ID
+│       └── task-2-remote-work.yaml
+└── speaking/        # IELTS Speaking questions; the file name is the question ID
+    ├── part-1/      # short questions about everyday life
+    │   └── part-1-morning-routines.yaml
+    ├── part-2/      # cue cards: a longer answer after preparation time
+    │   └── part-2-useful-skill.yaml
+    └── part-3/      # discussion questions, each following on from a Part 2 card
+        └── part-3-practical-learning.yaml
 ```
 
 ## The model in one paragraph
@@ -294,6 +301,67 @@ Categories, columns, segment labels and chart labels are at most 20 characters; 
 - **IDs never change**, as for items. A prompt is never deleted: set `status: retired`, optionally with `replaced_by: <published prompt of the same task>`.
 - **Originality.** Prompts, instructions and Task 1 data are written by Lexora, never copied or adapted from official IELTS materials or other test books. The source must be an editorial entry in `sources.yaml`. Prompts drafted by Claude have `author: claude` and stay `status: draft` until the owner reviews and publishes them.
 
+## Speaking questions
+
+One file per question or cue card, in the folder of its part: `speaking/part-1/`, `part-2/` or `part-3/`. Questions are validated by `pnpm content:check` from Phase 8 (P8.4) and imported from P8.10b; until then, the importer ignores them.
+
+```yaml
+# speaking/part-1/part-1-morning-routines.yaml
+id: part-1-morning-routines # = file name; part-1-…, part-2-… or part-3-…; permanent
+part: part_1 # part_1 · part_2 · part_3; must match the folder
+topic: health # one of the topics below (Topics)
+difficulty: intermediate # beginner · intermediate · advanced
+status: draft # draft (never shown) · published · retired
+source: lexora-editorial # must be an editorial source: questions are original
+review: { author: claude } # published questions also need reviewer and on (YYYY-MM-DD)
+question: What is the first thing you usually do after you wake up? # at most 40 words
+follow_ups: # optional, at most 4, each at most 30 words
+  - Has your morning routine changed since you were a child?
+speaking_seconds: 30 # optional; defaults below
+```
+
+A **Part 2** cue card has a main task line as its `question`, the points the answer should cover, and preparation time:
+
+```yaml
+# speaking/part-2/part-2-useful-skill.yaml
+id: part-2-useful-skill
+part: part_2
+# … the common fields …
+question: Describe a practical skill you picked up outside a classroom.
+cue_card_points: # 3–5 points, each at most 15 words
+  - what the skill is
+  - who taught you, or how you taught yourself
+  - how long it took before you felt confident
+  - why it still matters to you
+preparation_seconds: 60 # optional, 30–120
+speaking_seconds: 120 # optional
+```
+
+A **Part 3** question follows on from a Part 2 card:
+
+```yaml
+# speaking/part-3/part-3-practical-learning.yaml
+id: part-3-practical-learning
+part: part_3
+# … the common fields …
+related_question: part-2-useful-skill # required: the Part 2 card this discussion follows
+question: Should schools spend more time teaching practical skills such as cooking or basic repairs? Why?
+```
+
+| Part   | Only in this part                                   | Preparation   | Speaking (default) |
+| ------ | --------------------------------------------------- | ------------- | ------------------ |
+| Part 1 | —                                                   | none          | 30 s               |
+| Part 2 | `cue_card_points` (required), `preparation_seconds` | 60 s (30–120) | 120 s              |
+| Part 3 | `related_question` (required)                       | none          | 60 s               |
+
+Speaking time can be set from 15 to 180 seconds. Parts 1 and 3 have no preparation field: they are answered straight away, and their timers are optional in practice. A field that belongs to another part is an error.
+
+- **Part 3 links.** `related_question` names an existing Part 2 card (`part-2-…`). A Part 3 question that isn't retired can't follow a retired card, and a published one needs a published card. A retired Part 3 question keeps its link.
+- **No repeats.** Follow-ups differ from each other and from the main question; cue-card points differ from each other; no two questions that aren't retired ask the same thing (case, punctuation and question marks are ignored), even in different parts.
+- **IDs never change**, as for items. A question is never deleted: set `status: retired`, optionally with `replaced_by: <published question of the same part>`.
+- **Originality.** Questions, cue cards and follow-ups are written by Lexora, never copied or adapted from official IELTS materials or other test books. The source must be an editorial entry in `sources.yaml`. Questions drafted by Claude have `author: claude` and stay `status: draft` until the owner reviews and publishes them.
+- **Topics** come from the same closed list as senses. Everyday Part 1 subjects (hobbies, food, home) map onto the nearest topic; adding a topic is a content-model change (a migration), decided by the owner.
+
 ## Provenance
 
 - Every item names a `source` from `sources.yaml`; the source must permit each use (definitions, examples, relations, notes, mistakes).
@@ -324,6 +392,7 @@ Checked automatically, for drafts as well as published content (drafts only skip
 - retired content only: `replaced_by`, pointing at published content
 - intent entries point at senses that aren't retired (draft entries stay hidden until published); no trigger selects two intents
 - writing prompts: file name = ID with the task's prefix; required fields and limits; Task 1 has exactly one valid visual and Task 2 none; one value per category, column or segment, values within the value axis, pie charts summing to 100; titles unique among prompts that aren't retired; an editorial source; a reviewer and date when published; `replaced_by` only on retired prompts, pointing at a published prompt of the same task
+- speaking questions: file name = ID with the part's prefix, in the part's folder; required fields, limits and timings; cue-card points only on Part 2, `related_question` only (and always) on Part 3, pointing at a Part 2 card that is reachable as described above; no repeated points, follow-ups or questions; an editorial source; a reviewer and date when published; `replaced_by` only on retired questions, pointing at a published question of the same part
 
 ## Importing
 

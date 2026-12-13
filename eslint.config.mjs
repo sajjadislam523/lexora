@@ -70,6 +70,16 @@ const boundaries = [
     ]),
   },
   {
+    // The speaking engine (question format now, timers and recording state later): pure, like writing.
+    files: ["src/speaking/**"],
+    rules: restrict([
+      pattern(
+        ["@/features/*", "@/components/*", "@/app/*", "@/server/*"],
+        "The speaking engine is pure: it must not depend on UI or server code.",
+      ),
+    ]),
+  },
+  {
     // Its composition root wires in the database repository, and nothing else from the server.
     files: ["src/language/index.ts"],
     rules: restrict([

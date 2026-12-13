@@ -31,10 +31,10 @@ async function validate(): Promise<ValidatedContent | undefined> {
     console.error(`\n✗ ${count} content ${count === 1 ? "issue" : "issues"}`);
     return undefined;
   }
-  const { items, intents, sources, writingPrompts } = result.content;
+  const { items, intents, sources, writingPrompts, speakingQuestions } = result.content;
   const senses = items.reduce((total, item) => total + item.senses.length, 0);
   console.log(
-    `✓ content is valid: ${items.length} items, ${senses} senses, ${intents.length} intents, ${writingPrompts.length} writing prompts, ${sources.length} sources`,
+    `✓ content is valid: ${items.length} items, ${senses} senses, ${intents.length} intents, ${writingPrompts.length} writing prompts, ${speakingQuestions.length} speaking questions, ${sources.length} sources`,
   );
   return result.content;
 }
@@ -90,6 +90,7 @@ function reportStats(content: ValidatedContent) {
     return [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([k, n]) => `${k} ${n}`);
   };
   const prompts = content.writingPrompts.filter((prompt) => prompt.status === "published");
+  const questions = content.speakingQuestions.filter((q) => q.status === "published");
   const examples = senses.flatMap((sense) => sense.examples);
   const accepted = examples.reduce(
     (n, e) => n + (e.practice?.accept?.length ?? 0) + (e.practice?.accept_preposition?.length ?? 0),
@@ -111,6 +112,7 @@ function reportStats(content: ValidatedContent) {
     `senses by function: ${tally(senses.flatMap((s) => s.functions ?? [])).join(", ")}`,
     `senses by topic: ${tally(senses.flatMap((s) => s.topics ?? [])).join(", ")}`,
     `writing prompts by task: ${tally(prompts.map((prompt) => prompt.task_type)).join(", ") || "none"}`,
+    `speaking questions by part: ${tally(questions.map((q) => q.part)).join(", ") || "none"}`,
   ];
   console.log(`\nPublished dataset\n${lines.map((line) => `  ${line}`).join("\n")}`);
 }

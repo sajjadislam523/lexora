@@ -9,7 +9,15 @@
  */
 import { z } from "zod";
 
-import { key, reviewSchema, text } from "@/language/schema/content";
+import {
+  checkUnique,
+  counted,
+  key,
+  prose,
+  reviewSchema,
+  shortText,
+  wholeNumber,
+} from "@/language/schema/content";
 import { CONTENT_STATUSES, TOPICS } from "@/language/schema/vocabulary";
 
 import {
@@ -25,55 +33,8 @@ import {
   type WritingTaskType,
 } from "./vocabulary";
 
-/** Words in a piece of prose, as a learner would count them. */
-export function countWords(value: string) {
-  return value.split(/\s+/).filter(Boolean).length;
-}
-
-const prose = (maxWords: number) =>
-  text.refine((value) => countWords(value) <= maxWords, `must be at most ${maxWords} words`);
-
-const shortText = (maxChars: number) =>
-  text.max(maxChars, `must be at most ${maxChars} characters`);
-
 /** A label that may be written as a bare number in YAML (`2010`); always read as a string. */
 const label = (maxChars: number) => z.union([shortText(maxChars), z.number().transform(String)]);
-
-const counted = <T extends z.ZodType>(schema: T, [min, max]: Range, noun: string) =>
-  z
-    .array(schema)
-    .min(min, `needs at least ${min} ${noun}`)
-    .max(max, `must have at most ${max} ${noun}`);
-
-const wholeNumber = ([min, max]: Range) =>
-  z
-    .number()
-    .int("must be a whole number")
-    .min(min, `must be between ${min} and ${max}`)
-    .max(max, `must be between ${min} and ${max}`);
-
-type Path = (string | number)[];
-
-/** Reports every value that repeats an earlier one, compared case-insensitively. */
-function checkUnique(
-  ctx: z.core.$RefinementCtx,
-  values: string[],
-  noun: string,
-  pathOf: (index: number) => Path,
-) {
-  const seen = new Set<string>();
-  for (const [index, value] of values.entries()) {
-    const normalised = value.trim().toLowerCase();
-    if (seen.has(normalised)) {
-      ctx.addIssue({
-        code: "custom",
-        path: pathOf(index),
-        message: `duplicate ${noun} "${value}"`,
-      });
-    }
-    seen.add(normalised);
-  }
-}
 
 // ── Task 1 visuals ─────────────────────────────────────────────────────────────────────────
 

@@ -38,7 +38,7 @@ export const KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Sense IDs: `<item id>.<sense key>` (`significant.notable`). */
 export const SENSE_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-// Field helpers, shared with the other content formats (src/writing/schema/content.ts).
+// Field helpers, shared with the other content formats (src/writing/ and src/speaking/ schemas).
 export const key = z
   .string()
   .regex(KEY_PATTERN, "must be lower-case kebab-case, e.g. responsible-for");
@@ -53,6 +53,58 @@ export const uniqueList = <T extends z.ZodType<string>>(schema: T) =>
     .array(schema)
     .min(1)
     .refine((list) => new Set(list).size === list.length, "must not repeat a value");
+
+/** Words in a piece of prose, as a learner would count them. */
+export function countWords(value: string) {
+  return value.split(/\s+/).filter(Boolean).length;
+}
+
+/** Prose of at most `maxWords` words. */
+export const prose = (maxWords: number) =>
+  text.refine((value) => countWords(value) <= maxWords, `must be at most ${maxWords} words`);
+
+/** Text of at most `maxChars` characters (titles, labels). */
+export const shortText = (maxChars: number) =>
+  text.max(maxChars, `must be at most ${maxChars} characters`);
+
+/** Inclusive `[min, max]` bounds. */
+export type Bounds = readonly [number, number];
+
+/** A list of `min` to `max` entries. */
+export const counted = <T extends z.ZodType>(schema: T, [min, max]: Bounds, noun: string) =>
+  z
+    .array(schema)
+    .min(min, `needs at least ${min} ${noun}`)
+    .max(max, `must have at most ${max} ${noun}`);
+
+/** A whole number from `min` to `max`. */
+export const wholeNumber = ([min, max]: Bounds) =>
+  z
+    .number()
+    .int("must be a whole number")
+    .min(min, `must be between ${min} and ${max}`)
+    .max(max, `must be between ${min} and ${max}`);
+
+/** Reports every value that repeats an earlier one, compared case-insensitively. */
+export function checkUnique(
+  ctx: z.core.$RefinementCtx,
+  values: string[],
+  noun: string,
+  pathOf: (index: number) => (string | number)[],
+) {
+  const seen = new Set<string>();
+  for (const [index, value] of values.entries()) {
+    const normalised = value.trim().toLowerCase();
+    if (seen.has(normalised)) {
+      ctx.addIssue({
+        code: "custom",
+        path: pathOf(index),
+        message: `duplicate ${noun} "${value}"`,
+      });
+    }
+    seen.add(normalised);
+  }
+}
 
 /** Who wrote a file and who reviewed it. Published content needs `reviewer` and `on`. */
 export const reviewSchema = z.strictObject({
