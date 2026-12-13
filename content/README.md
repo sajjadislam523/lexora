@@ -1,6 +1,6 @@
 # Lexora content
 
-This folder is the source of truth for Lexora's language. Everything a learner sees on Explore, the Finder and the language pages comes from these files. They are validated (`pnpm content:check`) and imported into PostgreSQL (`pnpm content:import`). The app never reads YAML at runtime.
+This folder is the source of truth for Lexora's language and practice content. Everything a learner sees on Explore, the Finder and the language pages comes from these files, and so will the Writing Lab's prompts. They are validated (`pnpm content:check`) and imported into PostgreSQL (`pnpm content:import`). The app never reads YAML at runtime.
 
 ```text
 content/
@@ -8,8 +8,11 @@ content/
 ├── sources.yaml     # provenance registry: who wrote or informed the content, and under what licence
 ├── items/           # one file per language item; the file name is the item ID
 │   └── responsible-for.yaml
-└── intents/         # expression intents ("I want to express contrast")
-    └── express-contrast.yaml
+├── intents/         # expression intents ("I want to express contrast")
+│   └── express-contrast.yaml
+└── writing/
+    └── prompts/     # IELTS Academic Writing prompts (Task 1 and Task 2); the file name is the prompt ID
+        └── task-2-remote-work.yaml
 ```
 
 ## The model in one paragraph
@@ -235,6 +238,62 @@ groups:
 
 A trigger selects exactly one intent. Entries are shown in the order written.
 
+## Writing prompts
+
+One file per prompt in `writing/prompts/`. Prompts are validated by `pnpm content:check` from Phase 8 (P8.3) and imported from P8.10a; until then, the importer ignores them.
+
+```yaml
+id: task-2-remote-work # = file name; task-1-… or task-2-…; permanent
+task_type: task_2 # task_1 · task_2
+title: Working from home # shown in prompt lists; unique among prompts that aren't retired
+topic: work # one of the topics below (Topics)
+difficulty: intermediate # beginner · intermediate · advanced
+status: draft # draft (never shown) · published · retired
+source: lexora-editorial # must be an editorial source: prompts are original
+review: { author: claude } # published prompts also need reviewer and on (YYYY-MM-DD)
+prompt: >- # the task as the learner reads it, at most 120 words
+  More employees now work from home for part of the week. Do the advantages of this trend
+  outweigh the disadvantages?
+instructions: >- # how to answer, at most 60 words
+  Explain your view, support it with reasons and examples, and consider the other side.
+minimum_words: 250 # optional: Task 1 150, Task 2 250 (50–500)
+suggested_minutes: 40 # optional: Task 1 20, Task 2 40 (5–90)
+```
+
+A **Task 1** prompt has the same fields plus one `visual`, the chart, table or diagram the learner describes. The visual is drawn from this data (Phase 9), so the numbers are the content: invent them, keep them plausible, and never present them as real statistics. Use fictional or unnamed places ("a city", "the town of Linton").
+
+```yaml
+id: task-1-commuting-linton
+task_type: task_1
+# … the fields above …
+visual:
+  kind: line # line · bar · pie · table · process (maps are not in the MVP)
+  title: Commuters in Linton by mode, 2000–2020 # at most 100 characters
+  text_alternative: >- # required, at most 120 words: what the visual shows, in prose
+    Car use fell from 52% to 35%. Cycling rose steadily from 8% to 24%. Bus use stayed close
+    to 30% throughout.
+  category_axis: { label: Year, categories: [2000, 2005, 2010, 2015, 2020] }
+  value_axis: { label: Share of commuters, unit: "%", min: 0, max: 60 } # min and max optional
+  series:
+    - { id: car, label: Car, values: [52, 50, 46, 41, 35] } # one value per category
+    - { id: bicycle, label: Bicycle, values: [8, 11, 15, 19, 24] }
+```
+
+The text alternative is read by screen readers and describes the main features; the full data is also available as a table generated from the same fields.
+
+| Kind      | Fields (besides `kind`, `title`, `text_alternative`)                                                                | Limits                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `line`    | `category_axis {label, categories}`, `value_axis {label, unit, min?, max?}`, `series [{id, label, values}]`         | 2–12 categories, 1–6 series                   |
+| `bar`     | as `line`, plus `orientation: vertical` (default) or `horizontal`; bars are grouped, never stacked                  | 2–12 categories, 1–5 series                   |
+| `pie`     | `segments [{id, label}]`, shared by every chart in drawing order; `charts [{label, values}]`                        | 2–8 segments, 1–4 charts; sums 100 ± 0.5      |
+| `table`   | `row_header`, `columns`, `rows [{label, values}]`, `unit?`; a cell is a number or short text (`closed`)             | 1–6 columns, 2–10 rows; text cells ≤ 30 chars |
+| `process` | `stages [{id, label, description?}]`, `cycle` (default `false`; `true` when the last stage leads back to the first) | 3–12 stages; descriptions ≤ 25 words          |
+
+Categories, columns, segment labels and chart labels are at most 20 characters; axis labels, units, and series, row and stage labels at most 40; titles at most 100. A year can be written as a bare number. Within a visual, categories, columns, series, row labels, segments, chart labels and stage IDs are each unique (case is ignored).
+
+- **IDs never change**, as for items. A prompt is never deleted: set `status: retired`, optionally with `replaced_by: <published prompt of the same task>`.
+- **Originality.** Prompts, instructions and Task 1 data are written by Lexora, never copied or adapted from official IELTS materials or other test books. The source must be an editorial entry in `sources.yaml`. Prompts drafted by Claude have `author: claude` and stay `status: draft` until the owner reviews and publishes them.
+
 ## Provenance
 
 - Every item names a `source` from `sources.yaml`; the source must permit each use (definitions, examples, relations, notes, mistakes).
@@ -264,6 +323,7 @@ Checked automatically, for drafts as well as published content (drafts only skip
 - sources exist and permit their use; external sources have a licence check date; published items have a reviewer and date
 - retired content only: `replaced_by`, pointing at published content
 - intent entries point at senses that aren't retired (draft entries stay hidden until published); no trigger selects two intents
+- writing prompts: file name = ID with the task's prefix; required fields and limits; Task 1 has exactly one valid visual and Task 2 none; one value per category, column or segment, values within the value axis, pie charts summing to 100; titles unique among prompts that aren't retired; an editorial source; a reviewer and date when published; `replaced_by` only on retired prompts, pointing at a published prompt of the same task
 
 ## Importing
 
