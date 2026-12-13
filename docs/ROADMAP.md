@@ -2,9 +2,9 @@
 
 > Incremental phases. **Each phase ends with a review and explicit approval from the product owner before the next begins.** Claude Code must not start a later phase on its own.
 
-**Current release: `v0.5.0` — Phase 5, Retrieval Loop** · Built and awaiting release, in this order: Phase 6 — Content Coverage and Retrieval Intelligence (PR #61 → `v0.6.0`), then Phase 7 — Learning Intelligence (→ `v0.7.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0`
+**Current release: `v0.7.0` — Phase 7, Learning Intelligence** · Built and awaiting release: Phase 7.1 — Release Closure (→ `v0.7.1`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0`
 
-_Status as of 5 December 2026._
+_Status as of 14 December 2026._
 
 Legend: ✅ done · 🔜 next · ⬜ not started
 
@@ -12,21 +12,21 @@ Legend: ✅ done · 🔜 next · ⬜ not started
 
 ## Current release
 
-**v0.5.0 — Phase 5: Retrieval Loop**
+**v0.7.0 — Phase 7: Learning Intelligence**
 
-Phase 5 is complete, approved (PR #50) and released to `main` on 24 October 2026, following its [release runbook](specs/phase-5-release-runbook.md).
+Phase 6 (PR #61, `v0.6.0`) and Phase 7 (PR #64, `v0.7.0`) were released to `main` on 5 December 2026, in that order. Both were merged with GitHub's Merge button rather than the `owner-approved` label, so CI created no tags; the owner tagged both on 8 December 2026. Production also deployed Phase 7 before its migration 0008 (see its [release runbook](specs/phase-7-release-runbook.md)). Phase 7.1 closes that gap (decision #97).
 
-Delivered:
+Delivered in Phase 7:
 
-- a real language bank, with each saved meaning's status and next review;
-- review sessions of five, built only from authored content: complete the sentence, type the preposition, which is correct?;
-- the Leitner scheduler (1 / 3 / 7 / 14 / 30 days);
-- personal mistake evidence: the same wrong answer on the same meaning, twice in 30 days;
-- an honest Home, and save copy that tells the truth about what happens next.
+- each saved meaning's learning state: stage, whether it's due, its next review and the reason;
+- language bank filters by stage and due, with counts;
+- practice selection in three tiers (missed, due, new), with a reason on each item;
+- a Home that describes the session Practice will open;
+- mistake-focused practice: a recurring mistake is asked again until it is resolved.
 
-`main` also has the settings redesign (PR #51), merged on 24 October 2026 after `v0.5.0` and not tagged.
+`main` also has, after `v0.7.0` and not tagged: the Next.js 16.4.6 security update (PR #66), disabled social sign-in and account-linking routes (PR #69), Zod 4.6.7 (PR #68) and the devloop planning workflow (PR #70). They ship with `v0.7.1`.
 
-**Next releases.** Phase 6 and Phase 7 are built and waiting, and are released in order. Phase 7's branch already contains Phase 6 (PR #60), so releasing Phase 7 first would ship both as one release and skip `v0.6.0`. Phase 6 is released (PR #61, `v0.6.0`) and smoke-tested first; then Phase 7 follows its [release runbook](specs/phase-7-release-runbook.md).
+**Next release.** Phase 7.1 → `v0.7.1`. It changes only CI and docs: no migrations and no content import. After it, the owner turns on the ruleset on `main` ([WORKFLOW.md → Ruleset on `main`](WORKFLOW.md#ruleset-on-main)).
 
 ---
 
@@ -330,9 +330,11 @@ Phase 4 is complete when (measurable details in the specification, §16):
 
 ---
 
-## Phase 6 — Content Coverage and Retrieval Intelligence 🔜 (complete, awaiting owner approval: PR #61)
+## Phase 6 — Content Coverage and Retrieval Intelligence ✅ (approved, PR #61, `v0.6.0`)
 
-**Status:** No separate specification was written; the work is described in its PRs and in [ARCHITECTURE.md](ARCHITECTURE.md) (§7.1, decisions #89–#90). Integration branch `phase/6-content-coverage`, head `848c9d2`. Merged: Wave 2 content (PR #52), retrieval intelligence, Phase 6B (PR #53), and the synonym-fallback fix (PR #54). The phase PR into `main` (#61) awaits the owner's approval; its description gives the release order: the content import from `848c9d2` (no migrations), then `owner-approved`, which tags `v0.6.0`.
+**Status:** No separate specification was written; the work is described in its PRs and in [ARCHITECTURE.md](ARCHITECTURE.md) (§7.1, decisions #89–#90). Integration branch `phase/6-content-coverage`, head `848c9d2`. Merged: Wave 2 content (PR #52), retrieval intelligence, Phase 6B (PR #53), and the synonym-fallback fix (PR #54). The phase PR (#61) was merged into `main` on 5 December 2026 with the Merge button, so CI created no tag; the owner tagged the merge `v0.6.0` on 8 December 2026. The release had no migrations, only the content import.
+
+**Release:** `v0.6.0` (5 December 2026)
 
 **Goal:** cover the IELTS Academic language learners look for, and make search answer what a learner means, not only the words they typed. Still deterministic, explained and AI-free.
 
@@ -354,7 +356,7 @@ Phase 4 is complete when (measurable details in the specification, §16):
 
 ---
 
-## Phase 7 — Learning Intelligence 🔜 (complete; released after Phase 6)
+## Phase 7 — Learning Intelligence ✅ (approved, PR #64, `v0.7.0`)
 
 **Status:** No single specification document: the owner approved each step as a brief. Its decisions are #91–#96 in [ARCHITECTURE.md → Decision log](ARCHITECTURE.md#12-decision-log), and the design is in ARCHITECTURE.md §9.1. Integration branch `phase/7-learning-intelligence`, cut from `main` before Phase 6 was released; Phase 6 was merged into it (PR #60). Merged steps:
 
@@ -364,7 +366,9 @@ Phase 4 is complete when (measurable details in the specification, §16):
 - 7.4 Home as a learning overview (PR #58), and its performance fix (PR #59);
 - 7.5 mistake-focused practice (PR #62).
 
-The production steps are in the [Phase 7 release runbook](specs/phase-7-release-runbook.md): migration 0008, then the content import, then `owner-approved`, which tags `v0.7.0`. The phase PR is approved only after Phase 6 is released as `v0.6.0` and smoke-tested.
+The production steps are in the [Phase 7 release runbook](specs/phase-7-release-runbook.md): migration 0008, then the content import, then `owner-approved`. Phase 7 was released on 5 December 2026 through PR #64 (head `afc316d`), right after Phase 6. It was merged with the Merge button, so CI didn't tag it and production deployed before migration 0008; the owner tagged the merge `v0.7.0` on 8 December 2026. Phase 7.1 makes that path impossible once the ruleset on `main` is on (decision #97).
+
+**Release:** `v0.7.0` (5 December 2026)
 
 **Goal:** turn what Lexora already records (saves, review cards, recorded answers) into what the learner sees: the state of each meaning, what to practise first and why, and the mistakes worth testing again. No new stored state, scoring system or AI.
 
@@ -393,6 +397,41 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 - a recurring mistake is re-asked and resolved as spec §16 defines it, without changing which meanings a session takes or their order;
 - Home p95 ≤ 50 ms on the documented local benchmark (500-save banks, about 739,000 answers);
 - the full CI suite passes on the phase head.
+
+---
+
+## Phase 7.1 — Release Closure 🔜 (complete, awaiting owner approval)
+
+**Status:** No specification; a CI-only release recorded as decision #97 in [ARCHITECTURE.md](ARCHITECTURE.md#12-decision-log). Integration branch `phase/7.1-release-closure`, cut from `main` at the `v0.7.0` merge (`8d032e0`). Merged:
+
+- the release gate (PR #65);
+- `main` brought in with the Next.js 16.4.6 update (PR #67, carrying PR #66);
+- `main` brought in again with Zod 4.6.7 (PR #68), the disabled social auth routes (PR #69) and the devloop workflow (PR #70), together with this roadmap update.
+
+**Goal:** releases into `main` happen only through the owner's label, and GitHub can enforce it.
+
+**Delivered:**
+
+- a `release-gate` check (`.github/workflows/release-gate.yml`) on every PR into `main`. It passes only when the owner adds `owner-approved` to that commit, and it runs in its own workflow with no job conditions;
+- `verify` with no job-level `if`, because GitHub counts a skipped job as passed;
+- each push to `main` gets its own CI run;
+- the merge job accepts a PR already merged at the approved commit, and its tag step is safe to re-run and never moves a tag;
+- docs/WORKFLOW.md: use the label, not the Merge button; the ruleset on `main`; the hotfix steps;
+- the fixes `main` received after `v0.7.0` (PRs #66, #68, #69, #70).
+
+**Not in Phase 7.1:**
+
+- product, schema, migration or content changes;
+- turning on the ruleset (an owner action in GitHub after the release).
+
+**Release:** no migrations and no content import. The owner adds `owner-approved`; CI verifies, merges and tags `v0.7.1`. Then the owner turns on the ruleset on `main`.
+
+**Exit criteria:**
+
+- `verify` passes on the phase head;
+- `release-gate` fails until the owner's label;
+- the label merges the PR and tags `v0.7.1`;
+- with the ruleset on, a PR into `main` can't merge without `verify` and `release-gate`.
 
 ---
 
@@ -459,24 +498,24 @@ These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the 
 
 ## Open decisions (tracked)
 
-| Decision                      | Needed by                     | Status / options                                                                                          |
-| ----------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Typography pairing            | —                             | ✅ Inter + Newsreader (serif for language only)                                                           |
-| Ink accent hue                | —                             | ✅ Muted indigo `#4450A8`                                                                                 |
-| Interface spelling            | —                             | ✅ British English; American spellings recognised as variants                                             |
-| Auth library                  | —                             | ✅ Better Auth, email + password                                                                          |
-| ORM                           | —                             | ✅ Drizzle                                                                                                |
-| Hosting & DB provider         | —                             | ✅ Vercel + Neon (Docker Postgres locally)                                                                |
-| Email provider                | Phase 3                       | ✅ Resend, behind an `EmailSender` abstraction                                                            |
-| Google OAuth                  | When wanted                   | Configure `socialProviders.google`; no schema change                                                      |
-| Vercel preview deployments    | Before Phase 4 implementation | ✅ Separate Neon `preview` branch and auth secret; sign-in uses Vercel's preview addresses (`app-url.ts`) |
-| Unmatched-query privacy model | Phase 4 specification         | ✅ Cleaned query, outcome, week, count; nothing identifying; 13 weeks (Phase 4 spec D1)                   |
-| Topic taxonomy                | Phase 4 step 2                | ✅ 1–3 optional topics per meaning, closed list of 10 (Phase 4 spec D4, §6)                               |
-| Browse URLs and indexing      | Phase 4 step 4                | ✅ Canonical params; filtered views noindex, self-canonical, not in sitemap (D2)                          |
-| Search caching                | Phase 4 step 8                | ✅ Deferred; measure first, p95 ≤ 150 ms on warm Preview (D6)                                             |
-| Search rate limiting          | Phase 4 step 6                | Approved: 120 req/min/IP via Vercel Firewall, if available; else stop and report (D7)                     |
-| Ranking changes               | Phase 4 step 1                | ✅ Golden suite and snapshot first; fix demonstrated failures only (D8)                                   |
-| New discourse functions       | Phase 4 step 2                | ✅ comparison, decrease, opinion, hedging (owner, 17 October 2026; D11)                                   |
-| Content sourcing & licensing  | Phase 3                       | ✅ Mixed: Lexora's curated data is the source of truth; provenance kept                                   |
-| SRS algorithm                 | Phase 5                       | ✅ Leitner, five boxes (Phase 5 spec D1, built in Phase 5); FSRS and SM-2 considered and not chosen       |
-| Dark mode timing              | Any                           | Production QA outline (current plan)                                                                      |
+| Decision                      | Needed by                     | Status / options                                                                                                                         |
+| ----------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Typography pairing            | —                             | ✅ Inter + Newsreader (serif for language only)                                                                                          |
+| Ink accent hue                | —                             | ✅ Muted indigo `#4450A8`                                                                                                                |
+| Interface spelling            | —                             | ✅ British English; American spellings recognised as variants                                                                            |
+| Auth library                  | —                             | ✅ Better Auth, email + password                                                                                                         |
+| ORM                           | —                             | ✅ Drizzle                                                                                                                               |
+| Hosting & DB provider         | —                             | ✅ Vercel + Neon (Docker Postgres locally)                                                                                               |
+| Email provider                | Phase 3                       | ✅ Resend, behind an `EmailSender` abstraction                                                                                           |
+| Google OAuth                  | When wanted                   | Configure `socialProviders.google` and remove the social routes from `DISABLED_AUTH_PATHS` (`src/server/auth/auth.ts`); no schema change |
+| Vercel preview deployments    | Before Phase 4 implementation | ✅ Separate Neon `preview` branch and auth secret; sign-in uses Vercel's preview addresses (`app-url.ts`)                                |
+| Unmatched-query privacy model | Phase 4 specification         | ✅ Cleaned query, outcome, week, count; nothing identifying; 13 weeks (Phase 4 spec D1)                                                  |
+| Topic taxonomy                | Phase 4 step 2                | ✅ 1–3 optional topics per meaning, closed list of 10 (Phase 4 spec D4, §6)                                                              |
+| Browse URLs and indexing      | Phase 4 step 4                | ✅ Canonical params; filtered views noindex, self-canonical, not in sitemap (D2)                                                         |
+| Search caching                | Phase 4 step 8                | ✅ Deferred; measure first, p95 ≤ 150 ms on warm Preview (D6)                                                                            |
+| Search rate limiting          | Phase 4 step 6                | Approved: 120 req/min/IP via Vercel Firewall, if available; else stop and report (D7)                                                    |
+| Ranking changes               | Phase 4 step 1                | ✅ Golden suite and snapshot first; fix demonstrated failures only (D8)                                                                  |
+| New discourse functions       | Phase 4 step 2                | ✅ comparison, decrease, opinion, hedging (owner, 17 October 2026; D11)                                                                  |
+| Content sourcing & licensing  | Phase 3                       | ✅ Mixed: Lexora's curated data is the source of truth; provenance kept                                                                  |
+| SRS algorithm                 | Phase 5                       | ✅ Leitner, five boxes (Phase 5 spec D1, built in Phase 5); FSRS and SM-2 considered and not chosen                                      |
+| Dark mode timing              | Any                           | Production QA outline (current plan)                                                                                                     |
