@@ -350,6 +350,7 @@ Write each paragraph as a folded block (`>-`): YAML joins its lines with single 
 - **`estimated_band`** is Lexora's editorial estimate of the level the answer shows. It is never presented as an official IELTS band score or a guaranteed result.
 - **IDs never change**, as for items. An answer is never deleted: set `status: retired`, optionally with `replaced_by: <published answer to the same task>`.
 - **Originality.** Answers and their notes are written by Lexora, never copied or adapted from official IELTS materials, test books or published model answers. The source must be an editorial entry in `sources.yaml`. Answers drafted by Claude have `author: claude` and stay `status: draft` until the owner reviews and publishes them.
+- **Task 1 answers.** Every figure and label matches the prompt's data. Percentages are described as percentages, shares or proportions, never as amounts of money, and differences between percentages are given in percentage points. Answers paraphrase the prompt and the diagram's labels and stage descriptions instead of copying them. The answer opens with a paraphrase of the task and an overview without figures, and never explains causes or gives opinions. The validator can't check figures, so the owner checks each one in review.
 
 ## Speaking questions
 
