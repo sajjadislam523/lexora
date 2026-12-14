@@ -22,13 +22,14 @@ import type { ValidatedContent } from "./validate";
  *
  * 1. Lock, so two imports can't interleave, and stop if the content is unchanged since the last
  *    release (same checksum): running an import twice changes nothing.
- * 2. Refuse unsafe changes: a published or retired item or sense missing from the content,
- *    published content returned to draft, or a slug change without the old slug kept.
- * 3. Upsert sources, items, forms, senses and keyed child rows by their authored IDs. Rows whose
- *    values didn't change aren't touched.
+ * 2. Refuse unsafe changes: a published or retired item, sense, Writing prompt or model answer
+ *    missing from the content, published content returned to draft, a slug change without the old
+ *    slug kept, or a draft prompt that learners have attempts on missing from the content.
+ * 3. Upsert sources, items, forms, senses, keyed child rows, then Writing prompts and their model
+ *    answers by their authored IDs. Rows whose values didn't change aren't touched.
  * 4. Delete child rows (examples, collocations, patterns, frames, mistakes, relations, triggers,
- *    entries) that are no longer authored. Items and senses are never deleted, except drafts that
- *    were never published.
+ *    entries) that are no longer authored. Items, senses, prompts and model answers are never
+ *    deleted, except drafts that were never published (model answers before their prompts).
  * 5. Write inverse relations, rebuild the search vectors, and record a release.
  * 6. After the commit, refresh the planner's statistics for the content tables (ANALYZE). Until
  *    autovacuum gets to them, a large import leaves PostgreSQL planning search queries for the
@@ -115,7 +116,7 @@ async function refreshStatistics(db: Database) {
 
 // ── Safety checks ──────────────────────────────────────────────────────────────────────────
 
-/** Returns the drafts (items and senses) that may be removed; throws on anything unsafe. */
+/** Returns the drafts that may be removed; throws on anything unsafe. */
 async function checkSafety(tx: Transaction, rows: ContentRows) {
   const problems: string[] = [];
   const items = new Map(rows.items.map((item) => [item.id, item]));
@@ -172,12 +173,95 @@ async function checkSafety(tx: Transaction, rows: ContentRows) {
     }
   }
 
+  const writing = await checkWritingSafety(tx, rows, problems);
+
   if (problems.length > 0) throw new UnsafeImportError(problems);
-  return { items: draftItems, senses: draftSenses };
+  return { items: draftItems, senses: draftSenses, ...writing };
+}
+
+/**
+ * The same rules for Writing prompts and model answers, plus one more: a draft prompt that learners
+ * have attempts on (possible only with local draft preview) can't be deleted, because attempts
+ * reference prompts with restrict. The author keeps its file with status: retired instead.
+ */
+async function checkWritingSafety(tx: Transaction, rows: ContentRows, problems: string[]) {
+  const missingDrafts = (
+    noun: string,
+    folder: string,
+    existing: { id: string; status: string }[],
+    next: { id: string; status?: string | null }[],
+  ) => {
+    const nextStatus = new Map(next.map((row) => [row.id, row.status]));
+    const drafts: string[] = [];
+    for (const { id, status } of existing) {
+      const authored = nextStatus.get(id);
+      if (authored === undefined) {
+        if (status === "draft") drafts.push(id);
+        else {
+          problems.push(
+            `${noun} "${id}" is ${status} but missing from ${folder}: set status: retired instead of deleting it`,
+          );
+        }
+      } else if (status !== "draft" && authored === "draft") {
+        problems.push(`${noun} "${id}" was ${status} and can't return to draft: retire it instead`);
+      }
+    }
+    return drafts;
+  };
+
+  const prompts = await tx
+    .select({ id: schema.writingPrompts.id, status: schema.writingPrompts.status })
+    .from(schema.writingPrompts);
+  const answers = await tx
+    .select({ id: schema.writingModelAnswers.id, status: schema.writingModelAnswers.status })
+    .from(schema.writingModelAnswers);
+  const draftPrompts = missingDrafts(
+    "writing prompt",
+    "content/writing/prompts/",
+    prompts,
+    rows.writingPrompts,
+  );
+  const draftAnswers = missingDrafts(
+    "model answer",
+    "content/writing/model-answers/",
+    answers,
+    rows.writingModelAnswers,
+  );
+
+  const attempted = new Map<string, number>();
+  if (draftPrompts.length > 0) {
+    const counts = await tx
+      .select({ promptId: schema.writingAttempts.promptId, count: sql<number>`count(*)::int` })
+      .from(schema.writingAttempts)
+      .where(inArray(schema.writingAttempts.promptId, draftPrompts))
+      .groupBy(schema.writingAttempts.promptId);
+    for (const { promptId, count } of counts) {
+      attempted.set(promptId, count);
+      problems.push(
+        `writing prompt "${promptId}" is a draft with ${count} learner attempt${count === 1 ? "" : "s"}, so it can't be deleted: keep its file with status: retired`,
+      );
+    }
+  }
+
+  return {
+    writingPrompts: draftPrompts.filter((id) => !attempted.has(id)),
+    writingModelAnswers: draftAnswers,
+  };
 }
 
 /** Drafts that were never published can go: nothing outside the content can refer to them. */
-async function removeDrafts(tx: Transaction, drafts: { items: string[]; senses: string[] }) {
+async function removeDrafts(tx: Transaction, drafts: Awaited<ReturnType<typeof checkSafety>>) {
+  // Answers first: a model answer restricts deleting its prompt.
+  if (drafts.writingModelAnswers.length > 0) {
+    await tx
+      .delete(schema.writingModelAnswers)
+      .where(inArray(schema.writingModelAnswers.id, drafts.writingModelAnswers));
+  }
+  if (drafts.writingPrompts.length > 0) {
+    await tx
+      .delete(schema.writingPrompts)
+      .where(inArray(schema.writingPrompts.id, drafts.writingPrompts));
+  }
   if (drafts.senses.length > 0) {
     await tx.delete(schema.senses).where(inArray(schema.senses.id, drafts.senses));
   }
@@ -247,6 +331,25 @@ async function write(tx: Transaction, rows: ContentRows) {
   await upsert(tx, schema.intentEntries, rows.intentEntries, ["intentId", "senseId"]);
   await deleteStale(tx, schema.intentEntries, ["intentId", "senseId"], rows.intentEntries);
   await deleteStale(tx, schema.intents, ["id"], rows.intents);
+
+  // Prompts before their model answers (FK). Removal happens only in removeDrafts, never here:
+  // learner attempts reference prompts. Both are written before stale sources are deleted.
+  await upsert(
+    tx,
+    schema.writingPrompts,
+    rows.writingPrompts.map(({ replacedBy: _, ...prompt }) => prompt),
+    ["id"],
+    { updatedAt: sql`now()` },
+  );
+  await setReplacements(tx, schema.writingPrompts, rows.writingPrompts);
+  await upsert(
+    tx,
+    schema.writingModelAnswers,
+    rows.writingModelAnswers.map(({ replacedBy: _, ...answer }) => answer),
+    ["id"],
+    { updatedAt: sql`now()` },
+  );
+  await setReplacements(tx, schema.writingModelAnswers, rows.writingModelAnswers);
 
   await deleteStale(tx, schema.contentSources, ["id"], rows.sources);
   await rebuildSearchVectors(tx);
@@ -327,7 +430,11 @@ async function deleteStale<T extends PgTable>(
 /** Second pass for `replaced_by`, which may point at rows written in the same import. */
 async function setReplacements(
   tx: Transaction,
-  table: typeof schema.languageItems | typeof schema.senses,
+  table:
+    | typeof schema.languageItems
+    | typeof schema.senses
+    | typeof schema.writingPrompts
+    | typeof schema.writingModelAnswers,
   rows: { id: string; replacedBy?: string | null }[],
 ) {
   const replaced = rows.filter((row) => row.replacedBy);
@@ -386,5 +493,7 @@ function countRows(content: ValidatedContent, rows: ContentRows) {
     mistakes: rows.mistakes.length,
     relations: rows.relations.filter((relation) => !relation.isInverse).length,
     intents: rows.intents.length,
+    writingPrompts: rows.writingPrompts.length,
+    writingModelAnswers: rows.writingModelAnswers.length,
   };
 }
