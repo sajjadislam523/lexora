@@ -29,6 +29,8 @@ To start again from an empty database: `pnpm db:reset && pnpm db:migrate`.
 
 **Account email in development.** Nothing is sent. With `EMAIL_TRANSPORT="outbox"` (the default outside production, and set in `.env.example`), each verification or password-reset email is written as a JSON file to `.email-outbox/` (git-ignored). Open the newest file and follow the link in it. The same applies to a local `pnpm build && pnpm start`, which needs `EMAIL_TRANSPORT="outbox"` set because production defaults to Resend. The end-to-end tests read the outbox the same way, so CI never sends email.
 
+**Draft content in development.** Writing prompts, model answers and Speaking questions marked `status: draft` stay hidden everywhere unless you set `LEXORA_SHOW_DRAFTS="1"` in `.env.local` and run `pnpm dev`; they then show with a "Draft" label. Production builds, the tests and Vercel ignore the flag. See [content/README.md](content/README.md#previewing-drafts-locally).
+
 ## Scripts
 
 | Command                               | Purpose                                                    |

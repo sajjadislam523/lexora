@@ -9,6 +9,20 @@ const base = {
 const resend = { RESEND_API_KEY: "re_test_key", EMAIL_FROM: "Lexora <account@lexora.app>" };
 
 describe("server environment", () => {
+  it("passes the draft-preview inputs through and never rejects them", () => {
+    const env = parseServerEnv({ ...base, LEXORA_SHOW_DRAFTS: "true", VERCEL: "1" });
+    expect(env).toMatchObject({ LEXORA_SHOW_DRAFTS: "true", VERCEL: "1" });
+    expect(() =>
+      parseServerEnv({
+        ...base,
+        ...resend,
+        NODE_ENV: "production",
+        BETTER_AUTH_URL: "https://lexora.app",
+        LEXORA_SHOW_DRAFTS: "1",
+      }),
+    ).not.toThrow();
+  });
+
   it("accepts a minimal development configuration and defaults the app URL", () => {
     const env = parseServerEnv({ ...base, NODE_ENV: "development" });
     expect(env.BETTER_AUTH_URL).toBe("http://localhost:3000");

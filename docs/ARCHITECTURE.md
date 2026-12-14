@@ -243,6 +243,8 @@ Validated by Zod in `src/server/env.ts` (server-only) on first use; errors name 
 | `VERCEL_URL`            | Set by Vercel (Preview)                    | Deployment hostname: also trusted on Preview                           |
 | `AI_PROVIDER`           | No                                         | `none` (default) — the optional Phase 9 boundary; nothing reads it yet |
 | `AI_API_KEY`            | Only if `AI_PROVIDER` is a hosted provider | Never needed to run Lexora                                             |
+| `LEXORA_SHOW_DRAFTS`    | No (development only)                      | `1` shows labelled Writing/Speaking drafts under `next dev` only       |
+| `VERCEL`                | Set by Vercel                              | Any value turns local draft preview off                                |
 
 No variable uses the `NEXT_PUBLIC_` prefix; nothing secret can reach the browser bundle. Development uses `.env.local` (git-ignored); production values live in Vercel's environment settings (Neon's Vercel integration provides both database URLs).
 
