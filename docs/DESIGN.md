@@ -360,6 +360,7 @@ All have an accessible label. Placeholders are prompts ("What do you want to say
 | ----------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `lexora/category-badge` | Rectangle, `xs`    | The kind of language. `soft` chip or quiet `dot` variant                                                                                           |
 | `lexora/tag-badge`      | Rectangle, neutral | Register (academic / formal / neutral / informal) and skill (writing / speaking)                                                                   |
+| `lexora/draft-badge`    | Rectangle, warning | Content still `status: draft`, only in local draft preview (Writing, Speaking). File icon and the word "Draft"; screen readers hear it is a draft  |
 | `lexora/status-badge`   | Pill               | New (ink), Learning (warning), Due (charcoal), Known (success); retired, no exercise (muted). The bank shows the stage and says "Due now" in words |
 | `lexora/fit-badge`      | Pill               | The Phase 3 verb-frame fit: Fits (success), Different preposition (warning), Doesn’t fit (neutral)                                                 |
 | `lexora/verdict-badge`  | Pill               | Context-fit verdict: Fits · Likely fits · Depends · Unlikely · Not supported. Icon and label, never a score                                        |

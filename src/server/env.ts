@@ -27,6 +27,8 @@ export const serverEnvSchema = z
     VERCEL_URL: z.string().optional(),
     /** Set by Vercel: the branch's stable hostname, without a scheme. Used on Preview only. */
     VERCEL_BRANCH_URL: z.string().optional(),
+    /** Set by Vercel to "1" on every build and deployment. Any value turns local draft preview off. */
+    VERCEL: z.string().optional(),
     /**
      * How account email (verification, password reset) is delivered. `resend` sends real email;
      * `outbox` writes each message to a local folder instead (development, tests, CI). Defaults
@@ -41,6 +43,12 @@ export const serverEnvSchema = z
     /** Optional future intelligence layer (Phase 9). Lexora never requires it. */
     AI_PROVIDER: z.enum(["none", "anthropic", "openai", "local"]).default("none"),
     AI_API_KEY: z.string().min(1).optional(),
+    /**
+     * Local draft preview (src/server/content/draft-preview.ts): only "1" counts, and only under
+     * `next dev` without VERCEL. Never set it in production. Any other value is ignored, never an
+     * error, so a stray value can't stop the site from starting.
+     */
+    LEXORA_SHOW_DRAFTS: z.string().optional(),
   })
   .superRefine((env, ctx) => {
     const preview = env.VERCEL_ENV === "preview";

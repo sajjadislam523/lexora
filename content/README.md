@@ -257,7 +257,7 @@ task_type: task_2 # task_1 · task_2
 title: Working from home # shown in prompt lists; unique among prompts that aren't retired
 topic: work # one of the topics below (Topics)
 difficulty: intermediate # beginner · intermediate · advanced
-status: draft # draft (never shown) · published · retired
+status: draft # draft (shown only in local draft preview) · published · retired
 source: lexora-editorial # must be an editorial source: prompts are original
 review: { author: claude } # published prompts also need reviewer and on (YYYY-MM-DD)
 prompt: >- # the task as the learner reads it, at most 120 words
@@ -320,7 +320,7 @@ One file per answer in `writing/model-answers/`; a prompt may have several. Answ
 ```yaml
 id: task-2-remote-work-balanced-view # <prompt id>-<suffix> = file name; permanent
 prompt: task-2-remote-work # the writing prompt this answers
-status: draft # draft (never shown) · published · retired
+status: draft # draft (shown only in local draft preview) · published · retired
 source: lexora-editorial # must be an editorial source: answers are original
 review: { author: claude } # published answers also need reviewer and on (YYYY-MM-DD)
 estimated_band: 8 # optional: 6–9 in half steps; Lexora's editorial estimate, never an official score
@@ -363,7 +363,7 @@ id: part-1-morning-routines # = file name; part-1-…, part-2-… or part-3-…;
 part: part_1 # part_1 · part_2 · part_3; must match the folder
 topic: health # one of the topics below (Topics)
 difficulty: intermediate # beginner · intermediate · advanced
-status: draft # draft (never shown) · published · retired
+status: draft # draft (shown only in local draft preview) · published · retired
 source: lexora-editorial # must be an editorial source: questions are original
 review: { author: claude } # published questions also need reviewer and on (YYYY-MM-DD)
 question: What is the first thing you usually do after you wake up? # at most 40 words
@@ -421,6 +421,10 @@ Speaking time can be set from 15 to 180 seconds. Parts 1 and 3 have no preparati
 - Every item names a `source` from `sources.yaml`; the source must permit each use (definitions, examples, relations, notes, mistakes).
 - Phase 3 content is written by Lexora (`lexora-editorial`): drafted by Claude (`author: claude`) and reviewed by the owner before it is published.
 - External sources may only inform the choice of items (`informed_by`, needing `frequency` or `candidates` permission). Lexora writes its own definitions and examples, and nothing is scraped. Each external source needs a recorded licence check (`verified_on`).
+
+### Previewing drafts locally
+
+Writing prompts, model answers and Speaking questions marked `status: draft` are imported but never shown, except in local draft preview: set `LEXORA_SHOW_DRAFTS="1"` in `.env.local`, run `pnpm content:import` and `pnpm dev`, and drafts appear with a "Draft" label, on your machine only. A production build, the tests and Vercel ignore the flag (`src/server/content/draft-preview.ts`). Language items have no preview. An attempt you make on a draft during preview stops the importer deleting that draft later: keep its file with `status: retired` instead.
 
 ## Validation
 

@@ -19,6 +19,7 @@ import {
 import { useState } from "react";
 
 import { CategoryBadge } from "@/components/lexora/category-badge";
+import { DraftBadge } from "@/components/lexora/draft-badge";
 import { FilterChip, FilterChipLink } from "@/components/lexora/filter-chip";
 import { Kbd } from "@/components/lexora/kbd";
 import {
@@ -382,6 +383,8 @@ export function ComponentsSection() {
           <Badge variant="ink">Beta</Badge>
           <Badge variant="outline">Outline</Badge>
           <Badge variant="destructive">Incorrect</Badge>
+          <span className="ml-4 type-caption text-subtle-foreground">Content status</span>
+          <DraftBadge />
           <span className="ml-4 inline-flex items-center gap-1 type-caption text-muted-foreground">
             <Kbd>⌘</Kbd>
             <Kbd>K</Kbd>
