@@ -1,0 +1,339 @@
+import { randomUUID } from "node:crypto";
+
+import { eq, inArray } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+/**
+ * Writing attempts against PostgreSQL: each learner reaches only their own attempts and
+ * assessments, a stale save changes nothing, and starting an attempt follows prompt visibility.
+ * Uses throwaway rows with unique IDs and removes them afterwards. Skipped when no database is
+ * configured.
+ */
+const hasDatabase = Boolean(process.env.DATABASE_URL);
+
+describe.skipIf(!hasDatabase)("Writing attempts", () => {
+  let mod: {
+    db: typeof import("@/server/db/client").db;
+    schema: typeof import("@/server/db/schema");
+    repo: typeof import("@/server/repositories/writing-attempts");
+  };
+  const run = randomUUID().slice(0, 8);
+  const sourceId = `it-source-${run}`;
+  const published = `it-task-2-${run}-published`;
+  const draftPrompt = `it-task-2-${run}-draft`;
+  const retired = `it-task-2-${run}-retired`;
+  const learner = `it-user-${run}`;
+  const other = `it-other-${run}`;
+  const ratings = {
+    taskAchievementResponse: 6,
+    coherenceCohesion: 7,
+    lexicalResource: 6,
+    grammarAccuracy: 7,
+  };
+
+  beforeAll(async () => {
+    mod = {
+      db: (await import("@/server/db/client")).db,
+      schema: await import("@/server/db/schema"),
+      repo: await import("@/server/repositories/writing-attempts"),
+    };
+    const { db, schema } = mod;
+    await db
+      .insert(schema.users)
+      .values([learner, other].map((id) => ({ id, name: "Writer", email: `${id}@lexora.test` })));
+    await db.insert(schema.contentSources).values({
+      id: sourceId,
+      name: "Integration test",
+      kind: "editorial",
+      licence: "LicenseRef-Test",
+      permittedUses: ["definitions"],
+    });
+    await db.insert(schema.writingPrompts).values(
+      [
+        { id: published, status: "published" as const },
+        { id: draftPrompt, status: "draft" as const },
+        { id: retired, status: "retired" as const },
+      ].map(({ id, status }) => ({
+        id,
+        taskType: "task_2" as const,
+        title: `Prompt ${id}`,
+        prompt: "Prompt",
+        instructions: "Instructions",
+        topic: "work" as const,
+        difficulty: "intermediate" as const,
+        minimumWords: 250,
+        suggestedMinutes: 40,
+        status,
+        sourceId,
+        authoredBy: "test",
+      })),
+    );
+  });
+
+  afterAll(async () => {
+    if (!mod) return;
+    const { db, schema } = mod;
+    await db.delete(schema.users).where(inArray(schema.users.id, [learner, other]));
+    await db
+      .delete(schema.writingPrompts)
+      .where(inArray(schema.writingPrompts.id, [published, draftPrompt, retired]));
+    await db.delete(schema.contentSources).where(eq(schema.contentSources.id, sourceId));
+    await db.$client.end();
+  });
+
+  /** The stored row, read directly, so "unchanged" doesn't depend on the repository. */
+  async function row(id: string) {
+    const { db, schema } = mod;
+    const [stored] = await db
+      .select()
+      .from(schema.writingAttempts)
+      .where(eq(schema.writingAttempts.id, id));
+    return stored!;
+  }
+
+  async function countFor(userId: string) {
+    const { db, schema } = mod;
+    const rows = await db
+      .select({ id: schema.writingAttempts.id })
+      .from(schema.writingAttempts)
+      .where(eq(schema.writingAttempts.userId, userId));
+    return rows.length;
+  }
+
+  function start(userId = learner, promptId = published) {
+    return mod.repo.createWritingAttempt(
+      userId,
+      { promptId, title: "My essay" },
+      { includeDrafts: false },
+    );
+  }
+
+  describe("starting an attempt", () => {
+    it("starts an empty draft on a published prompt", async () => {
+      const attempt = await start();
+      expect(attempt).toMatchObject({
+        userId: learner,
+        promptId: published,
+        title: "My essay",
+        revision: 0,
+        status: "draft",
+        draft: "",
+        completedAt: null,
+      });
+    });
+
+    it.each([
+      ["an unknown prompt", "missing", false],
+      ["a retired prompt", "retired", false],
+      ["a retired prompt, even in draft preview", "retired", true],
+      ["a draft prompt outside draft preview", "draft", false],
+    ] as const)("refuses %s", async (_, which, includeDrafts) => {
+      const promptId =
+        which === "missing"
+          ? `it-task-2-${run}-missing`
+          : which === "retired"
+            ? retired
+            : draftPrompt;
+      const before = await countFor(learner);
+      expect(
+        await mod.repo.createWritingAttempt(learner, { promptId }, { includeDrafts }),
+      ).toBeNull();
+      expect(await countFor(learner)).toBe(before);
+    });
+
+    it("starts an attempt on a draft prompt in draft preview", async () => {
+      const attempt = await mod.repo.createWritingAttempt(
+        learner,
+        { promptId: draftPrompt },
+        { includeDrafts: true },
+      );
+      expect(attempt).toMatchObject({ promptId: draftPrompt, title: null });
+    });
+  });
+
+  describe("reading and listing", () => {
+    it("reads the learner's own attempt and nobody else's", async () => {
+      const attempt = (await start())!;
+      expect(await mod.repo.getWritingAttempt(learner, attempt.id)).toEqual(attempt);
+      expect(await mod.repo.getWritingAttempt(other, attempt.id)).toBeNull();
+    });
+
+    it.each([randomUUID(), "not-a-uuid", ""])("reads %j as not found", async (id) => {
+      expect(await mod.repo.getWritingAttempt(learner, id)).toBeNull();
+    });
+
+    it("lists the learner's attempts newest first, without draft text", async () => {
+      const { db, schema } = mod;
+      const older = (await start())!;
+      const newer = (await start())!;
+      await db
+        .update(schema.writingAttempts)
+        .set({ updatedAt: new Date(Date.now() - 60_000) })
+        .where(eq(schema.writingAttempts.id, older.id));
+
+      const list = await mod.repo.listWritingAttempts(learner);
+      const ids = list.map((attempt) => attempt.id);
+      expect(ids.indexOf(newer.id)).toBeLessThan(ids.indexOf(older.id));
+      expect(list.every((attempt) => !("draft" in attempt) && !("userId" in attempt))).toBe(true);
+      expect(list.find((attempt) => attempt.id === newer.id)).toMatchObject({
+        taskType: "task_2",
+        promptTitle: `Prompt ${published}`,
+      });
+      expect(await mod.repo.listWritingAttempts(learner, { limit: 1 })).toHaveLength(1);
+    });
+
+    it("hides archived attempts from the list but still reads them", async () => {
+      const { db, schema } = mod;
+      const [archived] = await db
+        .insert(schema.writingAttempts)
+        .values({ userId: learner, promptId: published, status: "archived" })
+        .returning();
+      const ids = (await mod.repo.listWritingAttempts(learner)).map((attempt) => attempt.id);
+      expect(ids).not.toContain(archived!.id);
+      expect(await mod.repo.getWritingAttempt(learner, archived!.id)).not.toBeNull();
+    });
+
+    it("keeps each learner's list separate", async () => {
+      const own = (await start(other))!;
+      const otherIds = (await mod.repo.listWritingAttempts(other)).map((attempt) => attempt.id);
+      expect(otherIds).toEqual([own.id]);
+      const learnerIds = (await mod.repo.listWritingAttempts(learner)).map((a) => a.id);
+      expect(learnerIds).not.toContain(own.id);
+    });
+  });
+
+  describe("saving a draft", () => {
+    it("saves on the stored revision and refuses a stale one", async () => {
+      const attempt = (await start())!;
+      const save = (draft: string, expectedRevision: number, elapsedSeconds?: number) =>
+        mod.repo.saveWritingDraft(learner, attempt.id, {
+          draft,
+          wordCount: draft.split(" ").length,
+          expectedRevision,
+          elapsedSeconds,
+        });
+
+      expect(await save("First words", 0, 30)).toMatchObject({ status: "saved", revision: 1 });
+      expect(await row(attempt.id)).toMatchObject({
+        draft: "First words",
+        wordCount: 2,
+        elapsedSeconds: 30,
+      });
+      expect(await save("First words and more", 1)).toMatchObject({
+        status: "saved",
+        revision: 2,
+      });
+      expect((await row(attempt.id)).elapsedSeconds).toBe(30);
+
+      const before = await row(attempt.id);
+      expect(await save("Older text from another tab", 1)).toEqual({
+        status: "stale",
+        revision: 2,
+      });
+      expect(await row(attempt.id)).toEqual(before);
+    });
+
+    it("lets exactly one of two racing saves win", async () => {
+      const attempt = (await start())!;
+      const results = await Promise.all(
+        ["Tab one", "Tab two"].map((draft) =>
+          mod.repo.saveWritingDraft(learner, attempt.id, {
+            draft,
+            wordCount: 2,
+            expectedRevision: 0,
+          }),
+        ),
+      );
+      expect(results.map((result) => result.status).sort()).toEqual(["saved", "stale"]);
+      const winner = results.findIndex((result) => result.status === "saved");
+      const stored = await row(attempt.id);
+      expect(stored.revision).toBe(1);
+      expect(stored.draft).toBe(["Tab one", "Tab two"][winner]);
+    });
+
+    it("refuses to save another learner's attempt", async () => {
+      const attempt = (await start())!;
+      const before = await row(attempt.id);
+      const input = { draft: "Not mine", wordCount: 2, expectedRevision: before.revision };
+      expect(await mod.repo.saveWritingDraft(other, attempt.id, input)).toEqual({
+        status: "not_found",
+      });
+      expect(await row(attempt.id)).toEqual(before);
+      for (const id of [randomUUID(), "not-a-uuid"]) {
+        expect(await mod.repo.saveWritingDraft(learner, id, input)).toEqual({
+          status: "not_found",
+        });
+      }
+    });
+  });
+
+  describe("completing", () => {
+    it("completes once and keeps the draft, revision and assessments", async () => {
+      const attempt = (await start())!;
+      await mod.repo.saveWritingDraft(learner, attempt.id, {
+        draft: "An essay",
+        wordCount: 2,
+        expectedRevision: 0,
+      });
+      const assessment = await mod.repo.addWritingAssessment(learner, attempt.id, ratings);
+      const completed = await mod.repo.completeWritingAttempt(learner, attempt.id, {
+        elapsedSeconds: 1800,
+      });
+      expect(completed).toMatchObject({
+        status: "completed",
+        elapsedSeconds: 1800,
+        draft: "An essay",
+        revision: 1,
+      });
+      expect(completed!.completedAt).toBeInstanceOf(Date);
+
+      const again = await mod.repo.completeWritingAttempt(learner, attempt.id, {
+        elapsedSeconds: 2000,
+      });
+      expect(again!.completedAt).toEqual(completed!.completedAt);
+      expect(again!.elapsedSeconds).toBe(1800);
+      expect(await mod.repo.listWritingAssessments(learner, attempt.id)).toEqual([assessment]);
+    });
+
+    it("refuses to complete another learner's attempt", async () => {
+      const attempt = (await start())!;
+      const before = await row(attempt.id);
+      expect(
+        await mod.repo.completeWritingAttempt(other, attempt.id, { elapsedSeconds: 60 }),
+      ).toBeNull();
+      expect(await row(attempt.id)).toEqual(before);
+      expect(
+        await mod.repo.completeWritingAttempt(learner, "not-a-uuid", { elapsedSeconds: 60 }),
+      ).toBeNull();
+    });
+  });
+
+  describe("self-assessments", () => {
+    // The database backstop (the composite owner FK) is tested in writing-tables.integration.test.ts.
+    it("keeps every assessment, newest first", async () => {
+      const attempt = (await start())!;
+      const first = await mod.repo.addWritingAssessment(learner, attempt.id, ratings);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      const second = await mod.repo.addWritingAssessment(learner, attempt.id, {
+        ...ratings,
+        lexicalResource: 7,
+        notes: "Better range this time.",
+      });
+      const list = await mod.repo.listWritingAssessments(learner, attempt.id);
+      expect(list.map((assessment) => assessment.id)).toEqual([second!.id, first!.id]);
+      expect(list[1]).toMatchObject({ lexicalResource: 6, notes: null });
+    });
+
+    it("refuses to assess, or list the assessments of, another learner's attempt", async () => {
+      const attempt = (await start())!;
+      await mod.repo.addWritingAssessment(learner, attempt.id, ratings);
+      expect(await mod.repo.addWritingAssessment(other, attempt.id, ratings)).toBeNull();
+      expect(await mod.repo.listWritingAssessments(learner, attempt.id)).toHaveLength(1);
+      expect(await mod.repo.listWritingAssessments(other, attempt.id)).toEqual([]);
+      for (const id of [randomUUID(), "not-a-uuid"]) {
+        expect(await mod.repo.addWritingAssessment(learner, id, ratings)).toBeNull();
+        expect(await mod.repo.listWritingAssessments(learner, id)).toEqual([]);
+      }
+    });
+  });
+});
