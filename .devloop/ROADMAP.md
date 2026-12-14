@@ -29,7 +29,7 @@ Goal: Phase 7.1 is released, and Writing and Speaking tables, validated original
 - [x] P8.3 Writing prompt content schema: map the content pipeline (`src/server/content/`, `content/README.md`), then add a Zod schema and validator for `content/writing/prompts/*.yaml` covering Task 1 (with its visual data: line, bar, pie, table or process, plus a text alternative) and Task 2, reusing the `topic` enum, `content_status`, permanent IDs and `sources.yaml`. Done when: `pnpm content:check` accepts valid fixtures and rejects invalid ones in unit tests
 - [x] P8.4 Speaking question content schema: Parts 1–3, topics, Part 2 cue-card points, Part 3 links to a Part 2 card, follow-ups and timings. Done when: valid sample questions and cue cards pass and invalid ones fail in unit tests
 - [x] P8.5 Model-answer content schema: answers linked to a prompt, with annotations that may reference existing sense IDs (checked against published senses). Done when: a valid sample passes and an unknown prompt or sense ID fails
-- [ ] P8.6a Task 1 prompts: author 8 original Task 1 prompts with visual data, as `status: draft`. Done when: all pass `pnpm content:check`
+- [x] P8.6a Task 1 prompts: author 8 original Task 1 prompts with visual data, as `status: draft`. Done when: all pass `pnpm content:check`
 - [ ] P8.6b Task 2 prompts: author 12 original Task 2 prompts across the topic list, as `status: draft`. Done when: all pass `pnpm content:check`
 - [ ] P8.7a Speaking Parts 1 and 2: author 15 Part 1 questions and 10 Part 2 cue cards, as `status: draft`. Done when: all pass `pnpm content:check`
 - [ ] P8.7b Speaking Part 3: author 10 Part 3 questions, each linked to a Part 2 card, as `status: draft`. Done when: all pass `pnpm content:check`

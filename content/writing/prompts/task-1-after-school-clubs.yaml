@@ -1,0 +1,29 @@
+id: task-1-after-school-clubs
+task_type: task_1
+title: After-school clubs at one school
+topic: education
+difficulty: beginner
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  The bar chart compares the number of students who took part in five after-school clubs at one
+  secondary school in 2015 and 2025.
+instructions: >-
+  Open with an overview of the clearest patterns. Then support it with key figures, pointing out
+  the biggest differences and changes. Describe only what the data shows, without explaining
+  causes or giving opinions.
+visual:
+  kind: bar
+  title: Students in each after-school club, 2015 and 2025
+  text_alternative: >-
+    Sport was the largest club in both years, growing from 120 to 135 students. Coding changed
+    the most: it grew sevenfold, from 10 to 70 students, and became the second largest club.
+    Art also grew, from 35 to 50. Music fell from 60 to 45 students, while drama hardly changed,
+    with 40 students in 2015 and 38 in 2025.
+  orientation: vertical
+  category_axis: { label: Club, categories: [Sport, Music, Drama, Coding, Art] }
+  value_axis: { label: Number of students, unit: students, min: 0, max: 150 }
+  series:
+    - { id: y2015, label: 2015, values: [120, 60, 40, 10, 35] }
+    - { id: y2025, label: 2025, values: [135, 45, 38, 70, 50] }

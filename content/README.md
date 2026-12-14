@@ -302,6 +302,7 @@ Categories, columns, segment labels and chart labels are at most 20 characters; 
 
 - **IDs never change**, as for items. A prompt is never deleted: set `status: retired`, optionally with `replaced_by: <published prompt of the same task>`.
 - **Originality.** Prompts, instructions and Task 1 data are written by Lexora, never copied or adapted from official IELTS materials or other test books. The source must be an editorial entry in `sources.yaml`. Prompts drafted by Claude have `author: claude` and stay `status: draft` until the owner reviews and publishes them.
+- **Standard Task 1 instructions.** Every Task 1 prompt uses one of two instructions, word for word, so learners always see the same wording. They are Lexora's own, not the official rubric. Charts and tables: "Open with an overview of the clearest patterns. Then support it with key figures, pointing out the biggest differences and changes. Describe only what the data shows, without explaining causes or giving opinions." Processes: "Open with an overview of where the process starts and ends and how many stages it has. Then describe each stage in order, showing clearly how one leads to the next. Describe only what the diagram shows." The `prompt` itself says what the visual shows (its type, what is measured, the place and the period) and never states a word count or time: those come from `minimum_words` and `suggested_minutes`.
 
 ## Writing model answers
 

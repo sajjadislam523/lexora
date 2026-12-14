@@ -1,0 +1,30 @@
+id: task-1-clinic-waiting-times
+task_type: task_1
+title: Waiting times at three clinics
+topic: health
+difficulty: advanced
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  The line graph shows the average number of days patients waited for a routine appointment at
+  three clinics in one city between 2016 and 2024.
+instructions: >-
+  Open with an overview of the clearest patterns. Then support it with key figures, pointing out
+  the biggest differences and changes. Describe only what the data shows, without explaining
+  causes or giving opinions.
+visual:
+  kind: line
+  title: Average wait for a routine appointment, 2016–2024
+  text_alternative: >-
+    Hill Street Clinic and Market Square Clinic moved in opposite directions and swapped places.
+    Hill Street had the shortest wait in 2016, at 6 days, but the longest in 2024, at 24 days.
+    Market Square fell from the longest wait, 18 days, to the shortest, 9 days. Station Road
+    Clinic stayed between 10 and 13 days, apart from a peak of 22 days in 2020, when it had the
+    longest wait of the three.
+  category_axis: { label: Year, categories: [2016, 2018, 2020, 2022, 2024] }
+  value_axis: { label: Average wait, unit: days, min: 0, max: 30 }
+  series:
+    - { id: hill-street, label: Hill Street Clinic, values: [6, 8, 14, 20, 24] }
+    - { id: market-square, label: Market Square Clinic, values: [18, 16, 15, 12, 9] }
+    - { id: station-road, label: Station Road Clinic, values: [10, 11, 22, 13, 11] }
