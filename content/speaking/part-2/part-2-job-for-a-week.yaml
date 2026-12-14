@@ -1,0 +1,15 @@
+id: part-2-job-for-a-week
+part: part_2
+topic: work
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Describe a job you would like to try for one week, but not as a career.
+cue_card_points:
+  - what the job is
+  - what you imagine a normal day involves
+  - what you would hope to learn from it
+  - why you would not want to do it for good
+follow_ups:
+  - Do you know anyone who does this job?

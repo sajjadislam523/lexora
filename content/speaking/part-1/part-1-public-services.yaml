@@ -1,0 +1,11 @@
+id: part-1-public-services
+part: part_1
+topic: government
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Which public service in your area, such as a library or a post office, do you use most?
+follow_ups:
+  - Is it easy to get to from your home?
+  - What would make it more useful to you?

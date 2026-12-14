@@ -1,0 +1,11 @@
+id: part-1-apps-every-day
+part: part_1
+topic: technology
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Which app on your phone would you find hardest to live without?
+follow_ups:
+  - What do you mostly use it for?
+  - Do older people in your family use the same apps as you?

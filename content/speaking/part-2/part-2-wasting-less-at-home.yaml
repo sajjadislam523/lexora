@@ -1,0 +1,15 @@
+id: part-2-wasting-less-at-home
+part: part_2
+topic: environment
+difficulty: beginner
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Describe something you do at home to waste less.
+cue_card_points:
+  - what you do and when you started
+  - how much time or effort it takes
+  - whether other people at home do it too
+  - what difference you think it makes
+follow_ups:
+  - Is there anything else you would like to start doing?

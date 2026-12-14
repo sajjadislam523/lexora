@@ -1,0 +1,12 @@
+id: part-1-plants-at-home
+part: part_1
+topic: environment
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Is anything growing where you live at the moment, on a windowsill, a balcony or in a garden?
+follow_ups:
+  - Who looks after it?
+  - Would you like to grow some of your own food one day?
+  - Do you find looking after living things relaxing, or more of a chore?
