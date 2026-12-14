@@ -34,7 +34,7 @@ Goal: Phase 7.1 is released, and Writing and Speaking tables, validated original
 - [x] P8.7a Speaking Parts 1 and 2: author 15 Part 1 questions and 10 Part 2 cue cards, as `status: draft`. Done when: all pass `pnpm content:check`
 - [x] P8.7b Speaking Part 3: author 10 Part 3 questions, each linked to a Part 2 card, as `status: draft`. Done when: all pass `pnpm content:check`
 - [x] P8.8a Task 1 model answers: write 3 annotated model answers, as `status: draft`. Done when: each links to a Task 1 prompt and passes `pnpm content:check`
-- [ ] P8.8b Task 2 model answers: write 5 annotated model answers, as `status: draft`. Done when: each links to a Task 2 prompt and passes `pnpm content:check`
+- [x] P8.8b Task 2 model answers: write 5 annotated model answers, as `status: draft`. Done when: each links to a Task 2 prompt and passes `pnpm content:check`
 - [ ] P8.9a Writing tables: Drizzle schema and generated migration for `writing_prompts`, `writing_model_answers`, `writing_attempts` (with `revision`) and `writing_assessments`, following the SPEC conventions. Done when: `pnpm db:migrate` applies cleanly to a fresh database and to one with existing learner data
 - [ ] P8.9b Speaking tables and limits: schema and migration for `speaking_questions` and `speaking_attempts`, plus the new `limited_action` values for Writing and Speaking writes. Done when: migrations apply cleanly to a fresh database and to one with existing learner data
 - [ ] P8.10a Import Writing content: extend `pnpm content:import` to load prompts and model answers. Done when: an integration test shows a repeated import changes nothing and a missing published prompt is refused

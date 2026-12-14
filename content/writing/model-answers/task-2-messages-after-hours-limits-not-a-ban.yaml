@@ -1,0 +1,86 @@
+id: task-2-messages-after-hours-limits-not-a-ban
+prompt: task-2-messages-after-hours
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 7.5
+intro: >-
+  This answer gives each question its own paragraph, answers both in the introduction and the
+  conclusion, and limits its view with a clear exception.
+paragraphs:
+  - >-
+    These days, staff are routinely contacted about work late in the evening and at weekends. This
+    has become common mainly because of technology and workplace culture, and I believe employers
+    should be prevented from expecting replies outside working hours, although a complete ban on
+    contact would go too far, because genuine emergencies do occur.
+  - >-
+    The habit largely stems from the fact that work apps are now installed on personal phones, so a
+    message can reach someone wherever they are. In particular, teams spread across different time
+    zones often send messages at times that suit the sender but not the receiver. Workplace culture
+    matters too. In many offices, a quick reply is seen as a sign of commitment, and new staff copy
+    what they see. A junior employee whose manager once answered a question at midnight, for
+    example, may feel that she must do the same.
+  - >-
+    There are strong reasons to limit this practice. People need time away from work to rest, and
+    constant availability is detrimental to both their health and their work-life balance.
+    Consequently, tired staff tend to make more mistakes and may eventually leave their jobs.
+    However, a single employer is unlikely to change on its own, since managers fear that their
+    company will seem less committed than its competitors. For this reason, a clear rule is needed,
+    and what it should target is not the message itself but the expectation of a reply.
+  - >-
+    Nonetheless, genuine emergencies do happen, such as a system failure that stops customers from
+    paying. Rather than banning contact completely, the rule should give staff the right not to
+    reply outside their hours, with a narrow exception for urgent matters agreed in advance.
+  - >-
+    To sum up, out-of-hours messages have become normal because of technology and a culture of
+    constant availability. Employers should not be allowed to expect replies, but they should still
+    be able to reach staff in a real emergency.
+annotations:
+  - id: both-answers
+    phrase: "This has become common mainly because of technology and workplace culture"
+    kind: structure
+    note: "Answers the first question at once, and the rest of the sentence answers the second, so the reader knows both answers from the start."
+  - id: stems-from
+    phrase: "stems from"
+    kind: vocabulary
+    note: 'A formal way to say where a situation comes from; more precise than "comes from".'
+    sense: stem-from.origin
+  - id: in-particular
+    phrase: "In particular,"
+    kind: linking
+    note: "Picks out one especially clear case of the general cause just given."
+    sense: in-particular.especially
+  - id: detrimental
+    phrase: "detrimental to"
+    kind: vocabulary
+    note: "A strong, formal word for harmful, suited to an argument about health."
+    sense: detrimental.damaging
+  - id: work-life-balance
+    phrase: "work-life balance"
+    kind: vocabulary
+    note: "The standard term for the balance between working time and personal time."
+    sense: work-life-balance.balance
+  - id: consequently
+    phrase: "Consequently,"
+    kind: linking
+    note: "Shows that the mistakes and resignations follow from the tiredness described before."
+    sense: consequently.result
+  - id: unlikely
+    phrase: "unlikely to"
+    kind: vocabulary
+    note: "A hedge: it presents the claim as a strong probability rather than a certainty."
+    sense: likely.probable
+  - id: not-but
+    phrase: "not the message itself but the expectation of a reply"
+    kind: grammar
+    note: 'The "not … but …" pattern makes the exact target of the rule clear by contrasting it with what it is not.'
+  - id: nonetheless
+    phrase: "Nonetheless,"
+    kind: linking
+    note: "Concedes a limit to the argument without abandoning the main view."
+    sense: nonetheless.concession
+  - id: to-sum-up
+    phrase: "To sum up,"
+    kind: linking
+    note: "Signals the conclusion, which covers the answers to both questions."
+    sense: to-sum-up.summary
