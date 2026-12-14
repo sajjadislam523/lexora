@@ -1,0 +1,11 @@
+id: part-1-staying-active
+part: part_1
+topic: health
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: How do you fit some exercise into a busy week?
+follow_ups:
+  - Do you prefer exercising alone or with other people?
+  - Is there a sport you used to play but have given up?

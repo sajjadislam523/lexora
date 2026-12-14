@@ -1,0 +1,11 @@
+id: part-1-cooking-at-home
+part: part_1
+topic: health
+difficulty: beginner
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: How often do you cook a meal for yourself?
+follow_ups:
+  - Who taught you to cook?
+  - Is there a dish you would like to learn to make?

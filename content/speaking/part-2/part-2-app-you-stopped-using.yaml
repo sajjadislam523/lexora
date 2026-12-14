@@ -1,0 +1,15 @@
+id: part-2-app-you-stopped-using
+part: part_2
+topic: technology
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Describe an app or device that you used a lot but then stopped using.
+cue_card_points:
+  - what it was and what it did
+  - how often you used it, and for what
+  - what made you stop
+  - whether you miss it now
+follow_ups:
+  - Do any of your friends still use it?

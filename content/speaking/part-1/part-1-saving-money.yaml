@@ -1,0 +1,11 @@
+id: part-1-saving-money
+part: part_1
+topic: economy
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Is there anything you are saving money for at the moment?
+follow_ups:
+  - Did you get pocket money when you were a child?
+  - Do you find it easier to save money or to spend it?

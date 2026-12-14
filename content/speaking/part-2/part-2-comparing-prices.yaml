@@ -1,0 +1,15 @@
+id: part-2-comparing-prices
+part: part_2
+topic: economy
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Describe a time you compared prices carefully before buying something.
+cue_card_points:
+  - what you wanted to buy and why
+  - where and how you compared prices
+  - what you chose in the end
+  - whether the effort was worth it
+follow_ups:
+  - Do you usually take this much care when you shop?

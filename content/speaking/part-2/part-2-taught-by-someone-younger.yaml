@@ -1,0 +1,15 @@
+id: part-2-taught-by-someone-younger
+part: part_2
+topic: education
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Describe a time when someone younger than you taught you something useful.
+cue_card_points:
+  - who the person is and how you know them
+  - what they taught you
+  - how they explained or showed it
+  - how you felt about learning from them
+follow_ups:
+  - Have you ever passed that on to anyone else?

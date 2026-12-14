@@ -1,0 +1,11 @@
+id: part-1-street-changes
+part: part_1
+topic: cities
+difficulty: advanced
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Has the street or area where you live changed much since you first moved there?
+follow_ups:
+  - What do you miss about how it used to be?
+  - How different do you think it will look in twenty years?
