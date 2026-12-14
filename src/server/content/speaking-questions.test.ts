@@ -291,7 +291,7 @@ describe("speaking questions", () => {
         { path: "speaking/questions/x.yaml", source: "id: x\n" },
       ];
       expect(messages(files)).toEqual([
-        "speaking/questions/x.yaml:1: unexpected file: content is sources.yaml, items/, intents/, writing/prompts/ and speaking/part-{1,2,3}/",
+        "speaking/questions/x.yaml:1: unexpected file: content is sources.yaml, items/, intents/, writing/prompts/, writing/model-answers/ and speaking/part-{1,2,3}/",
       ]);
     });
   });

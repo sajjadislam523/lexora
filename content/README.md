@@ -1,6 +1,6 @@
 # Lexora content
 
-This folder is the source of truth for Lexora's language and practice content. Everything a learner sees on Explore, the Finder and the language pages comes from these files, and so will the Writing Lab's prompts and the Speaking Lab's questions. They are validated (`pnpm content:check`) and imported into PostgreSQL (`pnpm content:import`). The app never reads YAML at runtime.
+This folder is the source of truth for Lexora's language and practice content. Everything a learner sees on Explore, the Finder and the language pages comes from these files, and so will the Writing Lab's prompts and model answers and the Speaking Lab's questions. They are validated (`pnpm content:check`) and imported into PostgreSQL (`pnpm content:import`). The app never reads YAML at runtime.
 
 ```text
 content/
@@ -11,8 +11,10 @@ content/
 ├── intents/         # expression intents ("I want to express contrast")
 │   └── express-contrast.yaml
 ├── writing/
-│   └── prompts/     # IELTS Academic Writing prompts (Task 1 and Task 2); the file name is the prompt ID
-│       └── task-2-remote-work.yaml
+│   ├── prompts/     # IELTS Academic Writing prompts (Task 1 and Task 2); the file name is the prompt ID
+│   │   └── task-2-remote-work.yaml
+│   └── model-answers/ # annotated model answers, one or more per prompt
+│       └── task-2-remote-work-balanced-view.yaml
 └── speaking/        # IELTS Speaking questions; the file name is the question ID
     ├── part-1/      # short questions about everyday life
     │   └── part-1-morning-routines.yaml
@@ -301,6 +303,44 @@ Categories, columns, segment labels and chart labels are at most 20 characters; 
 - **IDs never change**, as for items. A prompt is never deleted: set `status: retired`, optionally with `replaced_by: <published prompt of the same task>`.
 - **Originality.** Prompts, instructions and Task 1 data are written by Lexora, never copied or adapted from official IELTS materials or other test books. The source must be an editorial entry in `sources.yaml`. Prompts drafted by Claude have `author: claude` and stay `status: draft` until the owner reviews and publishes them.
 
+## Writing model answers
+
+One file per answer in `writing/model-answers/`; a prompt may have several. Answers are validated by `pnpm content:check` from Phase 8 (P8.5) and imported from P8.10a; until then, the importer ignores them.
+
+```yaml
+id: task-2-remote-work-balanced-view # <prompt id>-<suffix> = file name; permanent
+prompt: task-2-remote-work # the writing prompt this answers
+status: draft # draft (never shown) · published · retired
+source: lexora-editorial # must be an editorial source: answers are original
+review: { author: claude } # published answers also need reviewer and on (YYYY-MM-DD)
+estimated_band: 8 # optional: 6–9 in half steps; Lexora's editorial estimate, never an official score
+intro: >- # optional editorial note shown before the answer, at most 60 words; not counted
+  This answer states a clear opinion at the start and keeps to it.
+paragraphs: # 3–6 paragraphs, each at most 160 words
+  - >-
+    Over the past decade, many employers have allowed staff to work from home for at least
+    part of the week. In my view, this arrangement brings clear benefits …
+  - >-
+    … For many firms, these savings are crucial to staying competitive in a difficult market.
+annotations: # 3–12
+  - id: crucial # unique within the answer
+    phrase: crucial to staying competitive # quoted exactly from the answer, at most 12 words
+    kind: vocabulary # vocabulary · linking · grammar · structure
+    note: Stronger than important; without the savings, the firm could fall behind. # at most 40 words
+    sense: crucial.essential # optional; vocabulary and linking annotations only
+```
+
+Write each paragraph as a folded block (`>-`): YAML joins its lines with single spaces, so the text reads exactly as written. The importer joins the paragraphs with blank lines.
+
+- **Length.** The paragraphs together have at least the prompt's `minimum_words` and at most 100 more (the intro isn't counted), so a model shows a realistic answer, not an essay twice the length.
+- **Phrases** are quoted exactly as they appear in the answer: the same case, whole words, and once only (quote more words if a phrase repeats). Two annotations never overlap. The viewer highlights each phrase where it is found.
+- **Kinds.** `vocabulary` and `linking` point at language and may link the sense they use (`sense: <item>.<sense>`); `grammar` and `structure` explain how the answer is built and link nothing.
+- **Linked senses** must exist. An answer that isn't retired can't link a retired sense, and a published answer needs a published one. Check during review that the phrase really uses that sense; the validator doesn't compare forms.
+- **The prompt** must exist. An answer that isn't retired can't answer a retired prompt, and a published answer needs a published prompt. A retired answer keeps its link.
+- **`estimated_band`** is Lexora's editorial estimate of the level the answer shows. It is never presented as an official IELTS band score or a guaranteed result.
+- **IDs never change**, as for items. An answer is never deleted: set `status: retired`, optionally with `replaced_by: <published answer to the same task>`.
+- **Originality.** Answers and their notes are written by Lexora, never copied or adapted from official IELTS materials, test books or published model answers. The source must be an editorial entry in `sources.yaml`. Answers drafted by Claude have `author: claude` and stay `status: draft` until the owner reviews and publishes them.
+
 ## Speaking questions
 
 One file per question or cue card, in the folder of its part: `speaking/part-1/`, `part-2/` or `part-3/`. Questions are validated by `pnpm content:check` from Phase 8 (P8.4) and imported from P8.10b; until then, the importer ignores them.
@@ -392,6 +432,7 @@ Checked automatically, for drafts as well as published content (drafts only skip
 - retired content only: `replaced_by`, pointing at published content
 - intent entries point at senses that aren't retired (draft entries stay hidden until published); no trigger selects two intents
 - writing prompts: file name = ID with the task's prefix; required fields and limits; Task 1 has exactly one valid visual and Task 2 none; one value per category, column or segment, values within the value axis, pie charts summing to 100; titles unique among prompts that aren't retired; an editorial source; a reviewer and date when published; `replaced_by` only on retired prompts, pointing at a published prompt of the same task
+- writing model answers: file name = ID starting with its prompt's ID; required fields and limits; the prompt exists and is reachable, and the length fits it; annotation IDs unique, phrases found exactly once (exact case, whole words) without overlapping, senses only on vocabulary and linking annotations and reachable; `estimated_band` 6–9 in half steps; an editorial source; a reviewer and date when published; `replaced_by` only on retired answers, pointing at a published answer to the same task
 - speaking questions: file name = ID with the part's prefix, in the part's folder; required fields, limits and timings; cue-card points only on Part 2, `related_question` only (and always) on Part 3, pointing at a Part 2 card that is reachable as described above; no repeated points, follow-ups or questions; an editorial source; a reviewer and date when published; `replaced_by` only on retired questions, pointing at a published question of the same part
 
 ## Importing

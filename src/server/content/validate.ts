@@ -5,6 +5,7 @@ import type { z } from "zod";
 
 import { normaliseTerm } from "@/language/normalise";
 import {
+  countWords,
   intentSchema,
   itemSchema,
   sourcesFileSchema,
@@ -25,6 +26,11 @@ import type { PracticeBlank } from "@/language/schema/vocabulary";
 import { speakingQuestionSchema, type SpeakingQuestionFile } from "@/speaking/schema/content";
 import { SPEAKING_PART_DEFAULTS } from "@/speaking/schema/vocabulary";
 import { writingPromptSchema, type WritingPromptFile } from "@/writing/schema/content";
+import {
+  writingModelAnswerSchema,
+  type WritingModelAnswerFile,
+} from "@/writing/schema/model-answers";
+import { MODEL_ANSWER_LIMITS } from "@/writing/schema/vocabulary";
 
 import { buildRows } from "./build";
 import type { ContentFile } from "./files";
@@ -50,6 +56,8 @@ export type ValidatedContent = {
   intents: IntentFile[];
   /** Validated from P8.3; imported from P8.10a. */
   writingPrompts: WritingPromptFile[];
+  /** Validated from P8.5; imported from P8.10a. */
+  writingModelAnswers: WritingModelAnswerFile[];
   /** Validated from P8.4; imported from P8.10b. */
   speakingQuestions: SpeakingQuestionFile[];
 };
@@ -118,6 +126,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
   const items: { data: ItemFile; map: SourceMap }[] = [];
   const intents: { data: IntentFile; map: SourceMap }[] = [];
   const writingPrompts: { data: WritingPromptFile; map: SourceMap }[] = [];
+  const writingModelAnswers: { data: WritingModelAnswerFile; map: SourceMap }[] = [];
   const speakingQuestions: { data: SpeakingQuestionFile; map: SourceMap }[] = [];
 
   // Stage 1: YAML syntax and per-file schema.
@@ -143,7 +152,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       issues.add(
         map,
         [],
-        "unexpected file: content is sources.yaml, items/, intents/, writing/prompts/ and speaking/part-{1,2,3}/",
+        "unexpected file: content is sources.yaml, items/, intents/, writing/prompts/, writing/model-answers/ and speaking/part-{1,2,3}/",
       );
       continue;
     }
@@ -159,7 +168,8 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
     if (file.path === "sources.yaml") {
       sources.push({ data: parsed.data as SourceFile[], map });
     } else {
-      const data = parsed.data as ItemFile | IntentFile | WritingPromptFile | SpeakingQuestionFile;
+      const data = parsed.data as
+        ItemFile | IntentFile | WritingPromptFile | WritingModelAnswerFile | SpeakingQuestionFile;
       const expected = file.path.slice(folder.length + 1, -".yaml".length);
       if (data.id !== expected) {
         issues.add(map, ["id"], `must match the file name: "${expected}"`);
@@ -168,6 +178,8 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       else if (folder === "intents") intents.push({ data: data as IntentFile, map });
       else if (folder === "writing/prompts") {
         writingPrompts.push({ data: data as WritingPromptFile, map });
+      } else if (folder === "writing/model-answers") {
+        writingModelAnswers.push({ data: data as WritingModelAnswerFile, map });
       } else {
         const question = data as SpeakingQuestionFile;
         const home = SPEAKING_PART_DEFAULTS[question.part].folder;
@@ -199,6 +211,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       items,
       intents,
       writingPrompts,
+      writingModelAnswers,
       speakingQuestions,
     },
     issues,
@@ -225,6 +238,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       items: items.map((entry) => entry.data).sort(byId),
       intents: intents.map((entry) => entry.data).sort(byId),
       writingPrompts: writingPrompts.map((entry) => entry.data).sort(byId),
+      writingModelAnswers: writingModelAnswers.map((entry) => entry.data).sort(byId),
       speakingQuestions: speakingQuestions.map((entry) => entry.data).sort(byId),
     },
   };
@@ -239,6 +253,7 @@ function schemaFor(path: string): z.ZodType | undefined {
   if (/^items\/[^/]+\.yaml$/.test(path)) return itemSchema;
   if (/^intents\/[^/]+\.yaml$/.test(path)) return intentSchema;
   if (/^writing\/prompts\/[^/]+\.yaml$/.test(path)) return writingPromptSchema;
+  if (/^writing\/model-answers\/[^/]+\.yaml$/.test(path)) return writingModelAnswerSchema;
   if (/^speaking\/part-[123]\/[^/]+\.yaml$/.test(path)) return speakingQuestionSchema;
   return undefined;
 }
@@ -260,6 +275,7 @@ function checkIntegrity(
     items: Entry<ItemFile>[];
     intents: Entry<IntentFile>[];
     writingPrompts: Entry<WritingPromptFile>[];
+    writingModelAnswers: Entry<WritingModelAnswerFile>[];
     speakingQuestions: Entry<SpeakingQuestionFile>[];
   },
   issues: Issues,
@@ -599,6 +615,109 @@ function checkIntegrity(
   checkIntents(content.intents, sensesById, issues);
   checkWritingPrompts(content.writingPrompts, sources, issues);
   checkSpeakingQuestions(content.speakingQuestions, sources, issues);
+  checkWritingModelAnswers(
+    content.writingModelAnswers,
+    content.writingPrompts.map((entry) => entry.data),
+    sensesById,
+    sources,
+    issues,
+  );
+}
+
+/**
+ * Writing model answers across files (content/README.md → Writing model answers): unique IDs, an
+ * editorial source (answers are original), a review before publishing, a prompt the answer can
+ * be shown with, a length that fits that prompt, senses a learner can reach, and replacements
+ * that are published answers to the same task. Drafts get every check except the review;
+ * retired answers keep their links.
+ */
+function checkWritingModelAnswers(
+  answers: Entry<WritingModelAnswerFile>[],
+  prompts: WritingPromptFile[],
+  sensesById: Map<string, { item: ItemFile; sense: SenseFile }>,
+  sources: Map<string, SourceFile>,
+  issues: Issues,
+) {
+  const promptsById = new Map(prompts.map((prompt) => [prompt.id, prompt]));
+  const answersById = new Map<string, WritingModelAnswerFile>();
+  for (const { data, map } of answers) {
+    if (answersById.has(data.id)) issues.add(map, ["id"], `duplicate model answer "${data.id}"`);
+    answersById.set(data.id, data);
+  }
+
+  for (const { data: answer, map } of answers) {
+    const live = answer.status !== "retired";
+    const published = answer.status === "published";
+
+    const source = sources.get(answer.source);
+    if (!source) issues.add(map, ["source"], `unknown source "${answer.source}"`);
+    else if (source.kind !== "editorial") {
+      issues.add(
+        map,
+        ["source"],
+        `model answers are original: source "${answer.source}" is not editorial`,
+      );
+    }
+
+    if (published && (!answer.review.reviewer || !answer.review.on)) {
+      issues.add(map, ["review"], "published model answers need a reviewer and a review date");
+    }
+
+    const prompt = promptsById.get(answer.prompt);
+    if (!prompt) {
+      issues.add(map, ["prompt"], `unknown writing prompt "${answer.prompt}"`);
+    } else if (live && prompt.status === "retired") {
+      issues.add(map, ["prompt"], `"${answer.prompt}" is retired`);
+    } else if (published && prompt.status !== "published") {
+      issues.add(map, ["prompt"], `"${answer.prompt}" is not published`);
+    }
+
+    // A model answer shows what a good response to its prompt looks like, so it keeps to the
+    // prompt's length: at least the minimum, and not far beyond it. The intro isn't counted.
+    if (prompt && live) {
+      const words = answer.paragraphs.reduce((total, p) => total + countWords(p), 0);
+      const maximum = prompt.minimum_words + MODEL_ANSWER_LIMITS.wordsOverMinimum;
+      if (words < prompt.minimum_words) {
+        issues.add(
+          map,
+          ["paragraphs"],
+          `has ${words} words; the prompt asks for at least ${prompt.minimum_words}`,
+        );
+      } else if (words > maximum) {
+        issues.add(
+          map,
+          ["paragraphs"],
+          `has ${words} words; keep it to ${maximum} or fewer for this prompt`,
+        );
+      }
+    }
+
+    for (const [i, annotation] of answer.annotations.entries()) {
+      if (annotation.sense === undefined) continue;
+      const path = ["annotations", i, "sense"];
+      const target = sensesById.get(annotation.sense);
+      if (!target) issues.add(map, path, `unknown sense "${annotation.sense}"`);
+      else if (live && (target.item.status === "retired" || target.sense.retired)) {
+        issues.add(map, path, `"${annotation.sense}" is retired`);
+      } else if (published && target.item.status !== "published") {
+        issues.add(map, path, `"${annotation.sense}" is not published`);
+      }
+    }
+
+    if (answer.replaced_by !== undefined) {
+      const replacement = answersById.get(answer.replaced_by);
+      const replacementPrompt = replacement && promptsById.get(replacement.prompt);
+      if (answer.status !== "retired") {
+        issues.add(map, ["replaced_by"], "only retired model answers have a replacement");
+      } else if (!replacement) {
+        issues.add(map, ["replaced_by"], `unknown model answer "${answer.replaced_by}"`);
+      } else if (replacement.status !== "published") {
+        issues.add(map, ["replaced_by"], `"${answer.replaced_by}" is not published`);
+      } else if (prompt && replacementPrompt && prompt.task_type !== replacementPrompt.task_type) {
+        issues.add(map, ["replaced_by"], `"${answer.replaced_by}" answers a different task`);
+      }
+    }
+  }
 }
 
 /**
@@ -803,6 +922,7 @@ function checkPractice(sources: SourceFile[], items: Entry<ItemFile>[], issues: 
         items: [item],
         intents: [],
         writingPrompts: [],
+        writingModelAnswers: [],
         speakingQuestions: [],
       }),
     );

@@ -1,7 +1,8 @@
 /**
  * The closed value sets and limits of the Writing content model (content/README.md → Writing
- * prompts). Pure constants, like src/language/schema/vocabulary.ts: the content schema uses them
- * now, and the database enums will share them from P8.9a, so the lists can't drift.
+ * prompts, Writing model answers). Pure constants, like src/language/schema/vocabulary.ts: the
+ * content schemas use them now, and the database enums will share them from P8.9a, so the lists
+ * can't drift.
  */
 
 export const WRITING_TASK_TYPES = ["task_1", "task_2"] as const;
@@ -63,3 +64,37 @@ export const VISUAL_COUNTS = {
 
 /** A pie chart's percentages must sum to 100 within this, to allow rounded figures. */
 export const PIE_SUM_TOLERANCE = 0.5;
+
+// ── Model answers ──────────────────────────────────────────────────────────────────────────
+
+/** What an annotation points out in a model answer. */
+export const ANNOTATION_KINDS = ["vocabulary", "linking", "grammar", "structure"] as const;
+export type AnnotationKind = (typeof ANNOTATION_KINDS)[number];
+
+/** Only these annotate language that has a sense page, so only these may link a sense. */
+export const SENSE_ANNOTATION_KINDS = [
+  "vocabulary",
+  "linking",
+] as const satisfies readonly AnnotationKind[];
+
+/**
+ * Lexora's editorial estimate of the level an answer shows: never an official IELTS score, and
+ * never presented as one. Answers below 6 aren't models.
+ */
+export const ESTIMATED_BANDS = [6, 6.5, 7, 7.5, 8, 8.5, 9] as const;
+export type EstimatedBand = (typeof ESTIMATED_BANDS)[number];
+
+/** Length limits, in words. */
+export const MODEL_ANSWER_LIMITS = {
+  introWords: 60,
+  paragraphWords: 160,
+  phraseWords: 12,
+  noteWords: 40,
+  /** How far an answer may run over its prompt's `minimum_words`. */
+  wordsOverMinimum: 100,
+} as const;
+
+export const MODEL_ANSWER_COUNTS = {
+  paragraphs: [3, 6],
+  annotations: [3, 12],
+} as const satisfies Record<string, Range>;

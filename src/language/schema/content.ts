@@ -39,10 +39,11 @@ export const KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const SENSE_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // Field helpers, shared with the other content formats (src/writing/ and src/speaking/ schemas).
+// `senseRef` is shared too: Writing model answers link their annotations to senses.
 export const key = z
   .string()
   .regex(KEY_PATTERN, "must be lower-case kebab-case, e.g. responsible-for");
-const senseRef = z
+export const senseRef = z
   .string()
   .regex(SENSE_ID_PATTERN, "must be a sense ID: <item>.<sense>, e.g. significant.notable");
 export const text = z.string().trim().min(1, "must not be empty");

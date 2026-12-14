@@ -367,10 +367,10 @@ describe("writing prompts", () => {
       ]);
     });
 
-    it("rejects files it doesn't know, such as model answers before P8.5", () => {
-      const files = [...filesWith(), { path: "writing/model-answers/x.yaml", source: "id: x\n" }];
+    it("rejects files it doesn't know", () => {
+      const files = [...filesWith(), { path: "writing/notes/x.yaml", source: "id: x\n" }];
       expect(messages(files)).toEqual([
-        "writing/model-answers/x.yaml:1: unexpected file: content is sources.yaml, items/, intents/, writing/prompts/ and speaking/part-{1,2,3}/",
+        "writing/notes/x.yaml:1: unexpected file: content is sources.yaml, items/, intents/, writing/prompts/, writing/model-answers/ and speaking/part-{1,2,3}/",
       ]);
     });
   });
