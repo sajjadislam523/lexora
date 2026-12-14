@@ -1,0 +1,65 @@
+id: task-1-town-council-budget-changing-shares
+prompt: task-1-town-council-budget
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 7.5
+intro: >-
+  This answer describes shares of the budget rather than amounts of money, and gives differences
+  between percentages in percentage points.
+paragraphs:
+  - >-
+    The pie charts compare how the town council of Tolvane shared out its budget among six services
+    in 2005 and 2025, showing each service as a proportion of the total.
+  - >-
+    Overall, social care replaced schools as the largest area of spending, and these two services
+    had the biggest shares in both years. The other four services either took a smaller share of the
+    budget or stayed at about the same level.
+  - >-
+    Social care rose from 22% of spending in 2005 to 38% in 2025, an increase of 16 percentage
+    points. Over the same period, the share for schools fell from 30% to 26%, so social care
+    overtook schools, which had been the largest share in 2005. Together, the two services accounted
+    for 64% of all spending in 2025, compared with 52% twenty years earlier.
+  - >-
+    The share for roads and transport fell by a third, from 18% to 12%, and parks and leisure
+    dropped from 12% to 5%, less than half its earlier level. Waste collection changed only
+    marginally, from 10% to 11%, whereas housing remained unchanged at 8% in both years.
+annotations:
+  - id: proportion
+    phrase: "as a proportion of the total"
+    kind: vocabulary
+    note: "The charts give percentages, not sums of money, so the answer describes each service's share rather than how much was spent."
+    sense: proportion.part
+  - id: overview
+    phrase: "Overall, social care replaced schools as the largest"
+    kind: structure
+    note: "The overview names the biggest change first, without figures, so the details that follow have a clear frame."
+  - id: points
+    phrase: "an increase of 16 percentage points"
+    kind: vocabulary
+    note: 'The difference between two percentages is measured in percentage points; "16%" would wrongly suggest a relative change.'
+    sense: increase.noun
+  - id: past-perfect
+    phrase: "which had been the largest share in 2005"
+    kind: grammar
+    note: "The past perfect places schools' lead before the later change, so the reader sees which came first."
+  - id: account-for
+    phrase: "accounted for 64% of all spending"
+    kind: vocabulary
+    note: "Gives the part of a total that something makes up, a common way to report shares."
+    sense: account-for.share
+  - id: marginally
+    phrase: "only marginally"
+    kind: vocabulary
+    note: "Fits a one-point rise: a real change, but too small to describe in the same way as the bigger ones."
+    sense: marginally.small
+  - id: whereas
+    phrase: "whereas"
+    kind: linking
+    note: "Sets two contrasting facts side by side in one sentence."
+    sense: whereas.contrast
+  - id: unchanged
+    phrase: "remained unchanged at 8%"
+    kind: vocabulary
+    note: 'Means exactly the same figure in both years, which is more precise than "remained stable".'
+    sense: remain-unchanged.same

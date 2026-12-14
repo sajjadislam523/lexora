@@ -1,0 +1,60 @@
+id: task-1-phone-refurbishment-seven-stages
+prompt: task-1-phone-refurbishment
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 7
+intro: >-
+  This answer follows the stages in order, uses the passive for what happens to the phones, and
+  links the stages with clear sequencing words.
+paragraphs:
+  - >-
+    The diagram illustrates how old smartphones are handed back by their owners and made ready for a
+    new buyer.
+  - >-
+    Overall, the process consists of seven stages, from the moment a customer hands in an old phone
+    to its sale online. It runs in one direction only, and just one stage, sorting, takes some
+    phones out of the process before the end.
+  - >-
+    First, customers hand back their old phones in a shop or send them by post, and are given a
+    voucher in return. Next, all personal data is permanently erased by software. The phones are
+    then tested by technicians, who examine the screen, battery, cameras and buttons of each
+    handset. At the sorting stage, devices that are beyond repair are dismantled for parts, while
+    the rest move on to be repaired.
+  - >-
+    In the repair stage itself, any worn-out batteries or damaged screens are swapped for
+    replacements. Once the phones have been repaired, they are graded A, B or C according to how
+    they look. Finally, each phone is cleaned, given a charger, boxed and offered for sale online,
+    covered by a one-year guarantee.
+annotations:
+  - id: illustrates
+    phrase: "The diagram illustrates"
+    kind: vocabulary
+    note: 'A standard way to open a report on a diagram, more formal than "shows".'
+    sense: illustrate.show
+  - id: consists-of
+    phrase: "consists of seven stages"
+    kind: vocabulary
+    note: "States how many parts the process has, which a process overview should always include."
+    sense: consist-of.made-of
+  - id: start-end
+    phrase: "from the moment a customer hands in an old phone"
+    kind: structure
+    note: "The overview gives the start and end points of the process before describing any stage in detail."
+  - id: passive
+    phrase: "all personal data is permanently erased"
+    kind: grammar
+    note: "The passive puts the data first, where the reader's attention is; the agent, software, comes last because it matters less here."
+  - id: while
+    phrase: "while the rest move on to be repaired"
+    kind: linking
+    note: "Contrasts the two paths at the sorting stage in one sentence."
+    sense: while.contrast
+  - id: once
+    phrase: "Once the phones have been repaired,"
+    kind: grammar
+    note: "A time clause with the perfect passive shows that one stage must finish before the next begins."
+  - id: finally
+    phrase: "Finally,"
+    kind: linking
+    note: "Marks the last stage clearly, so the reader knows the process is complete."
