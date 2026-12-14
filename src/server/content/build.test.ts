@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { fixtureContent, sense, toFiles, type FixtureContent } from "../../../test/content-fixture";
+import { answerFiles, modelAnswerFixtures } from "../../../test/writing-model-answer-fixture";
+import { promptFiles, writingPromptFixtures } from "../../../test/writing-prompt-fixture";
 
 import { buildRows, contentChecksum, frameDisplay, frameHead, highlightSpans } from "./build";
 import { validateContent, type ValidatedContent } from "./validate";
@@ -126,5 +128,115 @@ describe("contentChecksum", () => {
       sense(c, "crucial").topics = ["health"];
     });
     expect(contentChecksum(tagged)).not.toBe(contentChecksum(a));
+  });
+});
+
+describe("buildRows: Writing", () => {
+  type Data = Record<string, unknown>;
+
+  function validatedWriting(mutate?: (prompts: Record<string, Data>) => void) {
+    const prompts = writingPromptFixtures();
+    mutate?.(prompts);
+    const result = validateContent([
+      ...toFiles(fixtureContent()),
+      ...promptFiles(prompts),
+      ...answerFiles(modelAnswerFixtures()),
+    ]);
+    if (!result.ok) throw new Error(result.issues.map((issue) => issue.message).join("\n"));
+    return result.content;
+  }
+
+  const content = validatedWriting();
+  const rows = buildRows(content);
+  const prompt = (id: string) => rows.writingPrompts.find((row) => row.id === id)!;
+  const answer = (id: string) => rows.writingModelAnswers.find((row) => row.id === id)!;
+
+  it("maps a Task 2 prompt with its defaults and provenance", () => {
+    expect(prompt("task-2-remote-work")).toEqual({
+      id: "task-2-remote-work",
+      taskType: "task_2",
+      title: "Working from home",
+      prompt: expect.stringContaining("More employees now work from home"),
+      instructions: expect.stringContaining("Explain your view"),
+      topic: "work",
+      difficulty: "intermediate",
+      minimumWords: 250,
+      suggestedMinutes: 40,
+      visual: null,
+      status: "published",
+      replacedBy: null,
+      sourceId: "lexora-editorial",
+      authoredBy: "claude",
+      reviewedBy: "owner",
+      reviewedOn: "2026-12-14",
+      reviewLevel: "editorial",
+    });
+  });
+
+  it("stores a Task 1 visual as validated, with defaults filled in", () => {
+    const bar = prompt("task-1-library-visits");
+    expect(bar).toMatchObject({ minimumWords: 150, suggestedMinutes: 20 });
+    expect(bar.visual).toMatchObject({
+      kind: "bar",
+      orientation: "horizontal",
+      series: [{ label: "2010" }, { label: "2020" }],
+    });
+    const line = prompt("task-1-commuting-linton").visual as {
+      category_axis: { categories: unknown[] };
+    };
+    expect(line.category_axis.categories).toEqual(["2000", "2005", "2010", "2015", "2020"]);
+    const draft = content.writingPrompts.find((p) => p.id === "task-1-library-visits")!;
+    expect(bar.visual).toEqual(draft.task_type === "task_1" ? draft.visual : undefined);
+  });
+
+  it("leaves the review columns of a draft empty", () => {
+    expect(prompt("task-1-household-energy")).toMatchObject({
+      status: "draft",
+      authoredBy: "claude",
+      reviewedBy: null,
+      reviewedOn: null,
+      reviewLevel: null,
+    });
+  });
+
+  it("joins an answer's paragraphs and keeps its annotations as authored", () => {
+    const authored = modelAnswerFixtures()["task-2-remote-work-balanced-view"]!;
+    const row = answer("task-2-remote-work-balanced-view");
+    expect(row).toMatchObject({
+      promptId: "task-2-remote-work",
+      content: (authored.paragraphs as string[]).join("\n\n"),
+      intro: authored.intro,
+      editorialBandLabel: "8.0",
+      status: "published",
+      reviewedBy: "owner",
+    });
+    expect(row.annotations).toEqual(authored.annotations);
+  });
+
+  it("leaves the band and intro of an answer without them empty", () => {
+    expect(answer("task-1-commuting-linton-overview")).toMatchObject({
+      promptId: "task-1-commuting-linton",
+      editorialBandLabel: null,
+      intro: null,
+      status: "draft",
+    });
+  });
+
+  it("writes every key on every row, in ID order", () => {
+    for (const table of [rows.writingPrompts, rows.writingModelAnswers]) {
+      const keys = Object.keys(table[0]!).sort();
+      for (const row of table) expect(Object.keys(row).sort()).toEqual(keys);
+      const ids = table.map((row) => row.id);
+      expect(ids).toEqual([...ids].sort());
+    }
+    expect(rows.writingPrompts).toHaveLength(6);
+    expect(rows.writingModelAnswers).toHaveLength(2);
+  });
+
+  it("changes the checksum when a prompt changes", () => {
+    const edited = validatedWriting((prompts) => {
+      prompts["task-2-remote-work"]!.title = "Working from home, revisited";
+    });
+    expect(contentChecksum(edited)).not.toBe(contentChecksum(content));
   });
 });
