@@ -25,9 +25,9 @@ import type { ValidatedContent } from "./validate";
 /**
  * Bump when the row-building rules change, so the next import runs even if content didn't.
  * 2: examples carry `practice` (Phase 5 Step 3). 3: senses carry `has_exercise` (Phase 7.4).
- * 4: Writing prompts and model answers (P8.10a).
+ * 4: Writing prompts and model answers (P8.10a). 5: Speaking questions (P8.10b).
  */
-export const IMPORTER_VERSION = 4;
+export const IMPORTER_VERSION = 5;
 
 type Insert<T extends { $inferInsert: unknown }> = T["$inferInsert"];
 
@@ -49,6 +49,7 @@ export type ContentRows = {
   intentEntries: Insert<typeof schema.intentEntries>[];
   writingPrompts: Insert<typeof schema.writingPrompts>[];
   writingModelAnswers: Insert<typeof schema.writingModelAnswers>[];
+  speakingQuestions: Insert<typeof schema.speakingQuestions>[];
 };
 
 export function senseId(item: ItemFile, sense: SenseFile) {
@@ -88,6 +89,7 @@ export function buildRows(content: ValidatedContent): ContentRows {
     intentEntries: [],
     writingPrompts: [],
     writingModelAnswers: [],
+    speakingQuestions: [],
   };
 
   for (const item of content.items) {
@@ -162,6 +164,7 @@ export function buildRows(content: ValidatedContent): ContentRows {
   for (const sense of rows.senses) sense.hasExercise = offerable.has(sense.id);
 
   buildWriting(rows, content);
+  buildSpeaking(rows, content);
   return rows;
 }
 
@@ -352,6 +355,29 @@ function buildSense(rows: ContentRows, item: ItemFile, sense: SenseFile, positio
       toSenseId: id,
       type: INVERSE_RELATION[relation.type] as RelationType,
       isInverse: true,
+    });
+  }
+}
+
+/**
+ * Speaking questions, in their validated ID order: the part prefix puts every Part 2 card before
+ * the Part 3 questions that follow it, so a card and a question linked to it can arrive in the
+ * same import. Parts 1 and 3 have no preparation time and store 0 (DECISIONS P8.4).
+ */
+function buildSpeaking(rows: ContentRows, content: ValidatedContent) {
+  for (const question of content.speakingQuestions) {
+    rows.speakingQuestions.push({
+      id: question.id,
+      part: question.part,
+      topic: question.topic,
+      difficulty: question.difficulty,
+      question: question.question,
+      cueCardPoints: question.part === "part_2" ? question.cue_card_points : null,
+      relatedQuestionId: question.part === "part_3" ? question.related_question : null,
+      followUpQuestions: question.follow_ups,
+      preparationSeconds: question.part === "part_2" ? question.preparation_seconds : 0,
+      speakingSeconds: question.speaking_seconds,
+      ...provenance(question),
     });
   }
 }

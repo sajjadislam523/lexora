@@ -355,7 +355,7 @@ Write each paragraph as a folded block (`>-`): YAML joins its lines with single 
 
 ## Speaking questions
 
-One file per question or cue card, in the folder of its part: `speaking/part-1/`, `part-2/` or `part-3/`. Questions are validated by `pnpm content:check` from Phase 8 (P8.4) and imported from P8.10b; until then, the importer ignores them.
+One file per question or cue card, in the folder of its part: `speaking/part-1/`, `part-2/` or `part-3/`. Questions are validated by `pnpm content:check` (P8.4) and imported by `pnpm content:import` (P8.10b).
 
 ```yaml
 # speaking/part-1/part-1-morning-routines.yaml
@@ -454,9 +454,9 @@ Checked automatically, for drafts as well as published content (drafts only skip
 `pnpm content:import` validates, then writes the content into PostgreSQL in one transaction:
 
 1. It stops early if the content is unchanged since the last import (same checksum). The checksum includes the importer version, so an import after the importer changes always runs.
-2. It refuses, and changes nothing, if a published or retired item, sense, Writing prompt or model answer is missing, published content is set back to draft, or a slug changed without listing the old one in `previous_slugs`. It also refuses to delete a draft Writing prompt that learners have attempts on (possible only with local draft preview): keep its file with `status: retired` instead.
-3. It upserts everything by ID, touching only rows whose values changed, and deletes child rows (examples, collocations, patterns, frames, mistakes, relations, intent triggers and entries) that are no longer authored. Writing prompts are written before their model answers: an answer is stored with its paragraphs joined by blank lines and `estimated_band` as its editorial band label, and a Task 1 visual is stored as validated, with defaults filled in. Drafts that were never published (items, senses, prompts and answers) are deleted when their file goes.
-4. It writes inverse relations, rebuilds the full-text search vectors, stores whether Practice can offer each sense (`has_exercise`: published, with at least one exercise its content generates) and records a release (git commit, checksum, counts, including `writingPrompts` and `writingModelAnswers`) in `content_releases`.
+2. It refuses, and changes nothing, if a published or retired item, sense, Writing prompt, model answer or Speaking question is missing, published content is set back to draft, or a slug changed without listing the old one in `previous_slugs`. It also refuses to delete a draft Writing prompt or Speaking question that learners have attempts on (possible only with local draft preview): keep its file with `status: retired` instead.
+3. It upserts everything by ID, touching only rows whose values changed, and deletes child rows (examples, collocations, patterns, frames, mistakes, relations, intent triggers and entries) that are no longer authored. Writing prompts are written before their model answers: an answer is stored with its paragraphs joined by blank lines and `estimated_band` as its editorial band label, and a Task 1 visual is stored as validated, with defaults filled in. Speaking questions are written after Writing, Part 2 cards before the Part 3 questions that follow them; Parts 1 and 3 store a preparation time of 0. Drafts that were never published (items, senses, prompts, answers and questions) are deleted when their file goes; draft questions go after the question upsert, so a Part 3 question can move to another card in the same import, and Part 3 questions before cards.
+4. It writes inverse relations, rebuilds the full-text search vectors, stores whether Practice can offer each sense (`has_exercise`: published, with at least one exercise its content generates) and records a release (git commit, checksum, counts, including `writingPrompts`, `writingModelAnswers` and `speakingQuestions`) in `content_releases`.
 5. After the commit, it refreshes PostgreSQL's statistics for the content tables (`analyze`), so search is planned for the new row counts straight away instead of after autovacuum.
 
 The production procedure is in the main [README](../README.md#production-vercel--neon).
