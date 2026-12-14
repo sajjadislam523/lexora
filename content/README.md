@@ -419,7 +419,7 @@ Speaking time can be set from 15 to 180 seconds. Parts 1 and 3 have no preparati
 ## Provenance
 
 - Every item names a `source` from `sources.yaml`; the source must permit each use (definitions, examples, relations, notes, mistakes).
-- Phase 3 content is written by Lexora (`lexora-editorial`): drafted by Claude (`author: claude`) and reviewed by the owner before it is published.
+- All content is written by Lexora (`lexora-editorial`): drafted by Claude (`author: claude`) and reviewed by the owner before it is published. The Writing and Speaking content drafted in Phase 8 is tracked in the [content review worksheet](../docs/specs/phase-8-content-review.md).
 - External sources may only inform the choice of items (`informed_by`, needing `frequency` or `candidates` permission). Lexora writes its own definitions and examples, and nothing is scraped. Each external source needs a recorded licence check (`verified_on`).
 
 ### Previewing drafts locally
@@ -467,6 +467,8 @@ The production procedure is in the main [README](../README.md#production-vercel-
 
 ## Reviewer checklist (content PRs)
 
+### Language items
+
 - [ ] Definition is clear, specific to this sense, and the part of speech is right
 - [ ] Examples are natural, fit this sense, and sound like IELTS contexts
 - [ ] Register and the writing/speaking distinction are accurate
@@ -474,3 +476,13 @@ The production procedure is in the main [README](../README.md#production-vercel-
 - [ ] Collocations and preposition patterns match reputable usage (consulted, not copied)
 - [ ] Mistakes are ones learners really make
 - [ ] British and American differences are accurate; IELTS relevance and tasks are justified
+
+### Writing and Speaking
+
+- [ ] Original: nothing copied or adapted from IELTS materials or a test book you know
+- [ ] The task or question is clear, natural and fair at its difficulty, and reads like IELTS without copying its wording
+- [ ] Writing prompts use the standard instruction for their type ([Writing prompts](#writing-prompts))
+- [ ] Task 1: the data is plausible, and the text alternative matches it
+- [ ] Task 1 model answers: every figure and label matches the prompt's data, with no causes or opinions
+- [ ] Model answers fit their estimated band, and each linked sense is the one the phrase uses
+- [ ] No real person, place, organisation or brand, and no statistic presented as real

@@ -4,7 +4,7 @@
 
 Lexora is a language-retrieval workspace for IELTS Academic candidates. It helps them find the right word, synonym, preposition, linker, collocation, or sentence pattern for what they want to say, then practise it until it comes naturally.
 
-> Status: **Phase 7.1 — Release Closure released (`v0.7.1`); Phase 8 — Foundation and Content Preparation (for the Writing and Speaking Labs) in progress.** Anyone can search and read 420 published language items from PostgreSQL. Learners save meanings to a language bank, review and practise them, and see what is due and why. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: **Phases 0–8 are built. Phase 8, Foundation and Content Preparation for the Writing and Speaking Labs, is released as `v0.8.0` when its phase PR merges; the release before it is `v0.7.1`.** Anyone can search and read 420 published language items from PostgreSQL. Learners save meanings to a language bank, review and practise them, and see what is due and why. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Lexora runs fully without any AI provider.
 
@@ -51,7 +51,7 @@ To start again from an empty database: `pnpm db:reset && pnpm db:migrate`.
 
 ## Production (Vercel + Neon)
 
-For a phase release, follow that phase's runbook, which is authoritative for the order and the checks (Phase 5: [docs/specs/phase-5-release-runbook.md](docs/specs/phase-5-release-runbook.md); Phase 7: [docs/specs/phase-7-release-runbook.md](docs/specs/phase-7-release-runbook.md)). The general order is migrations, then content, then the merge that deploys.
+For a phase release, follow that phase's runbook, which is authoritative for the order and the checks (Phase 5: [docs/specs/phase-5-release-runbook.md](docs/specs/phase-5-release-runbook.md); Phase 7: [docs/specs/phase-7-release-runbook.md](docs/specs/phase-7-release-runbook.md); Phase 8: [docs/specs/phase-8-release-runbook.md](docs/specs/phase-8-release-runbook.md)). The general order is migrations, then content, then the merge that deploys.
 
 1. **Database:** create a Neon project (or add the Neon integration in Vercel). You need two connection strings: the **pooled** one (host contains `-pooler`) and the **direct** one.
 2. **Environment variables** in Vercel → Project → Settings → Environment Variables (Production):
@@ -86,7 +86,7 @@ For a phase release, follow that phase's runbook, which is authoritative for the
 
    - The import validates first and writes everything in one transaction: it either succeeds completely or changes nothing.
    - It is safe to re-run. Unchanged content prints `nothing to import`; changed content records a new release in `content_releases` (with the git commit, content checksum and counts).
-   - It refuses to run, and changes nothing, if a published item or sense has been deleted from `content/`, a published item is set back to draft, or a slug changed without keeping the old one. Retire content instead (see [content/README.md](content/README.md)).
+   - It refuses to run, and changes nothing, if a published item, sense, Writing prompt, model answer or Speaking question has been deleted from `content/`, published content is set back to draft, or a slug changed without keeping the old one. Retire content instead (see [content/README.md](content/README.md)).
    - To roll content back, check out the earlier commit and import again. IDs never change, so saved language survives in both directions.
 
 5. **Deploy:** merge to `main` after the phase PR is approved. Vercel builds with `pnpm build`.
@@ -154,5 +154,5 @@ Lexora doesn't use Better Auth Infrastructure. If Better Auth's website asks for
 - [docs/UX_PRINCIPLES.md](docs/UX_PRINCIPLES.md): product and interaction principles
 - [docs/WORKFLOW.md](docs/WORKFLOW.md): branching, commits, and phase reviews
 - [docs/audits/](docs/audits/): dated project audits, starting with the post-Phase-3 audit (9 October 2026)
-- [docs/specs/](docs/specs/): phase specifications, final audits and release runbooks (Phase 5: [spec](docs/specs/phase-5-retrieval-loop.md), [final audit](docs/specs/phase-5-final-audit.md), [release runbook](docs/specs/phase-5-release-runbook.md))
+- [docs/specs/](docs/specs/): phase specifications, final audits and release runbooks (Phase 5: [spec](docs/specs/phase-5-retrieval-loop.md), [final audit](docs/specs/phase-5-final-audit.md), [release runbook](docs/specs/phase-5-release-runbook.md); Phase 7: [release runbook](docs/specs/phase-7-release-runbook.md); Phase 8: [release runbook](docs/specs/phase-8-release-runbook.md), [content review worksheet](docs/specs/phase-8-content-review.md))
 - [CLAUDE.md](CLAUDE.md): working agreement for AI-assisted development
