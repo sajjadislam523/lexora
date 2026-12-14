@@ -1,0 +1,33 @@
+id: task-1-town-council-budget
+task_type: task_1
+title: How a town council spends its budget
+topic: government
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  The pie charts show the share of its spending (%) that the council of the town of Tolvane gave to
+  six services in 2005 and 2025.
+instructions: >-
+  Open with an overview of the clearest patterns. Then support it with key figures, pointing out
+  the biggest differences and changes. Describe only what the data shows, without explaining
+  causes or giving opinions.
+visual:
+  kind: pie
+  title: Tolvane council spending by service, 2005 and 2025
+  text_alternative: >-
+    Social care grew from 22% to 38% of spending and overtook schools, which fell from 30% to
+    26%, to become the largest share. Roads and transport fell from 18% to 12%, and parks and leisure
+    from 12% to 5%. Waste collection changed little, from 10% to 11%, and housing stayed at 8%
+    in both years.
+  segments:
+    - { id: social-care, label: Social care }
+    - { id: schools, label: Schools }
+    - { id: roads, label: Roads and transport }
+    - { id: waste, label: Waste collection }
+    - { id: parks, label: Parks and leisure }
+    - { id: housing, label: Housing }
+  charts:
+    - { label: 2005, values: [22, 30, 18, 10, 12, 8] }
+    - { label: 2025, values: [38, 26, 12, 11, 5, 8] }

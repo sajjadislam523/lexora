@@ -1,0 +1,31 @@
+id: task-1-staff-training-hours
+task_type: task_1
+title: Staff training by sector and firm size
+topic: work
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  The bar chart compares the average hours of training each employee received in one country
+  in 2024, in six sectors, at small firms (fewer than 50 staff) and large firms (250 staff or more).
+instructions: >-
+  Open with an overview of the clearest patterns. Then support it with key figures, pointing out
+  the biggest differences and changes. Describe only what the data shows, without explaining
+  causes or giving opinions.
+visual:
+  kind: bar
+  title: Hours of training per employee, by sector, 2024
+  text_alternative: >-
+    Large firms gave more training than small firms in every sector. The gap was widest in
+    finance, at 18 hours (40 against 22), and smallest in healthcare, at 3 hours (33 against
+    30). Healthcare had the most training among small firms, and finance among large firms.
+    Hospitality had the least in both groups: 5 hours at small firms and 10 at large ones.
+  orientation: horizontal
+  category_axis:
+    label: Sector
+    categories: [Retail, Manufacturing, Finance, Healthcare, Hospitality, Construction]
+  value_axis: { label: Training per employee, unit: hours a year, min: 0, max: 45 }
+  series:
+    - { id: small-firms, label: Small firms, values: [8, 15, 22, 30, 5, 12] }
+    - { id: large-firms, label: Large firms, values: [14, 26, 40, 33, 10, 18] }
