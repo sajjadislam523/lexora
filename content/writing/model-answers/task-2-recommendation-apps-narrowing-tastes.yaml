@@ -1,0 +1,90 @@
+id: task-2-recommendation-apps-narrowing-tastes
+prompt: task-2-recommendation-apps
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 8.5
+intro: >-
+  This answer states a qualified position at the start, keeps to it throughout, and deals with the
+  strongest counter-argument before concluding.
+paragraphs:
+  - >-
+    Streaming and shopping services now suggest what we might like to watch, read or buy next, based
+    on our previous choices. Some people claim that, instead of broadening our interests, these
+    suggestions are slowly making our tastes more limited and more similar to everyone else's. I
+    largely agree with this view, although the effect can be resisted.
+  - >-
+    The main reason is that these systems treat every click as evidence of what a person enjoys. The
+    more a user accepts the suggestions, the narrower the range of options they are shown becomes. A
+    student who plays calm piano music while revising, for example, may soon find that similar
+    tracks fill their home page, while other genres they once enjoyed gradually disappear from view.
+    Over time, the system confirms its own assumptions rather than testing them.
+  - >-
+    Recommendations also make different people's tastes more alike. Because popularity is easy to
+    measure, the systems tend to favour titles that are already successful, such as chart hits and
+    bestselling novels. As a consequence, very large audiences are steered towards the same small
+    group of titles. A first novel by an unknown author is a case in point: if it is rarely
+    recommended, few people discover it, and it is then recommended even less. This gives rise to a
+    cycle in which success breeds success, and tastes converge.
+  - >-
+    The strongest objection to this view is that recommendations can introduce people to things they
+    would never have found alone. It can be argued that this broadens tastes, and to some extent
+    this is true. However, most such discoveries lie close to what a user already likes, and
+    genuinely new interests usually come from active searching, reviews or friends' advice rather
+    than from the suggestions themselves.
+  - >-
+    To conclude, recommendation systems tend to narrow individual tastes and push large audiences
+    towards the same choices. Users who explore beyond their suggestions can avoid this, but left
+    unchecked, these services make our cultural lives smaller.
+annotations:
+  - id: position
+    phrase: "I largely agree with this view"
+    kind: structure
+    note: 'A clear but qualified position, kept to the end; "largely" shows the writer accepts some limits.'
+  - id: comparative
+    phrase: "The more a user accepts"
+    kind: grammar
+    note: 'The "the more …, the narrower …" pattern links two changes that grow together.'
+  - id: such-as
+    phrase: "such as"
+    kind: linking
+    note: "Introduces familiar examples of already successful titles."
+    sense: such-as.example
+  - id: as-a-consequence
+    phrase: "As a consequence,"
+    kind: linking
+    note: "Presents the steering of audiences as a direct result of favouring popular titles."
+    sense: as-a-consequence.result
+  - id: case-in-point
+    phrase: "a case in point"
+    kind: linking
+    note: "Introduces an example that shows the argument clearly."
+    sense: a-case-in-point.example
+  - id: gives-rise-to
+    phrase: "gives rise to"
+    kind: vocabulary
+    note: "A formal way to say that one thing causes another to develop."
+    sense: give-rise-to.cause
+  - id: converge
+    phrase: "tastes converge"
+    kind: vocabulary
+    note: "A precise verb for different things becoming more and more similar."
+  - id: objection
+    phrase: "The strongest objection to this view is that"
+    kind: structure
+    note: "Facing the best counter-argument directly makes an opinion essay more convincing."
+  - id: can-be-argued
+    phrase: "It can be argued that"
+    kind: vocabulary
+    note: "Presents the opposing claim fairly without accepting it."
+    sense: it-can-be-argued-that.argue
+  - id: some-extent
+    phrase: "to some extent"
+    kind: vocabulary
+    note: "Concedes that the counter-argument is partly true, which keeps the position balanced."
+    sense: to-some-extent.partly
+  - id: to-conclude
+    phrase: "To conclude,"
+    kind: linking
+    note: "Signals the final paragraph, which restates the position."
+    sense: to-conclude.end
