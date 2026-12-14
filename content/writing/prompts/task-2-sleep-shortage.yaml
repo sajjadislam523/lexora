@@ -1,0 +1,15 @@
+id: task-2-sleep-shortage
+task_type: task_2
+title: Not enough sleep
+topic: health
+difficulty: beginner
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  Many adults regularly get less sleep than they need, and feel tired during the day as a result.
+  Why is this happening, and what could people and their employers do to help?
+instructions: >-
+  Answer each part of the question in its own paragraph. Explain why each cause or problem matters
+  instead of only listing it, and make every solution practical and clearly linked to a problem
+  you have described.

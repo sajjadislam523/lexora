@@ -261,10 +261,11 @@ status: draft # draft (never shown) · published · retired
 source: lexora-editorial # must be an editorial source: prompts are original
 review: { author: claude } # published prompts also need reviewer and on (YYYY-MM-DD)
 prompt: >- # the task as the learner reads it, at most 120 words
-  More employees now work from home for part of the week. Do the advantages of this trend
-  outweigh the disadvantages?
+  More employees now work from home for part of the week. Are the benefits of this trend greater
+  than the drawbacks?
 instructions: >- # how to answer, at most 60 words
-  Explain your view, support it with reasons and examples, and consider the other side.
+  Cover both the benefits and the drawbacks, explaining each main point with a reason or example.
+  Then weigh them against each other and state clearly which side you think is stronger, and why.
 minimum_words: 250 # optional: Task 1 150, Task 2 250 (50–500)
 suggested_minutes: 40 # optional: Task 1 20, Task 2 40 (5–90)
 ```
@@ -303,6 +304,14 @@ Categories, columns, segment labels and chart labels are at most 20 characters; 
 - **IDs never change**, as for items. A prompt is never deleted: set `status: retired`, optionally with `replaced_by: <published prompt of the same task>`.
 - **Originality.** Prompts, instructions and Task 1 data are written by Lexora, never copied or adapted from official IELTS materials or other test books. The source must be an editorial entry in `sources.yaml`. Prompts drafted by Claude have `author: claude` and stay `status: draft` until the owner reviews and publishes them.
 - **Standard Task 1 instructions.** Every Task 1 prompt uses one of two instructions, word for word, so learners always see the same wording. They are Lexora's own, not the official rubric. Charts and tables: "Open with an overview of the clearest patterns. Then support it with key figures, pointing out the biggest differences and changes. Describe only what the data shows, without explaining causes or giving opinions." Processes: "Open with an overview of where the process starts and ends and how many stages it has. Then describe each stage in order, showing clearly how one leads to the next. Describe only what the diagram shows." The `prompt` itself says what the visual shows (its type, what is measured, the place and the period) and never states a word count or time: those come from `minimum_words` and `suggested_minutes`.
+- **Standard Task 2 instructions.** Every Task 2 prompt uses the instruction for its essay type, word for word. They are Lexora's own, not the official rubric. The essay type has no field of its own: it shows through the question and its instruction.
+  - Opinion: "State your position clearly in the introduction and keep to it throughout. Develop two or three main reasons in separate paragraphs, support each one with an explanation or example, and end by summing up your view."
+  - Discussion of two views: "Explain each position fairly in its own paragraph, including why people hold it. Make your own view clear in the introduction and conclusion, and show why you find one position more convincing than the other."
+  - Benefits and drawbacks: "Cover both the benefits and the drawbacks, explaining each main point with a reason or example. Then weigh them against each other and state clearly which side you think is stronger, and why."
+  - Problems or causes, and solutions: "Answer each part of the question in its own paragraph. Explain why each cause or problem matters instead of only listing it, and make every solution practical and clearly linked to a problem you have described."
+  - Two-part questions: "Answer both questions directly, giving each its own paragraph. Support each answer with reasons and an example, and make sure your introduction and conclusion cover both answers."
+
+  The `prompt` holds the statement and the question, in Lexora's own words, and ends with a Lexora question ("How far do you agree?", "Consider both positions. Which do you find more convincing?", "Are the benefits … greater than the drawbacks?", "Is it a change for the better?") rather than the official question stems. It never states a word count or time.
 
 ## Writing model answers
 

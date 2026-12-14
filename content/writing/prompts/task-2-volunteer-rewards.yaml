@@ -1,0 +1,17 @@
+id: task-2-volunteer-rewards
+task_type: task_2
+title: Rewarding volunteers
+topic: society
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  Some people think that those who volunteer regularly, for example at a food bank or a youth
+  club, should receive practical rewards such as lower local taxes or free bus travel. Others feel
+  that rewarding volunteers in any way takes away the very thing that makes volunteering valuable.
+  Consider both positions. Which do you find more convincing?
+instructions: >-
+  Explain each position fairly in its own paragraph, including why people hold it. Make your own
+  view clear in the introduction and conclusion, and show why you find one position more
+  convincing than the other.

@@ -1,0 +1,15 @@
+id: task-2-messages-after-hours
+task_type: task_2
+title: Work messages after hours
+topic: work
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  Many employees now receive work emails and messages in the evening, at weekends and even on
+  holiday, and are often expected to reply quickly. Why has this become so common? Should
+  employers be prevented from contacting staff outside their working hours?
+instructions: >-
+  Answer both questions directly, giving each its own paragraph. Support each answer with reasons
+  and an example, and make sure your introduction and conclusion cover both answers.

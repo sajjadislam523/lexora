@@ -1,0 +1,15 @@
+id: task-2-cities-at-night
+task_type: task_2
+title: Cities that stay open late
+topic: cities
+difficulty: advanced
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  A number of cities are extending the opening hours of their public transport, shops and cultural
+  venues, so that some of them stay open through the night. Why might a city decide to do this?
+  Would all of its residents benefit from the change?
+instructions: >-
+  Answer both questions directly, giving each its own paragraph. Support each answer with reasons
+  and an example, and make sure your introduction and conclusion cover both answers.
