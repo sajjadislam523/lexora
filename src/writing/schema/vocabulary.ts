@@ -1,8 +1,8 @@
 /**
  * The closed value sets and limits of the Writing content model (content/README.md → Writing
- * prompts, Writing model answers). Pure constants, like src/language/schema/vocabulary.ts: the
- * content schemas use them now, and the database enums will share them from P8.9a, so the lists
- * can't drift.
+ * prompts, Writing model answers) and of learners' attempts. Pure constants, like
+ * src/language/schema/vocabulary.ts: the content schemas and the database enums
+ * (src/server/db/schema/writing.ts) share them, so the lists can't drift.
  */
 
 export const WRITING_TASK_TYPES = ["task_1", "task_2"] as const;
@@ -98,3 +98,23 @@ export const MODEL_ANSWER_COUNTS = {
   paragraphs: [3, 6],
   annotations: [3, 12],
 } as const satisfies Record<string, Range>;
+
+// ── Attempts and assessments ───────────────────────────────────────────────────────────────
+
+/** An attempt is a draft until the learner completes it; archived hides it from history. */
+export const WRITING_ATTEMPT_STATUSES = ["draft", "completed", "archived"] as const;
+export type WritingAttemptStatus = (typeof WRITING_ATTEMPT_STATUSES)[number];
+
+/** A self-assessment or tutor rating per criterion: a whole band, no half bands. */
+export const ASSESSMENT_SCORE_RANGE: Range = [1, 9];
+
+/**
+ * Upper limits on what a learner can store, in characters. The save and assessment endpoints
+ * (P9.4, P9.6a, P10.7a) validate with these; the database checks in writing.ts are the backstop
+ * and repeat the same numbers.
+ */
+export const WRITING_ATTEMPT_LIMITS = {
+  titleChars: 100,
+  draftChars: 20_000,
+  notesChars: 2_000,
+} as const;
