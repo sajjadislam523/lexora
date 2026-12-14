@@ -1,6 +1,6 @@
 # Lexora Architecture
 
-> Technical architecture, boundaries, and decisions. Status: **Phase 7.1 — Release Closure (CI release gate, decision #97) released (`v0.7.1`); Phase 8 — Foundation and Content Preparation in progress (specification: `.devloop/SPEC.md`).** Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine, sense-level saving, the language bank, review sessions with a Leitner scheduler, and learning intelligence derived from them exist. Anything marked _Target_ or _Planned_ is agreed direction, not built code.
+> Technical architecture, boundaries, and decisions. Status: **Phases 0–8 are built. Phase 8, Foundation and Content Preparation (specification: `.devloop/SPEC.md`), is released as `v0.8.0` when its phase PR merges; the release before it is `v0.7.1`.** Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine, sense-level saving, the language bank, review sessions with a Leitner scheduler, and learning intelligence derived from them exist. The Writing and Speaking Labs have their content, tables and data access, but no screens or endpoints yet. Anything marked _Target_ or _Planned_ is agreed direction, not built code.
 
 ---
 
@@ -73,6 +73,7 @@ lexora/
     │   │   └── error.tsx
     │   ├── api/auth/[...all]/route.ts   # Better Auth endpoints
     │   ├── api/bank/saved/…              # Saved senses: GET state, PUT/DELETE one sense (authenticated per request)
+    │   ├── api/review/answers/route.ts   # Review answers: POST one answer (authenticated per request)
     │   └── design-system/        # Visual review surface (public, static sample data)
     ├── components/
     │   ├── ui/                   # shadcn primitives + NativeSelect, restyled to tokens
@@ -80,13 +81,14 @@ lexora/
     │   ├── language/             # Shared save flow: SavedLanguageProvider, save gate, saveable cards
     │   ├── site/                 # Public header, footer, logo, analytics
     │   └── shell/                # AppShell, sidebar, user menu, top bar, command palette
-    ├── features/                 # Screen composition: auth, dashboard, discovery, finder, language, practice, settings
+    ├── features/                 # Screen composition: auth, bank, dashboard, discovery, finder, language, practice, settings
     ├── language/                 # Shared language engine (§7)
     │   ├── model.ts · engine.ts  #   Domain types and the content repository interface
     │   ├── schema/               #   Authored content format (Zod) and the closed vocabularies shared with the DB enums
     │   ├── search/               #   classify, match, rank, service: the deterministic search pipeline
     │   ├── examples.ts           #   Client-safe search modes and example searches
     │   └── index.ts              #   Server-only composition root (repository + search service)
+    ├── learning/                 # Learning engine, pure and lint-isolated (§9): scheduler, exercises, learning state, selection
     ├── writing/                  # Writing engine, pure and lint-isolated (Phase 8 onward)
     │   └── schema/               #   Writing prompt and model-answer formats (Zod), their closed vocabularies and limits
     ├── speaking/                 # Speaking engine, pure and lint-isolated (Phase 8 onward)
@@ -94,9 +96,10 @@ lexora/
     ├── server/                   # Server-only (import "server-only")
     │   ├── env.ts · site-url.ts · app-url.ts  # Zod-validated environment; public origin; app URL per environment
     │   ├── auth/                 #   Better Auth config, session helpers, account-email links
-    │   ├── content/              #   Content validation, row building and the import transaction
+    │   ├── content/              #   Content validation, row building, the import transaction, and the local draft-preview switch
     │   ├── email/                #   EmailSender (Resend / outbox) and the account email templates
-    │   ├── http/                 #   Same-origin guard for cookie-authenticated route handlers
+    │   ├── http/                 #   Same-origin guard, JSON responses and per-learner rate limits for route handlers
+    │   ├── learning/             #   Review sessions, learning state, practice selection, Home and bank reads
     │   ├── db/                   #   Drizzle client + schema (auth tables generated, product tables hand-written)
     │   └── repositories/         #   Data access: language (published content, read-only), saved senses, learner profiles, review cards, request limits, Writing and Speaking attempts
     ├── lib/                      # Shared, client-safe utilities (cn, auth client, safe redirect, analytics privacy, constants)
@@ -224,7 +227,7 @@ users ─┬─ learner_profiles (1:1)          Phase 2 ✅
        └─ speaking_attempts (1:n)                                               Phase 8 ✅
 ```
 
-Language content (§6) is **global**, not per user, and so are `writing_prompts` and `writing_model_answers` (migration 0009, Phase 8) and `speaking_questions` (migration 0010). Phase 4 added `senses.topics` (Step 2). The unmatched-search counts table (Phase 4 specification §8) was deferred with the re-scope and doesn't exist. Phase 5 proposes three optional practice columns on `examples` (authored accept lists; [Phase 5 spec §13](specs/phase-5-retrieval-loop.md)).
+Language content (§6) is **global**, not per user, and so are `writing_prompts` and `writing_model_answers` (migration 0009, Phase 8) and `speaking_questions` (migration 0010). Phase 4 added `senses.topics` (Step 2). The unmatched-search counts table (Phase 4 specification §8) was deferred with the re-scope and doesn't exist. Phase 5 added three optional practice columns on `examples` (migration 0007: authored accept lists and exclusions; [Phase 5 spec §13](specs/phase-5-retrieval-loop.md)).
 
 ### 4.6 Environment
 
@@ -243,7 +246,7 @@ Validated by Zod in `src/server/env.ts` (server-only) on first use; errors name 
 | `VERCEL_ENV`            | Set by Vercel                              | `preview` switches to Vercel's own addresses (`app-url.ts`)            |
 | `VERCEL_BRANCH_URL`     | Set by Vercel (Preview)                    | Branch hostname: the app URL on Preview                                |
 | `VERCEL_URL`            | Set by Vercel (Preview)                    | Deployment hostname: also trusted on Preview                           |
-| `AI_PROVIDER`           | No                                         | `none` (default) — the optional Phase 9 boundary; nothing reads it yet |
+| `AI_PROVIDER`           | No                                         | `none` (default) — the optional AI provider (§8); nothing reads it yet |
 | `AI_API_KEY`            | Only if `AI_PROVIDER` is a hosted provider | Never needed to run Lexora                                             |
 | `LEXORA_SHOW_DRAFTS`    | No (development only)                      | `1` shows labelled Writing/Speaking drafts under `next dev` only       |
 | `VERCEL`                | Set by Vercel                              | Any value turns local draft preview off                                |
@@ -274,7 +277,7 @@ The URL rules live in `src/server/app-url.ts` and read configuration only — ne
 | Public/private split   | Public routes never read the session server-side and can't import server code (ESLint); public language items carry no learner data                                                                                                                                                                                                                          |
 | Server/client boundary | `server-only` on server modules; ESLint blocks runtime imports of server code from client layers; only `SafeUser` crosses into client components                                                                                                                                                                                                             |
 | Secrets                | Zod-validated, never `NEXT_PUBLIC_`, never echoed in errors; no credentials committed (local and CI databases use localhost-only trust auth; CI generates its auth secret per run); GitGuardian scans every PR                                                                                                                                               |
-| Headers                | `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy`, no `X-Powered-By`. Full CSP in Phase 10                                                                                                                                                                                                                    |
+| Headers                | `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy`, no `X-Powered-By`. Full CSP in the Production QA work                                                                                                                                                                                                      |
 | Telemetry              | Better Auth telemetry disabled                                                                                                                                                                                                                                                                                                                               |
 | Analytics              | Vercel Web Analytics: cookieless, aggregate page views. Every event passes `sanitizeAnalyticsEvent` (`lib/analytics-privacy`): only allowlisted query parameters with fixed values survive, so search text (`q`) and return paths (`next`) are never sent; the fragment (reset and verification tokens) is always removed                                    |
 
@@ -282,9 +285,9 @@ The URL rules live in `src/server/app-url.ts` and read configuration only — ne
 
 Re-checked against Better Auth 1.7.7 in Phase 3 step 12, over HTTP against a production build (`e2e/account-email.e2e.ts`). Sign-up and sign-in bodies have the user and no `token`. `get-session` has no session token. `request-password-reset` returns `{ status, message }`, `reset-password` `{ status: true }`, `send-verification-email` `{ status: true }` and `verify-email` `{ status: true, user: null }`. Reset and verification set no cookie. No body contains the session cookie's value. The HttpOnly cookie is the only session credential.
 
-**Logging.** Lexora's code logs only causes, never values (the saved-language endpoints, email delivery and verification failures). Better Auth logs warnings and errors only, without tokens. Next.js request logs contain paths but no bodies or cookies; Postgres statement logging is off. Email tokens travel in URL fragments, so request logs and `Referer` never see them. Tests capture the console through whole verification and reset flows and assert that no token or password appears. Known limit: when a database query fails, Drizzle's error, which Next.js logs, includes the query's parameters (for example an email address). Reset tokens can't appear there (stored hashed) and verification tokens aren't stored. Redacting query parameters belongs to the Phase 10 observability work.
+**Logging.** Lexora's code logs only causes, never values (the saved-language endpoints, email delivery and verification failures). Better Auth logs warnings and errors only, without tokens. Next.js request logs contain paths but no bodies or cookies; Postgres statement logging is off. Email tokens travel in URL fragments, so request logs and `Referer` never see them. Tests capture the console through whole verification and reset flows and assert that no token or password appears. Known limit: when a database query fails, Drizzle's error, which Next.js logs, includes the query's parameters (for example an email address). Reset tokens can't appear there (stored hashed) and verification tokens aren't stored. Redacting query parameters belongs to the Production QA work (ROADMAP).
 
-**Known gaps** (tracked in ROADMAP open decisions): breached-password checking deliberately not enabled yet (Better Auth's `haveIBeenPwned` plugin can be added without architectural change — revisit before public launch); CSP deferred to Phase 10.
+**Known gaps** (tracked in ROADMAP open decisions): breached-password checking deliberately not enabled yet (Better Auth's `haveIBeenPwned` plugin can be added without architectural change — revisit before public launch); CSP deferred to the Production QA work (ROADMAP).
 
 ---
 
@@ -378,11 +381,11 @@ IDs are authored and permanent; published content is retired, never deleted (dec
 
 **Practice (Phase 5, Step 3):** examples carry optional authored `practice` data — `practice_accept`, `practice_accept_preposition` and `practice_exclude` (arrays, empty by default; migration 0007) — for review exercises; search never reads them.
 
-**Exercise availability (Phase 7.4):** `senses.has_exercise` (migration 0008) records whether Practice can offer the sense: it is published and its content generates at least one exercise (`generateExercises`). The importer sets it from the same material Practice reads (`practiceMaterialFromContent`, `IMPORTER_VERSION` 3, so the next import runs even if content didn't change); an integration test checks it against the exercises generated from the database for every sense. It is null until that import, and readers then use the practice material instead (decision #95).
+**Exercise availability (Phase 7.4):** `senses.has_exercise` (migration 0008) records whether Practice can offer the sense: it is published and its content generates at least one exercise (`generateExercises`). The importer sets it from the same material Practice reads (`practiceMaterialFromContent`, since `IMPORTER_VERSION` 3, now 5; a new version makes the next import run even if content didn't change); an integration test checks it against the exercises generated from the database for every sense. It is null until that import, and readers then use the practice material instead (decision #95).
 
 **Topics (Phase 4, Step 2):** `senses.topics`, an array of the `topic` enum (10 values, `TOPICS` in the vocabulary): 1–3 distinct values per sense, or none for general language. Validated in content; the database checks the limit of three (`senses_topics_max`). Not yet used by search. **User data (Phase 5 onward):** see §4.5.
 
-**Content pipeline:** `content/*.yaml` → Zod and cross-file validation (`pnpm content:check`, in CI) → `pnpm content:import` into PostgreSQL in one transaction. The app never reads YAML at runtime. External lexical sources may only inform the choice of items, after a recorded licence check.
+**Content pipeline** (language, and since Phase 8 Writing prompts, model answers and Speaking questions): `content/**/*.yaml` → Zod and cross-file validation (`pnpm content:check`, in CI) → `pnpm content:import` into PostgreSQL in one transaction. The app never reads YAML at runtime. External lexical sources may only inform the choice of items, after a recorded licence check.
 
 ---
 
@@ -444,7 +447,7 @@ raw query → gap reader → normalise → request reading → classify → term
 
 ## 8. Intelligence layer
 
-_Target._ Interfaces in `domain/intelligence`, each with a deterministic implementation that ships first. Today the deterministic search is `LanguageSearchService` in `src/language` (§7); the interfaces below are introduced when a second implementation (Phase 9) needs them.
+_Target._ Interfaces in `domain/intelligence`, each with a deterministic implementation that ships first. Today the deterministic search is `LanguageSearchService` in `src/language` (§7); the interfaces below are introduced when a second implementation needs them.
 
 ```ts
 interface IntentResolver {
@@ -464,7 +467,7 @@ interface ExplanationProvider {
 }
 ```
 
-**Optional AI (Phase 9):**
+**Optional AI (not scheduled):**
 
 - An `AiProvider` adapter implements the same interfaces (e.g. `AiIntentResolver`) or wraps the deterministic one (`withAiFallback(deterministic, ai)`).
 - It's selected by server-side config (`AI_PROVIDER=none|anthropic|openai|local`), defaulting to `none`.
@@ -645,13 +648,18 @@ _As built._ A learner's state for one saved sense: its stage, whether it's due, 
     - quoting the mistake in the reason: it would give the answer away;
     - re-asking after a single wrong answer: it would disagree with Home, the bank and resolution, which all start at two.
 
-## 10. Writing & Speaking labs (planned, not yet scheduled)
+## 10. Writing & Speaking labs (foundation built in Phase 8; screens planned for Phases 9–11)
 
-- **Writing audit** is a rule pipeline over tokenised text: repetition (lemma frequency), preposition checks against `preposition_patterns`, collocation checks against `collocations`, linker variety, register mismatches. Each rule returns a `Finding { span, type, message, suggestions[] }`.
-- **Speaking:** record with `MediaRecorder`, transcribe with the browser Web Speech API where available, and fall back to a typed or pasted transcript. The transcript then goes through the same `TextAnalyzer`.
+The specification is [.devloop/SPEC.md](../.devloop/SPEC.md).
+
+**Built (Phase 8):** the content formats and their validation (content/README.md), the tables (§4.5), the import, the local draft preview (§4.6) and the attempt repositories (§4.3). No screen or endpoint uses them yet.
+
+_Planned:_
+
+- **Writing analysis** (Phase 10) is deterministic and has two parts: linking words (which ones, their category, and overuse) and repeated vocabulary. Suggestions come from Lexora's published language, and nothing rewrites the learner's text. Grammar checking, and preposition, collocation and register checks, aren't in the MVP.
+- **Speaking** (Phase 11): record with `MediaRecorder`, and rate the answer yourself. Transcription with the browser's Web Speech API is optional, and recording and saving never depend on it.
   - Browser support varies, and some browsers (notably Chrome) process recognition on the vendor's servers rather than on the device. The UI must say so before the first use.
-  - Lexora itself doesn't upload or store audio unless the user opts in.
-  - Self-hosted or local STT (e.g. Whisper running locally) can later plug in behind the same interface.
+  - Audio is never uploaded. A recording stays in the learner's browser (IndexedDB), and the server stores only an opaque key to find it there.
 
 ---
 
@@ -768,3 +776,9 @@ _As built._ A learner's state for one saved sense: its stage, whether it's due, 
 | 95  | 2026-12-03 | Senses store `has_exercise` (migration 0008), set at import by the `generateExercises` Practice uses (`IMPORTER_VERSION` 3); Home's ready count and save statuses read it, not the content; null until that import, when the material decides. Home names mistakes in one statement, a few at a time                        | Phase 7.4. Reading 200 senses' content to count them, and every recurring mistake's, put Home at p95 65–164 ms on big backlogs; now 42–47 ms. Availability is content, so import computes it                                                                                                  |
 | 96  | 2026-12-03 | A due card whose sense has an unresolved recurring mistake (§16) re-asks it where it was last made on this save, else as the authored "Which is correct?", else rotates; reason "A mistake you’ve made more than once."; rechecked on the server at answer time; selection and scheduler unchanged; no migration            | Phase 7.5. Closes evidence → practice → resolution with existing data. Rejected: a mistake tier (changes 7.3 order), a mistake mode (early review), quoting the mistake (gives the answer)                                                                                                    |
 | 97  | 2026-12-06 | PRs into `main` get a `release-gate` check, passed only by the owner adding `owner-approved` to that commit, in its own workflow with no job conditions; `verify` never skips; pushes to `main` don't cancel each other; the tag step accepts an already merged PR and can be re-run                                        | PRs #61 and #64 were merged with the button: no tags, and Phase 7 deployed before its migration. The gate needs the ruleset on `main` (WORKFLOW.md), which the owner enables. Rejected: a conditional job in `ci.yml` (GitHub counts skipped as passed), tagging on every push                |
+| 98  | 2026-12-14 | Writing prompts, model answers and Speaking questions use the language content's YAML, Zod and import pipeline, with permanent IDs and `content_status`; a Task 1 visual is authored data (line, bar, pie, table, process) with a text alternative, not an image                                                            | Phase 8. One pipeline and one set of review rules; data can be drawn with tokens and checked. Rejected: image files, maps in the MVP, an admin UI                                                                                                                                             |
+| 99  | 2026-12-14 | Lab tables (migrations 0009, 0010): content keeps its authored text IDs; learner rows cascade with the user and restrict their content; Writing drafts carry a `revision`; Writing assessments only add; Speaking ratings are all four or none; no audio on the server                                                      | Phase 8. A learner's work must survive content changes and be deleted with the account; an autosave needs a way to refuse a stale write; recordings stay private to the browser                                                                                                               |
+| 100 | 2026-12-14 | Importer version 5 writes Writing and Speaking content; drafts are imported everywhere, so every lab read filters by status; the importer refuses unsafe changes, including deleting a draft that has attempts, and never changes a status itself                                                                           | Phase 8. One dataset in every database; status is the author's decision. Rejected: skipping drafts in production (two datasets), retiring automatically                                                                                                                                       |
+| 101 | 2026-12-14 | Draft preview (`showDrafts()`) needs four conditions: development at build time and at run time, `LEXORA_SHOW_DRAFTS=1`, and no `VERCEL`; reads take `includeDrafts` explicitly                                                                                                                                             | Phase 8. Drafts must be impossible to show in production; `next build` fixes the build-time `NODE_ENV`, so no run-time setting can turn preview on                                                                                                                                            |
+| 102 | 2026-12-14 | Attempt repositories scope every query by user ID; a missing, malformed or foreign ID reads the same; a Writing save applies only to the stored `revision`; Speaking updates have no revision, so the last write wins per field                                                                                             | Phase 8. Nothing reveals that another learner's attempt exists; two tabs can't overwrite newer writing. Speaking edits are explicit saves, not autosaves                                                                                                                                      |
+| 103 | 2026-12-14 | Phase 8 release order: migrations 0009–0010, then the content import, then the label; rollback is the app only. The owner's content review moves from before the phase PR to before P9.2, the first screen that lists prompts                                                                                               | `v0.7.1` ignores the new tables (rehearsed locally), and no Phase 8 page shows the drafts, so reviewing them first would only delay the release                                                                                                                                               |
