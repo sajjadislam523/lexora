@@ -23,7 +23,7 @@ afterAll(async () => {
 });
 
 describe("readContentDir", () => {
-  it("reads sources, items, intents, writing prompts and speaking questions in a stable order", async () => {
+  it("reads sources, items, intents, writing prompts, model answers and speaking questions in a stable order", async () => {
     const root = await tree([
       "sources.yaml",
       "README.md",
@@ -32,6 +32,7 @@ describe("readContentDir", () => {
       "writing/prompts/task-2-b.yaml",
       "writing/prompts/task-1-a.yaml",
       "writing/prompts/notes.md",
+      "writing/model-answers/task-2-b-view.yaml",
       "speaking/part-3/part-3-b.yaml",
       "speaking/part-1/part-1-a.yaml",
       "speaking/part-2/part-2-c.yaml",
@@ -44,6 +45,7 @@ describe("readContentDir", () => {
       "intents/b.yaml",
       "writing/prompts/task-1-a.yaml",
       "writing/prompts/task-2-b.yaml",
+      "writing/model-answers/task-2-b-view.yaml",
       "speaking/part-1/part-1-a.yaml",
       "speaking/part-2/part-2-c.yaml",
       "speaking/part-3/part-3-b.yaml",

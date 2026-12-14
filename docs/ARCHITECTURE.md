@@ -51,7 +51,7 @@ lexora/
 ├── docs/                         # DESIGN, UX_PRINCIPLES, ARCHITECTURE, ROADMAP, WORKFLOW
 │   ├── specs/                    # Approved phase specifications (Phase 4 onward)
 │   └── audits/                   # Dated project audits: snapshots, not living documents
-├── content/                      # Authored content: one YAML file per item, intents, sources, Writing prompts, Speaking questions (see content/README.md)
+├── content/                      # Authored content: one YAML file per item, intents, sources, Writing prompts and model answers, Speaking questions (see content/README.md)
 ├── docker-compose.yml            # Local PostgreSQL 17 (development only)
 ├── drizzle.config.ts             # drizzle-kit: schema path, migrations dir, direct DB URL
 ├── drizzle/                      # Generated SQL migrations (committed; never edited by hand)
@@ -88,7 +88,7 @@ lexora/
     │   ├── examples.ts           #   Client-safe search modes and example searches
     │   └── index.ts              #   Server-only composition root (repository + search service)
     ├── writing/                  # Writing engine, pure and lint-isolated (Phase 8 onward)
-    │   └── schema/               #   Writing prompt format (Zod), its closed vocabularies and limits
+    │   └── schema/               #   Writing prompt and model-answer formats (Zod), their closed vocabularies and limits
     ├── speaking/                 # Speaking engine, pure and lint-isolated (Phase 8 onward)
     │   └── schema/               #   Speaking question format (Zod), its closed vocabularies and limits
     ├── server/                   # Server-only (import "server-only")
