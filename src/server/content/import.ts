@@ -1,7 +1,9 @@
 import "server-only";
 
 import {
+  and,
   desc,
+  eq,
   getTableColumns,
   getTableName,
   inArray,
@@ -14,6 +16,8 @@ import type { PgTable } from "drizzle-orm/pg-core";
 import type { Database } from "@/server/db/connect";
 import * as schema from "@/server/db/schema";
 
+import { SPEAKING_PART_DEFAULTS } from "@/speaking/schema/vocabulary";
+
 import { buildRows, contentChecksum, type ContentRows } from "./build";
 import type { ValidatedContent } from "./validate";
 
@@ -22,14 +26,17 @@ import type { ValidatedContent } from "./validate";
  *
  * 1. Lock, so two imports can't interleave, and stop if the content is unchanged since the last
  *    release (same checksum): running an import twice changes nothing.
- * 2. Refuse unsafe changes: a published or retired item, sense, Writing prompt or model answer
- *    missing from the content, published content returned to draft, a slug change without the old
- *    slug kept, or a draft prompt that learners have attempts on missing from the content.
+ * 2. Refuse unsafe changes: a published or retired item, sense, Writing prompt, model answer or
+ *    Speaking question missing from the content, published content returned to draft, a slug
+ *    change without the old slug kept, or a draft prompt or question that learners have attempts
+ *    on missing from the content.
  * 3. Upsert sources, items, forms, senses, keyed child rows, then Writing prompts and their model
- *    answers by their authored IDs. Rows whose values didn't change aren't touched.
+ *    answers, then Speaking questions (Part 2 cards before the Part 3 questions that follow them)
+ *    by their authored IDs. Rows whose values didn't change aren't touched.
  * 4. Delete child rows (examples, collocations, patterns, frames, mistakes, relations, triggers,
- *    entries) that are no longer authored. Items, senses, prompts and model answers are never
- *    deleted, except drafts that were never published (model answers before their prompts).
+ *    entries) that are no longer authored. Items, senses, prompts, model answers and questions are
+ *    never deleted, except drafts that were never published (model answers before their prompts;
+ *    draft questions after the question upsert, Part 3 first).
  * 5. Write inverse relations, rebuild the search vectors, and record a release.
  * 6. After the commit, refresh the planner's statistics for the content tables (ANALYZE). Until
  *    autovacuum gets to them, a large import leaves PostgreSQL planning search queries for the
@@ -75,7 +82,7 @@ export async function importContent(
 
     const removedDrafts = await checkSafety(tx, rows);
     await removeDrafts(tx, removedDrafts);
-    await write(tx, rows);
+    await write(tx, rows, removedDrafts);
 
     const [release] = await tx
       .insert(schema.contentReleases)
@@ -174,9 +181,45 @@ async function checkSafety(tx: Transaction, rows: ContentRows) {
   }
 
   const writing = await checkWritingSafety(tx, rows, problems);
+  const speaking = await checkSpeakingSafety(tx, rows, problems);
 
   if (problems.length > 0) throw new UnsafeImportError(problems);
-  return { items: draftItems, senses: draftSenses, ...writing };
+  return { items: draftItems, senses: draftSenses, ...writing, ...speaking };
+}
+
+/**
+ * Content rows missing from the content, or returned to draft: published and retired rows are
+ * problems; missing drafts are returned, as the rows that may be deleted.
+ */
+function missingDrafts<E extends { id: string; status: string }>(
+  problems: string[],
+  noun: string,
+  folder: (row: E) => string,
+  existing: E[],
+  next: { id: string; status?: string | null }[],
+) {
+  const nextStatus = new Map(next.map((row) => [row.id, row.status]));
+  const drafts: string[] = [];
+  for (const row of existing) {
+    const { id, status } = row;
+    const authored = nextStatus.get(id);
+    if (authored === undefined) {
+      if (status === "draft") drafts.push(id);
+      else {
+        problems.push(
+          `${noun} "${id}" is ${status} but missing from ${folder(row)}: set status: retired instead of deleting it`,
+        );
+      }
+    } else if (status !== "draft" && authored === "draft") {
+      problems.push(`${noun} "${id}" was ${status} and can't return to draft: retire it instead`);
+    }
+  }
+  return drafts;
+}
+
+/** The refusal for a draft that learners have attempts on (possible only with local preview). */
+function attemptedDraft(noun: string, id: string, count: number) {
+  return `${noun} "${id}" is a draft with ${count} learner attempt${count === 1 ? "" : "s"}, so it can't be deleted: keep its file with status: retired`;
 }
 
 /**
@@ -185,30 +228,6 @@ async function checkSafety(tx: Transaction, rows: ContentRows) {
  * reference prompts with restrict. The author keeps its file with status: retired instead.
  */
 async function checkWritingSafety(tx: Transaction, rows: ContentRows, problems: string[]) {
-  const missingDrafts = (
-    noun: string,
-    folder: string,
-    existing: { id: string; status: string }[],
-    next: { id: string; status?: string | null }[],
-  ) => {
-    const nextStatus = new Map(next.map((row) => [row.id, row.status]));
-    const drafts: string[] = [];
-    for (const { id, status } of existing) {
-      const authored = nextStatus.get(id);
-      if (authored === undefined) {
-        if (status === "draft") drafts.push(id);
-        else {
-          problems.push(
-            `${noun} "${id}" is ${status} but missing from ${folder}: set status: retired instead of deleting it`,
-          );
-        }
-      } else if (status !== "draft" && authored === "draft") {
-        problems.push(`${noun} "${id}" was ${status} and can't return to draft: retire it instead`);
-      }
-    }
-    return drafts;
-  };
-
   const prompts = await tx
     .select({ id: schema.writingPrompts.id, status: schema.writingPrompts.status })
     .from(schema.writingPrompts);
@@ -216,14 +235,16 @@ async function checkWritingSafety(tx: Transaction, rows: ContentRows, problems: 
     .select({ id: schema.writingModelAnswers.id, status: schema.writingModelAnswers.status })
     .from(schema.writingModelAnswers);
   const draftPrompts = missingDrafts(
+    problems,
     "writing prompt",
-    "content/writing/prompts/",
+    () => "content/writing/prompts/",
     prompts,
     rows.writingPrompts,
   );
   const draftAnswers = missingDrafts(
+    problems,
     "model answer",
-    "content/writing/model-answers/",
+    () => "content/writing/model-answers/",
     answers,
     rows.writingModelAnswers,
   );
@@ -237,9 +258,7 @@ async function checkWritingSafety(tx: Transaction, rows: ContentRows, problems: 
       .groupBy(schema.writingAttempts.promptId);
     for (const { promptId, count } of counts) {
       attempted.set(promptId, count);
-      problems.push(
-        `writing prompt "${promptId}" is a draft with ${count} learner attempt${count === 1 ? "" : "s"}, so it can't be deleted: keep its file with status: retired`,
-      );
+      problems.push(attemptedDraft("writing prompt", promptId, count));
     }
   }
 
@@ -249,7 +268,47 @@ async function checkWritingSafety(tx: Transaction, rows: ContentRows, problems: 
   };
 }
 
-/** Drafts that were never published can go: nothing outside the content can refer to them. */
+/**
+ * The Writing rules for Speaking questions, each named with its part's folder. A draft question
+ * that learners have attempts on can't be deleted: attempts reference questions with restrict.
+ */
+async function checkSpeakingSafety(tx: Transaction, rows: ContentRows, problems: string[]) {
+  const existing = await tx
+    .select({
+      id: schema.speakingQuestions.id,
+      status: schema.speakingQuestions.status,
+      part: schema.speakingQuestions.part,
+    })
+    .from(schema.speakingQuestions);
+  const drafts = missingDrafts(
+    problems,
+    "speaking question",
+    (row) => `content/${SPEAKING_PART_DEFAULTS[row.part].folder}/`,
+    existing,
+    rows.speakingQuestions,
+  );
+
+  const attempted = new Set<string>();
+  if (drafts.length > 0) {
+    const counts = await tx
+      .select({ questionId: schema.speakingAttempts.questionId, count: sql<number>`count(*)::int` })
+      .from(schema.speakingAttempts)
+      .where(inArray(schema.speakingAttempts.questionId, drafts))
+      .groupBy(schema.speakingAttempts.questionId);
+    for (const { questionId, count } of counts) {
+      attempted.add(questionId);
+      problems.push(attemptedDraft("speaking question", questionId, count));
+    }
+  }
+
+  return { speakingQuestions: drafts.filter((id) => !attempted.has(id)) };
+}
+
+/**
+ * Drafts that were never published can go: nothing outside the content can refer to them. Speaking
+ * drafts are deleted later, in write(), after the question upsert: a Part 3 question that stays may
+ * move away from a draft card deleted in the same import, and its stored link would block the delete.
+ */
 async function removeDrafts(tx: Transaction, drafts: Awaited<ReturnType<typeof checkSafety>>) {
   // Answers first: a model answer restricts deleting its prompt.
   if (drafts.writingModelAnswers.length > 0) {
@@ -276,7 +335,11 @@ async function removeDrafts(tx: Transaction, drafts: Awaited<ReturnType<typeof c
 
 // ── Writing ────────────────────────────────────────────────────────────────────────────────
 
-async function write(tx: Transaction, rows: ContentRows) {
+async function write(
+  tx: Transaction,
+  rows: ContentRows,
+  drafts: Awaited<ReturnType<typeof checkSafety>>,
+) {
   await upsert(tx, schema.contentSources, rows.sources, ["id"]);
 
   // Self-references (replaced_by) are set in a second pass, once every target row exists.
@@ -351,8 +414,38 @@ async function write(tx: Transaction, rows: ContentRows) {
   );
   await setReplacements(tx, schema.writingModelAnswers, rows.writingModelAnswers);
 
+  await writeSpeaking(tx, rows, drafts.speakingQuestions);
+
   await deleteStale(tx, schema.contentSources, ["id"], rows.sources);
   await rebuildSearchVectors(tx);
+}
+
+/**
+ * Speaking questions in ID order, so cards are written before the Part 3 questions that link to
+ * them, even when the upsert is split across statements. Draft questions are deleted after the
+ * upsert (a kept Part 3 question may have moved off a card deleted here), Part 3 first, because a
+ * Part 3 question's link restricts deleting its card. Removal happens only here, never through
+ * deleteStale: learner attempts reference questions.
+ */
+async function writeSpeaking(tx: Transaction, rows: ContentRows, drafts: string[]) {
+  await upsert(
+    tx,
+    schema.speakingQuestions,
+    rows.speakingQuestions.map(({ replacedBy: _, ...question }) => question),
+    ["id"],
+    { updatedAt: sql`now()` },
+  );
+  await setReplacements(tx, schema.speakingQuestions, rows.speakingQuestions);
+  if (drafts.length === 0) return;
+  await tx
+    .delete(schema.speakingQuestions)
+    .where(
+      and(
+        inArray(schema.speakingQuestions.id, drafts),
+        eq(schema.speakingQuestions.part, "part_3"),
+      ),
+    );
+  await tx.delete(schema.speakingQuestions).where(inArray(schema.speakingQuestions.id, drafts));
 }
 
 /** Rows per statement, well under PostgreSQL's 65,535 parameter limit. */
@@ -434,7 +527,8 @@ async function setReplacements(
     | typeof schema.languageItems
     | typeof schema.senses
     | typeof schema.writingPrompts
-    | typeof schema.writingModelAnswers,
+    | typeof schema.writingModelAnswers
+    | typeof schema.speakingQuestions,
   rows: { id: string; replacedBy?: string | null }[],
 ) {
   const replaced = rows.filter((row) => row.replacedBy);
@@ -495,5 +589,6 @@ function countRows(content: ValidatedContent, rows: ContentRows) {
     intents: rows.intents.length,
     writingPrompts: rows.writingPrompts.length,
     writingModelAnswers: rows.writingModelAnswers.length,
+    speakingQuestions: rows.speakingQuestions.length,
   };
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { fixtureContent, sense, toFiles, type FixtureContent } from "../../../test/content-fixture";
+import { questionFiles, speakingQuestionFixtures } from "../../../test/speaking-question-fixture";
 import { answerFiles, modelAnswerFixtures } from "../../../test/writing-model-answer-fixture";
 import { promptFiles, writingPromptFixtures } from "../../../test/writing-prompt-fixture";
 
@@ -236,6 +237,90 @@ describe("buildRows: Writing", () => {
   it("changes the checksum when a prompt changes", () => {
     const edited = validatedWriting((prompts) => {
       prompts["task-2-remote-work"]!.title = "Working from home, revisited";
+    });
+    expect(contentChecksum(edited)).not.toBe(contentChecksum(content));
+  });
+});
+
+describe("buildRows: Speaking", () => {
+  type Data = Record<string, unknown>;
+
+  function validatedSpeaking(mutate?: (questions: Record<string, Data>) => void) {
+    const questions = speakingQuestionFixtures();
+    mutate?.(questions);
+    const result = validateContent([...toFiles(fixtureContent()), ...questionFiles(questions)]);
+    if (!result.ok) throw new Error(result.issues.map((issue) => issue.message).join("\n"));
+    return result.content;
+  }
+
+  const content = validatedSpeaking();
+  const rows = buildRows(content);
+  const question = (id: string) => rows.speakingQuestions.find((row) => row.id === id)!;
+  const fixtures = speakingQuestionFixtures();
+
+  it("maps a Part 1 question with its defaults and provenance", () => {
+    expect(question("part-1-morning-routines")).toEqual({
+      id: "part-1-morning-routines",
+      part: "part_1",
+      topic: "health",
+      difficulty: "intermediate",
+      question: fixtures["part-1-morning-routines"]!.question,
+      cueCardPoints: null,
+      relatedQuestionId: null,
+      followUpQuestions: fixtures["part-1-morning-routines"]!.follow_ups,
+      preparationSeconds: 0,
+      speakingSeconds: 30,
+      status: "published",
+      replacedBy: null,
+      sourceId: "lexora-editorial",
+      authoredBy: "claude",
+      reviewedBy: "owner",
+      reviewedOn: "2026-12-14",
+      reviewLevel: null,
+    });
+  });
+
+  it("stores an empty follow-up list and leaves a draft's review columns empty", () => {
+    expect(question("part-1-bus-and-train")).toMatchObject({
+      difficulty: "beginner",
+      followUpQuestions: [],
+      speakingSeconds: 45,
+      reviewedBy: null,
+      reviewedOn: null,
+    });
+  });
+
+  it("keeps cue-card points and preparation time to Part 2", () => {
+    expect(question("part-2-useful-skill")).toMatchObject({
+      cueCardPoints: fixtures["part-2-useful-skill"]!.cue_card_points,
+      preparationSeconds: 60,
+      speakingSeconds: 120,
+      relatedQuestionId: null,
+    });
+  });
+
+  it("links a Part 3 question to its card", () => {
+    expect(question("part-3-practical-learning")).toMatchObject({
+      relatedQuestionId: "part-2-useful-skill",
+      cueCardPoints: null,
+      preparationSeconds: 0,
+      speakingSeconds: 60,
+    });
+  });
+
+  it("writes every key on every row, in ID order, cards before Part 3", () => {
+    const keys = Object.keys(rows.speakingQuestions[0]!).sort();
+    for (const row of rows.speakingQuestions) expect(Object.keys(row).sort()).toEqual(keys);
+    const ids = rows.speakingQuestions.map((row) => row.id);
+    expect(ids).toEqual([...ids].sort());
+    const parts = rows.speakingQuestions.map((row) => row.part);
+    expect(parts.lastIndexOf("part_2")).toBeLessThan(parts.indexOf("part_3"));
+    expect(rows.speakingQuestions).toHaveLength(6);
+  });
+
+  it("changes the checksum when a question changes", () => {
+    const edited = validatedSpeaking((questions) => {
+      questions["part-1-morning-routines"]!.question = "What do you usually do first each morning?";
     });
     expect(contentChecksum(edited)).not.toBe(contentChecksum(content));
   });
