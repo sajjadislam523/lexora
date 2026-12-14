@@ -1,0 +1,15 @@
+id: task-2-pay-later-shopping
+task_type: task_2
+title: Buy now, pay later
+topic: economy
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  A growing number of online shops let customers split the cost of a purchase into several monthly
+  payments without paying any interest, often with a single click at the checkout. For shoppers,
+  are the benefits of this way of paying greater than the drawbacks?
+instructions: >-
+  Cover both the benefits and the drawbacks, explaining each main point with a reason or example.
+  Then weigh them against each other and state clearly which side you think is stronger, and why.

@@ -1,0 +1,14 @@
+id: task-2-experience-gifts
+task_type: task_2
+title: Experiences as gifts
+topic: society
+difficulty: beginner
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  More people now give experiences as presents, such as concert tickets or a day out, instead of
+  objects. Why do you think this is? Is it a change for the better?
+instructions: >-
+  Answer both questions directly, giving each its own paragraph. Support each answer with reasons
+  and an example, and make sure your introduction and conclusion cover both answers.

@@ -1,0 +1,17 @@
+id: task-2-recommendation-apps
+task_type: task_2
+title: Apps that choose for us
+topic: technology
+difficulty: advanced
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  Apps and websites increasingly recommend what we should watch, read, listen to and buy, based on
+  what we have chosen before. Some argue that, far from widening our horizons, these
+  recommendations are gradually making people's tastes narrower and more alike. How far do you
+  agree?
+instructions: >-
+  State your position clearly in the introduction and keep to it throughout. Develop two or three
+  main reasons in separate paragraphs, support each one with an explanation or example, and end by
+  summing up your view.

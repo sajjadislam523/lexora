@@ -1,0 +1,15 @@
+id: task-2-free-study-afternoon
+task_type: task_2
+title: An afternoon to study anything
+topic: education
+difficulty: beginner
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  Some people think secondary schools should give students one afternoon a week to learn about any
+  subject they choose, with a teacher there to help them. How far do you agree?
+instructions: >-
+  State your position clearly in the introduction and keep to it throughout. Develop two or three
+  main reasons in separate paragraphs, support each one with an explanation or example, and end by
+  summing up your view.
