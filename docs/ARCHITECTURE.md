@@ -187,19 +187,23 @@ Authorisation is ownership: product data belongs to one user. Server actions tak
 
 ### 4.5 Data model
 
-| Table              | Owner       | Purpose                                                                                               |
-| ------------------ | ----------- | ----------------------------------------------------------------------------------------------------- |
-| `users`            | Better Auth | Identity: id, name, email, email_verified, image, timestamps                                          |
-| `sessions`         | Better Auth | Active sessions (token, expiry, IP, user agent) → `users` (cascade)                                   |
-| `accounts`         | Better Auth | Auth methods per user (`credential` = password hash; later `google`) → `users` (cascade)              |
-| `verifications`    | Better Auth | Password-reset tokens, stored as SHA-256 hashes (verification links are signed JWTs, not stored)      |
-| `rate_limits`      | Better Auth | Rate-limit counters shared across serverless instances                                                |
-| `learner_profiles` | Lexora      | One per user: target band (4.0–9.0, step 0.5, DB-checked), test date, focus skill → `users` (cascade) |
-| `saved_senses`     | Lexora      | A learner's saved meanings: user → sense, saved at; `users` cascade, `senses` restrict (Phase 3)      |
-| `request_limits`   | Lexora      | Per-learner write limits: one row per user and action, its current minute and count; `users` cascade  |
-| `review_cards`     | Lexora      | One per saved sense: Leitner box (0 new, 1–5), due at, reviews, lapses; cascades with the save        |
-| `review_log`       | Lexora      | One row per answer, unique per card and review number; kept when a save is removed; `users` cascade   |
-| Language tables    | Lexora      | Global, imported language content with no user columns (§6)                                           |
+| Table                   | Owner       | Purpose                                                                                                                                             |
+| ----------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`                 | Better Auth | Identity: id, name, email, email_verified, image, timestamps                                                                                        |
+| `sessions`              | Better Auth | Active sessions (token, expiry, IP, user agent) → `users` (cascade)                                                                                 |
+| `accounts`              | Better Auth | Auth methods per user (`credential` = password hash; later `google`) → `users` (cascade)                                                            |
+| `verifications`         | Better Auth | Password-reset tokens, stored as SHA-256 hashes (verification links are signed JWTs, not stored)                                                    |
+| `rate_limits`           | Better Auth | Rate-limit counters shared across serverless instances                                                                                              |
+| `learner_profiles`      | Lexora      | One per user: target band (4.0–9.0, step 0.5, DB-checked), test date, focus skill → `users` (cascade)                                               |
+| `saved_senses`          | Lexora      | A learner's saved meanings: user → sense, saved at; `users` cascade, `senses` restrict (Phase 3)                                                    |
+| `request_limits`        | Lexora      | Per-learner write limits: one row per user and action, its current minute and count; `users` cascade                                                |
+| `review_cards`          | Lexora      | One per saved sense: Leitner box (0 new, 1–5), due at, reviews, lapses; cascades with the save                                                      |
+| `review_log`            | Lexora      | One row per answer, unique per card and review number; kept when a save is removed; `users` cascade                                                 |
+| `writing_prompts`       | Lexora      | Writing Lab prompts: global content imported from `content/writing/prompts/` (P8.10a); Task 1 visual as JSON, provenance, draft/published/retired   |
+| `writing_model_answers` | Lexora      | Annotated model answers: global content → `writing_prompts` (restrict); annotations as JSON, editorial band 6–9 in half steps                       |
+| `writing_attempts`      | Lexora      | A learner's attempt at a prompt: draft (≤ 20,000 characters), `revision` for conflict-safe saves, status, timings; `users` cascade, prompt restrict |
+| `writing_assessments`   | Lexora      | One row per assessment of an attempt, four whole-band ratings 1–9; reassessment adds a row; composite FK to the attempt and its owner (cascade)     |
+| Language tables         | Lexora      | Global, imported language content with no user columns (§6)                                                                                         |
 
 **Future tables** (designed for, not created): every one references `users.id` with `on delete cascade`, so deleting an account removes its data.
 
@@ -212,11 +216,11 @@ users ─┬─ learner_profiles (1:1)          Phase 2 ✅
        ├─ request_limits (1:n)            per-user write limits                  Phase 5 ✅
        ├─ mistakes (1:n)                  personal mistakes: derived from review_log in Phase 5; a table only if Writing Lab needs one  Writing Lab
        ├─ practice_sessions (1:n) ─ practice_answers (1:n)                       Later (if needed)
-       ├─ writing_submissions (1:n) ─ audit_findings (1:n)                       Writing Lab
+       ├─ writing_attempts (1:n) ─ writing_assessments (1:n)                    Phase 8 ✅
        └─ speaking_sessions (1:n) ─ speaking_attempts (1:n)                      Speaking Lab
 ```
 
-Language content (§6) is **global**, not per user. Phase 4 added `senses.topics` (Step 2). The unmatched-search counts table (Phase 4 specification §8) was deferred with the re-scope and doesn't exist. Phase 5 proposes three optional practice columns on `examples` (authored accept lists; [Phase 5 spec §13](specs/phase-5-retrieval-loop.md)).
+Language content (§6) is **global**, not per user, and so are `writing_prompts` and `writing_model_answers` (migration 0009, Phase 8). Phase 4 added `senses.topics` (Step 2). The unmatched-search counts table (Phase 4 specification §8) was deferred with the re-scope and doesn't exist. Phase 5 proposes three optional practice columns on `examples` (authored accept lists; [Phase 5 spec §13](specs/phase-5-retrieval-loop.md)).
 
 ### 4.6 Environment
 
