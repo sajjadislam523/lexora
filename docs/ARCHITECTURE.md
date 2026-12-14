@@ -98,7 +98,7 @@ lexora/
     │   ├── email/                #   EmailSender (Resend / outbox) and the account email templates
     │   ├── http/                 #   Same-origin guard for cookie-authenticated route handlers
     │   ├── db/                   #   Drizzle client + schema (auth tables generated, product tables hand-written)
-    │   └── repositories/         #   Data access: language (published content, read-only), saved senses, learner profiles
+    │   └── repositories/         #   Data access: language (published content, read-only), saved senses, learner profiles, review cards, request limits, Writing attempts
     ├── lib/                      # Shared, client-safe utilities (cn, auth client, safe redirect, analytics privacy, constants)
     └── styles/                   # Design tokens and type roles
 ```
@@ -175,6 +175,8 @@ Authenticated Personal Learning   /home · /finder · /bank · /practice · /wri
 ### 4.3 Authorisation
 
 Authorisation is ownership: product data belongs to one user. Server actions take the user id **from the session, never from input**, and repositories require that id explicitly (`upsertLearnerProfile(userId, …)`). Roles and organisations are out of scope until a real need appears.
+
+The attempt repositories (`writing-attempts.ts`; Speaking in P8.12b) scope every query by the user id, and single-row access by both the row id and the user id, so another learner's attempt reads exactly like a missing one (404), and a malformed id is refused before any query (`isUuid`, `repositories/ids.ts`).
 
 ### 4.4 Database and migrations
 
