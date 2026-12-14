@@ -14,6 +14,14 @@ export const RATE_LIMITS: Record<LimitedAction, number> = {
   bank_write: 60,
   // POST /api/review/answers.
   review_answer: 30,
+  // POST /api/writing/attempts, …/complete and …/assessments (P9.4, P10.9, P10.7a).
+  writing_attempt_write: 20,
+  // PATCH /api/writing/attempts/[id]: autosave while typing (P9.6a).
+  writing_draft_save: 60,
+  // POST /api/writing/analyze (P10.4).
+  writing_analyze: 20,
+  // POST, PATCH and DELETE /api/speaking/attempts (P11.7, P11.8).
+  speaking_attempt_write: 30,
 };
 
 const WINDOW_MS = 60_000;

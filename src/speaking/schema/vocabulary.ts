@@ -1,7 +1,8 @@
 /**
  * The closed value sets and limits of the Speaking content model (content/README.md → Speaking
- * questions). Pure constants, like src/writing/schema/vocabulary.ts: the content schema uses them
- * now, and the database enums will share them from P8.9b, so the lists can't drift.
+ * questions) and of learners' attempts. Pure constants, like src/writing/schema/vocabulary.ts: the
+ * content schema and the database enums (src/server/db/schema/speaking.ts) share them, so the lists
+ * can't drift.
  */
 
 export const SPEAKING_PARTS = ["part_1", "part_2", "part_3"] as const;
@@ -59,3 +60,26 @@ export const SPEAKING_LIMITS = {
 /** How many cue-card points a Part 2 card has, and how many follow-ups any question may have. */
 export const CUE_CARD_POINTS = [3, 5] as const;
 export const FOLLOW_UPS = [0, 4] as const;
+
+// ── Attempts ───────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Where a recording lives. Audio never reaches the server (SPEC S3): it stays in the browser, and
+ * the database keeps only this and an opaque key.
+ */
+export const SPEAKING_AUDIO_STORAGE_TYPES = ["indexeddb"] as const;
+export type SpeakingAudioStorageType = (typeof SPEAKING_AUDIO_STORAGE_TYPES)[number];
+
+/** A self-assessed rating per criterion: a whole band, as in Writing. */
+export const SPEAKING_RATING_RANGE = [1, 9] as const;
+
+/**
+ * Upper limits, in characters. The attempt endpoints (P11.7) validate with these; the database
+ * checks in speaking.ts are the backstop and repeat the same numbers. 180 seconds of fast speech is
+ * about 600 words, or 3,600 characters, so the transcript limit leaves a margin.
+ */
+export const SPEAKING_ATTEMPT_LIMITS = {
+  transcriptChars: 5_000,
+  notesChars: 2_000,
+  audioKeyChars: 100,
+} as const;
