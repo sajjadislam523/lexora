@@ -182,6 +182,22 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
       expect(await mod.repo.listWritingAttempts(learner, { limit: 1 })).toHaveLength(1);
     });
 
+    it("lists attempts whose prompt is a draft or has been retired since", async () => {
+      const { db, schema } = mod;
+      const inserted = await db
+        .insert(schema.writingAttempts)
+        .values([draftPrompt, retired].map((promptId) => ({ userId: learner, promptId })))
+        .returning();
+      const listed = await mod.repo.listWritingAttempts(learner);
+      for (const { id, promptId } of inserted) {
+        expect(listed.find((attempt) => attempt.id === id)).toMatchObject({
+          promptId,
+          promptTitle: `Prompt ${promptId}`,
+          taskType: "task_2",
+        });
+      }
+    });
+
     it("hides archived attempts from the list but still reads them", async () => {
       const { db, schema } = mod;
       const [archived] = await db

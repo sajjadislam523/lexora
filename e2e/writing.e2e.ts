@@ -1,0 +1,131 @@
+import postgres from "postgres";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+
+/**
+ * The Writing Lab's start page over HTTP against a production build (P9.1): both tasks, an honest
+ * empty state, then the learner's latest attempts, shown to that learner only. Uses the second E2E
+ * learner. The two test prompts are drafts: if a run dies before removing them, a content import can
+ * still delete them once their attempts are gone (the next run removes both), while a leftover
+ * published prompt would make every import refuse.
+ */
+const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+const [other, learner] = inject("learners");
+
+const TASK_1 = "e2e-writing-task-1";
+const TASK_2 = "e2e-writing-task-2";
+const DRAFT_TEXT = "e2e draft text that no list may show";
+
+async function page(path = "/writing", cookie = learner.cookie) {
+  const response = await fetch(`${BASE_URL}${path}`, { headers: { cookie } });
+  expect(response.status).toBe(200);
+  return (await response.text()).replaceAll("<!-- -->", "");
+}
+const main = (html: string) => html.match(/<main[\s\S]*?<\/main>/)![0];
+
+let sql: ReturnType<typeof postgres>;
+let userId = "";
+
+/** Attempts first: a prompt with attempts can't be deleted. */
+async function reset() {
+  await sql`delete from writing_attempts where prompt_id in ${sql([TASK_1, TASK_2])}`;
+  await sql`delete from writing_prompts where id in ${sql([TASK_1, TASK_2])}`;
+}
+
+async function addAttempt(attempt: {
+  prompt: string;
+  hoursAgo: number;
+  title?: string;
+  words?: number;
+  status?: "draft" | "completed" | "archived";
+}) {
+  const { prompt, hoursAgo, title = null, words = 0, status = "draft" } = attempt;
+  const at = new Date(Date.now() - hoursAgo * 3_600_000);
+  await sql`insert into writing_attempts
+    (user_id, prompt_id, title, draft, word_count, status, completed_at, updated_at)
+    values (${userId}, ${prompt}, ${title}, ${DRAFT_TEXT}, ${words}, ${status},
+            ${status === "completed" ? at : null}, ${at})`;
+}
+
+beforeAll(async () => {
+  sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false });
+  const [row] = await sql`select id from users where email = ${learner.email}`;
+  userId = row!.id as string;
+  await reset();
+  await sql`insert into writing_prompts
+    (id, task_type, title, prompt, instructions, topic, difficulty, minimum_words,
+     suggested_minutes, visual, status, source_id, authored_by)
+    values
+    (${TASK_1}, 'task_1', 'E2E chart prompt', 'Prompt', 'Instructions', 'work', 'intermediate',
+     150, 20, '{}'::jsonb, 'draft', 'lexora-editorial', 'e2e'),
+    (${TASK_2}, 'task_2', 'E2E essay prompt', 'Prompt', 'Instructions', 'work', 'intermediate',
+     250, 40, null, 'draft', 'lexora-editorial', 'e2e')`;
+});
+
+afterAll(async () => {
+  await reset();
+  await sql.end();
+});
+
+describe("writing lab", () => {
+  it("shows both tasks and an honest start to a learner with no attempts", async () => {
+    const html = await page();
+    expect(html).toContain("<title>Writing Lab · Lexora</title>");
+    const content = main(html);
+    expect(content).toContain("at least 150 words. About 20 minutes.");
+    expect(content).toContain("at least 250 words. About 40 minutes.");
+    expect(content).toContain("The prompt libraries aren’t built yet");
+    expect(content).toContain("No attempts yet");
+    expect(content).toContain('href="/finder?use=writing"');
+    expect(content).not.toContain("Not built yet"); // the old placeholder's badge
+    expect(content).not.toMatch(/preposition|collocation/i);
+  });
+
+  it("lists the five latest attempts, newest first, without their text", async () => {
+    await addAttempt({ prompt: TASK_2, hoursAgo: 24 * 9, title: "Sixth attempt" });
+    await addAttempt({ prompt: TASK_2, hoursAgo: 24 * 5 + 1, title: "Fifth attempt", words: 1 });
+    await addAttempt({ prompt: TASK_2, hoursAgo: 24 * 4 + 1, title: "Fourth attempt" });
+    await addAttempt({
+      prompt: TASK_2,
+      hoursAgo: 24 * 3 + 1,
+      title: "Third attempt",
+      words: 262,
+      status: "completed",
+    });
+    await addAttempt({ prompt: TASK_2, hoursAgo: 25, title: "Second attempt", words: 180 });
+    await addAttempt({ prompt: TASK_1, hoursAgo: 1 });
+    await addAttempt({ prompt: TASK_2, hoursAgo: 0, title: "Put away", status: "archived" });
+
+    const html = await page();
+    const rows = [...main(html).matchAll(/<li[\s\S]*?<\/li>/g)].map(([row]) =>
+      row.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|"),
+    );
+    expect(rows).toEqual([
+      "|E2E chart prompt|Task 1 · Nothing written yet · Edited less than a day ago|In progress|",
+      "|Second attempt|E2E essay prompt|Task 2 · 180 words · Edited 1 day ago|In progress|",
+      "|Third attempt|E2E essay prompt|Task 2 · 262 words · Completed 3 days ago|Completed|",
+      "|Fourth attempt|E2E essay prompt|Task 2 · Nothing written yet · Edited 4 days ago|In progress|",
+      "|Fifth attempt|E2E essay prompt|Task 2 · 1 word · Edited 5 days ago|In progress|",
+    ]);
+    for (const hidden of ["Sixth attempt", "Put away", DRAFT_TEXT, "No attempts yet"]) {
+      expect(html, hidden).not.toContain(hidden);
+    }
+  });
+
+  it("links to no page that doesn't exist yet", async () => {
+    // P9.2 links the tasks to their libraries, and P9.4 each attempt to its page.
+    expect(await page()).not.toContain('href="/writing/');
+  });
+
+  it("shows a learner's attempts to nobody else", async () => {
+    const theirs = await page("/writing", other.cookie);
+    expect(theirs).toContain("No attempts yet");
+    expect(theirs).not.toContain("E2E chart prompt");
+    expect(theirs).not.toContain("Second attempt");
+  });
+
+  it("says which phase builds the Speaking Lab", async () => {
+    const speaking = main(await page("/speaking"));
+    expect(speaking).toContain("Planned for Phase 11");
+    expect(speaking).not.toContain("Phase 8");
+  });
+});

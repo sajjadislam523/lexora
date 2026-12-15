@@ -127,3 +127,7 @@ One line per change: `- YYYY-MM-DD <step id or "import"/"replan">: <what changed
 - 2026-12-15 P9.0: the owner asked for the documentation first, then approved the rest; all of it lands in one PR
 - 2026-12-15 P9.0: `.gitattributes` sets `* text=auto eol=lf`. The committed files were already LF, so only checkouts change. A fresh worktree with `core.autocrlf=true` passes `pnpm format:check`, and the hashes of migrations 0009 and 0010 match production's
 - 2026-12-15 P9.0: the 30-answers-a-minute e2e test sends until the first refusal and checks the server's own `request_limits` count (31) instead of relying on the clock. `e2e/saved-language.e2e.ts` still sends one more request after its first refusal, so it could in theory cross a minute too; left as it is, because that gap is one request long
+- 2026-12-15 P9.1: the dashboard links to no page that doesn't exist yet. The task tiles and attempt rows are plain until P9.2 and P9.4, and the page says the prompt libraries aren't built; P9.2, P9.4 and P9.9 gain the clause that adds each link
+- 2026-12-15 P9.1 (owner): the Speaking Lab placeholder no longer promises transcript analysis or comparing attempts, which aren't in the MVP; the step had asked only for its phase number
+- 2026-12-15 P9.1: AI has no phase (docs/ROADMAP.md lists it as unscheduled), so `.env.example` and `src/server/env.ts` say "not scheduled" instead of a number. CSP is Phase 13 (P13.5) everywhere it is mentioned
+- 2026-12-15 P9.1: SPEC.md still says `/writing` is a placeholder; left as it is, because SPEC edits need the owner

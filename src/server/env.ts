@@ -40,7 +40,7 @@ export const serverEnvSchema = z
     EMAIL_FROM: z.string().min(3).optional(),
     /** Where the outbox transport writes messages. Relative to the working directory. */
     EMAIL_OUTBOX_DIR: z.string().min(1).default(".email-outbox"),
-    /** Optional future intelligence layer (Phase 9). Lexora never requires it. */
+    /** Optional future intelligence layer (not scheduled). Lexora never requires it. */
     AI_PROVIDER: z.enum(["none", "anthropic", "openai", "local"]).default("none"),
     AI_API_KEY: z.string().min(1).optional(),
     /**

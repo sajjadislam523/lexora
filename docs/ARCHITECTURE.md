@@ -1,6 +1,6 @@
 # Lexora Architecture
 
-> Technical architecture, boundaries, and decisions. Status: **Phases 0–8 are built and released; the latest release is `v0.8.0` (Phase 8, Foundation and Content Preparation). Phase 9, the Writing Lab core workspace (specification: `.devloop/SPEC.md`), is in progress.** Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine, sense-level saving, the language bank, review sessions with a Leitner scheduler, and learning intelligence derived from them exist. The Writing and Speaking Labs have their content, tables and data access, but no screens or endpoints yet. Anything marked _Target_ or _Planned_ is agreed direction, not built code.
+> Technical architecture, boundaries, and decisions. Status: **Phases 0–8 are built and released; the latest release is `v0.8.0` (Phase 8, Foundation and Content Preparation). Phase 9, the Writing Lab core workspace (specification: `.devloop/SPEC.md`), is in progress.** Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine, sense-level saving, the language bank, review sessions with a Leitner scheduler, and learning intelligence derived from them exist. The Writing and Speaking Labs have their content, tables and data access; the Writing Lab has its start page (`/writing`), and neither has endpoints yet. Anything marked _Target_ or _Planned_ is agreed direction, not built code.
 
 ---
 
@@ -81,7 +81,7 @@ lexora/
     │   ├── language/             # Shared save flow: SavedLanguageProvider, save gate, saveable cards
     │   ├── site/                 # Public header, footer, logo, analytics
     │   └── shell/                # AppShell, sidebar, user menu, top bar, command palette
-    ├── features/                 # Screen composition: auth, bank, dashboard, discovery, finder, language, practice, settings
+    ├── features/                 # Screen composition: auth, bank, dashboard, discovery, finder, language, practice, settings, writing
     ├── language/                 # Shared language engine (§7)
     │   ├── model.ts · engine.ts  #   Domain types and the content repository interface
     │   ├── schema/               #   Authored content format (Zod) and the closed vocabularies shared with the DB enums
@@ -277,7 +277,7 @@ The URL rules live in `src/server/app-url.ts` and read configuration only — ne
 | Public/private split   | Public routes never read the session server-side and can't import server code (ESLint); public language items carry no learner data                                                                                                                                                                                                                          |
 | Server/client boundary | `server-only` on server modules; ESLint blocks runtime imports of server code from client layers; only `SafeUser` crosses into client components                                                                                                                                                                                                             |
 | Secrets                | Zod-validated, never `NEXT_PUBLIC_`, never echoed in errors; no credentials committed (local and CI databases use localhost-only trust auth; CI generates its auth secret per run); GitGuardian scans every PR                                                                                                                                               |
-| Headers                | `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy`, no `X-Powered-By`. Full CSP in the Production QA work                                                                                                                                                                                                      |
+| Headers                | `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy`, no `X-Powered-By`. Full CSP planned for Phase 13                                                                                                                                                                                                           |
 | Telemetry              | Better Auth telemetry disabled                                                                                                                                                                                                                                                                                                                               |
 | Analytics              | Vercel Web Analytics: cookieless, aggregate page views. Every event passes `sanitizeAnalyticsEvent` (`lib/analytics-privacy`): only allowlisted query parameters with fixed values survive, so search text (`q`) and return paths (`next`) are never sent; the fragment (reset and verification tokens) is always removed                                    |
 
@@ -287,7 +287,7 @@ Re-checked against Better Auth 1.7.7 in Phase 3 step 12, over HTTP against a pro
 
 **Logging.** Lexora's code logs only causes, never values (the saved-language endpoints, email delivery and verification failures). Better Auth logs warnings and errors only, without tokens. Next.js request logs contain paths but no bodies or cookies; Postgres statement logging is off. Email tokens travel in URL fragments, so request logs and `Referer` never see them. Tests capture the console through whole verification and reset flows and assert that no token or password appears. Known limit: when a database query fails, Drizzle's error, which Next.js logs, includes the query's parameters (for example an email address). Reset tokens can't appear there (stored hashed) and verification tokens aren't stored. Redacting query parameters belongs to the Production QA work (ROADMAP).
 
-**Known gaps** (tracked in ROADMAP open decisions): breached-password checking deliberately not enabled yet (Better Auth's `haveIBeenPwned` plugin can be added without architectural change — revisit before public launch); CSP deferred to the Production QA work (ROADMAP).
+**Known gaps** (tracked in ROADMAP open decisions): breached-password checking deliberately not enabled yet (Better Auth's `haveIBeenPwned` plugin can be added without architectural change — revisit before public launch); CSP is planned for Phase 13 (P13.5).
 
 ---
 
@@ -648,11 +648,13 @@ _As built._ A learner's state for one saved sense: its stage, whether it's due, 
     - quoting the mistake in the reason: it would give the answer away;
     - re-asking after a single wrong answer: it would disagree with Home, the bank and resolution, which all start at two.
 
-## 10. Writing & Speaking labs (foundation built in Phase 8; screens planned for Phases 9–11)
+## 10. Writing & Speaking labs (foundation built in Phase 8; screens in Phases 9–11)
 
 The specification is [.devloop/SPEC.md](../.devloop/SPEC.md).
 
-**Built (Phase 8):** the content formats and their validation (content/README.md), the tables (§4.5), the import, the local draft preview (§4.6) and the attempt repositories (§4.3). No screen or endpoint uses them yet.
+**Built (Phase 8):** the content formats and their validation (content/README.md), the tables (§4.5), the import, the local draft preview (§4.6) and the attempt repositories (§4.3).
+
+**Built so far (Phase 9):** the Writing Lab's start page (`/writing`), which reads the learner's five latest attempts through `listWritingAttempts`. Nothing in the app creates an attempt yet, and there are no endpoints.
 
 _Planned:_
 
@@ -671,7 +673,7 @@ _Planned:_
 - **Env:** validated with Zod in `src/server/env.ts` (server-only). No secrets in client bundles. See §4.6.
 - **Errors:** route-level `error.tsx` and `not-found.tsx`, plus typed result objects from actions. Avoid a shell-wide `loading.tsx`: a Suspense boundary above a page makes `notFound()` stream with status 200. Add Suspense boundaries inside pages that genuinely load data.
 - **Performance:** fonts self-hosted, static rendering where possible, search run on the server per submitted query over indexed lookups (Phase 4 measures it against a latency budget before any caching).
-- **Security:** auth on every server action and route handler, row ownership checks in repositories, rate limiting on auth (Better Auth, database-backed), on signed-in writes (`request_limits`) and on public search (Vercel Firewall), CSP in the Production QA work (ROADMAP → Planned, not yet scheduled).
+- **Security:** auth on every server action and route handler, row ownership checks in repositories, rate limiting on auth (Better Auth, database-backed), on signed-in writes (`request_limits`) and on public search (Vercel Firewall), CSP planned for Phase 13 (P13.5).
 
 ---
 
