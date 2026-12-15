@@ -73,9 +73,11 @@ describe("writing lab", () => {
     const content = main(html);
     expect(content).toContain("at least 150 words. About 20 minutes.");
     expect(content).toContain("at least 250 words. About 40 minutes.");
-    expect(content).toContain("The prompt libraries aren’t built yet");
+    expect(content).not.toContain("aren’t built yet");
     expect(content).toContain("No attempts yet");
-    expect(content).toContain('href="/finder?use=writing"');
+    // The empty state's own links; the task tiles above open the same two libraries.
+    expect(content).toMatch(/href="\/writing\/task-1"[^>]*>Task 1 prompts</);
+    expect(content).toMatch(/href="\/writing\/task-2"[^>]*>Task 2 prompts</);
     expect(content).not.toContain("Not built yet"); // the old placeholder's badge
     expect(content).not.toMatch(/preposition|collocation/i);
   });
@@ -112,8 +114,11 @@ describe("writing lab", () => {
   });
 
   it("links to no page that doesn't exist yet", async () => {
-    // P9.2 links the tasks to their libraries, and P9.4 each attempt to its page.
-    expect(await page()).not.toContain('href="/writing/');
+    // P9.4 links each attempt to its page.
+    const links = [...(await page()).matchAll(/href="(\/writing\/[^"]*)"/g)].map(
+      ([, href]) => href,
+    );
+    expect([...new Set(links)].sort()).toEqual(["/writing/task-1", "/writing/task-2"]);
   });
 
   it("shows a learner's attempts to nobody else", async () => {

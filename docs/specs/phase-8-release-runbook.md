@@ -14,7 +14,7 @@ Phase 8 (Foundation and Content Preparation) prepares the Writing and Speaking L
 
 Merging the phase PR deploys production (`vercel.json`), so sections 2–4 come **before** you add `owner-approved`. Nothing in Phase 8 reads the new tables, so deploying first wouldn't break a page, but keep the order: it is the one every later phase depends on.
 
-**Content review** doesn't block this release (owner decision, 14 December 2026). It happens before the Writing Lab lists prompts (P9.2): see [phase-8-content-review.md](phase-8-content-review.md).
+**Content review** doesn't block this release (owner decision, 14 December 2026). It happens during Phase 9, before that release (P9.2b; moved on 15 December 2026): see [phase-8-content-review.md](phase-8-content-review.md).
 
 ## 1. What you need
 

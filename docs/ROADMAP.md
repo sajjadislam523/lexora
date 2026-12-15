@@ -18,7 +18,7 @@ Phase 8 was released on 15 December 2026 through PR #91 (head `b5c019a`): the ow
 
 The release didn't follow the runbook's order: the PR merged, and Vercel deployed it, before the owner ran the migrations and the import. Nothing broke, because no Phase 8 code reads the new tables yet. The [release runbook](specs/phase-8-release-runbook.md#8-release-record-15-december-2026) records what happened and the lessons for the next release.
 
-Delivered in Phase 8: content schemas, original draft content, tables, the importer and ownership-checked attempt repositories for the Writing and Speaking Labs ([Phase 8](#phase-8--foundation-and-content-preparation--approved-pr-91-v080) below). The owner reviews the draft content before P9.2.
+Delivered in Phase 8: content schemas, original draft content, tables, the importer and ownership-checked attempt repositories for the Writing and Speaking Labs ([Phase 8](#phase-8--foundation-and-content-preparation--approved-pr-91-v080) below). The owner reviews the draft content during Phase 9, before its release (P9.2b).
 
 **Still open:** the ruleset on `main` ([WORKFLOW.md → Ruleset on `main`](WORKFLOW.md#ruleset-on-main)) isn't turned on yet. Until the owner turns it on, GitHub doesn't enforce `verify` and `release-gate`; the label is still the only way releases are made.
 
@@ -448,7 +448,7 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 - a draft preview that works only locally (PR #87);
 - attempt repositories in which each learner reaches only their own attempts (PRs #88 and #89).
 
-**Content review:** all 63 Writing and Speaking files are `status: draft`, and no page shows them. The owner reviews them before the Writing Lab lists prompts (P9.2), using the [content review worksheet](specs/phase-8-content-review.md).
+**Content review:** all 63 Writing and Speaking files are `status: draft`, and no page shows them. The owner reviews them during Phase 9, before its release (P9.2b), using the [content review worksheet](specs/phase-8-content-review.md).
 
 **Not in Phase 8:** any learner-facing Writing or Speaking screen or endpoint (Phase 9 onward); grammar checking (LanguageTool) and map visuals for Task 1, which are out of the MVP.
 
@@ -479,7 +479,7 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 - attempt history, with reopening and deleting one's own attempts;
 - loading, empty and error states, HTTP tests, and browser tests with Playwright.
 
-**Content review first:** the owner reviews the Phase 8 drafts with the [content review worksheet](specs/phase-8-content-review.md) before the prompt libraries list them (P9.2). Only published prompts appear outside local draft preview.
+**Content review before the release:** the owner reviews the Phase 8 drafts with the [content review worksheet](specs/phase-8-content-review.md) once the prompt page exists (P9.3b), so local draft preview can show each prompt as learners will see it. What the owner approves is published in P9.2b, before the phase closes. Only published prompts appear outside local draft preview; until then the libraries say there are no prompts yet.
 
 **Not in Phase 9:** Writing analysis, self-assessment and model answers (Phase 10); the Speaking Lab (Phase 11); grammar checking and map visuals for Task 1, which are out of the MVP.
 

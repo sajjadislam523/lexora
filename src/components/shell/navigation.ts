@@ -143,8 +143,16 @@ export function findNavEntry(pathname: string) {
   return ALL_NAV.find((entry) => isActive(pathname, entry.href));
 }
 
+/** Pages inside a destination: the top bar shows "Writing Lab / Task 1". Not in the navigation. */
+const SUB_PAGES: Record<string, { parentId: string; label: string }> = {
+  "/writing/task-1": { parentId: "writing", label: "Task 1" },
+  "/writing/task-2": { parentId: "writing", label: "Task 2" },
+};
+
 /** Breadcrumb for the top bar. Language pages are public and render outside the app shell. */
 export function resolveBreadcrumb(pathname: string): { parent?: NavEntry; label: string } {
+  const page = SUB_PAGES[pathname];
+  if (page) return { parent: getNavEntry(page.parentId), label: page.label };
   return { label: findNavEntry(pathname)?.label ?? "Lexora" };
 }
 

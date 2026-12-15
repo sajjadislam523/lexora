@@ -6,6 +6,8 @@ import type { TestProject } from "vitest/node";
 
 import { ALLOW_REMOTE_DB, guardDatabaseTarget } from "../scripts/database-target";
 
+import { removeTestPrompts } from "./test-prompts";
+
 /**
  * Two throwaway learners for the whole E2E run, signed up once over HTTP (sign-up is rate limited
  * to three a minute) and deleted afterwards. Tests read them with `inject("learners")`.
@@ -45,17 +47,29 @@ async function signUp(name: string): Promise<Learner> {
   return { email, cookie };
 }
 
+/** Runs `task` on the database the server under test uses, when there is one. */
+async function withDatabase(task: (sql: ReturnType<typeof postgres>) => Promise<unknown>) {
+  if (!process.env.DATABASE_URL) return;
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, prepare: false });
+  try {
+    await task(sql);
+  } finally {
+    await sql.end();
+  }
+}
+
 export default async function setup(project: TestProject) {
+  // Left over from a run that was killed: a published one would make `content:import` refuse.
+  await withDatabase(removeTestPrompts);
   const learners: [Learner, Learner] = [
     await signUp("E2E Learner A"),
     await signUp("E2E Learner B"),
   ];
   project.provide("learners", learners);
 
-  return async () => {
-    if (!process.env.DATABASE_URL) return;
-    const sql = postgres(process.env.DATABASE_URL, { max: 1, prepare: false });
-    await sql`delete from users where email in ${sql(learners.map((l) => l.email))}`;
-    await sql.end();
-  };
+  return () =>
+    withDatabase(async (sql) => {
+      await sql`delete from users where email in ${sql(learners.map((l) => l.email))}`;
+      await removeTestPrompts(sql);
+    });
 }

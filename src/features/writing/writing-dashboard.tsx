@@ -10,16 +10,11 @@ import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { WritingAttemptSummary } from "@/server/repositories/writing-attempts";
-import { WRITING_TASK_DEFAULTS } from "@/writing/schema/vocabulary";
 
 import { activityText, attemptStatusLabel, taskLabel, wordsText } from "./attempt-presentation";
+import { libraryHref, taskDescription } from "./prompt-library";
 
-const { task_1: TASK_1, task_2: TASK_2 } = WRITING_TASK_DEFAULTS;
-
-/**
- * The two Academic tasks with their word minimum and time. Not links yet: the prompt libraries
- * they will open arrive in P9.2, so the section says so instead of pretending.
- */
+/** The two Academic tasks, with their word minimum and time, opening their prompt libraries. */
 function WritingTaskSelector() {
   return (
     <section aria-labelledby="tasks-title">
@@ -30,17 +25,16 @@ function WritingTaskSelector() {
         <Tile
           icon={ChartLine}
           title={taskLabel("task_1")}
-          description={`Describe a chart, table or process in at least ${TASK_1.minimumWords} words. About ${TASK_1.suggestedMinutes} minutes.`}
+          description={taskDescription("task_1")}
+          href={libraryHref("task_1")}
         />
         <Tile
           icon={MessageSquareText}
           title={taskLabel("task_2")}
-          description={`Write an essay on a question in at least ${TASK_2.minimumWords} words. About ${TASK_2.suggestedMinutes} minutes.`}
+          description={taskDescription("task_2")}
+          href={libraryHref("task_2")}
         />
       </div>
-      <p className="mt-3 type-caption text-muted-foreground">
-        The prompt libraries aren’t built yet, so you can’t start a task here yet.
-      </p>
     </section>
   );
 }
@@ -98,9 +92,14 @@ function RecentAttempts({ attempts, now }: { attempts: WritingAttemptSummary[]; 
         title="No attempts yet"
         description="Your drafts and finished answers will appear here, newest first."
         action={
-          <Button asChild variant="outline">
-            <Link href="/finder?use=writing">Browse language for writing</Link>
-          </Button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button asChild variant="outline">
+              <Link href={libraryHref("task_1")}>Task 1 prompts</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href={libraryHref("task_2")}>Task 2 prompts</Link>
+            </Button>
+          </div>
         }
       />
     );
@@ -127,7 +126,7 @@ function AttemptsError() {
 
 /**
  * The Writing Lab's start page (P9.1): the two tasks and the learner's latest attempts. It links
- * only to pages that exist; P9.2 links the tasks and P9.4 the attempts.
+ * only to pages that exist; P9.4 links the attempts.
  */
 export function WritingDashboard({
   attempts,
