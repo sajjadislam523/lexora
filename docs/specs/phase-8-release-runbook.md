@@ -150,7 +150,7 @@ Then repeat section 3 from `sha256sum`, and section 4. `pnpm db:migrate` and `pn
 Add `owner-approved` to the phase PR `phase/8-labs-foundation` → `main`. **Don't click Merge:** the label makes CI run the full suite on that exact commit, merge it and tag `v0.8.0`. Vercel then deploys `main`.
 
 - If CI fails, nothing is merged. Fix it through a PR into the phase branch, follow "If the phase PR's head changes after this" in section 4, then label again.
-- `e2e/practice.e2e.ts` ("limits a learner to 30 answers a minute") fails now and then when the test crosses a minute boundary. If it is the only failure, re-run the failed job.
+- `e2e/practice.e2e.ts` ("limits a learner to 30 answers a minute") fails now and then when the test crosses a minute boundary. If it is the only failure, re-run the failed job. (Fixed after this release, in P9.0.)
 - After the merge, confirm the tag (`git fetch --tags && git rev-parse v0.8.0`) and that Vercel's production deployment of the merge commit is Ready.
 
 Remove the extra checkout when you are done, from the main one: `git -c core.longpaths=true worktree remove ../lexora-release`.
@@ -189,6 +189,7 @@ What actually happened, for the next runbook to learn from.
 - **Read the guard's warning.** `db:migrate` and `content:import` print `host (database "<name>")` before they connect. Check that it says `neondb`, and press Ctrl+C if it doesn't.
 - **Remove `channel_binding=require`** from the Neon string. postgres.js passes unknown URL parameters to Postgres as settings, and Postgres refuses this one (`unrecognized configuration parameter "channel_binding"`).
 - **Read the string without echoing it** (`read -rs DB_URL` in Git Bash), so it stays out of the shell history and the terminal output.
+- **A plain checkout is enough.** Since P9.0, `.gitattributes` checks files out with LF, so the migration hashes match without `-c core.autocrlf=false`. Commits before it, such as `v0.8.0`, still need the option.
 - **Check production before the release.** The section 2 queries showed which database production used and that it was on 0008. Run them before merging.
 
 **Owner note:** the production branch also holds 27 leftover `lexora_it_*` databases. `test/temp-database.ts` names its temporary databases this way, so integration tests once ran against Neon. They hold no production data and can be dropped; nothing in the app uses them.

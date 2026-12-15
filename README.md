@@ -27,6 +27,8 @@ Open <http://localhost:3000>: the landing page, `/explore` and `/language/*` wor
 
 To start again from an empty database: `pnpm db:reset && pnpm db:migrate`.
 
+**Line endings.** `.gitattributes` checks text files out with LF on every system, whatever `core.autocrlf` says. If you cloned on Windows before that file existed, `pnpm format:check` fails on the old CRLF copies. Commit or stash everything first, then refresh them: `git rm --cached -r -q . && git reset --hard`.
+
 **Account email in development.** Nothing is sent. With `EMAIL_TRANSPORT="outbox"` (the default outside production, and set in `.env.example`), each verification or password-reset email is written as a JSON file to `.email-outbox/` (git-ignored). Open the newest file and follow the link in it. The same applies to a local `pnpm build && pnpm start`, which needs `EMAIL_TRANSPORT="outbox"` set because production defaults to Resend. The end-to-end tests read the outbox the same way, so CI never sends email.
 
 **Draft content in development.** Writing prompts, model answers and Speaking questions marked `status: draft` stay hidden everywhere unless you set `LEXORA_SHOW_DRAFTS="1"` in `.env.local` and run `pnpm dev`; they then show with a "Draft" label. Production builds, the tests and Vercel ignore the flag. See [content/README.md](content/README.md#previewing-drafts-locally).
@@ -98,9 +100,9 @@ For a phase release, follow that phase's runbook, which is authoritative for the
 
 ### Local-database guard
 
-`pnpm db:migrate` (and the other drizzle-kit commands), `pnpm content:import`, `pnpm test` and `pnpm test:e2e` refuse to run unless the database they would use is local: `localhost`, `127.0.0.1`, `::1` or a Unix socket, such as the Docker database (`postgres://lexora@localhost:5432/lexora`) or CI's service container (`scripts/database-target.ts`). They check before opening any connection, and the message names only the host.
+`pnpm db:migrate` (and the other drizzle-kit commands), `pnpm content:import`, `pnpm test` and `pnpm test:e2e` refuse to run unless the database they would use is local: `localhost`, `127.0.0.1`, `::1` or a Unix socket, such as the Docker database (`postgres://lexora@localhost:5432/lexora`) or CI's service container (`scripts/database-target.ts`). They check before opening any connection, and the message names only the host and the database, never the rest of the URL.
 
-To target a remote database on purpose (the production steps above), set `LEXORA_ALLOW_REMOTE_DB` to that database's exact hostname in the shell, for that one command. The commands print a warning naming the host. The override is read before `.env.local` is loaded, so it can't be left in an env file, and `CI` doesn't bypass the guard. Keep `DATABASE_URL` in `.env.local` pointing at Docker.
+To target a remote database on purpose (the production steps above), set `LEXORA_ALLOW_REMOTE_DB` to that database's exact hostname in the shell, for that one command. The commands print a warning naming the host and the database. The override is read before `.env.local` is loaded, so it can't be left in an env file, and `CI` doesn't bypass the guard. Keep `DATABASE_URL` in `.env.local` pointing at Docker.
 
 ### Search rate limit (Vercel Firewall)
 
