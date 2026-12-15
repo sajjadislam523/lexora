@@ -4,11 +4,11 @@ Written: 14 December 2026 · For: the owner · Content: 63 drafts for the Writin
 
 Claude drafted everything listed here, and nobody has reviewed it yet. All 63 files are `status: draft`: 20 Writing prompts, 8 model answers and 35 Speaking questions. **Only the owner ticks a box here.**
 
-**When:** before P9.2, the first screen that lists prompts (owner decision, 14 December 2026, [DECISIONS.md](../../.devloop/DECISIONS.md)). Phase 8 can be released first, because no page in it shows this content. Speaking questions aren't shown until Phase 11, but reviewing both together is simpler.
+**When:** after P9.3b, the prompt page, and before Phase 9 is released (owner decision, 15 December 2026, [DECISIONS.md](../../.devloop/DECISIONS.md)). Learners see none of this content until it is published (P9.2b). Speaking questions aren't shown until Phase 11, but reviewing both together is simpler.
 
 ## How to review
 
-1. Read each file, or ask Claude Code to show you the text. Until the Writing Lab exists, there is no screen to preview it on.
+1. Read each file, or ask Claude Code to show you the text. On your own computer, `LEXORA_SHOW_DRAFTS=1 pnpm dev` (in PowerShell, `$env:LEXORA_SHOW_DRAFTS="1"; pnpm dev`) lists the draft Writing prompts at `/writing/task-1` and `/writing/task-2`, labelled _Draft_. From P9.3b, each one opens with its question and chart. Model answers and Speaking questions have no screen yet.
 2. Check it against the [Writing and Speaking checklist](../../content/README.md#writing-and-speaking), and look at "Check especially" below.
 3. Tick the box if it is ready. If it isn't, write what to change in the PR or tell Claude Code, and leave the box empty.
 

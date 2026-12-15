@@ -1,0 +1,55 @@
+import "server-only";
+
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
+
+import { visibleContentStatuses } from "@/server/content/draft-preview";
+import { db } from "@/server/db/client";
+import { writingPrompts } from "@/server/db/schema";
+import type { TaskOneVisualKind, WritingTaskType } from "@/writing/schema/vocabulary";
+
+/**
+ * Writing prompts as learners may read them (.devloop/SPEC.md → Writing Lab). Prompts are global
+ * content, so nothing here takes a user id. Every read filters by `visibleContentStatuses`:
+ * published only, plus drafts when the caller passes `includeDrafts` (pages: `showDrafts()`).
+ */
+
+type PromptRow = typeof writingPrompts.$inferSelect;
+
+/** A prompt as the libraries list it: never its question text or chart data. */
+export type WritingPromptSummary = Pick<
+  PromptRow,
+  "id" | "title" | "topic" | "difficulty" | "minimumWords" | "suggestedMinutes" | "status"
+> & {
+  /** What a Task 1 prompt shows; null for Task 2. */
+  visualKind: TaskOneVisualKind | null;
+};
+
+/**
+ * Every visible prompt for a task, easiest first, then by title. The whole task in one statement:
+ * the lists are short, and the topic counts and the filtered rows then always agree.
+ */
+export function listWritingPrompts(
+  taskType: WritingTaskType,
+  options: { includeDrafts: boolean },
+): Promise<WritingPromptSummary[]> {
+  return db
+    .select({
+      id: writingPrompts.id,
+      title: writingPrompts.title,
+      topic: writingPrompts.topic,
+      difficulty: writingPrompts.difficulty,
+      minimumWords: writingPrompts.minimumWords,
+      suggestedMinutes: writingPrompts.suggestedMinutes,
+      status: writingPrompts.status,
+      // Only the kind: the visual's data stays in the database until a prompt is opened.
+      visualKind: sql<TaskOneVisualKind | null>`${writingPrompts.visual} ->> 'kind'`,
+    })
+    .from(writingPrompts)
+    .where(
+      and(
+        eq(writingPrompts.taskType, taskType),
+        inArray(writingPrompts.status, [...visibleContentStatuses(options.includeDrafts)]),
+      ),
+    )
+    .orderBy(asc(writingPrompts.difficulty), asc(writingPrompts.title), asc(writingPrompts.id));
+}
