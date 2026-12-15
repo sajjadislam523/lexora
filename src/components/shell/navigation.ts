@@ -67,26 +67,21 @@ export const PRIMARY_NAV: NavEntry[] = [
     href: "/writing",
     label: "Writing Lab",
     icon: PenLine,
-    description: "Audit your own writing for repetition, prepositions and collocations.",
-    status: "Planned for Phase 7 — Writing Lab.",
-    plans: [
-      "Paste or write a Task 1 or Task 2 response",
-      "Repetition, preposition and collocation checks in place",
-      "Suggestions linked to language you can save and practise",
-    ],
-    seeAlso: [{ label: "Try the Finder", href: "/finder" }],
+    description: "Practise IELTS Academic Writing Task 1 and Task 2, and come back to your drafts.",
+    status: "Available.",
   },
   {
     id: "speaking",
     href: "/speaking",
     label: "Speaking Lab",
     icon: Mic,
-    description: "Record an answer, review the transcript and retry with better language.",
-    status: "Planned for Phase 8 — Speaking Lab.",
+    description:
+      "Practise Speaking Parts 1 to 3: record an answer, play it back and rate it yourself.",
+    status: "Planned for Phase 11 — Speaking Lab.",
     plans: [
-      "Record an answer to a Speaking Part 1–3 question",
-      "Review the transcript with the same language analysis as writing",
-      "Retry with better expressions and compare attempts",
+      "Answer Part 1, 2 and 3 questions, with a cue card and timers for Part 2",
+      "Record an answer, replay it in this browser and rate it yourself",
+      "See useful expressions for the topic, and save the ones you want",
     ],
     seeAlso: [
       {

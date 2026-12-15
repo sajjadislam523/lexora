@@ -459,7 +459,7 @@ Components for language and practice. They are presentational and take data as p
 
 ### 9.16 Planned
 
-- **Writing Lab annotations** 🔜 _(planned, not yet scheduled)_: wavy warning underline = repetition; solid danger = preposition or collocation error; dotted info = suggestion. Each opens a popover with a one-click apply.
+- **Writing Lab findings** 🔜 _(Phase 10)_: linking words and repeated vocabulary, listed beside the draft with suggestions from Lexora's published language. They never change the learner's text.
 - **Toasts** 🔜: bottom-right on desktop, at most one at a time, 4s, with Undo when the action can be reversed. Until then, saving confirms with the calm bottom notice (§10.7): "Saved “…” to your language bank.", "Removed …", or, when the server refuses, "Couldn’t update “…”. Please try again." with the button restored.
 
 ---
@@ -578,6 +578,16 @@ The learner's review session (Phase 5 Step 5): up to five due meanings, one exer
 - **Summary:** "You reviewed n · m correct", built from the server's answers: each item with its verdict and next review, linked to its language page. _Review 5 more_ when more is due, and _Open language bank_.
 - **States:** nothing saved → `EmptyState` "Nothing to review yet" with _Find language_; nothing due → "Nothing is due right now", with the next review when there is one, _Open language bank_ and _Find language_; unavailable → a danger `Callout` with _Try again_.
 - **No XP, streaks, hearts, points or confetti.**
+
+### 10.3a Writing Lab (`/writing`)
+
+The start page of the Writing Lab (P9.1): the two Academic tasks, then the learner's latest attempts. It links only to pages that exist.
+
+- **Layout:** the standard `PageHeader`, then one `max-w-reading` column with two labelled sections (`h2` in `type-heading`).
+- **Academic tasks:** two neutral `Tile`s side by side from `sm`, each with what to write, the word minimum and the suggested time. Until the prompt libraries exist (P9.2) the tiles aren't links, and a muted `type-caption` line says so.
+- **Recent attempts:** the five most recently changed, newest first, in a bordered list. Each row has the learner's title (`type-label`), or the prompt's title when there is none; the prompt's title under a custom one; and "Task 2 · 180 words · Edited 3 days ago" in muted `type-caption`. Times are whole elapsed days, as in the bank. A list never shows the draft's text. Rows aren't links until the attempt page exists (P9.4).
+- **Attempt status:** a pill with a dot and text at every width: _In progress_ (`bg-ink-soft text-ink-strong`) or _Completed_ (`bg-success-soft text-success`). Never "Draft", which marks unpublished content (`DraftBadge`), and never a `StatusBadge`, which is for learning status.
+- **States:** no attempts → `EmptyState` "No attempts yet" with _Browse language for writing_; unavailable → a danger `Callout` with _Try again_, and the tasks stay visible.
 
 ### 10.4 Language detail (`/language/[slug]`)
 

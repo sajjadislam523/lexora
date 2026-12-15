@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-/** Baseline security headers. A full Content-Security-Policy is planned for Phase 10. */
+/** Baseline security headers. A full Content-Security-Policy is planned for Phase 13. */
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
