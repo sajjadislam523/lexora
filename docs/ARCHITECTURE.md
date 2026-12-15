@@ -1,6 +1,6 @@
 # Lexora Architecture
 
-> Technical architecture, boundaries, and decisions. Status: **Phases 0–8 are built. Phase 8, Foundation and Content Preparation (specification: `.devloop/SPEC.md`), is released as `v0.8.0` when its phase PR merges; the release before it is `v0.7.1`.** Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine, sense-level saving, the language bank, review sessions with a Leitner scheduler, and learning intelligence derived from them exist. The Writing and Speaking Labs have their content, tables and data access, but no screens or endpoints yet. Anything marked _Target_ or _Planned_ is agreed direction, not built code.
+> Technical architecture, boundaries, and decisions. Status: **Phases 0–8 are built and released; the latest release is `v0.8.0` (Phase 8, Foundation and Content Preparation). Phase 9, the Writing Lab core workspace (specification: `.devloop/SPEC.md`), is in progress.** Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine, sense-level saving, the language bank, review sessions with a Leitner scheduler, and learning intelligence derived from them exist. The Writing and Speaking Labs have their content, tables and data access, but no screens or endpoints yet. Anything marked _Target_ or _Planned_ is agreed direction, not built code.
 
 ---
 

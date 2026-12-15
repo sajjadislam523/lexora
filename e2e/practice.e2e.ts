@@ -211,17 +211,34 @@ describe("practice", () => {
     expect(html).not.toContain("Due for review.");
   });
 
+  // The limit counts requests in whole clock minutes (src/server/http/rate-limit.ts), so a burst can
+  // cross into a new minute and start again from zero. The test doesn't look at a clock: it sends
+  // until the first refusal, then reads the server's own count for the minute that refused.
   it("limits a learner to 30 answers a minute", async () => {
     await sql`delete from request_limits where user_id = ${userId}`;
-    const statuses: number[] = [];
-    for (let i = 0; i < 31; i++) statuses.push((await answer({})).status);
-    expect(statuses.slice(0, 30).every((status) => status === 400)).toBe(true);
-    const limited = await answer({});
-    expect(limited.status).toBe(429);
-    expect(limited.headers.get("retry-after")).toMatch(/^\d+$/);
-    expect(limited.headers.get("cache-control")).toBe("no-store");
-    expect(await limited.json()).toEqual({ error: "rate_limited" });
-    expect(statuses[30]).toBe(429);
-    await sql`delete from request_limits where user_id = ${userId}`;
+    try {
+      const allowed: number[] = [];
+      let limited: Response | undefined;
+      // At most 30 in the old minute and 31 in the new one.
+      for (let i = 0; i < 61 && !limited; i++) {
+        const response = await answer({});
+        if (response.status === 429) limited = response;
+        else allowed.push(response.status);
+      }
+
+      expect(allowed.length).toBeGreaterThanOrEqual(30);
+      expect(allowed.every((status) => status === 400)).toBe(true);
+      expect(limited?.status).toBe(429);
+      expect(limited?.headers.get("retry-after")).toMatch(/^\d+$/);
+      expect(limited?.headers.get("cache-control")).toBe("no-store");
+      expect(await limited?.json()).toEqual({ error: "rate_limited" });
+
+      // 30 allowed and the one refused: the limit is exactly 30 within one minute.
+      const [row] = await sql`select count from request_limits
+                              where user_id = ${userId} and action = 'review_answer'`;
+      expect(Number(row?.count)).toBe(31);
+    } finally {
+      await sql`delete from request_limits where user_id = ${userId}`;
+    }
   });
 });

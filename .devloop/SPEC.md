@@ -253,13 +253,15 @@ Acceptance criteria:
 - Associate attempts with users and prompts.
 - Store draft, final submission, timestamps and assessment.
 - Show attempt history.
-- Reopen previous attempts.
+- Reopen previous attempts, and delete them.
 
 Acceptance criteria:
 
 - Each attempt belongs to the authenticated user.
 - Users cannot access another user's attempts.
 - A saved attempt retains its assessment and draft.
+- A completed attempt is read-only: it can be read, assessed and deleted, and the learner starts a new attempt to write more. <!-- changed: added, owner decision 2026-12-14 -->
+- A learner can delete their own attempt, after a confirmation. <!-- changed: added, as Speaking has, owner decision 2026-12-14 -->
 - Editing an old attempt does not accidentally overwrite a different attempt.
 
 ### C. Speaking Lab — lighter MVP
@@ -441,6 +443,8 @@ These features are intentionally excluded from the 4–6 week target.
 | Social/community learning                   | Sharing answers and peer review.                                                                                                                                                                                                                                                |
 | Task 1 map visuals                          | Map prompts need a dedicated renderer. <!-- changed: added; MVP visuals are charts, tables and processes -->                                                                                                                                                                    |
 | Grammar checking (LanguageTool)             | User-triggered grammar and spelling suggestions through a server-side proxy behind a flag that defaults off, with size, rate and time limits and a disclosure that text goes to an external service. <!-- changed: owner decision 2026-12-14; moved out of the MVP (was W9) --> |
+| Essay types for Task 2 prompts              | A field to filter prompts by essay type. Needs a migration. <!-- changed: added, owner decision 2026-12-14 -->                                                                                                                                                                  |
+| More topics, such as daily life             | Everyday Part 1 subjects use the nearest of the ten topics until then. Needs a migration. <!-- changed: added, owner decision 2026-12-14 -->                                                                                                                                    |
 
 ## Data model
 
@@ -674,7 +678,7 @@ All user-owned operations enforce ownership server-side.
 | GET    | `/api/auth/[...all]`        | Better Auth handler     |
 | POST   | `/api/auth/[...all]`        | Better Auth handler     |
 | GET    | `/api/bank/saved`           | Retrieve saved state    |
-| POST   | `/api/bank/saved`           | Save a meaning          |
+| PUT    | `/api/bank/saved/[senseId]` | Save a meaning          |
 | DELETE | `/api/bank/saved/[senseId]` | Unsave a meaning        |
 | POST   | `/api/review/answers`       | Submit practice answers |
 
@@ -682,13 +686,14 @@ All user-owned operations enforce ownership server-side.
 
 Reads (server components and repositories, no route): prompt lists by task and topic, prompt detail with published model answers, the learner's attempts, one attempt with its prompt and latest assessment, and assessment history. <!-- changed: these were GET endpoints -->
 
-| Method | Path                                     | Purpose              | Request / response                                                                                                                                                 |
-| ------ | ---------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| POST   | `/api/writing/attempts`                  | Create attempt       | Body: `{ promptId, title? }`. Response: created attempt.                                                                                                           |
-| PATCH  | `/api/writing/attempts/[id]`             | Save draft           | Body: `{ draft, revision, elapsedSeconds? }`. Response: new revision and save time; 409 if `revision` is stale. <!-- changed: revision added for the race rule --> |
-| POST   | `/api/writing/attempts/[id]/complete`    | Complete attempt     | Body: `{ elapsedSeconds }`. Response: completed attempt.                                                                                                           |
-| POST   | `/api/writing/attempts/[id]/assessments` | Save self-assessment | Body: four criterion ratings and optional notes. Response: assessment.                                                                                             |
-| POST   | `/api/writing/analyze`                   | Analyze draft        | Body: `{ text }`. Response: linker and repetition findings.                                                                                                        |
+| Method | Path                                     | Purpose              | Request / response                                                                                                                                                                             |
+| ------ | ---------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/writing/attempts`                  | Create attempt       | Body: `{ promptId, title? }`. Response: created attempt.                                                                                                                                       |
+| PATCH  | `/api/writing/attempts/[id]`             | Save draft           | Body: `{ draft, revision, elapsedSeconds? }`. Response: new revision and save time; 409 if `revision` is stale or the attempt is completed. <!-- changed: revision added for the race rule --> |
+| DELETE | `/api/writing/attempts/[id]`             | Delete attempt       | Response: `{ deleted: true }`. Its assessments are deleted with it. <!-- changed: added, owner decision 2026-12-14 -->                                                                         |
+| POST   | `/api/writing/attempts/[id]/complete`    | Complete attempt     | Body: `{ elapsedSeconds }`. Response: completed attempt.                                                                                                                                       |
+| POST   | `/api/writing/attempts/[id]/assessments` | Save self-assessment | Body: four criterion ratings and optional notes. Response: assessment.                                                                                                                         |
+| POST   | `/api/writing/analyze`                   | Analyze draft        | Body: `{ text }`. Response: linker and repetition findings.                                                                                                                                    |
 
 For `/api/writing/analyze`, use deterministic server-side analysis and strict input limits. Do not persist draft text through this endpoint.
 
@@ -696,11 +701,11 @@ For `/api/writing/analyze`, use deterministic server-side analysis and strict in
 
 Reads (server components and repositories, no route): questions by part and topic, one question with its useful expressions, the learner's attempts, and one attempt. <!-- changed: these were GET endpoints -->
 
-| Method | Path                          | Purpose        | Request / response                                                                                 |
-| ------ | ----------------------------- | -------------- | -------------------------------------------------------------------------------------------------- |
-| POST   | `/api/speaking/attempts`      | Save attempt   | Body: `{ questionId, transcript?, durationSeconds, ratings?, notes? }`. Response: created attempt. |
-| PATCH  | `/api/speaking/attempts/[id]` | Update attempt | Body: `{ transcript?, ratings?, notes? }`. Response: updated attempt.                              |
-| DELETE | `/api/speaking/attempts/[id]` | Delete attempt | Response: `{ deleted: true }`.                                                                     |
+| Method | Path                          | Purpose        | Request / response                                                                                                                                                                                                                      |
+| ------ | ----------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/speaking/attempts`      | Save attempt   | Body: `{ questionId, transcript?, durationSeconds, audio?, ratings?, notes? }`, where `audio` is `{ audioStorageType, audioStorageKey }`. Response: created attempt. <!-- changed: audio reference added, owner decision 2026-12-14 --> |
+| PATCH  | `/api/speaking/attempts/[id]` | Update attempt | Body: `{ transcript?, ratings?, notes? }`. Response: updated attempt. The last save wins; there is no revision check. <!-- changed: made explicit, owner decision 2026-12-14 -->                                                        |
+| DELETE | `/api/speaking/attempts/[id]` | Delete attempt | Response: `{ deleted: true }`.                                                                                                                                                                                                          |
 
 Audio blobs remain in IndexedDB and are not uploaded through these APIs.
 
@@ -718,7 +723,7 @@ Progress should be derived from source records. Avoid storing duplicated aggrega
 - `400` — invalid input.
 - `409` — conflict, such as a stale draft revision. <!-- changed: added; the existing handlers use 409 for conflicts -->
 - `429` — rate limit exceeded.
-- `503` — the database is unavailable; `guarded()` turns unexpected errors into 500.
+- `503` — the database is unavailable, or any other unexpected error: `guarded()` answers 503 with no details. <!-- changed: matches `guarded()`, owner decision 2026-12-14 -->
 
 Use the existing error shape <!-- changed: the plan's nested shape differs from every existing handler -->:
 
@@ -786,14 +791,15 @@ Suggested reusable components:
 
 ### New Speaking pages and components
 
-| Route                     | Purpose                     | Main components                  |
-| ------------------------- | --------------------------- | -------------------------------- |
-| `/speaking`               | Speaking Lab dashboard      | Part selector, recent attempts   |
-| `/speaking/part-1`        | Part 1 question library     | Question cards                   |
-| `/speaking/part-2`        | Part 2 cue cards            | Cue card, preparation timer      |
-| `/speaking/part-3`        | Part 3 discussion questions | Question groups                  |
-| `/speaking/attempts/[id]` | Attempt review              | Playback, transcript, assessment |
-| `/speaking/history`       | Attempt history             | Saved attempts                   |
+| Route                      | Purpose                     | Main components                                                                                                       |
+| -------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `/speaking`                | Speaking Lab dashboard      | Part selector, recent attempts                                                                                        |
+| `/speaking/part-1`         | Part 1 question library     | Question cards                                                                                                        |
+| `/speaking/part-2`         | Part 2 cue cards            | Cue card, preparation timer                                                                                           |
+| `/speaking/part-3`         | Part 3 discussion questions | Question groups                                                                                                       |
+| `/speaking/questions/[id]` | Practise one question       | Question, useful expressions, timers, recorder <!-- changed: added; P11.3 had no route, owner decision 2026-12-14 --> |
+| `/speaking/attempts/[id]`  | Attempt review              | Playback, transcript, assessment                                                                                      |
+| `/speaking/history`        | Attempt history             | Saved attempts                                                                                                        |
 
 Reusable components:
 
@@ -920,7 +926,7 @@ Content should be versioned, validated and imported through a controlled script,
 
 Content drafted by Claude stays `status: draft`, and drafts never appear in production. A local-only "show drafts" mode lets pages be built and checked against draft content: <!-- changed: owner decision 2026-12-14 -->
 
-- It is on only when `NODE_ENV` is `development` **and** `LEXORA_SHOW_DRAFTS=1` is set **and** `VERCEL` is unset. Any other combination ignores the flag, so a production build (`pnpm build`, Vercel) can never enable it. One server-only function decides it, read through `serverEnv()`, with unit tests for every combination.
+- It is on only when all four hold: the app was built for development (`next dev`, never `next build`), `NODE_ENV` is `development` at run time, `LEXORA_SHOW_DRAFTS=1` is set, and `VERCEL` is unset. <!-- changed: a fourth condition, the build-time one, was added in P8.11, owner decision 2026-12-14 --> Any other combination ignores the flag, so a production build (`pnpm build`, Vercel) can never enable it. One server-only function decides it, read through `serverEnv()`, with unit tests for every combination.
 - Draft content shown in this mode carries a visible "Draft" label.
 - The owner reviews and publishes the content a phase uses before its phase PR; each phase's closing step has a checklist item for it.
 
@@ -934,9 +940,9 @@ Reuse existing database, auth, email and deployment environment variables. Do no
 
 Potential new variables:
 
-| Variable             | Purpose                                                                                                         |
-| -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `LEXORA_SHOW_DRAFTS` | Local draft preview; ignored unless `NODE_ENV` is `development` and `VERCEL` is unset. Never set in production. |
+| Variable             | Purpose                                                                                        |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| `LEXORA_SHOW_DRAFTS` | Local draft preview; works only under `next dev` with `VERCEL` unset. Never set in production. |
 
 Keep it server-only, read through `serverEnv()` in `src/server/env.ts` and listed in `.env.example`. <!-- changed: owner decision 2026-12-14; LanguageTool variables removed with the feature, draft preview added; the project's env rule -->
 
