@@ -1,0 +1,15 @@
+id: task-2-offices-into-homes
+task_type: task_2
+title: Turning offices into homes
+topic: cities
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  In many cities, office buildings that have stood empty for years are being converted into small
+  flats instead of being knocked down and replaced. For people living and working in the
+  surrounding area, are the benefits of this change greater than the drawbacks?
+instructions: >-
+  Cover both the benefits and the drawbacks, explaining each main point with a reason or example.
+  Then weigh them against each other and state clearly which side you think is stronger, and why.

@@ -1,0 +1,29 @@
+id: task-1-small-business-openings
+task_type: task_1
+title: Small businesses opening and closing
+topic: economy
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  The line graph shows how many small businesses opened and how many closed in one region every
+  two years from 2012 to 2024.
+instructions: >-
+  Open with an overview of the clearest patterns. Then support it with key figures, pointing out
+  the biggest differences and changes. Describe only what the data shows, without explaining
+  causes or giving opinions.
+visual:
+  kind: line
+  title: Small businesses opened and closed in one region, 2012–2024
+  text_alternative: >-
+    More small businesses opened than closed in every year shown except 2020. Openings rose from
+    12,000 in 2012 to a peak of 16,000 in 2018, fell to 9,500 in 2020 and then recovered to
+    between 13,000 and 14,000. Closures rose from 8,000 in 2012 to a peak of 12,500 in 2020 and
+    ended at 12,000, so the gap between openings and closures, 4,000 in 2012, was only 1,000 in
+    2024.
+  category_axis: { label: Year, categories: [2012, 2014, 2016, 2018, 2020, 2022, 2024] }
+  value_axis: { label: Small businesses, unit: thousands, min: 0, max: 20 }
+  series:
+    - { id: opened, label: Opened, values: [12, 13.5, 15, 16, 9.5, 14, 13] }
+    - { id: closed, label: Closed, values: [8, 8.5, 9.5, 11, 12.5, 11.5, 12] }

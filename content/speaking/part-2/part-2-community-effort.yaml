@@ -1,0 +1,15 @@
+id: part-2-community-effort
+part: part_2
+topic: society
+difficulty: advanced
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Describe an occasion when people in your community worked together to get something done.
+cue_card_points:
+  - what needed doing and why
+  - who took part and how it was organised
+  - what you did yourself, if anything
+  - what the result was
+follow_ups:
+  - Would you take part in something similar again?

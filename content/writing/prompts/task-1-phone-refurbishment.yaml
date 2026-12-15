@@ -1,0 +1,46 @@
+id: task-1-phone-refurbishment
+task_type: task_1
+title: Giving old smartphones a second life
+topic: environment
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  The diagram shows how used smartphones are collected, checked and repaired so that they can be
+  sold again.
+instructions: >-
+  Open with an overview of where the process starts and ends and how many stages it has. Then
+  describe each stage in order, showing clearly how one leads to the next. Describe only what the
+  diagram shows.
+visual:
+  kind: process
+  title: How used smartphones are refurbished
+  text_alternative: >-
+    A linear process of seven stages, from a customer returning an old phone to the phone being
+    sold again. Phones are traded in, their data is wiped, and they are tested. Phones that
+    can't be repaired are sorted out and taken apart for parts; the rest are repaired, graded by
+    appearance, and finally cleaned, packed and sold online with a guarantee.
+  cycle: false
+  stages:
+    - id: trade-in
+      label: Trade-in
+      description: Customers return old phones at a shop or by post and receive a voucher.
+    - id: data-wipe
+      label: Data wipe
+      description: Software permanently erases all personal data.
+    - id: testing
+      label: Testing
+      description: Technicians check the screen, battery, cameras and buttons.
+    - id: sorting
+      label: Sorting
+      description: Phones that can't be repaired are taken apart for parts; the rest continue.
+    - id: repair
+      label: Repair
+      description: Worn batteries and cracked screens are replaced.
+    - id: grading
+      label: Grading
+      description: Each phone is graded A, B or C by its appearance.
+    - id: resale
+      label: Resale
+      description: Phones are cleaned, packed with a charger and sold online with a 12-month guarantee.

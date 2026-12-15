@@ -5,6 +5,7 @@ import type { z } from "zod";
 
 import { normaliseTerm } from "@/language/normalise";
 import {
+  countWords,
   intentSchema,
   itemSchema,
   sourcesFileSchema,
@@ -22,6 +23,14 @@ import {
 import { generateExercises, type PracticeMaterial } from "@/learning/exercises";
 import { normaliseAnswer } from "@/learning/answers";
 import type { PracticeBlank } from "@/language/schema/vocabulary";
+import { speakingQuestionSchema, type SpeakingQuestionFile } from "@/speaking/schema/content";
+import { SPEAKING_PART_DEFAULTS } from "@/speaking/schema/vocabulary";
+import { writingPromptSchema, type WritingPromptFile } from "@/writing/schema/content";
+import {
+  writingModelAnswerSchema,
+  type WritingModelAnswerFile,
+} from "@/writing/schema/model-answers";
+import { MODEL_ANSWER_LIMITS } from "@/writing/schema/vocabulary";
 
 import { buildRows } from "./build";
 import type { ContentFile } from "./files";
@@ -45,6 +54,12 @@ export type ValidatedContent = {
   sources: SourceFile[];
   items: ItemFile[];
   intents: IntentFile[];
+  /** Validated from P8.3; imported from P8.10a. */
+  writingPrompts: WritingPromptFile[];
+  /** Validated from P8.5; imported from P8.10a. */
+  writingModelAnswers: WritingModelAnswerFile[];
+  /** Validated from P8.4; imported from P8.10b. */
+  speakingQuestions: SpeakingQuestionFile[];
 };
 
 export type ValidationResult =
@@ -110,6 +125,9 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
   const sources: { data: SourceFile[]; map: SourceMap }[] = [];
   const items: { data: ItemFile; map: SourceMap }[] = [];
   const intents: { data: IntentFile; map: SourceMap }[] = [];
+  const writingPrompts: { data: WritingPromptFile; map: SourceMap }[] = [];
+  const writingModelAnswers: { data: WritingModelAnswerFile; map: SourceMap }[] = [];
+  const speakingQuestions: { data: SpeakingQuestionFile; map: SourceMap }[] = [];
 
   // Stage 1: YAML syntax and per-file schema.
   for (const file of files) {
@@ -128,10 +146,14 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       continue;
     }
 
-    const folder = file.path.split("/")[0];
+    const folder = file.path.slice(0, file.path.lastIndexOf("/"));
     const schema = schemaFor(file.path);
     if (!schema) {
-      issues.add(map, [], "unexpected file: content is sources.yaml, items/ and intents/");
+      issues.add(
+        map,
+        [],
+        "unexpected file: content is sources.yaml, items/, intents/, writing/prompts/, writing/model-answers/ and speaking/part-{1,2,3}/",
+      );
       continue;
     }
 
@@ -146,13 +168,26 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
     if (file.path === "sources.yaml") {
       sources.push({ data: parsed.data as SourceFile[], map });
     } else {
-      const data = parsed.data as ItemFile | IntentFile;
-      const expected = file.path.slice(folder!.length + 1, -".yaml".length);
+      const data = parsed.data as
+        ItemFile | IntentFile | WritingPromptFile | WritingModelAnswerFile | SpeakingQuestionFile;
+      const expected = file.path.slice(folder.length + 1, -".yaml".length);
       if (data.id !== expected) {
         issues.add(map, ["id"], `must match the file name: "${expected}"`);
       }
       if (folder === "items") items.push({ data: data as ItemFile, map });
-      else intents.push({ data: data as IntentFile, map });
+      else if (folder === "intents") intents.push({ data: data as IntentFile, map });
+      else if (folder === "writing/prompts") {
+        writingPrompts.push({ data: data as WritingPromptFile, map });
+      } else if (folder === "writing/model-answers") {
+        writingModelAnswers.push({ data: data as WritingModelAnswerFile, map });
+      } else {
+        const question = data as SpeakingQuestionFile;
+        const home = SPEAKING_PART_DEFAULTS[question.part].folder;
+        if (folder !== home) {
+          issues.add(map, ["part"], `${question.part} belongs in ${home}/, not ${folder}/`);
+        }
+        speakingQuestions.push({ data: question, map });
+      }
     }
   }
 
@@ -175,6 +210,9 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       ),
       items,
       intents,
+      writingPrompts,
+      writingModelAnswers,
+      speakingQuestions,
     },
     issues,
   );
@@ -199,6 +237,9 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       sources: sources.flatMap((entry) => entry.data),
       items: items.map((entry) => entry.data).sort(byId),
       intents: intents.map((entry) => entry.data).sort(byId),
+      writingPrompts: writingPrompts.map((entry) => entry.data).sort(byId),
+      writingModelAnswers: writingModelAnswers.map((entry) => entry.data).sort(byId),
+      speakingQuestions: speakingQuestions.map((entry) => entry.data).sort(byId),
     },
   };
 }
@@ -211,6 +252,9 @@ function schemaFor(path: string): z.ZodType | undefined {
   if (path === "sources.yaml") return sourcesFileSchema;
   if (/^items\/[^/]+\.yaml$/.test(path)) return itemSchema;
   if (/^intents\/[^/]+\.yaml$/.test(path)) return intentSchema;
+  if (/^writing\/prompts\/[^/]+\.yaml$/.test(path)) return writingPromptSchema;
+  if (/^writing\/model-answers\/[^/]+\.yaml$/.test(path)) return writingModelAnswerSchema;
+  if (/^speaking\/part-[123]\/[^/]+\.yaml$/.test(path)) return speakingQuestionSchema;
   return undefined;
 }
 
@@ -230,6 +274,9 @@ function checkIntegrity(
     sources: (Entry<SourceFile> & { index: number })[];
     items: Entry<ItemFile>[];
     intents: Entry<IntentFile>[];
+    writingPrompts: Entry<WritingPromptFile>[];
+    writingModelAnswers: Entry<WritingModelAnswerFile>[];
+    speakingQuestions: Entry<SpeakingQuestionFile>[];
   },
   issues: Issues,
 ) {
@@ -566,6 +613,244 @@ function checkIntegrity(
   }
 
   checkIntents(content.intents, sensesById, issues);
+  checkWritingPrompts(content.writingPrompts, sources, issues);
+  checkSpeakingQuestions(content.speakingQuestions, sources, issues);
+  checkWritingModelAnswers(
+    content.writingModelAnswers,
+    content.writingPrompts.map((entry) => entry.data),
+    sensesById,
+    sources,
+    issues,
+  );
+}
+
+/**
+ * Writing model answers across files (content/README.md → Writing model answers): unique IDs, an
+ * editorial source (answers are original), a review before publishing, a prompt the answer can
+ * be shown with, a length that fits that prompt, senses a learner can reach, and replacements
+ * that are published answers to the same task. Drafts get every check except the review;
+ * retired answers keep their links.
+ */
+function checkWritingModelAnswers(
+  answers: Entry<WritingModelAnswerFile>[],
+  prompts: WritingPromptFile[],
+  sensesById: Map<string, { item: ItemFile; sense: SenseFile }>,
+  sources: Map<string, SourceFile>,
+  issues: Issues,
+) {
+  const promptsById = new Map(prompts.map((prompt) => [prompt.id, prompt]));
+  const answersById = new Map<string, WritingModelAnswerFile>();
+  for (const { data, map } of answers) {
+    if (answersById.has(data.id)) issues.add(map, ["id"], `duplicate model answer "${data.id}"`);
+    answersById.set(data.id, data);
+  }
+
+  for (const { data: answer, map } of answers) {
+    const live = answer.status !== "retired";
+    const published = answer.status === "published";
+
+    const source = sources.get(answer.source);
+    if (!source) issues.add(map, ["source"], `unknown source "${answer.source}"`);
+    else if (source.kind !== "editorial") {
+      issues.add(
+        map,
+        ["source"],
+        `model answers are original: source "${answer.source}" is not editorial`,
+      );
+    }
+
+    if (published && (!answer.review.reviewer || !answer.review.on)) {
+      issues.add(map, ["review"], "published model answers need a reviewer and a review date");
+    }
+
+    const prompt = promptsById.get(answer.prompt);
+    if (!prompt) {
+      issues.add(map, ["prompt"], `unknown writing prompt "${answer.prompt}"`);
+    } else if (live && prompt.status === "retired") {
+      issues.add(map, ["prompt"], `"${answer.prompt}" is retired`);
+    } else if (published && prompt.status !== "published") {
+      issues.add(map, ["prompt"], `"${answer.prompt}" is not published`);
+    }
+
+    // A model answer shows what a good response to its prompt looks like, so it keeps to the
+    // prompt's length: at least the minimum, and not far beyond it. The intro isn't counted.
+    if (prompt && live) {
+      const words = answer.paragraphs.reduce((total, p) => total + countWords(p), 0);
+      const maximum = prompt.minimum_words + MODEL_ANSWER_LIMITS.wordsOverMinimum;
+      if (words < prompt.minimum_words) {
+        issues.add(
+          map,
+          ["paragraphs"],
+          `has ${words} words; the prompt asks for at least ${prompt.minimum_words}`,
+        );
+      } else if (words > maximum) {
+        issues.add(
+          map,
+          ["paragraphs"],
+          `has ${words} words; keep it to ${maximum} or fewer for this prompt`,
+        );
+      }
+    }
+
+    for (const [i, annotation] of answer.annotations.entries()) {
+      if (annotation.sense === undefined) continue;
+      const path = ["annotations", i, "sense"];
+      const target = sensesById.get(annotation.sense);
+      if (!target) issues.add(map, path, `unknown sense "${annotation.sense}"`);
+      else if (live && (target.item.status === "retired" || target.sense.retired)) {
+        issues.add(map, path, `"${annotation.sense}" is retired`);
+      } else if (published && target.item.status !== "published") {
+        issues.add(map, path, `"${annotation.sense}" is not published`);
+      }
+    }
+
+    if (answer.replaced_by !== undefined) {
+      const replacement = answersById.get(answer.replaced_by);
+      const replacementPrompt = replacement && promptsById.get(replacement.prompt);
+      if (answer.status !== "retired") {
+        issues.add(map, ["replaced_by"], "only retired model answers have a replacement");
+      } else if (!replacement) {
+        issues.add(map, ["replaced_by"], `unknown model answer "${answer.replaced_by}"`);
+      } else if (replacement.status !== "published") {
+        issues.add(map, ["replaced_by"], `"${answer.replaced_by}" is not published`);
+      } else if (prompt && replacementPrompt && prompt.task_type !== replacementPrompt.task_type) {
+        issues.add(map, ["replaced_by"], `"${answer.replaced_by}" answers a different task`);
+      }
+    }
+  }
+}
+
+/**
+ * Writing prompts across files (content/README.md → Writing prompts): unique IDs and titles, an
+ * editorial source (prompts are original, never adapted from published tests), a review before
+ * publishing, and replacements that are published prompts of the same task. Drafts get every
+ * check except the review, like items.
+ */
+function checkWritingPrompts(
+  prompts: Entry<WritingPromptFile>[],
+  sources: Map<string, SourceFile>,
+  issues: Issues,
+) {
+  const promptsById = new Map<string, WritingPromptFile>();
+  for (const { data, map } of prompts) {
+    if (promptsById.has(data.id)) issues.add(map, ["id"], `duplicate writing prompt "${data.id}"`);
+    promptsById.set(data.id, data);
+  }
+
+  const titles = new Map<string, string>();
+  for (const { data: prompt, map } of prompts) {
+    const source = sources.get(prompt.source);
+    if (!source) issues.add(map, ["source"], `unknown source "${prompt.source}"`);
+    else if (source.kind !== "editorial") {
+      issues.add(
+        map,
+        ["source"],
+        `writing prompts are original: source "${prompt.source}" is not editorial`,
+      );
+    }
+
+    if (prompt.status === "published" && (!prompt.review.reviewer || !prompt.review.on)) {
+      issues.add(map, ["review"], "published prompts need a reviewer and a review date");
+    }
+
+    if (prompt.replaced_by !== undefined) {
+      const replacement = promptsById.get(prompt.replaced_by);
+      if (prompt.status !== "retired") {
+        issues.add(map, ["replaced_by"], "only retired prompts have a replacement");
+      } else if (!replacement) {
+        issues.add(map, ["replaced_by"], `unknown prompt "${prompt.replaced_by}"`);
+      } else if (replacement.status !== "published") {
+        issues.add(map, ["replaced_by"], `"${prompt.replaced_by}" is not published`);
+      } else if (replacement.task_type !== prompt.task_type) {
+        issues.add(map, ["replaced_by"], `"${prompt.replaced_by}" is a different task`);
+      }
+    }
+
+    // Two live prompts with the same title would be indistinguishable in a prompt list.
+    if (prompt.status !== "retired") {
+      const title = normaliseTerm(prompt.title);
+      const owner = titles.get(title);
+      if (owner && owner !== prompt.id) {
+        issues.add(map, ["title"], `title "${prompt.title}" is already used by "${owner}"`);
+      }
+      if (!owner) titles.set(title, prompt.id);
+    }
+  }
+}
+
+/**
+ * Speaking questions across files (content/README.md → Speaking questions): unique IDs, an
+ * editorial source (questions are original), a review before publishing, replacements that are
+ * published questions of the same part, Part 3 questions that follow on from a Part 2 card a
+ * learner can reach, and no question asked twice. Drafts get every check except the review.
+ */
+function checkSpeakingQuestions(
+  questions: Entry<SpeakingQuestionFile>[],
+  sources: Map<string, SourceFile>,
+  issues: Issues,
+) {
+  const questionsById = new Map<string, SpeakingQuestionFile>();
+  for (const { data, map } of questions) {
+    if (questionsById.has(data.id)) {
+      issues.add(map, ["id"], `duplicate speaking question "${data.id}"`);
+    }
+    questionsById.set(data.id, data);
+  }
+
+  const texts = new Map<string, string>();
+  for (const { data: question, map } of questions) {
+    const source = sources.get(question.source);
+    if (!source) issues.add(map, ["source"], `unknown source "${question.source}"`);
+    else if (source.kind !== "editorial") {
+      issues.add(
+        map,
+        ["source"],
+        `speaking questions are original: source "${question.source}" is not editorial`,
+      );
+    }
+
+    if (question.status === "published" && (!question.review.reviewer || !question.review.on)) {
+      issues.add(map, ["review"], "published questions need a reviewer and a review date");
+    }
+
+    if (question.replaced_by !== undefined) {
+      const replacement = questionsById.get(question.replaced_by);
+      if (question.status !== "retired") {
+        issues.add(map, ["replaced_by"], "only retired questions have a replacement");
+      } else if (!replacement) {
+        issues.add(map, ["replaced_by"], `unknown question "${question.replaced_by}"`);
+      } else if (replacement.status !== "published") {
+        issues.add(map, ["replaced_by"], `"${question.replaced_by}" is not published`);
+      } else if (replacement.part !== question.part) {
+        issues.add(map, ["replaced_by"], `"${question.replaced_by}" is a different part`);
+      }
+    }
+
+    // A Part 3 discussion follows on from its card, so the card must be reachable when it is.
+    // Retired questions keep their link, like any reference to retired content.
+    if (question.part === "part_3") {
+      const card = questionsById.get(question.related_question);
+      const at = ["related_question"];
+      if (!card || card.part !== "part_2") {
+        issues.add(map, at, `unknown Part 2 card "${question.related_question}"`);
+      } else if (question.status !== "retired" && card.status === "retired") {
+        issues.add(map, at, `"${question.related_question}" is retired`);
+      } else if (question.status === "published" && card.status !== "published") {
+        issues.add(map, at, `"${question.related_question}" is not published`);
+      }
+    }
+
+    // The same question twice, even in different parts, would repeat itself in practice.
+    // Compared without case, punctuation or question marks (`normaliseTerm` keeps "?").
+    if (question.status !== "retired") {
+      const normalised = normaliseTerm(question.question).replace(/\?/g, "").trim();
+      const owner = texts.get(normalised);
+      if (owner && owner !== question.id) {
+        issues.add(map, ["question"], `same question as "${owner}"`);
+      }
+      if (!owner) texts.set(normalised, question.id);
+    }
+  }
 }
 
 function checkSlugs(items: Entry<ItemFile>[], issues: Issues) {
@@ -632,7 +917,14 @@ function checkPractice(sources: SourceFile[], items: Entry<ItemFile>[], issues: 
   for (const { data: item, map } of items) {
     if (!item.senses.some((sense) => sense.examples.some((example) => example.practice))) continue;
     const materials = practiceMaterialFromContent(
-      buildRows({ sources, items: [item], intents: [] }),
+      buildRows({
+        sources,
+        items: [item],
+        intents: [],
+        writingPrompts: [],
+        writingModelAnswers: [],
+        speakingQuestions: [],
+      }),
     );
     for (const [s, sense] of item.senses.entries()) {
       const material = materials.find((m) => m.senseId === `${item.id}.${sense.key}`);

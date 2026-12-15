@@ -1,0 +1,62 @@
+id: task-1-clinic-waiting-times-opposite-trends
+prompt: task-1-clinic-waiting-times
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 8
+intro: >-
+  This answer groups the clinics by how their waiting times changed, with an overview free of
+  figures before the key numbers.
+paragraphs:
+  - >-
+    The line graph compares how many days, on average, patients had to wait for a routine
+    appointment at three clinics in the same city, Hill Street, Market Square and Station Road,
+    between 2016 and 2024.
+  - >-
+    Overall, waiting times at Hill Street and Market Square followed opposite trends, so the clinic
+    with the shortest wait at the start of the period had the longest by the end, and vice versa.
+    Station Road, on the other hand, was fairly stable apart from one sharp peak.
+  - >-
+    Patients at Hill Street waited only 6 days in 2016, but this figure rose in every period,
+    reaching 24 days in 2024, four times its 2016 level. Meanwhile, Market Square's waiting time
+    declined in every period, from 18 days to 9, half its starting level. The two lines crossed
+    between 2020 and 2022: Hill Street's wait rose from 14 to 20 days, while the wait at Market
+    Square fell from 15 to 12.
+  - >-
+    In contrast, the wait at Station Road fluctuated within a narrow range of 10 to 13 days in four
+    of the five years shown. The exception was 2020, when it peaked at 22 days, the longest of the
+    three clinics that year. It then fell back to 13 days in 2022 and 11 days in 2024.
+annotations:
+  - id: paraphrase
+    phrase: "how many days, on average, patients had to wait"
+    kind: structure
+    note: "The opening sentence rewords the task instead of copying the prompt, and names the three clinics so the reader knows what follows."
+  - id: overall
+    phrase: "Overall,"
+    kind: linking
+    note: "Signals the overview: the main trends in one or two sentences, before any figures."
+    sense: overall.summary
+  - id: fourfold
+    phrase: "four times its 2016 level"
+    kind: grammar
+    note: "A multiple sums up the whole change in one phrase, so the reader sees the size of the rise without doing the maths."
+  - id: declined
+    phrase: "declined in every period"
+    kind: vocabulary
+    note: 'Describes a fall that continued throughout, not a single drop; "in every period" makes the pattern exact.'
+    sense: decline.verb
+  - id: while
+    phrase: "while the wait at Market Square fell"
+    kind: linking
+    note: "Joins two opposite movements in one sentence, which makes the crossing of the lines easy to follow."
+    sense: while.contrast
+  - id: in-contrast
+    phrase: "In contrast,"
+    kind: linking
+    note: "Moves to the clinic that behaved differently from the other two."
+    sense: in-contrast.difference
+  - id: peaked
+    phrase: "peaked at 22 days"
+    kind: vocabulary
+    note: "Names the highest point before a fall, and gives the figure in the same phrase."
+    sense: peak.verb

@@ -1,0 +1,17 @@
+id: task-2-repair-over-replace
+task_type: task_2
+title: Repairing instead of replacing
+topic: environment
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  Many household appliances and electronic devices are thrown away because one small part has
+  failed and no replacement can be found. Some people argue that manufacturers should be required
+  by law to keep selling spare parts for every model for at least ten years after it is launched.
+  How far do you agree?
+instructions: >-
+  State your position clearly in the introduction and keep to it throughout. Develop two or three
+  main reasons in separate paragraphs, support each one with an explanation or example, and end by
+  summing up your view.

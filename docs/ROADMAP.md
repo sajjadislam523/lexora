@@ -2,7 +2,7 @@
 
 > Incremental phases. **Each phase ends with a review and explicit approval from the product owner before the next begins.** Claude Code must not start a later phase on its own.
 
-**Current release: `v0.7.0` — Phase 7, Learning Intelligence** · Built and awaiting release: Phase 7.1 — Release Closure (→ `v0.7.1`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0`
+**Current release: `v0.7.1` — Phase 7.1, Release Closure** (until the Phase 8 PR merges) · Built: Phase 8 — Foundation and Content Preparation (`v0.8.0` when its phase PR merges) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0`
 
 _Status as of 14 December 2026._
 
@@ -12,9 +12,13 @@ Legend: ✅ done · 🔜 next · ⬜ not started
 
 ## Current release
 
-**v0.7.0 — Phase 7: Learning Intelligence**
+**v0.7.1 — Phase 7.1: Release Closure** (until the Phase 8 PR merges)
 
-Phase 6 (PR #61, `v0.6.0`) and Phase 7 (PR #64, `v0.7.0`) were released to `main` on 5 December 2026, in that order. Both were merged with GitHub's Merge button rather than the `owner-approved` label, so CI created no tags; the owner tagged both on 8 December 2026. Production also deployed Phase 7 before its migration 0008 (decision #97; the [release runbook](specs/phase-7-release-runbook.md) gives the safe order). Phase 7.1 closes that gap.
+Phase 7.1 was released on 13 December 2026 through PR #72: the owner added `owner-approved`, and CI verified the PR, merged it (`8f34b43`) and tagged `v0.7.1`. It is the first release made through the label since decision #97. It had no migrations and no content import, and it carried the fixes `main` received after `v0.7.0`: the Next.js 16.4.6 security update (PR #66), Zod 4.6.7 (PR #68), disabled social sign-in and account-linking routes (PR #69) and the devloop planning workflow (PR #70).
+
+**Still open:** the ruleset on `main` ([WORKFLOW.md → Ruleset on `main`](WORKFLOW.md#ruleset-on-main)) isn't turned on yet. Until the owner turns it on, GitHub doesn't enforce `verify` and `release-gate`; the label is still the only way releases are made.
+
+Before it, Phase 6 (PR #61, `v0.6.0`) and Phase 7 (PR #64, `v0.7.0`) were released to `main` on 5 December 2026, in that order. Both were merged with GitHub's Merge button rather than the `owner-approved` label, so CI created no tags; the owner tagged both on 8 December 2026. Production also deployed Phase 7 before its migration 0008 (decision #97; the [release runbook](specs/phase-7-release-runbook.md) gives the safe order). Phase 7.1 closed that gap.
 
 Delivered in Phase 7:
 
@@ -24,9 +28,7 @@ Delivered in Phase 7:
 - a Home that describes the session Practice will open;
 - mistake-focused practice: a recurring mistake is asked again until it is resolved.
 
-`main` also has, after `v0.7.0` and not tagged: the Next.js 16.4.6 security update (PR #66), disabled social sign-in and account-linking routes (PR #69), Zod 4.6.7 (PR #68) and the devloop planning workflow (PR #70). They ship with `v0.7.1`.
-
-**Next release.** Phase 7.1 → `v0.7.1`. It changes only CI and docs: no migrations and no content import. After it, the owner turns on the ruleset on `main` ([WORKFLOW.md → Ruleset on `main`](WORKFLOW.md#ruleset-on-main)).
+**Next release.** Phase 8 is built, and is released as `v0.8.0` when its phase PR merges ([Phase 8](#phase-8--foundation-and-content-preparation--built) below; [release runbook](specs/phase-8-release-runbook.md)). It adds tables and draft content for the Writing and Speaking Labs; learners see no difference.
 
 ---
 
@@ -400,7 +402,7 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 ---
 
-## Phase 7.1 — Release Closure 🔜 (complete, awaiting owner approval)
+## Phase 7.1 — Release Closure ✅ (approved, PR #72, `v0.7.1`)
 
 **Status:** No specification; a CI-only release recorded as decision #97 in [ARCHITECTURE.md](ARCHITECTURE.md#12-decision-log). Integration branch `phase/7.1-release-closure`, cut from `main` at the `v0.7.0` merge (`8d032e0`). Merged:
 
@@ -424,20 +426,63 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 - product, schema, migration or content changes;
 - turning on the ruleset (an owner action in GitHub after the release).
 
-**Release:** no migrations and no content import. The owner adds `owner-approved`; CI verifies, merges and tags `v0.7.1`. Then the owner turns on the ruleset on `main`.
+**Release:** `v0.7.1` (13 December 2026). No migrations and no content import. The owner added `owner-approved` to PR #72 (head `c779b63`); CI verified it, merged it (`8f34b43`) and tagged `v0.7.1`. The owner turns on the ruleset on `main` next.
 
 **Exit criteria:**
 
-- `verify` passes on the phase head;
-- `release-gate` fails until the owner's label;
-- the label merges the PR and tags `v0.7.1`;
-- with the ruleset on, a PR into `main` can't merge without `verify` and `release-gate`.
+- ✅ `verify` passes on the phase head;
+- ✅ `release-gate` fails until the owner's label;
+- ✅ the label merges the PR and tags `v0.7.1`;
+- with the ruleset on, a PR into `main` can't merge without `verify` and `release-gate` (pending: the ruleset isn't on yet).
+
+---
+
+## Phase 8 — Foundation and Content Preparation ✅ (built)
+
+**Status:** built; released as `v0.8.0` when its phase PR merges. Approved by the owner on 14 December 2026 as the first of six phases (8–13) that build the Writing Lab and Speaking Lab. The specification is [.devloop/SPEC.md](../.devloop/SPEC.md); the steps, with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/8-labs-foundation`, cut from `main` at the `v0.7.1` merge (`8f34b43`). Decisions: #98–#103 in [ARCHITECTURE.md](ARCHITECTURE.md#12-decision-log).
+
+**Goal:** Writing and Speaking tables, validated original content and ownership-checked repositories exist; the released app is unchanged.
+
+**Delivered:**
+
+- content schemas and validation for Writing prompts (Task 1 with its chart, table or process data; Task 2), Speaking questions (Parts 1–3) and annotated model answers (PRs #74–#76);
+- original draft content: 20 Writing prompts (8 Task 1, 12 Task 2), 35 Speaking questions (15 Part 1, 10 Part 2 cue cards, 10 Part 3) and 8 model answers (PRs #77–#82);
+- tables for Writing prompts, model answers, attempts and assessments, and for Speaking questions and attempts, with four new rate-limited actions (migrations 0009 and 0010, PRs #83 and #84);
+- the content importer extended to Writing and Speaking (PRs #85 and #86);
+- a draft preview that works only locally (PR #87);
+- attempt repositories in which each learner reaches only their own attempts (PRs #88 and #89).
+
+**Content review:** all 63 Writing and Speaking files are `status: draft`, and no page shows them. The owner reviews them before the Writing Lab lists prompts (P9.2), using the [content review worksheet](specs/phase-8-content-review.md).
+
+**Not in Phase 8:** any learner-facing Writing or Speaking screen or endpoint (Phase 9 onward); grammar checking (LanguageTool) and map visuals for Task 1, which are out of the MVP.
+
+**Release:** migrations, then `pnpm content:import`, then `owner-approved`, as the [release runbook](specs/phase-8-release-runbook.md) describes. Tag `v0.8.0`.
+
+**Exit criteria:**
+
+- ✅ `pnpm content:check` validates every new content type;
+- ✅ migrations apply to a fresh and a populated database;
+- ✅ a repeated import changes nothing;
+- ✅ one learner can't read or change another's attempts;
+- CI passes on the phase head (shown by the `verify` check on the phase PR).
+
+### After Phase 8 (planned)
+
+| Phase | Focus                                                                           |
+| ----- | ------------------------------------------------------------------------------- |
+| 9     | Writing Lab: prompt libraries, Task 1 visuals, editor, autosave, timer          |
+| 10    | Writing analysis (linkers, repetition), self-assessment, model answers          |
+| 11    | Speaking Lab: Parts 1–3, cue cards, recording, self-assessment                  |
+| 12    | Progress across vocabulary, Writing and Speaking; "Continue your draft" on Home |
+| 13    | Production QA and portfolio polish                                              |
+
+Each is detailed in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md) and ends with a phase PR the owner approves. Phases 9–13 replace the Writing Lab, Speaking Lab and Production QA outlines below.
 
 ---
 
 ## Planned, not yet scheduled
 
-These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved.
+These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [After Phase 8](#after-phase-8-planned)); their outlines below are kept for history.
 
 ### Practice: more exercise types ⬜
 

@@ -1,0 +1,82 @@
+id: task-2-sleep-shortage-causes-and-habits
+prompt: task-2-sleep-shortage
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 6.5
+intro: >-
+  This answer is clear and complete: it names two causes and links each solution to one of them. Its
+  vocabulary is simpler and its ideas are less developed than in a higher-band answer.
+paragraphs:
+  - >-
+    Nowadays, a large number of adults are not getting enough rest at night, and they struggle to
+    stay alert at work. In my opinion, there are two main reasons for this, and both people
+    themselves and the companies they work for can help to solve the problem.
+  - >-
+    Firstly, a lot of people work long hours and then spend a long time travelling home, so they go
+    to bed late. This is a big problem because they have less time to rest before the next working
+    day. Secondly, screen time in bed also makes sleep worse. Watching videos or checking social
+    media keeps the mind active, so it becomes hard to fall asleep. For example, someone who reads
+    work messages late at night may start thinking about their job and stay awake for an hour or
+    more.
+  - >-
+    People can do some simple things to sleep better. They should go to bed at the same time every
+    night, even at weekends, so that their body gets used to a routine. This is especially important
+    for people who finish work late. If people leave their phones in another room at night, they
+    will fall asleep more easily. This solution is linked to the second cause.
+  - >-
+    Employers can also help. They could let staff start work later or work from home on some days.
+    This deals with the first cause, as workers would spend less time travelling and could sleep
+    longer. Also, managers should not send emails late in the evening. As a result, staff will be
+    less tired at work and will make fewer mistakes.
+  - >-
+    In conclusion, many adults do not get enough sleep because of long days at work and phone use in
+    bed. People can change their habits at night, and employers can give their staff more time to
+    rest. Both are needed to solve this problem.
+annotations:
+  - id: preview
+    phrase: "two main reasons for this"
+    kind: structure
+    note: "Tells the reader in the introduction how the answer is organised: first the causes, then the solutions."
+  - id: firstly
+    phrase: "Firstly,"
+    kind: linking
+    note: "Introduces the first cause. Simple and clear, which suits a well-organised answer at this level."
+    sense: firstly.sequence
+  - id: a-lot-of
+    phrase: "a lot of"
+    kind: vocabulary
+    note: 'Clear and natural, but informal for an essay; "many" would be more precise and more formal here.'
+  - id: because
+    phrase: "because they have less time to rest"
+    kind: linking
+    note: "Gives the reason why working late is a problem, so the cause is explained rather than only listed."
+    sense: because.cause
+  - id: screen-time
+    phrase: "screen time"
+    kind: vocabulary
+    note: "A precise, everyday term for the time spent looking at phones and other screens."
+    sense: screen-time.hours
+  - id: for-example
+    phrase: "For example,"
+    kind: linking
+    note: "Introduces a concrete case that makes the second cause easy to picture."
+    sense: for-example.example
+  - id: conditional
+    phrase: "If people leave their phones"
+    kind: grammar
+    note: "The first conditional ties a practical action to its likely result."
+  - id: linked-solution
+    phrase: "deals with the first cause"
+    kind: structure
+    note: "Links this solution directly to a cause described earlier, as the task asks."
+  - id: as-a-result
+    phrase: "As a result,"
+    kind: linking
+    note: "Shows the effect of the employers' changes on staff."
+    sense: as-a-result.result
+  - id: in-conclusion
+    phrase: "In conclusion,"
+    kind: linking
+    note: "Signals the final paragraph, which sums up both causes and both kinds of solution."
+    sense: in-conclusion.end

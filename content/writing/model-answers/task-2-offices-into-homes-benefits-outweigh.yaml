@@ -1,0 +1,82 @@
+id: task-2-offices-into-homes-benefits-outweigh
+prompt: task-2-offices-into-homes
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 7
+intro: >-
+  This answer covers the benefits and the drawbacks in separate paragraphs, then weighs them against
+  each other and gives a clear verdict.
+paragraphs:
+  - >-
+    Across many cities, offices left unused for a long time are being converted into housing instead
+    of being pulled down. For local residents and workers, I believe the benefits clearly outweigh
+    the drawbacks, provided that these conversions meet basic standards.
+  - >-
+    The most obvious benefit is that new homes appear close to existing workplaces. Residents can
+    walk or cycle to their jobs, which means a much shorter commute and less traffic for everyone
+    nearby. In addition, an area that used to empty at six o'clock stays lively in the evening, as
+    cafés and small shops gain customers after office hours and the streets feel safer with more
+    people around. Furthermore, reusing a building avoids years of demolition noise and dust, which
+    neighbours would otherwise have to live with.
+  - >-
+    However, conversions also have clear disadvantages. Office floors were not designed as homes, so
+    some flats end up cramped, with little daylight in the rooms furthest from the windows. A sudden
+    rise in the number of residents can also put pressure on local public services that were planned
+    for daytime workers rather than families. For instance, a small doctors' surgery that mainly
+    treated office staff might suddenly have to register hundreds of new patients, including
+    children and elderly people.
+  - >-
+    Weighing these points against each other, I would argue that the drawbacks are real but largely
+    avoidable. Poor living conditions can be addressed by setting minimum sizes for flats and rules
+    on natural light, while developers can be required to pay towards extra school places and health
+    services. The benefits, by contrast, last for as long as people live in the buildings.
+  - >-
+    On balance, turning empty offices into homes is a positive change for the surrounding area, as
+    long as the new flats are decent places to live and local services grow to match the larger
+    population.
+annotations:
+  - id: outweigh
+    phrase: "the benefits clearly outweigh"
+    kind: vocabulary
+    note: 'Rewords the question''s "greater than" and states the verdict in the introduction.'
+    sense: outweigh.more-important
+  - id: commute
+    phrase: "a much shorter commute"
+    kind: vocabulary
+    note: 'The usual word for the regular journey to work, made more precise with "much shorter".'
+    sense: commute.travel-to-work
+  - id: furthermore
+    phrase: "Furthermore,"
+    kind: linking
+    note: "Adds a further benefit, signalling that the list of advantages continues."
+    sense: furthermore.addition
+  - id: however
+    phrase: "However,"
+    kind: linking
+    note: "Opens the paragraph on drawbacks and marks the change of direction clearly."
+    sense: however.contrast
+  - id: public-services
+    phrase: "put pressure on local public services"
+    kind: vocabulary
+    note: "A precise way to describe extra demand on schools, surgeries and similar services."
+    sense: public-services.state-services
+  - id: for-instance
+    phrase: "For instance,"
+    kind: linking
+    note: "Introduces an invented but realistic example of the pressure on services."
+    sense: for-instance.example
+  - id: weighing
+    phrase: "Weighing these points against each other,"
+    kind: structure
+    note: "Opens the paragraph that compares the two sides, which the task asks for before the verdict."
+  - id: addressed
+    phrase: "can be addressed"
+    kind: vocabulary
+    note: 'More formal than "solved"; it suggests a problem can be dealt with through specific measures.'
+    sense: address.deal-with
+  - id: on-balance
+    phrase: "On balance,"
+    kind: linking
+    note: "Introduces a final judgement reached after considering both sides."
+    sense: on-balance.weighing

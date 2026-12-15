@@ -46,7 +46,11 @@ Run the `reviewer` subagent and save its reply to `.devloop/review.md`.
 ## 5. Tick off and commit
 
 - In `.devloop/ROADMAP.md` change the step's `- [ ]` to `- [x]`.
-- `git add -A` then `git commit -m "<step id>: <task title>"` on the phase branch. Never on `main`.
+- Work on a step branch cut from the phase branch (`feat/<n>-<slug>`, or `fix/`, `docs/`, `chore/`), never on `main`.
+  `git add -A` then commit with Conventional Commits and the step ID, for example
+  `git commit -m "feat(content): P8.3 writing prompt schema"`.
+- Push the step branch and open a non-draft PR into the phase branch (CLAUDE.md → Git workflow). CI merges it when
+  `verify` passes; never merge it yourself. Update the docs the step changes (`docs/`, `content/README.md`) in the same PR.
 - Report in under 8 lines: what was built, files touched, any plan changes, review result, what to check by hand.
 
 ## 6. End of phase / continue

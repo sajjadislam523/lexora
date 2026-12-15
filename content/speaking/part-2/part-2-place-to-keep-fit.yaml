@@ -1,0 +1,15 @@
+id: part-2-place-to-keep-fit
+part: part_2
+topic: health
+difficulty: beginner
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Describe a place in your area where people go to keep fit.
+cue_card_points:
+  - where it is and when it is open
+  - what activities or equipment it offers
+  - what kind of people you usually see there
+  - what could make it more welcoming to beginners
+follow_ups:
+  - Do you use it yourself?

@@ -1,0 +1,15 @@
+id: part-2-journey-to-speed-up
+part: part_2
+topic: transport
+difficulty: beginner
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Describe a regular journey you make that you wish were quicker.
+cue_card_points:
+  - where you travel from and to
+  - how you usually make the journey
+  - what slows it down
+  - what would make it faster or easier
+follow_ups:
+  - What do you do to pass the time on this journey?

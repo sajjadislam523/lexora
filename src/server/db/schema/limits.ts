@@ -11,8 +11,20 @@ import { users } from "./auth";
 export const limitedAction = pgEnum("limited_action", [
   // Saving and removing a sense (PUT / DELETE /api/bank/saved/[senseId]).
   "bank_write",
-  // Review answers: the contract for the Phase 5 Step 5 endpoint, which doesn't exist yet.
+  // Review answers (POST /api/review/answers, Phase 5 Step 5).
   "review_answer",
+  // Phase 8 (P8.9b): added before their endpoints, as review_answer was. Append new values at the
+  // end: a value inserted mid-list makes drizzle-kit emit ADD VALUE … BEFORE.
+  // Creating, completing and assessing a writing attempt (P9.4, P10.9, P10.7a).
+  "writing_attempt_write",
+  // Draft autosave (PATCH /api/writing/attempts/[id], P9.6a): its own bucket, so typing can't use up
+  // the limit for creating or assessing.
+  "writing_draft_save",
+  // Rule-based analysis of a draft (POST /api/writing/analyze, P10.4): limited, though it stores
+  // nothing.
+  "writing_analyze",
+  // Creating, updating and deleting a speaking attempt (/api/speaking/attempts, P11.7, P11.8).
+  "speaking_attempt_write",
 ]);
 
 export const requestLimits = pgTable(

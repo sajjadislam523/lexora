@@ -1,0 +1,15 @@
+id: part-2-local-rule-that-works
+part: part_2
+topic: government
+difficulty: advanced
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Describe a local rule in your area that you think makes daily life better.
+cue_card_points:
+  - what the rule is and where it applies
+  - who introduced it and how it is checked
+  - how people reacted when it began
+  - why you think it works well
+follow_ups:
+  - Is there a rule you would like to add in your area?

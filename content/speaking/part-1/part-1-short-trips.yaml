@@ -1,0 +1,11 @@
+id: part-1-short-trips
+part: part_1
+topic: transport
+difficulty: beginner
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: For a short trip of about ten minutes, would you rather walk, cycle or take a bus?
+follow_ups:
+  - What would you need before you started cycling to work or class?
+  - Do you ever choose a longer route because it is more pleasant?

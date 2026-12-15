@@ -1,0 +1,11 @@
+id: part-1-weather-plans
+part: part_1
+topic: environment
+difficulty: beginner
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Does the weather often change your plans for the day?
+follow_ups:
+  - Have you ever been caught out by a sudden change in the weather?
+  - Would you rather live somewhere with the same weather all year round?

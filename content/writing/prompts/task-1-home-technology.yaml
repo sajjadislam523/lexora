@@ -1,0 +1,33 @@
+id: task-1-home-technology
+task_type: task_1
+title: Technology in the home, 2005–2025
+topic: technology
+difficulty: advanced
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  The table shows the percentage of households in one country that owned five types of device
+  in five different years between 2005 and 2025.
+instructions: >-
+  Open with an overview of the clearest patterns. Then support it with key figures, pointing out
+  the biggest differences and changes. Describe only what the data shows, without explaining
+  causes or giving opinions.
+visual:
+  kind: table
+  title: Households owning each device in one country, 2005–2025
+  text_alternative: >-
+    Desktop computers went from being the most common device, in 58% of households in 2005, to 19% in
+    2025. Laptops overtook desktops between 2010 and 2015 and levelled off at about three
+    quarters of households. Smart TVs, not on sale in 2005, rose fastest after 2015 and were the
+    most common device by 2025, at 78%. Tablets peaked at 55% in 2020, while games consoles
+    stayed at about a third of households throughout.
+  unit: "% of households"
+  row_header: Device
+  columns: [2005, 2010, 2015, 2020, 2025]
+  rows:
+    - { label: Desktop computer, values: [58, 52, 40, 27, 19] }
+    - { label: Laptop, values: [22, 48, 66, 74, 76] }
+    - { label: Tablet, values: [not on sale, 6, 44, 55, 52] }
+    - { label: Smart TV, values: [not on sale, 3, 21, 52, 78] }
+    - { label: Games console, values: [31, 35, 34, 33, 30] }

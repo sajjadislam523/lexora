@@ -1,6 +1,6 @@
 # Lexora content
 
-This folder is the source of truth for Lexora's language. Everything a learner sees on Explore, the Finder and the language pages comes from these files. They are validated (`pnpm content:check`) and imported into PostgreSQL (`pnpm content:import`). The app never reads YAML at runtime.
+This folder is the source of truth for Lexora's language and practice content. Everything a learner sees on Explore, the Finder and the language pages comes from these files, and so will the Writing Lab's prompts and model answers and the Speaking Lab's questions. They are validated (`pnpm content:check`) and imported into PostgreSQL (`pnpm content:import`). The app never reads YAML at runtime.
 
 ```text
 content/
@@ -8,8 +8,20 @@ content/
 ├── sources.yaml     # provenance registry: who wrote or informed the content, and under what licence
 ├── items/           # one file per language item; the file name is the item ID
 │   └── responsible-for.yaml
-└── intents/         # expression intents ("I want to express contrast")
-    └── express-contrast.yaml
+├── intents/         # expression intents ("I want to express contrast")
+│   └── express-contrast.yaml
+├── writing/
+│   ├── prompts/     # IELTS Academic Writing prompts (Task 1 and Task 2); the file name is the prompt ID
+│   │   └── task-2-remote-work.yaml
+│   └── model-answers/ # annotated model answers, one or more per prompt
+│       └── task-2-remote-work-balanced-view.yaml
+└── speaking/        # IELTS Speaking questions; the file name is the question ID
+    ├── part-1/      # short questions about everyday life
+    │   └── part-1-morning-routines.yaml
+    ├── part-2/      # cue cards: a longer answer after preparation time
+    │   └── part-2-useful-skill.yaml
+    └── part-3/      # discussion questions, each following on from a Part 2 card
+        └── part-3-practical-learning.yaml
 ```
 
 ## The model in one paragraph
@@ -235,11 +247,184 @@ groups:
 
 A trigger selects exactly one intent. Entries are shown in the order written.
 
+## Writing prompts
+
+One file per prompt in `writing/prompts/`. Prompts are validated by `pnpm content:check` (P8.3) and imported by `pnpm content:import` (P8.10a).
+
+```yaml
+id: task-2-remote-work # = file name; task-1-… or task-2-…; permanent
+task_type: task_2 # task_1 · task_2
+title: Working from home # shown in prompt lists; unique among prompts that aren't retired
+topic: work # one of the topics below (Topics)
+difficulty: intermediate # beginner · intermediate · advanced
+status: draft # draft (shown only in local draft preview) · published · retired
+source: lexora-editorial # must be an editorial source: prompts are original
+review: { author: claude } # published prompts also need reviewer and on (YYYY-MM-DD)
+prompt: >- # the task as the learner reads it, at most 120 words
+  More employees now work from home for part of the week. Are the benefits of this trend greater
+  than the drawbacks?
+instructions: >- # how to answer, at most 60 words
+  Cover both the benefits and the drawbacks, explaining each main point with a reason or example.
+  Then weigh them against each other and state clearly which side you think is stronger, and why.
+minimum_words: 250 # optional: Task 1 150, Task 2 250 (50–500)
+suggested_minutes: 40 # optional: Task 1 20, Task 2 40 (5–90)
+```
+
+A **Task 1** prompt has the same fields plus one `visual`, the chart, table or diagram the learner describes. The visual is drawn from this data (Phase 9), so the numbers are the content: invent them, keep them plausible, and never present them as real statistics. Use fictional or unnamed places ("a city", "the town of Linton").
+
+```yaml
+id: task-1-commuting-linton
+task_type: task_1
+# … the fields above …
+visual:
+  kind: line # line · bar · pie · table · process (maps are not in the MVP)
+  title: Commuters in Linton by mode, 2000–2020 # at most 100 characters
+  text_alternative: >- # required, at most 120 words: what the visual shows, in prose
+    Car use fell from 52% to 35%. Cycling rose steadily from 8% to 24%. Bus use stayed close
+    to 30% throughout.
+  category_axis: { label: Year, categories: [2000, 2005, 2010, 2015, 2020] }
+  value_axis: { label: Share of commuters, unit: "%", min: 0, max: 60 } # min and max optional
+  series:
+    - { id: car, label: Car, values: [52, 50, 46, 41, 35] } # one value per category
+    - { id: bicycle, label: Bicycle, values: [8, 11, 15, 19, 24] }
+```
+
+The text alternative is read by screen readers and describes the main features; the full data is also available as a table generated from the same fields.
+
+| Kind      | Fields (besides `kind`, `title`, `text_alternative`)                                                                | Limits                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `line`    | `category_axis {label, categories}`, `value_axis {label, unit, min?, max?}`, `series [{id, label, values}]`         | 2–12 categories, 1–6 series                   |
+| `bar`     | as `line`, plus `orientation: vertical` (default) or `horizontal`; bars are grouped, never stacked                  | 2–12 categories, 1–5 series                   |
+| `pie`     | `segments [{id, label}]`, shared by every chart in drawing order; `charts [{label, values}]`                        | 2–8 segments, 1–4 charts; sums 100 ± 0.5      |
+| `table`   | `row_header`, `columns`, `rows [{label, values}]`, `unit?`; a cell is a number or short text (`closed`)             | 1–6 columns, 2–10 rows; text cells ≤ 30 chars |
+| `process` | `stages [{id, label, description?}]`, `cycle` (default `false`; `true` when the last stage leads back to the first) | 3–12 stages; descriptions ≤ 25 words          |
+
+Categories, columns, segment labels and chart labels are at most 20 characters; axis labels, units, and series, row and stage labels at most 40; titles at most 100. A year can be written as a bare number. Within a visual, categories, columns, series, row labels, segments, chart labels and stage IDs are each unique (case is ignored).
+
+- **IDs never change**, as for items. A prompt is never deleted: set `status: retired`, optionally with `replaced_by: <published prompt of the same task>`.
+- **Originality.** Prompts, instructions and Task 1 data are written by Lexora, never copied or adapted from official IELTS materials or other test books. The source must be an editorial entry in `sources.yaml`. Prompts drafted by Claude have `author: claude` and stay `status: draft` until the owner reviews and publishes them.
+- **Standard Task 1 instructions.** Every Task 1 prompt uses one of two instructions, word for word, so learners always see the same wording. They are Lexora's own, not the official rubric. Charts and tables: "Open with an overview of the clearest patterns. Then support it with key figures, pointing out the biggest differences and changes. Describe only what the data shows, without explaining causes or giving opinions." Processes: "Open with an overview of where the process starts and ends and how many stages it has. Then describe each stage in order, showing clearly how one leads to the next. Describe only what the diagram shows." The `prompt` itself says what the visual shows (its type, what is measured, the place and the period) and never states a word count or time: those come from `minimum_words` and `suggested_minutes`.
+- **Standard Task 2 instructions.** Every Task 2 prompt uses the instruction for its essay type, word for word. They are Lexora's own, not the official rubric. The essay type has no field of its own: it shows through the question and its instruction.
+  - Opinion: "State your position clearly in the introduction and keep to it throughout. Develop two or three main reasons in separate paragraphs, support each one with an explanation or example, and end by summing up your view."
+  - Discussion of two views: "Explain each position fairly in its own paragraph, including why people hold it. Make your own view clear in the introduction and conclusion, and show why you find one position more convincing than the other."
+  - Benefits and drawbacks: "Cover both the benefits and the drawbacks, explaining each main point with a reason or example. Then weigh them against each other and state clearly which side you think is stronger, and why."
+  - Problems or causes, and solutions: "Answer each part of the question in its own paragraph. Explain why each cause or problem matters instead of only listing it, and make every solution practical and clearly linked to a problem you have described."
+  - Two-part questions: "Answer both questions directly, giving each its own paragraph. Support each answer with reasons and an example, and make sure your introduction and conclusion cover both answers."
+
+  The `prompt` holds the statement and the question, in Lexora's own words, and ends with a Lexora question ("How far do you agree?", "Consider both positions. Which do you find more convincing?", "Are the benefits … greater than the drawbacks?", "Is it a change for the better?") rather than the official question stems. It never states a word count or time.
+
+## Writing model answers
+
+One file per answer in `writing/model-answers/`; a prompt may have several. Answers are validated by `pnpm content:check` (P8.5) and imported by `pnpm content:import` (P8.10a).
+
+```yaml
+id: task-2-remote-work-balanced-view # <prompt id>-<suffix> = file name; permanent
+prompt: task-2-remote-work # the writing prompt this answers
+status: draft # draft (shown only in local draft preview) · published · retired
+source: lexora-editorial # must be an editorial source: answers are original
+review: { author: claude } # published answers also need reviewer and on (YYYY-MM-DD)
+estimated_band: 8 # optional: 6–9 in half steps; Lexora's editorial estimate, never an official score
+intro: >- # optional editorial note shown before the answer, at most 60 words; not counted
+  This answer states a clear opinion at the start and keeps to it.
+paragraphs: # 3–6 paragraphs, each at most 160 words
+  - >-
+    Over the past decade, many employers have allowed staff to work from home for at least
+    part of the week. In my view, this arrangement brings clear benefits …
+  - >-
+    … For many firms, these savings are crucial to staying competitive in a difficult market.
+annotations: # 3–12
+  - id: crucial # unique within the answer
+    phrase: crucial to staying competitive # quoted exactly from the answer, at most 12 words
+    kind: vocabulary # vocabulary · linking · grammar · structure
+    note: Stronger than important; without the savings, the firm could fall behind. # at most 40 words
+    sense: crucial.essential # optional; vocabulary and linking annotations only
+```
+
+Write each paragraph as a folded block (`>-`): YAML joins its lines with single spaces, so the text reads exactly as written. The importer joins the paragraphs with blank lines.
+
+- **Length.** The paragraphs together have at least the prompt's `minimum_words` and at most 100 more (the intro isn't counted), so a model shows a realistic answer, not an essay twice the length.
+- **Phrases** are quoted exactly as they appear in the answer: the same case, whole words, and once only (quote more words if a phrase repeats). Two annotations never overlap. The viewer highlights each phrase where it is found.
+- **Kinds.** `vocabulary` and `linking` point at language and may link the sense they use (`sense: <item>.<sense>`); `grammar` and `structure` explain how the answer is built and link nothing.
+- **Linked senses** must exist. An answer that isn't retired can't link a retired sense, and a published answer needs a published one. Check during review that the phrase really uses that sense; the validator doesn't compare forms.
+- **The prompt** must exist. An answer that isn't retired can't answer a retired prompt, and a published answer needs a published prompt. A retired answer keeps its link.
+- **`estimated_band`** is Lexora's editorial estimate of the level the answer shows. It is never presented as an official IELTS band score or a guaranteed result.
+- **IDs never change**, as for items. An answer is never deleted: set `status: retired`, optionally with `replaced_by: <published answer to the same task>`.
+- **Originality.** Answers and their notes are written by Lexora, never copied or adapted from official IELTS materials, test books or published model answers. The source must be an editorial entry in `sources.yaml`. Answers drafted by Claude have `author: claude` and stay `status: draft` until the owner reviews and publishes them.
+- **Task 1 answers.** Every figure and label matches the prompt's data. Percentages are described as percentages, shares or proportions, never as amounts of money, and differences between percentages are given in percentage points. Answers paraphrase the prompt and the diagram's labels and stage descriptions instead of copying them. The answer opens with a paraphrase of the task and an overview without figures, and never explains causes or gives opinions. The validator can't check figures, so the owner checks each one in review.
+- **Task 2 answers.** The paragraphs follow the prompt's standard instruction for its essay type, and the position stated in the introduction is kept to the end. Examples are invented and plausible: no statistics or studies presented as real, and no real people, organisations, places or brands. The prompt is paraphrased, not copied. A lower-band model (6–6.5) may use simpler, less precise language, but it contains no errors and may carry one note on wording that could be more precise.
+
+## Speaking questions
+
+One file per question or cue card, in the folder of its part: `speaking/part-1/`, `part-2/` or `part-3/`. Questions are validated by `pnpm content:check` (P8.4) and imported by `pnpm content:import` (P8.10b).
+
+```yaml
+# speaking/part-1/part-1-morning-routines.yaml
+id: part-1-morning-routines # = file name; part-1-…, part-2-… or part-3-…; permanent
+part: part_1 # part_1 · part_2 · part_3; must match the folder
+topic: health # one of the topics below (Topics)
+difficulty: intermediate # beginner · intermediate · advanced
+status: draft # draft (shown only in local draft preview) · published · retired
+source: lexora-editorial # must be an editorial source: questions are original
+review: { author: claude } # published questions also need reviewer and on (YYYY-MM-DD)
+question: What is the first thing you usually do after you wake up? # at most 40 words
+follow_ups: # optional, at most 4, each at most 30 words
+  - Has your morning routine changed since you were a child?
+speaking_seconds: 30 # optional; defaults below
+```
+
+A **Part 2** cue card has a main task line as its `question`, the points the answer should cover, and preparation time:
+
+```yaml
+# speaking/part-2/part-2-useful-skill.yaml
+id: part-2-useful-skill
+part: part_2
+# … the common fields …
+question: Describe a practical skill you picked up outside a classroom.
+cue_card_points: # 3–5 points, each at most 15 words
+  - what the skill is
+  - who taught you, or how you taught yourself
+  - how long it took before you felt confident
+  - why it still matters to you
+preparation_seconds: 60 # optional, 30–120
+speaking_seconds: 120 # optional
+```
+
+A **Part 3** question follows on from a Part 2 card:
+
+```yaml
+# speaking/part-3/part-3-practical-learning.yaml
+id: part-3-practical-learning
+part: part_3
+# … the common fields …
+related_question: part-2-useful-skill # required: the Part 2 card this discussion follows
+question: Should schools spend more time teaching practical skills such as cooking or basic repairs? Why?
+```
+
+| Part   | Only in this part                                   | Preparation   | Speaking (default) |
+| ------ | --------------------------------------------------- | ------------- | ------------------ |
+| Part 1 | —                                                   | none          | 30 s               |
+| Part 2 | `cue_card_points` (required), `preparation_seconds` | 60 s (30–120) | 120 s              |
+| Part 3 | `related_question` (required)                       | none          | 60 s               |
+
+Speaking time can be set from 15 to 180 seconds. Parts 1 and 3 have no preparation field: they are answered straight away, and their timers are optional in practice. A field that belongs to another part is an error.
+
+- **Part 3 links.** `related_question` names an existing Part 2 card (`part-2-…`). A Part 3 question that isn't retired can't follow a retired card, and a published one needs a published card. A retired Part 3 question keeps its link.
+- **No repeats.** Follow-ups differ from each other and from the main question; cue-card points differ from each other; no two questions that aren't retired ask the same thing (case, punctuation and question marks are ignored), even in different parts.
+- **IDs never change**, as for items. A question is never deleted: set `status: retired`, optionally with `replaced_by: <published question of the same part>`.
+- **Originality.** Questions, cue cards and follow-ups are written by Lexora, never copied or adapted from official IELTS materials or other test books. The source must be an editorial entry in `sources.yaml`. Questions drafted by Claude have `author: claude` and stay `status: draft` until the owner reviews and publishes them.
+- **Topics** come from the same closed list as senses. Everyday Part 1 subjects (hobbies, food, home) map onto the nearest topic; adding a topic is a content-model change (a migration), decided by the owner. The mapping used so far: study → `education`; weather and plants → `environment`; food and exercise → `health`; phones, apps and photos → `technology`; jobs → `work`; shopping and money → `economy`; public services and local rules → `government`; home, street and local area → `cities`; getting around → `transport`; family, friends and neighbours → `society`.
+- **Cue-card wording.** A Part 2 `question` starts with "Describe …" and ends with a full stop. Its 3–5 `cue_card_points` are short lower-case phrases without a final full stop ("what you did yourself, if anything"); the last one is a plain "why …", "whether …", "what …" or "how …" phrase, never the official "and explain why …". The screen supplies its own heading, so cards never include a "You should say" line. A card may end with one short closing follow-up.
+- **Part 3 wording.** A Part 3 question asks about people, society and trends in general, not the candidate's own experience (the Part 2 card covers that), and shares its card's topic. Its follow-ups move from concrete to abstract: an example or comparison first, then speculating about the future, then judging.
+
 ## Provenance
 
 - Every item names a `source` from `sources.yaml`; the source must permit each use (definitions, examples, relations, notes, mistakes).
-- Phase 3 content is written by Lexora (`lexora-editorial`): drafted by Claude (`author: claude`) and reviewed by the owner before it is published.
+- All content is written by Lexora (`lexora-editorial`): drafted by Claude (`author: claude`) and reviewed by the owner before it is published. The Writing and Speaking content drafted in Phase 8 is tracked in the [content review worksheet](../docs/specs/phase-8-content-review.md).
 - External sources may only inform the choice of items (`informed_by`, needing `frequency` or `candidates` permission). Lexora writes its own definitions and examples, and nothing is scraped. Each external source needs a recorded licence check (`verified_on`).
+
+### Previewing drafts locally
+
+Writing prompts, model answers and Speaking questions marked `status: draft` are imported but never shown, except in local draft preview: set `LEXORA_SHOW_DRAFTS="1"` in `.env.local`, run `pnpm content:import` and `pnpm dev`, and drafts appear with a "Draft" label, on your machine only. A production build, the tests and Vercel ignore the flag (`src/server/content/draft-preview.ts`). Language items have no preview. An attempt you make on a draft during preview stops the importer deleting that draft later: keep its file with `status: retired` instead.
 
 ## Validation
 
@@ -264,20 +449,25 @@ Checked automatically, for drafts as well as published content (drafts only skip
 - sources exist and permit their use; external sources have a licence check date; published items have a reviewer and date
 - retired content only: `replaced_by`, pointing at published content
 - intent entries point at senses that aren't retired (draft entries stay hidden until published); no trigger selects two intents
+- writing prompts: file name = ID with the task's prefix; required fields and limits; Task 1 has exactly one valid visual and Task 2 none; one value per category, column or segment, values within the value axis, pie charts summing to 100; titles unique among prompts that aren't retired; an editorial source; a reviewer and date when published; `replaced_by` only on retired prompts, pointing at a published prompt of the same task
+- writing model answers: file name = ID starting with its prompt's ID; required fields and limits; the prompt exists and is reachable, and the length fits it; annotation IDs unique, phrases found exactly once (exact case, whole words) without overlapping, senses only on vocabulary and linking annotations and reachable; `estimated_band` 6–9 in half steps; an editorial source; a reviewer and date when published; `replaced_by` only on retired answers, pointing at a published answer to the same task
+- speaking questions: file name = ID with the part's prefix, in the part's folder; required fields, limits and timings; cue-card points only on Part 2, `related_question` only (and always) on Part 3, pointing at a Part 2 card that is reachable as described above; no repeated points, follow-ups or questions; an editorial source; a reviewer and date when published; `replaced_by` only on retired questions, pointing at a published question of the same part
 
 ## Importing
 
 `pnpm content:import` validates, then writes the content into PostgreSQL in one transaction:
 
 1. It stops early if the content is unchanged since the last import (same checksum). The checksum includes the importer version, so an import after the importer changes always runs.
-2. It refuses, and changes nothing, if a published or retired item or sense is missing, published content is set back to draft, or a slug changed without listing the old one in `previous_slugs`.
-3. It upserts everything by ID, touching only rows whose values changed, and deletes child rows (examples, collocations, patterns, frames, mistakes, relations, intent triggers and entries) that are no longer authored. Drafts that were never published are deleted when their file goes.
-4. It writes inverse relations, rebuilds the full-text search vectors, stores whether Practice can offer each sense (`has_exercise`: published, with at least one exercise its content generates) and records a release (git commit, checksum, counts) in `content_releases`.
+2. It refuses, and changes nothing, if a published or retired item, sense, Writing prompt, model answer or Speaking question is missing, published content is set back to draft, or a slug changed without listing the old one in `previous_slugs`. It also refuses to delete a draft Writing prompt or Speaking question that learners have attempts on (possible only with local draft preview): keep its file with `status: retired` instead.
+3. It upserts everything by ID, touching only rows whose values changed, and deletes child rows (examples, collocations, patterns, frames, mistakes, relations, intent triggers and entries) that are no longer authored. Writing prompts are written before their model answers: an answer is stored with its paragraphs joined by blank lines and `estimated_band` as its editorial band label, and a Task 1 visual is stored as validated, with defaults filled in. Speaking questions are written after Writing, Part 2 cards before the Part 3 questions that follow them; Parts 1 and 3 store a preparation time of 0. Drafts that were never published (items, senses, prompts, answers and questions) are deleted when their file goes; draft questions go after the question upsert, so a Part 3 question can move to another card in the same import, and Part 3 questions before cards.
+4. It writes inverse relations, rebuilds the full-text search vectors, stores whether Practice can offer each sense (`has_exercise`: published, with at least one exercise its content generates) and records a release (git commit, checksum, counts, including `writingPrompts`, `writingModelAnswers` and `speakingQuestions`) in `content_releases`.
 5. After the commit, it refreshes PostgreSQL's statistics for the content tables (`analyze`), so search is planned for the new row counts straight away instead of after autovacuum.
 
 The production procedure is in the main [README](../README.md#production-vercel--neon).
 
 ## Reviewer checklist (content PRs)
+
+### Language items
 
 - [ ] Definition is clear, specific to this sense, and the part of speech is right
 - [ ] Examples are natural, fit this sense, and sound like IELTS contexts
@@ -286,3 +476,13 @@ The production procedure is in the main [README](../README.md#production-vercel-
 - [ ] Collocations and preposition patterns match reputable usage (consulted, not copied)
 - [ ] Mistakes are ones learners really make
 - [ ] British and American differences are accurate; IELTS relevance and tasks are justified
+
+### Writing and Speaking
+
+- [ ] Original: nothing copied or adapted from IELTS materials or a test book you know
+- [ ] The task or question is clear, natural and fair at its difficulty, and reads like IELTS without copying its wording
+- [ ] Writing prompts use the standard instruction for their type ([Writing prompts](#writing-prompts))
+- [ ] Task 1: the data is plausible, and the text alternative matches it
+- [ ] Task 1 model answers: every figure and label matches the prompt's data, with no causes or opinions
+- [ ] Model answers fit their estimated band, and each linked sense is the one the phrase uses
+- [ ] No real person, place, organisation or brand, and no statistic presented as real

@@ -64,6 +64,20 @@
       "when": 1796237700262,
       "tag": "0008_sense_has_exercise",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797227938078,
+      "tag": "0009_writing_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797230398386,
+      "tag": "0010_speaking_tables_and_limits",
+      "breakpoints": true
     }
   ]
 }

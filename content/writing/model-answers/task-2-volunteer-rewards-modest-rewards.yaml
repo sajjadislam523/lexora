@@ -1,0 +1,86 @@
+id: task-2-volunteer-rewards-modest-rewards
+prompt: task-2-volunteer-rewards
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 8
+intro: >-
+  This answer explains each view fairly in its own paragraph before showing why one is more
+  convincing, and states its own view at the start and the end.
+paragraphs:
+  - >-
+    Whether people who give their time regularly to good causes deserve something in return is a
+    divisive question. In my view, the case for modest, practical rewards is more convincing,
+    because such rewards allow a wider range of people to volunteer.
+  - >-
+    On the one hand, supporters argue that rewards are simply a way to recognise a contribution that
+    benefits the whole community. A volunteer who coaches a children's football team every weekend,
+    for instance, often saves the local council money it would otherwise spend on staff. Moreover,
+    small rewards can remove a real barrier. Someone on a low income may want to read with children
+    at the local library but cannot afford the fare twice a week, and a travel allowance would make
+    that possible.
+  - >-
+    On the other hand, critics argue that volunteering is valuable precisely because nothing is
+    expected in return. Once a reward is attached, they claim, helping others starts to look like a
+    job, and the generosity that motivates many volunteers may fade. There is also a practical risk:
+    people who join mainly for the benefit may leave as soon as it ends, which makes it harder for
+    organisers to plan.
+  - >-
+    Even though this concern is understandable, it applies mainly to large rewards. A travel card or
+    a meal after a long shift covers the cost of helping; it does not pay for the time itself. Were
+    the rewards large enough to live on, volunteering would indeed become a form of paid work, and
+    the critics would be right. Nevertheless, the greater risk today is that people who are willing
+    to help cannot afford to do so.
+  - >-
+    Ultimately, small, practical rewards widen the group of people who can volunteer without
+    changing why they do it. As long as they stay modest, such rewards support the spirit of
+    volunteering rather than spoil it.
+annotations:
+  - id: in-my-view
+    phrase: "In my view,"
+    kind: linking
+    note: "Introduces the writer's own position, which the task asks for in the introduction."
+    sense: in-my-opinion.opinion
+  - id: position
+    phrase: "the case for modest, practical rewards is more convincing"
+    kind: structure
+    note: "States which view the essay supports, and how far, before either side is discussed."
+  - id: supporters
+    phrase: "supporters argue that"
+    kind: vocabulary
+    note: "Reports one side's view neutrally, without the writer taking it on yet."
+    sense: supporters-argue-that.argue
+  - id: contribution
+    phrase: "recognise a contribution"
+    kind: vocabulary
+    note: "Frames volunteering as something given to the community that deserves acknowledgement."
+    sense: contribution.part
+  - id: other-hand
+    phrase: "On the other hand,"
+    kind: linking
+    note: "Moves to the opposing view, in its own paragraph."
+    sense: on-the-other-hand.other-side
+  - id: critics
+    phrase: "critics argue that"
+    kind: vocabulary
+    note: "Reports the opposing view fairly before the writer responds to it."
+    sense: critics-argue-that.argue
+  - id: even-though
+    phrase: "Even though"
+    kind: linking
+    note: "Accepts part of the critics' point while preparing to reject their conclusion."
+    sense: even-though.concession
+  - id: inversion
+    phrase: "Were the rewards large enough to live on"
+    kind: grammar
+    note: 'A formal inverted conditional ("If the rewards were …") that shows exactly when the critics would be right.'
+  - id: nevertheless
+    phrase: "Nevertheless,"
+    kind: linking
+    note: "Returns firmly to the writer's view after the concession."
+    sense: nevertheless.concession
+  - id: ultimately
+    phrase: "Ultimately,"
+    kind: linking
+    note: "Introduces the final judgement, repeating the view stated at the start."
+    sense: ultimately.in-the-end

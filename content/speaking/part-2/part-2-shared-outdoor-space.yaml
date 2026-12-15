@@ -1,0 +1,15 @@
+id: part-2-shared-outdoor-space
+part: part_2
+topic: cities
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+question: Describe an outdoor space in your area that people of different ages share.
+cue_card_points:
+  - where it is and what it is like
+  - which groups of people use it, and when
+  - how they share the space, or sometimes clash over it
+  - what you would change to make it work better for everyone
+follow_ups:
+  - How often do you spend time there yourself?

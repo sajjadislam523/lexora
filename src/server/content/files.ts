@@ -8,9 +8,22 @@ export type ContentFile = { path: string; source: string };
 
 export const CONTENT_DIR = path.join(process.cwd(), "content");
 
+/** Folders of one-file-per-record YAML, in the order they're read. A missing folder is empty. */
+const CONTENT_FOLDERS = [
+  "items",
+  "intents",
+  "writing/prompts",
+  "writing/model-answers",
+  "speaking/part-1",
+  "speaking/part-2",
+  "speaking/part-3",
+];
+
 /**
- * Reads `sources.yaml`, `items/*.yaml` and `intents/*.yaml`, sorted by path so validation and
- * import see the same order on every machine. Other files (README.md, SOURCES.md) are ignored.
+ * Reads `sources.yaml`, then the YAML files of each folder in `CONTENT_FOLDERS` (`items/`,
+ * `intents/`, `writing/prompts/`, `writing/model-answers/`, `speaking/part-{1,2,3}/`), in that
+ * folder order and sorted by name within each, so validation and import see the same order on
+ * every machine. Paths always use `/`. Other files (README.md, SOURCES.md) are ignored.
  */
 export async function readContentDir(dir = CONTENT_DIR): Promise<ContentFile[]> {
   const files: ContentFile[] = [];
@@ -19,8 +32,8 @@ export async function readContentDir(dir = CONTENT_DIR): Promise<ContentFile[]> 
   };
 
   await read("sources.yaml");
-  for (const folder of ["items", "intents"]) {
-    const entries = await readdir(path.join(dir, folder)).catch(() => []);
+  for (const folder of CONTENT_FOLDERS) {
+    const entries = await readdir(path.join(dir, ...folder.split("/"))).catch(() => []);
     for (const name of entries.filter((entry) => entry.endsWith(".yaml")).sort()) {
       await read(`${folder}/${name}`);
     }
