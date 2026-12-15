@@ -91,6 +91,16 @@
   --cat-expression-soft: #f8ebe3;
   --cat-expression-line: #edd3c3;
 
+  /* ── Charts ──────────────────────────────────────────────────── */
+  /* Series inside an IELTS Task 1 chart, in order. Marks only (≥3:1), never text, and always
+     with a marker and dash or a fill pattern. */
+  --chart-1: #4450a8;
+  --chart-2: #c2682e;
+  --chart-3: #14776b;
+  --chart-4: #8a2f4c;
+  --chart-5: #8578a8;
+  --chart-6: #2b2a27;
+
   /* ── Motion ──────────────────────────────────────────────────── */
   --duration-fast: 120ms; /* hover, press, color */
   --duration-base: 180ms; /* popovers, tabs, small reveals */
@@ -171,6 +181,13 @@
   --color-cat-expression: var(--cat-expression);
   --color-cat-expression-soft: var(--cat-expression-soft);
   --color-cat-expression-line: var(--cat-expression-line);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
 
   /* Radius — rectangular, never bubbly. rounded-full only for filter chips, status pills, avatars. */
   --radius-xs: 4px; /* tags, kbd, inline marks */

@@ -3,9 +3,9 @@ import { z } from "zod";
 import { TOPIC_LABEL } from "@/language/filter-labels";
 import { TOPICS, type Topic } from "@/language/schema/vocabulary";
 import type { WritingPromptSummary } from "@/server/repositories/writing-prompts";
+import { TASK_ONE_VISUAL_LABEL } from "@/writing/labels";
 import {
   WRITING_TASK_DEFAULTS,
-  type TaskOneVisualKind,
   type WritingDifficulty,
   type WritingTaskType,
 } from "@/writing/schema/vocabulary";
@@ -69,14 +69,6 @@ export function taskDescription(taskType: WritingTaskType) {
   return `${TASK_SUMMARIES[taskType]} in at least ${minimumWords} words. About ${suggestedMinutes} minutes.`;
 }
 
-const VISUAL_LABELS: Record<TaskOneVisualKind, string> = {
-  line: "Line graph",
-  bar: "Bar chart",
-  pie: "Pie chart",
-  table: "Table",
-  process: "Process diagram",
-};
-
 const DIFFICULTY_LABELS: Record<WritingDifficulty, string> = {
   beginner: "Beginner",
   intermediate: "Intermediate",
@@ -88,7 +80,7 @@ export function promptFacts(
   prompt: Pick<WritingPromptSummary, "visualKind" | "topic" | "difficulty">,
 ) {
   return [
-    prompt.visualKind ? VISUAL_LABELS[prompt.visualKind] : null,
+    prompt.visualKind ? TASK_ONE_VISUAL_LABEL[prompt.visualKind] : null,
     TOPIC_LABEL[prompt.topic],
     DIFFICULTY_LABELS[prompt.difficulty],
   ]

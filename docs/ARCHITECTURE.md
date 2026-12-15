@@ -91,6 +91,7 @@ lexora/
     │   └── index.ts              #   Server-only composition root (repository + search service)
     ├── learning/                 # Learning engine, pure and lint-isolated (§9): scheduler, exercises, learning state, selection
     ├── writing/                  # Writing engine, pure and lint-isolated (Phase 8 onward)
+    │   ├── labels.ts             #   What learners see for its closed values
     │   └── schema/               #   Writing prompt and model-answer formats (Zod), their closed vocabularies and limits
     ├── speaking/                 # Speaking engine, pure and lint-isolated (Phase 8 onward)
     │   └── schema/               #   Speaking question format (Zod), its closed vocabularies and limits
@@ -656,7 +657,7 @@ The specification is [.devloop/SPEC.md](../.devloop/SPEC.md).
 
 **Built (Phase 8):** the content formats and their validation (content/README.md), the tables (§4.5), the import, the local draft preview (§4.6) and the attempt repositories (§4.3).
 
-**Built so far (Phase 9):** the Writing Lab's start page (`/writing`), which reads the learner's five latest attempts through `listWritingAttempts`, and the two prompt libraries (`/writing/task-1`, `/writing/task-2`). A library reads its task's prompts through `listWritingPrompts` (`repositories/writing-prompts.ts`), which takes `includeDrafts` explicitly and never selects the question, the instructions or the chart's data, and filters them by `?topic=` in memory. Prompts can't be opened yet. Nothing in the app creates an attempt yet, and there are no endpoints.
+**Built so far (Phase 9):** the Writing Lab's start page (`/writing`), which reads the learner's five latest attempts through `listWritingAttempts`, and the two prompt libraries (`/writing/task-1`, `/writing/task-2`). A library reads its task's prompts through `listWritingPrompts` (`repositories/writing-prompts.ts`), which takes `includeDrafts` explicitly and never selects the question, the instructions or the chart's data, and filters them by `?topic=` in memory. Prompts can't be opened yet. `TaskOneVisual` (`components/lexora/task-one-visual/`) draws a Task 1 line graph or bar chart from the prompt's data, as a server component: `series-layout.ts` works out the axis and every position as plain numbers, and the SVG and an HTML table use them. No page for learners shows it yet, only `/design-system`. Nothing in the app creates an attempt yet, and there are no endpoints.
 
 _Planned:_
 
