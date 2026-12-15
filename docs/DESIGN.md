@@ -22,7 +22,7 @@ Lexora should feel like a **calm, precise study desk**: warm paper, dark ink, we
 What makes Lexora recognisable:
 
 1. **Serif means language.** Every interface surface uses Inter, and hierarchy comes from weight. Newsreader appears **only** for English being learned: terms, example sentences, the term heading on a detail page. When a learner sees serif, they are looking at language to study.
-2. **Category colour.** Seven soft tints identify the _kind_ of language (vocabulary, synonym, preposition, collocation, linker, pattern, expression). Nothing else in the interface is colourful.
+2. **Category colour.** Seven soft tints identify the _kind_ of language (vocabulary, synonym, preposition, collocation, linker, pattern, expression). Nothing else in the interface is colourful, except the series inside an IELTS Task 1 chart (§3.8).
 3. **The highlighter.** Target terms inside examples are marked with a soft lemon highlighter, the way a student marks a text. The same tint may fill one emphasis panel per view, and is used for nothing else.
 4. **Charcoal acts, ink guides.** Primary actions are charcoal. One muted indigo, "ink", marks links, focus, selection and the active state.
 
@@ -142,7 +142,26 @@ Rules:
 - The label is always visible, so colour is never the only signal.
 - Register (formal / neutral / informal) and skill (writing / speaking) are **neutral** tags so they never compete with category colour.
 
-### 3.8 Dark mode
+### 3.8 Charts
+
+Six colours for the series of an IELTS Task 1 chart (`lexora/task-one-visual`, §9.16), taken in order. Category colours aren't reused, because they would say that a series is a kind of language.
+
+| Token       | Value     | On card / canvas / muted | Line: marker and stroke    | Bar fill         |
+| ----------- | --------- | ------------------------ | -------------------------- | ---------------- |
+| `--chart-1` | `#4450A8` | 7.10 / 6.74 / 6.29       | circle, solid              | solid            |
+| `--chart-2` | `#C2682E` | 3.95 / 3.75 / 3.50       | square, dashed             | diagonal hatch   |
+| `--chart-3` | `#14776B` | 5.41 / 5.14 / 4.79       | triangle, short dashes     | outline only     |
+| `--chart-4` | `#8A2F4C` | 8.10 / 7.70 / 7.18       | diamond, dash and dot      | dots             |
+| `--chart-5` | `#8578A8` | 4.00 / 3.80 / 3.54       | hollow circle, solid       | horizontal lines |
+| `--chart-6` | `#2B2A27` | 14.35 / 13.63 / 12.71    | hollow square, wide dashes | — (five at most) |
+
+Rules:
+
+- For marks only (`fill-chart-1`, `stroke-chart-1`), never for text: 2 and 5 are above 3:1 but below 4.5:1.
+- Colour never stands alone. A series also has its own marker and dash, or its own fill pattern, in the chart and in its key. Some pairs look alike to people with colour blindness, so this isn't optional.
+- Only inside Task 1 charts. Progress and statistics stay in ink and neutrals.
+
+### 3.9 Dark mode
 
 _Deferred._ Every component reads semantic tokens, so dark mode is a value set under `.dark` in `tokens.css` with no component changes.
 
@@ -457,7 +476,19 @@ Components for language and practice. They are presentational and take data as p
 | `lexora/mistake-row`      | A correction, not a failure: overline type label; the old form in serif, struck through in muted text; an arrow; the better form in full colour; one line of why; an optional outline `sm` action. The struck text is announced as "Instead of …, use …".                                                                                                                                                                                                                                      |
 | `lexora/skill-comparison` | The same idea in writing and in speaking. Two bordered panels side by side from `sm`, each with a skill tag and a serif example with the highlighter. Below `sm` it becomes a segmented switch, so the pair stays comparable without a long stack. An optional note follows in caption.                                                                                                                                                                                                        |
 
-### 9.16 Planned
+### 9.16 Task 1 visual ✅ `lexora/task-one-visual`
+
+An IELTS Academic Writing Task 1 figure, drawn from a prompt's data. Line graphs and bar charts so far; pie charts, tables and process diagrams follow in P9.3c. It is a server component: no client JavaScript, hover values, tooltips or animation.
+
+- **Frame:** a `<figure>` with the visual's title as its caption (`type-subheading`), the drawing, then _Show the data as a table_.
+- **Drawing:** an SVG without a `viewBox`, placed in percentages, so strokes and markers keep their size at every width. All text around it is HTML: ticks and category names in `type-micro`, axis titles and the key in `type-caption`. The value axis is titled "Average wait (days)"; the unit is left out when the label already says it ("Number of students").
+- **Axes:** gridlines in `border`, the zero line in `input`. Authored bounds are used exactly; a missing bound includes 0 and extends to the next tick. Bars always start at zero.
+- **Key:** above the plot, wrapping, for one series too. Each swatch repeats the series' marker and stroke, or its fill.
+- **Orientation:** vertical charts are 256px tall (288 from `sm`). Horizontal bars put the category names in a column on the left, and the chart grows with the number of bars; every category has room for a name on two lines.
+- **Narrow screens:** nothing is scaled down. A chart with too many categories for a phone scrolls inside its own plot, beside a value axis that stays put, and the plot can be focused and scrolled with the keyboard.
+- **Text alternative:** the authored summary is for screen readers only, because it gives away part of the answer. The exact figures are in a native `<details>`, closed at first and open to everyone, as a table with row and column headers. The SVG is an image named "Line graph: …" or "Bar chart: …"; its key, ticks and labels are hidden from screen readers, because the table carries them.
+
+### 9.17 Planned
 
 - **Writing Lab findings** 🔜 _(Phase 10)_: linking words and repeated vocabulary, listed beside the draft with suggestions from Lexora's published language. They never change the learner's text.
 - **Toasts** 🔜: bottom-right on desktop, at most one at a time, 4s, with Undo when the action can be reversed. Until then, saving confirms with the calm bottom notice (§10.7): "Saved “…” to your language bank.", "Removed …", or, when the server refuses, "Couldn’t update “…”. Please try again." with the button restored.

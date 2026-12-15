@@ -4,6 +4,7 @@
  * The real, curated language content arrives with the language engine in Phase 3.
  */
 import type { LanguageResultCardProps } from "@/components/lexora/language-result-card";
+import type { BarChartData, LineChartData } from "@/writing/schema/content";
 
 type SampleResult = Omit<LanguageResultCardProps, "saved" | "onSaveToggle" | "className"> & {
   id: string;
@@ -130,5 +131,143 @@ export const SAMPLE_BANK: {
     status: "learning",
     nextReview: "In 4 days",
     accuracy: 71,
+  },
+];
+
+type SampleChart = { name: string; note: string; visual: LineChartData | BarChartData };
+
+/** Task 1 charts with invented figures. The last two have as many series as the format allows. */
+export const SAMPLE_CHARTS: SampleChart[] = [
+  {
+    name: "Line graph",
+    note: "Three lines that cross",
+    visual: {
+      kind: "line",
+      title: "Ways of getting to work in Linton, 2000–2020",
+      text_alternative:
+        "Car use fell from 52% to 31%, and cycling rose from 8% to 33%. Bus use stayed near 30%.",
+      category_axis: { label: "Year", categories: ["2000", "2005", "2010", "2015", "2020"] },
+      value_axis: { label: "Share of commuters", unit: "%", min: 0, max: 60 },
+      series: [
+        { id: "car", label: "Car", values: [52, 50, 46, 38, 31] },
+        { id: "bus", label: "Bus", values: [30, 31, 29, 30, 29] },
+        { id: "bicycle", label: "Bicycle", values: [8, 11, 19, 27, 33] },
+      ],
+    },
+  },
+  {
+    name: "Bar chart",
+    note: "Vertical, two series",
+    visual: {
+      kind: "bar",
+      title: "Books borrowed from one library, 2010 and 2020",
+      text_alternative:
+        "Fiction was borrowed most in both years. Travel books fell by half, and science rose.",
+      orientation: "vertical",
+      category_axis: { label: "Subject", categories: ["Fiction", "History", "Science", "Travel"] },
+      value_axis: { label: "Number of books", unit: "books", min: 0, max: 1500 },
+      series: [
+        { id: "y2010", label: "2010", values: [1280, 640, 410, 760] },
+        { id: "y2020", label: "2020", values: [1430, 590, 720, 380] },
+      ],
+    },
+  },
+  {
+    name: "Horizontal bar chart",
+    note: "Long category names",
+    visual: {
+      kind: "bar",
+      title: "Time spent on household tasks, by age group",
+      text_alternative: "People over 60 spent more time on every task than people aged 18 to 30.",
+      orientation: "horizontal",
+      category_axis: {
+        label: "Task",
+        categories: ["Cooking and cleaning", "Repairs", "Looking after pets", "Food shopping"],
+      },
+      value_axis: { label: "Time spent", unit: "hours a week", min: 0, max: 12 },
+      series: [
+        { id: "younger", label: "Aged 18 to 30", values: [5.5, 1, 2, 2.5] },
+        { id: "older", label: "Over 60", values: [10.5, 3, 4.5, 4] },
+      ],
+    },
+  },
+  {
+    name: "Horizontal bar chart, one series",
+    note: "Category names as long as the format allows, on two lines on a phone",
+    visual: {
+      kind: "bar",
+      title: "Satisfaction with public services in Linton",
+      text_alternative:
+        "Residents were happiest with libraries, at 82%, and least happy with road repairs, at 31%.",
+      orientation: "horizontal",
+      category_axis: {
+        label: "Service",
+        categories: [
+          "Community programmes",
+          "Environmental health",
+          "Libraries",
+          "Road repairs",
+          "Waste and recycling",
+        ],
+      },
+      value_axis: { label: "Satisfied residents", unit: "%", min: 0, max: 100 },
+      series: [{ id: "satisfied", label: "Satisfied", values: [64, 47, 82, 31, 58] }],
+    },
+  },
+  {
+    name: "Line graph at the limits",
+    note: "Six lines and twelve months; the plot scrolls sideways",
+    visual: {
+      kind: "line",
+      title: "Average temperature in six cities",
+      text_alternative:
+        "Every city was warmest in July or August. Norhaven was the coldest all year, and below zero from December to March.",
+      category_axis: {
+        label: "Month",
+        categories: [
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June",
+          "July",
+          "August",
+          "September",
+          "October",
+          "November",
+          "December",
+        ],
+      },
+      value_axis: { label: "Average temperature", unit: "°C" },
+      series: [
+        { id: "a", label: "Norhaven", values: [-8, -7, -2, 3, 9, 14, 17, 16, 11, 5, 0, -6] },
+        { id: "b", label: "Eastmere", values: [2, 3, 6, 10, 14, 18, 20, 20, 16, 11, 6, 3] },
+        { id: "c", label: "Calder Bay", values: [9, 9, 11, 13, 16, 19, 22, 23, 20, 16, 12, 10] },
+        { id: "d", label: "Port Sable", values: [14, 15, 17, 20, 24, 28, 31, 31, 28, 23, 18, 15] },
+        { id: "e", label: "Highmoor", values: [-1, 0, 3, 7, 11, 15, 18, 17, 13, 8, 3, 0] },
+        { id: "f", label: "San Orel", values: [19, 20, 22, 24, 26, 28, 29, 29, 28, 25, 22, 20] },
+      ],
+    },
+  },
+  {
+    name: "Bar chart with five series",
+    note: "The most the format allows, with values below zero",
+    visual: {
+      kind: "bar",
+      title: "Change in visitor numbers at four museums",
+      text_alternative:
+        "Every museum lost visitors in 2020. The Rail Museum fell furthest, by 42%, and the Science Museum recovered most, by 38% in 2022.",
+      orientation: "vertical",
+      category_axis: { label: "Museum", categories: ["City", "Rail", "Science", "Toys"] },
+      value_axis: { label: "Change on the year before", unit: "%" },
+      series: [
+        { id: "y2018", label: "2018", values: [4, -2, 6, 3] },
+        { id: "y2019", label: "2019", values: [5, 1, 8, -4] },
+        { id: "y2020", label: "2020", values: [-35, -42, -30, -28] },
+        { id: "y2021", label: "2021", values: [12, 9, 21, 15] },
+        { id: "y2022", label: "2022", values: [22, 17, 38, 12] },
+      ],
+    },
   },
 ];

@@ -153,6 +153,48 @@ const GROUPS: { title: string; note: string; rows: Row[] }[] = [
       { token: "info", swatch: "bg-info", role: "Neutral notes", check: ["--info", "--info-soft"] },
     ],
   },
+  {
+    title: "Charts",
+    note: "Series in a Task 1 chart, in order. Marks only, never text, and never colour alone.",
+    rows: [
+      {
+        token: "chart-1",
+        swatch: "bg-chart-1",
+        role: "Series 1: circle, solid line; solid bar",
+        check: ["--chart-1", "--card", 3],
+      },
+      {
+        token: "chart-2",
+        swatch: "bg-chart-2",
+        role: "Series 2: square, dashed line; hatched bar",
+        check: ["--chart-2", "--card", 3],
+      },
+      {
+        token: "chart-3",
+        swatch: "bg-chart-3",
+        role: "Series 3: triangle, short dashes; outlined bar",
+        check: ["--chart-3", "--card", 3],
+      },
+      {
+        token: "chart-4",
+        swatch: "bg-chart-4",
+        role: "Series 4: diamond, dash and dot; dotted bar",
+        check: ["--chart-4", "--card", 3],
+      },
+      {
+        token: "chart-5",
+        swatch: "bg-chart-5",
+        role: "Series 5: hollow circle, solid line; lined bar",
+        check: ["--chart-5", "--card", 3],
+      },
+      {
+        token: "chart-6",
+        swatch: "bg-chart-6",
+        role: "Series 6: hollow square, wide dashes",
+        check: ["--chart-6", "--card", 3],
+      },
+    ],
+  },
 ];
 
 function TokenTable({ rows }: { rows: Row[] }) {
