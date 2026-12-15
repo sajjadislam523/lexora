@@ -144,7 +144,7 @@ Rules:
 
 ### 3.8 Charts
 
-Six colours for the series of an IELTS Task 1 chart (`lexora/task-one-visual`, §9.16), taken in order. Category colours aren't reused, because they would say that a series is a kind of language.
+Six colours for the series of an IELTS Task 1 chart, or the segments of a pie (`lexora/task-one-visual`, §9.16), taken in order. Category colours aren't reused, because they would say that a series is a kind of language.
 
 | Token       | Value     | On card / canvas / muted | Line: marker and stroke    | Bar fill         |
 | ----------- | --------- | ------------------------ | -------------------------- | ---------------- |
@@ -158,7 +158,8 @@ Six colours for the series of an IELTS Task 1 chart (`lexora/task-one-visual`, �
 Rules:
 
 - For marks only (`fill-chart-1`, `stroke-chart-1`), never for text: 2 and 5 are above 3:1 but below 4.5:1.
-- Colour never stands alone. A series also has its own marker and dash, or its own fill pattern, in the chart and in its key. Some pairs look alike to people with colour blindness, so this isn't optional.
+- Colour never stands alone. A series also has its own marker and dash, or its own fill pattern, in the chart and in its key. A pie's segment has a letter instead, beside its slice and in the key, because a pattern can't be made out in a thin slice. Some pairs look alike to people with colour blindness, so this isn't optional.
+- A pie can have eight segments. The seventh and eighth repeat `chart-1` and `chart-2` with a diagonal hatch; the other slices are solid.
 - Only inside Task 1 charts. Progress and statistics stay in ink and neutrals.
 
 ### 3.9 Dark mode
@@ -418,7 +419,7 @@ The core unit of the Finder. White, flat, 1px `border`, `rounded-lg`. Hover: `bo
 - **Header:** `type-overline` in subtle text over a `border-strong` rule.
 - **Rows:** 44px, `border-subtle` dividers, hover `bg-accent/60`, selected `bg-ink-soft`.
 - **Cells:** language terms in `type-term-sm`; numbers right-aligned, mono and tabular.
-- **Layout:** no vertical rules or zebra stripes. Wide tables scroll inside their container.
+- **Layout:** no vertical rules or zebra stripes. Wide tables scroll inside their container; `containerProps` makes it a named keyboard stop.
 
 ### 9.10 Card ✅ `ui/card`
 
@@ -478,15 +479,37 @@ Components for language and practice. They are presentational and take data as p
 
 ### 9.16 Task 1 visual ✅ `lexora/task-one-visual`
 
-An IELTS Academic Writing Task 1 figure, drawn from a prompt's data. Line graphs and bar charts so far; pie charts, tables and process diagrams follow in P9.3c. It is a server component: no client JavaScript, hover values, tooltips or animation.
+An IELTS Academic Writing Task 1 figure, drawn from a prompt's data: a line graph, bar chart, pie chart, table or process diagram. It is a server component: no client JavaScript, hover values, tooltips or animation.
 
-- **Frame:** a `<figure>` with the visual's title as its caption (`type-subheading`), the drawing, then _Show the data as a table_.
+- **Frame:** a `<figure>` with the visual's title as its caption (`type-subheading`), then the drawing. Line graphs, bar charts and pie charts end with _Show the data as a table_.
+- **Text alternative:** the authored summary is for screen readers only, because it gives away part of the answer. The exact figures of a chart are in a native `<details>`, closed at first and open to everyone, as a table with row and column headers. A table and a process are already text, so they have no second one.
+
+**Line graphs and bar charts**
+
 - **Drawing:** an SVG without a `viewBox`, placed in percentages, so strokes and markers keep their size at every width. All text around it is HTML: ticks and category names in `type-micro`, axis titles and the key in `type-caption`. The value axis is titled "Average wait (days)"; the unit is left out when the label already says it ("Number of students").
 - **Axes:** gridlines in `border`, the zero line in `input`. Authored bounds are used exactly; a missing bound includes 0 and extends to the next tick. Bars always start at zero.
 - **Key:** above the plot, wrapping, for one series too. Each swatch repeats the series' marker and stroke, or its fill.
 - **Orientation:** vertical charts are 256px tall (288 from `sm`). Horizontal bars put the category names in a column on the left, and the chart grows with the number of bars; every category has room for a name on two lines.
-- **Narrow screens:** nothing is scaled down. A chart with too many categories for a phone scrolls inside its own plot, beside a value axis that stays put, and the plot can be focused and scrolled with the keyboard.
-- **Text alternative:** the authored summary is for screen readers only, because it gives away part of the answer. The exact figures are in a native `<details>`, closed at first and open to everyone, as a table with row and column headers. The SVG is an image named "Line graph: …" or "Bar chart: …"; its key, ticks and labels are hidden from screen readers, because the table carries them.
+- **Narrow screens:** nothing is scaled down. A chart with too many categories for a phone scrolls inside its own plot, beside a value axis that stays put, and the plot can be focused and scrolled with the keyboard. A line above it says so ("Scroll sideways to see the whole chart."), because a phone hides the scrollbar and the cut can fall neatly between two categories.
+- **Screen readers:** the SVG is an image named "Line graph: …" or "Bar chart: …"; its key, ticks and labels are hidden, because the data table carries them.
+
+**Pie charts**
+
+- **Pies:** one to four, sharing one key above them, each up to 304px wide with its name (`type-label`) on top. They stack on a phone and sit two across in a reading column. Slices run clockwise from 12 o'clock, in the key's order, with a thin `card` gap between them.
+- **Labels:** each slice has its letter and exact share beside it ("E 5%") in `type-micro`, because a pie has no axis to read. Labels move apart when they would touch, and one that leaves its slice gets a hairline to it. A share of 0% has no slice, so a line under the pie names it.
+- **SVG:** it has a `viewBox` and scales with the pie. That is safe here because all its text is HTML, placed over it in percentages.
+- **Screen readers:** the key and all the pies are one image, "Pie charts: …".
+
+**Tables**
+
+- The visual is the table itself: its unit as a caption (`type-caption`), headings as written (not in capitals), row names in `type-label`. A column with any figures lines up on the right, a column of words on the left. Rows have no hover, because nothing in them can be clicked.
+- A table too wide for a 390px screen scrolls on its own, keeps the row names in view, can be focused and scrolled with the keyboard, and has the line "Scroll sideways to see every column." above it below `sm`. Data tables behave the same. At 320px a table that just fits 390px may scroll by a few pixels, without the line or a keyboard stop of its own.
+
+**Process diagrams**
+
+- One column of numbered boxes at every width (`bg-muted`, `border-strong`, `rounded-md`): the stage's name in `type-label`, then its description in `type-body`, with an arrow down between boxes. It is an ordered list, so screen readers get each stage and its number.
+- A process that repeats has a line up the right side, from the last box to the first, and its last box says so: "Then back to stage 1: …".
+- There are no branches. The content format has none, so a side path is described in its stage.
 
 ### 9.17 Planned
 

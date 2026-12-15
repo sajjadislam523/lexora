@@ -2,7 +2,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * The frame every Task 1 visual shares: its title, a summary for screen readers, the drawing and,
- * when the drawing isn't itself a table, the exact figures. It knows nothing about chart kinds.
+ * when the drawing isn't already text (a table or a process), the exact figures. It knows nothing
+ * about chart kinds.
  */
 export function VisualFigure({
   title,
