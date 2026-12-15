@@ -5,7 +5,8 @@
  */
 import type { BarChartData, LineChartData } from "@/writing/schema/content";
 
-import type { DataTableData } from "./data-table";
+import type { FigureTableData } from "./table-layout";
+import { formatNumber, longestWord, MICRO_CHAR_REM } from "./text";
 
 export type SeriesChartData = LineChartData | BarChartData;
 
@@ -18,17 +19,12 @@ const MAX_HORIZONTAL_STEPS = 5;
 /** The narrowest plot of a horizontal bar chart on a 390px screen. */
 const HORIZONTAL_PLOT_REM = 10;
 
-/** The width of one `type-micro` character, and the space between two labels. */
-const CHAR_REM = 0.47;
+/** The space between two labels. */
 const LABEL_GAP_REM = 0.4;
 
 /** How much of its category's band a group of bars fills, and a bar of its own share. */
 const GROUP_SHARE = 0.76;
 const BAR_SHARE = 0.9;
-
-// One fixed locale, so the server and the browser print the same text; authored decimals stay.
-const numberFormat = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 6 });
-export const formatNumber = (value: number) => numberFormat.format(value);
 
 /** Clears floating-point noise: 0.30000000000000004 is 0.3. */
 const clean = (value: number) => Number(value.toPrecision(12));
@@ -56,7 +52,7 @@ function extent({ kind, value_axis: { min, max }, series }: SeriesChartData) {
 function maxSteps(chart: SeriesChartData, low: number, high: number) {
   if (chart.kind !== "bar" || chart.orientation !== "horizontal") return MAX_STEPS;
   const longest = Math.max(formatNumber(low).length, formatNumber(high).length);
-  const fitting = Math.floor(HORIZONTAL_PLOT_REM / (longest * CHAR_REM + LABEL_GAP_REM));
+  const fitting = Math.floor(HORIZONTAL_PLOT_REM / (longest * MICRO_CHAR_REM + LABEL_GAP_REM));
   return Math.min(MAX_HORIZONTAL_STEPS, Math.max(2, fitting));
 }
 
@@ -140,8 +136,7 @@ export function axisTitle({ label, unit }: { label: string; unit: string }) {
  */
 export function minPlotWidth(chart: SeriesChartData) {
   const { categories } = chart.category_axis;
-  const words = categories.flatMap((category) => category.split(/\s+/));
-  const forLabel = Math.max(...words.map((word) => word.length)) * CHAR_REM + LABEL_GAP_REM;
+  const forLabel = longestWord(categories) * MICRO_CHAR_REM + LABEL_GAP_REM;
   const forBars = chart.kind === "bar" ? chart.series.length * 0.5 + 0.5 : 0;
   return clean(categories.length * Math.max(forLabel, forBars));
 }
@@ -151,7 +146,8 @@ export const longestTick = ({ ticks }: ValueScale) =>
   Math.max(...ticks.map((tick) => formatNumber(tick).length));
 
 /** The widest plot that fits beside its values on a 390px screen, in rem. */
-export const phonePlotWidth = (scale: ValueScale) => PHONE_REM - longestTick(scale) * CHAR_REM;
+export const phonePlotWidth = (scale: ValueScale) =>
+  PHONE_REM - longestTick(scale) * MICRO_CHAR_REM;
 
 /**
  * Horizontal bars keep their thickness, so the plot grows with their number. Every category has
@@ -162,7 +158,7 @@ export function horizontalPlotHeight({ category_axis, series }: BarChartData) {
 }
 
 /** The chart's exact figures: categories as rows, series as columns. */
-export function seriesTable(chart: SeriesChartData): DataTableData {
+export function seriesTable(chart: SeriesChartData): FigureTableData {
   return {
     caption: axisTitle(chart.value_axis),
     rowHeader: chart.category_axis.label,

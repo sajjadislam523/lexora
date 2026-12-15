@@ -8,7 +8,6 @@ import {
   axisTitle,
   barLayout,
   categoryPosition,
-  formatNumber,
   horizontalPlotHeight,
   minPlotWidth,
   phonePlotWidth,
@@ -17,6 +16,7 @@ import {
   valueScale,
   type SeriesChartData,
 } from "@/components/lexora/task-one-visual/series-layout";
+import { formatNumber } from "@/components/lexora/task-one-visual/text";
 import { taskOneVisualSchema, type BarChartData } from "@/writing/schema/content";
 
 import { loadPublishedContent } from "./published-content";
@@ -281,10 +281,12 @@ describe("the rendered figure", () => {
   });
 
   it("makes only a plot too wide for a phone a keyboard stop", () => {
-    expect(render(sample("Line graph at the limits"))).toMatch(
-      /tabindex="0" role="group" aria-label="Line/i,
-    );
-    expect(render(sample("Line graph"))).not.toContain("tabindex");
+    const wide = render(sample("Line graph at the limits"));
+    expect(wide).toMatch(/tabindex="0" role="group" aria-label="Line/i);
+    expect(wide).toContain("Scroll sideways to see the whole chart.");
+    const narrow = render(sample("Line graph"));
+    expect(narrow).not.toContain("tabindex");
+    expect(narrow).not.toContain("Scroll sideways");
   });
 });
 

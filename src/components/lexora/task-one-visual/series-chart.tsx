@@ -3,11 +3,12 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 import type { BarChartData } from "@/writing/schema/content";
 
+import { FillPattern, type FillPatternKind } from "./fill-pattern";
+import { ScrollHint } from "./scroll-hint";
 import {
   axisTitle,
   barLayout,
   categoryPosition,
-  formatNumber,
   horizontalPlotHeight,
   longestTick,
   minPlotWidth,
@@ -17,6 +18,7 @@ import {
   type SeriesChartData,
   type ValueScale,
 } from "./series-layout";
+import { formatNumber } from "./text";
 
 type SeriesStyle = {
   stroke: string;
@@ -26,7 +28,7 @@ type SeriesStyle = {
   /** The line's dashes; solid without. */
   dash?: string;
   /** Undefined for the sixth series: the content format allows six lines but five bars. */
-  bar?: "solid" | "hatch" | "outline" | "dots" | "lines";
+  bar?: "solid" | "outline" | FillPatternKind;
 };
 
 /** How each series looks, in order (DESIGN.md §3.8). Each differs from the rest without colour. */
@@ -84,31 +86,13 @@ function Marker({ index, x, y }: { index: number; x: string | number; y: string 
   );
 }
 
-const TILE = 5;
-
 /** The fills that tell bars apart. The key's swatches use the same ones. */
 function BarPatterns({ id, count }: { id: string; count: number }) {
   return (
     <defs>
       {SERIES_STYLES.slice(0, count).map(({ bar, stroke, fill }, index) =>
         bar === "hatch" || bar === "dots" || bar === "lines" ? (
-          <pattern
-            key={bar}
-            id={`${id}-${index}`}
-            width={TILE}
-            height={TILE}
-            patternUnits="userSpaceOnUse"
-            patternTransform={bar === "hatch" ? "rotate(45)" : undefined}
-          >
-            <rect width={TILE} height={TILE} className="fill-card" />
-            {bar === "hatch" ? (
-              <line x1={1} x2={1} y1={0} y2={TILE} strokeWidth={2} className={stroke} />
-            ) : null}
-            {bar === "dots" ? <circle cx={2.5} cy={2.5} r={1.4} className={fill} /> : null}
-            {bar === "lines" ? (
-              <line x1={0} x2={TILE} y1={2} y2={2} strokeWidth={1.75} className={stroke} />
-            ) : null}
-          </pattern>
+          <FillPattern key={bar} id={`${id}-${index}`} kind={bar} stroke={stroke} fill={fill} />
         ) : null,
       )}
     </defs>
@@ -252,6 +236,7 @@ function VerticalChart({ chart, name, scale, patterns }: ChartProps & { chart: S
   const scrolls = minWidth > phonePlotWidth(scale);
   return (
     <div>
+      {scrolls ? <ScrollHint whole="the whole chart" /> : null}
       <AxisTitle>{axisTitle(chart.value_axis)}</AxisTitle>
       <div className="flex gap-2">
         {/* Outside the scroller, so the values stay beside the plot. */}

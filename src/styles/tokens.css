@@ -93,7 +93,7 @@
 
   /* ── Charts ──────────────────────────────────────────────────── */
   /* Series inside an IELTS Task 1 chart, in order. Marks only (≥3:1), never text, and always
-     with a marker and dash or a fill pattern. */
+     with a marker and dash, a fill pattern or a letter. */
   --chart-1: #4450a8;
   --chart-2: #c2682e;
   --chart-3: #14776b;
