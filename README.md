@@ -4,7 +4,7 @@
 
 Lexora is a language-retrieval workspace for IELTS Academic candidates. It helps them find the right word, synonym, preposition, linker, collocation, or sentence pattern for what they want to say, then practise it until it comes naturally.
 
-> Status: **Phases 0–8 are built. Phase 8, Foundation and Content Preparation for the Writing and Speaking Labs, is released as `v0.8.0` when its phase PR merges; the release before it is `v0.7.1`.** Anyone can search and read 420 published language items from PostgreSQL. Learners save meanings to a language bank, review and practise them, and see what is due and why. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: **Phases 0–8 are built and released; the latest release is `v0.8.0` (Phase 8, Foundation and Content Preparation for the Writing and Speaking Labs). Phase 9, the Writing Lab core workspace, is in progress.** Anyone can search and read 420 published language items from PostgreSQL. Learners save meanings to a language bank, review and practise them, and see what is due and why. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Lexora runs fully without any AI provider.
 
@@ -76,6 +76,11 @@ For a phase release, follow that phase's runbook, which is authoritative for the
    ```
 
    Keep migrations backwards-compatible with the running version (add first, remove later). `LEXORA_ALLOW_REMOTE_DB` must name the direct URL's host exactly (see [Local-database guard](#local-database-guard)); type it in the shell for this one command, never in `.env.local`.
+
+   Before running it, check the connection strings:
+   - They must name the production database, `neondb`. Neon's Connect dialog has a database selector, and the production branch also holds leftover test databases.
+   - Remove `channel_binding=require` from them. postgres.js passes it to Postgres as a setting, and Postgres refuses it.
+   - The command's warning names the host and the database. Press Ctrl+C if it doesn't say `neondb`.
 
 4. **Content:** import the language content into Neon after migrating and before the new code goes live. Run it from the commit being deployed (for a phase release, the phase PR's head commit, before it's merged), with a clean `content/` folder:
 
