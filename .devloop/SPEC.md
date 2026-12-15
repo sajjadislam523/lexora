@@ -763,14 +763,14 @@ New signed-in pages go in `src/app/(app)/`; their screens are composed in `src/f
 
 ### New Writing pages and components
 
-| Route                    | Purpose               | Main components                                          |
-| ------------------------ | --------------------- | -------------------------------------------------------- |
-| `/writing`               | Writing Lab dashboard | Task selector, recent attempts, prompts                  |
-| `/writing/task-1`        | Task 1 prompt library | Prompt cards, topic filters                              |
-| `/writing/task-2`        | Task 2 prompt library | Prompt cards, topic filters                              |
-| `/writing/prompts/[id]`  | Prompt detail         | Prompt instructions, Task 1 visual, model-answer preview |
-| `/writing/attempts/[id]` | Writing workspace     | Editor, timer, word count, analysis                      |
-| `/writing/history`       | Attempt history       | Attempt list, filters, assessment summary                |
+| Route                    | Purpose               | Main components                                                                                                             |
+| ------------------------ | --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `/writing`               | Writing Lab dashboard | Task selector, recent attempts, prompts                                                                                     |
+| `/writing/task-1`        | Task 1 prompt library | Prompt cards, topic filters                                                                                                 |
+| `/writing/task-2`        | Task 2 prompt library | Prompt cards, topic filters                                                                                                 |
+| `/writing/prompts/[id]`  | Prompt detail         | Prompt instructions, Task 1 visual <!-- changed: no model-answer preview; model answers open from the workspace (P10.8) --> |
+| `/writing/attempts/[id]` | Writing workspace     | Editor, timer, word count, analysis                                                                                         |
+| `/writing/history`       | Attempt history       | Attempt list, filters, assessment summary                                                                                   |
 
 Suggested reusable components:
 
