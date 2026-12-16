@@ -1,0 +1,326 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  hasUnsaved,
+  openAutosave,
+  saveStatus,
+  step,
+  type Autosave,
+  type AutosaveEvent,
+  type SaveOutcome,
+  type SaveProblem,
+  type SaveRequest,
+} from "./autosave";
+
+/** Runs events through the machine and keeps what it sends. The caller sets the time. */
+function open(draft = "", revision = 0) {
+  let state = openAutosave(draft, revision);
+  const sent: SaveRequest[] = [];
+  const feed = (event: AutosaveEvent) => {
+    const next = step(state, event);
+    state = next.state;
+    if (next.send) sent.push(next.send);
+  };
+  return {
+    sent,
+    read: () => state,
+    type: (text: string, at = 0) => feed({ type: "typed", text, at }),
+    due: () => feed({ type: "due" }),
+    flush: () => feed({ type: "flush" }),
+    retry: () => feed({ type: "retry" }),
+    answer: (outcome: SaveOutcome, at = 0) => feed({ type: "answered", outcome, at }),
+    saved: (revision: number, at = 0) =>
+      feed({ type: "answered", outcome: { kind: "saved", revision }, at }),
+  };
+}
+
+const STOPPED = ["signed_out", "not_found", "refused", "conflict", "finished"] as const;
+
+describe("when a save goes", () => {
+  it("waits until typing pauses, then sends the text and the revision it is based on", () => {
+    const draft = open("Stored", 4);
+    draft.type("Stored.", 0);
+    expect(draft.read().dueAt).toBe(2_000);
+    draft.type("Stored. More", 1_500);
+    expect(draft.read().dueAt).toBe(3_500);
+    expect(draft.sent).toEqual([]);
+    // Whenever the timer fires, even a little early.
+    draft.due();
+    expect(draft.sent).toEqual([{ draft: "Stored. More", revision: 4 }]);
+    draft.due();
+    expect(draft.sent).toHaveLength(1);
+  });
+
+  it("goes within 10 seconds when typing never pauses", () => {
+    const draft = open();
+    const times: number[] = [];
+    for (let now = 0; now <= 30_000; now += 500) {
+      const { dueAt } = draft.read();
+      if (dueAt !== null && dueAt <= now) {
+        draft.due();
+        times.push(now);
+        draft.saved(times.length, now);
+      }
+      draft.type(`Key ${now}`, now);
+    }
+    expect(times).toEqual([10_000, 20_000, 30_000]);
+  });
+
+  it("stays at 30 saves a minute at most", () => {
+    const draft = open();
+    let count = 0;
+    for (let now = 0; now < 60_000; now += 10) {
+      if (draft.read().dueAt === now) {
+        draft.due();
+        draft.saved(++count, now);
+      }
+      // The worst case: one key right after each save.
+      if (!hasUnsaved(draft.read())) draft.type(`Key ${now}`, now);
+    }
+    expect(count).toBeGreaterThan(25);
+    expect(count).toBeLessThanOrEqual(30);
+  });
+
+  it("doesn't go for text typed back to what is saved", () => {
+    const draft = open("Stored", 1);
+    draft.type("Stored!", 0);
+    draft.type("Stored", 500);
+    expect(draft.read()).toEqual(openAutosave("Stored", 1));
+    for (const leave of [draft.due, draft.flush, draft.retry]) leave();
+    expect(draft.sent).toEqual([]);
+  });
+
+  it("changes nothing when nothing happened", () => {
+    const state = openAutosave("Stored", 1);
+    for (const event of [
+      { type: "typed", text: "Stored", at: 5 },
+      { type: "due" },
+      { type: "flush" },
+      { type: "retry" },
+      { type: "answered", outcome: { kind: "saved", revision: 9 }, at: 5 },
+    ] as const) {
+      expect(step(state, event).state, event.type).toBe(state);
+    }
+  });
+});
+
+describe("during a save", () => {
+  it("never starts another, and keeps what is typed meanwhile as unsaved", () => {
+    const draft = open();
+    draft.type("One", 0);
+    draft.due();
+    draft.type("One two", 2_100);
+    for (const event of [draft.due, draft.retry, draft.due]) event();
+    expect(draft.sent).toHaveLength(1);
+
+    draft.saved(1, 2_500);
+    expect(draft.read()).toMatchObject({ text: "One two", saved: "One", revision: 1 });
+    expect(hasUnsaved(draft.read())).toBe(true);
+    expect(draft.read().dueAt).toBe(4_500);
+    draft.due();
+    expect(draft.sent.at(-1)).toEqual({ draft: "One two", revision: 1 });
+    draft.saved(2);
+    expect(hasUnsaved(draft.read())).toBe(false);
+    expect(draft.read().dueAt).toBeNull();
+  });
+
+  it("sends newer text straight after it when the learner leaves", () => {
+    const draft = open();
+    draft.type("One", 0);
+    draft.due();
+    draft.type("One two", 2_100);
+    draft.flush();
+    const state = draft.read();
+    draft.flush();
+    expect(draft.read()).toBe(state);
+    expect(draft.sent).toHaveLength(1);
+    draft.saved(1, 2_500);
+    expect(draft.sent).toEqual([
+      { draft: "One", revision: 0 },
+      { draft: "One two", revision: 1 },
+    ]);
+    draft.saved(2, 2_600);
+    expect(draft.sent).toHaveLength(2);
+    expect(draft.read().hurry).toBe(false);
+  });
+
+  it("goes back to waiting for a pause when the learner only left the field", () => {
+    const draft = open();
+    draft.type("One", 0);
+    draft.flush();
+    draft.type("One two", 500);
+    draft.saved(1, 800);
+    expect(draft.sent).toHaveLength(1);
+    expect(draft.read().dueAt).toBe(2_800);
+  });
+
+  it("counts as unsaved until it is answered, even when the change is undone", () => {
+    const draft = open("Stored", 1);
+    draft.type("Stored!", 0);
+    draft.due();
+    draft.type("Stored", 2_100);
+    expect(hasUnsaved(draft.read())).toBe(true);
+    // The server now holds the text the learner took back, so the undone one must follow.
+    draft.saved(2, 2_500);
+    draft.due();
+    expect(draft.sent.at(-1)).toEqual({ draft: "Stored", revision: 2 });
+  });
+});
+
+describe("a save without a useful answer", () => {
+  it("is repeated exactly before anything newer", () => {
+    const draft = open("", 3);
+    draft.type("One", 0);
+    draft.due();
+    draft.answer({ kind: "unavailable" }, 2_000);
+    draft.type("One two", 2_500);
+    draft.due();
+    expect(draft.sent).toEqual([
+      { draft: "One", revision: 3 },
+      { draft: "One", revision: 3 },
+    ]);
+    draft.saved(4, 4_100);
+    draft.due();
+    expect(draft.sent.at(-1)).toEqual({ draft: "One two", revision: 4 });
+  });
+
+  it("is repeated even when the learner has undone the change", () => {
+    const draft = open("Stored", 1);
+    draft.type("Stored!", 0);
+    draft.due();
+    draft.answer({ kind: "unavailable" }, 2_000);
+    draft.type("Stored", 2_500);
+    expect(hasUnsaved(draft.read())).toBe(true);
+    draft.due();
+    draft.saved(2, 4_100);
+    draft.due();
+    expect(draft.sent).toEqual([
+      { draft: "Stored!", revision: 1 },
+      { draft: "Stored!", revision: 1 },
+      { draft: "Stored", revision: 2 },
+    ]);
+  });
+
+  it.each(["unavailable", "offline"] as const)(
+    "is tried again after 2, 5, 15, then every 30 seconds (%s)",
+    (kind) => {
+      const draft = open();
+      draft.type("One", 0);
+      draft.due();
+      const waits = [2_000, 5_000, 15_000, 30_000, 30_000].map((_, i) => {
+        const now = 100_000 * (i + 1);
+        draft.answer({ kind }, now);
+        // Typing doesn't move the next try.
+        draft.type(`One, then ${i}`, now + 1_000);
+        const wait = draft.read().dueAt! - now;
+        draft.due();
+        return wait;
+      });
+      expect(waits).toEqual([2_000, 5_000, 15_000, 30_000, 30_000]);
+      // Once one works, the next problem starts from the shortest wait again.
+      draft.saved(1, 900_000);
+      draft.due();
+      draft.answer({ kind }, 1_000_000);
+      expect(draft.read().dueAt).toBe(1_002_000);
+    },
+  );
+
+  it.each(["unavailable", "offline"] as const)(
+    "is tried at once when the learner asks, comes back or leaves (%s)",
+    (kind) => {
+      const draft = open();
+      draft.type("One", 0);
+      draft.due();
+      draft.answer({ kind }, 2_000);
+      draft.retry();
+      draft.answer({ kind }, 3_000);
+      draft.type("One two", 3_100);
+      draft.flush();
+      expect(draft.sent.map((save) => save.draft)).toEqual(["One", "One", "One"]);
+      // Leaving: the newest text follows as soon as the older one is in.
+      draft.saved(1, 3_500);
+      expect(draft.sent.at(-1)).toEqual({ draft: "One two", revision: 1 });
+    },
+  );
+
+  it("waits as long as the server asks when there were too many", () => {
+    const draft = open();
+    draft.type("One", 0);
+    draft.due();
+    draft.answer({ kind: "rate_limited", retryAfterMs: 42_000 }, 2_000);
+    draft.type("One two", 3_000);
+    for (const event of [draft.retry, draft.flush]) event();
+    expect(draft.sent).toHaveLength(1);
+    expect(draft.read().dueAt).toBe(44_000);
+    draft.due();
+    expect(draft.sent.at(-1)).toEqual({ draft: "One", revision: 0 });
+  });
+
+  it.each(STOPPED)("stops after %s, and keeps the text", (kind) => {
+    const draft = open();
+    draft.type("One", 0);
+    draft.due();
+    draft.flush();
+    draft.answer({ kind }, 2_000);
+    draft.type("One two", 3_000);
+    draft.due();
+    draft.flush();
+    expect(draft.sent).toHaveLength(1);
+    expect(draft.read()).toMatchObject({ text: "One two", problem: kind, dueAt: null });
+    expect(hasUnsaved(draft.read())).toBe(true);
+  });
+
+  it.each([
+    ["signed_out", true],
+    ["not_found", true],
+    ["refused", true],
+    ["conflict", false],
+    ["finished", false],
+  ] as const)("can be tried again by the learner after %s: %s", (kind, again) => {
+    const draft = open();
+    draft.type("One", 0);
+    draft.due();
+    draft.answer({ kind }, 2_000);
+    draft.type("One two", 3_000);
+    draft.retry();
+    draft.retry();
+    expect(draft.sent).toHaveLength(again ? 2 : 1);
+    if (!again) return;
+    expect(draft.sent[1]).toEqual({ draft: "One", revision: 0 });
+    draft.saved(1, 4_000);
+    expect(draft.read()).toMatchObject({ problem: null, recovered: true, dueAt: 6_000 });
+  });
+});
+
+describe("what to show", () => {
+  const base = openAutosave("", 0);
+  const problem: SaveProblem = "offline";
+  it.each<[string, Partial<Autosave>]>([
+    ["new", {}],
+    ["unsaved", { text: "One" }],
+    ["saving", { text: "One", sent: "One", inFlight: true }],
+    ["saving", { text: "One two", sent: "One", inFlight: true }],
+    ["saved", { text: "One", saved: "One", revision: 1 }],
+    ["saved", { revision: 2 }], // everything deleted
+    ["unsaved", { text: "One two", saved: "One", revision: 1 }],
+    ["offline", { text: "One", sent: "One", problem }],
+    ["offline", { text: "One", sent: "One", problem, inFlight: true }],
+  ])("is %s for %j", (status, change) => {
+    expect(saveStatus({ ...base, ...change })).toBe(status);
+  });
+
+  it("says once that saving works again after a problem, never before one", () => {
+    const draft = open();
+    draft.type("One", 0);
+    draft.due();
+    draft.saved(1);
+    expect(draft.read().recovered).toBe(false);
+    draft.type("Two", 0);
+    draft.due();
+    draft.answer({ kind: "unavailable" });
+    expect(draft.read().recovered).toBe(false);
+    draft.due();
+    draft.saved(2);
+    expect(draft.read().recovered).toBe(true);
+  });
+});
