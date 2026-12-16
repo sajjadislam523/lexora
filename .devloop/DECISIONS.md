@@ -193,3 +193,7 @@ One line per change: `- YYYY-MM-DD <step id or "import"/"replan">: <what changed
 - 2026-12-17 P9.6c (owner): signing out clears the drafts kept in the tab's memory. It is a change of page inside Lexora today, which would leave them there
 - 2026-12-17 P9.8, P9.9, P10.9: new notes in the roadmap that follow from kept drafts and repeated saves. A repeated save repeats its writing time, deleting an attempt also forgets its kept draft, and completing waits for the last save
 - 2026-12-17 P9.12b: the reload test also clicks a link right after typing, then presses Back
+- 2026-12-17 P9.6c: signing out now loads the sign-in page from the server. That clears the drafts and the visited pages this tab holds in memory, with no list of things to forget. If a draft is still unsaved, the browser asks before the page goes. The session has ended by then, so a learner who stays must sign in again to save
+- 2026-12-17 P9.6c: the save line is under the field, not beside the word count, which has no room for it at 320px or in two columns. Screen readers hear a failure and the recovery, never each save
+- 2026-12-17 P9.6c: after signing in again in another tab, coming back to the editor saves the text by itself. The sign-in link returns to the Writing Lab and not to the attempt, which would then be open twice and conflict with itself
+- 2026-12-17 P9.12b: also covers a cancelled sign-out and the keyboard focus after a save works. The unit tests render static markup, so only a browser can check them

@@ -10,7 +10,8 @@ import { removeTestPrompts } from "./test-prompts";
  * learner starts one on a published prompt, finds it on the dashboard and opens it; nobody else
  * can; the prompt's page offers to continue the latest unfinished one (P9.4b); each attempt opens
  * with its own text, in an editor until it is completed (P9.5); a save replaces only older text
- * (P9.6a); and an attempt still opens once its prompt is retired.
+ * (P9.6a), and a reload shows the last one (P9.6c); and an attempt still opens once its prompt is
+ * retired.
  *
  * The suite adds its own prompts and removes them with their attempts (e2e/test-prompts.ts).
  */
@@ -63,6 +64,11 @@ function editorText(html: string) {
   return html.match(/<textarea\b[^>]*>([\s\S]*?)<\/textarea>/)?.[1];
 }
 
+/** The line under the field that says whether the text is saved. */
+function saveStatus(html: string) {
+  return html.match(/<p data-slot="save-status"[\s\S]*?<\/p>/)?.[0].replace(/<[^>]+>/g, "");
+}
+
 /** The word count beside the answer, as it reads. */
 function wordCount(html: string) {
   return html.match(/<p data-slot="word-count"[\s\S]*?<\/p>/)?.[0].replace(/<[^>]+>/g, "");
@@ -100,8 +106,7 @@ describe("writing attempts", () => {
     expect(html).toContain("At least 250 words · about 40 minutes");
     expect(html).toContain("In progress");
     expect(editorText(html)).toBe("");
-    // Honest until saving exists (P9.6b).
-    expect(html).toContain("Your text isn’t saved");
+    expect(saveStatus(html)).toBe("Saves as you write");
   });
 
   it("saves the text, unless it is older than what is stored", async () => {
@@ -121,7 +126,14 @@ describe("writing attempts", () => {
     const theirs = await save(id, { draft: "Not mine.", revision: 2 }, other.cookie);
     expect(theirs.status).toBe(404);
 
-    expect(editorText(await page(`/writing/attempts/${id}`))).toBe("My newer answer – so far.");
+    // What a reload shows: the last saved text, and the revision the next save must carry.
+    const reloaded = await get(`/writing/attempts/${id}`);
+    // Never an old copy kept by the browser.
+    expect(reloaded.headers.get("cache-control")).toContain("no-store");
+    const html = (await reloaded.text()).replaceAll("<!-- -->", "");
+    expect(editorText(html)).toBe("My newer answer – so far.");
+    expect(saveStatus(html)).toBe("Saved");
+    expect(html).toMatch(/initialRevision\\?":2\b/);
     // The dashboard shows the stored count, so the save must have counted the words.
     const dashboard = await page("/writing");
     const row = dashboard.slice(dashboard.indexOf(`/writing/attempts/${id}`)).split("</li>")[0];
