@@ -7,8 +7,9 @@ import { removeTestPrompts } from "./test-prompts";
 
 /**
  * Starting and opening Writing attempts over HTTP against a production build (P9.4): a learner
- * starts one on a published prompt, finds it on the dashboard and opens it; nobody else can; and it
- * still opens once its prompt is retired. The suite adds its own prompts and removes them with
+ * starts one on a published prompt, finds it on the dashboard and opens it; nobody else can; the
+ * prompt's page offers to continue the latest unfinished one (P9.4b); and an attempt still opens
+ * once its prompt is retired. The suite adds its own prompts and removes them with
  * their attempts (e2e/test-prompts.ts).
  */
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
@@ -108,6 +109,23 @@ describe("writing attempts", () => {
     expect((await start(PROMPT, { origin: "https://evil.example" })).status).toBe(403);
     expect((await start(DRAFT)).status).toBe(404);
     expect((await start("e2e-unknown")).status).toBe(404);
+  });
+
+  it("offers to continue the latest unfinished attempt, to its own learner only", async () => {
+    const [first, second] = [await startedId(), await startedId()];
+    const offered = async () =>
+      (await page(`/writing/prompts/${PROMPT}`)).match(
+        /<a [^>]*href="\/writing\/attempts\/([^"]+)"[^>]*>Continue your attempt</,
+      )?.[1];
+    expect(await offered()).toBe(second);
+    await sql`update writing_attempts set status = 'completed', completed_at = now()
+      where id = ${second}`;
+    expect(await offered()).toBe(first);
+
+    const theirs = await page(`/writing/prompts/${PROMPT}`, other.cookie);
+    expect(theirs).toContain("Start an attempt");
+    expect(theirs).not.toContain("Continue your attempt");
+    expect(theirs).not.toContain("/writing/attempts/");
   });
 
   it("still opens once its prompt is retired, and only there", async () => {

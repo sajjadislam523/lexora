@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { loadPromptDetail } from "@/features/writing/load-prompt-detail";
+import { loadPromptDetail, loadUnfinishedAttempt } from "@/features/writing/load-prompt-detail";
 import {
   WritingPromptDetail,
   WritingPromptUnavailable,
@@ -18,8 +18,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 // No loading.tsx or Suspense above this page: it would turn a 404 into a 200 (ARCHITECTURE.md §11).
 export default async function WritingPromptPage(props: Props) {
-  await requireSession();
+  // The learner comes from the session, never from the request.
+  const session = await requireSession();
   const { id } = await props.params;
   const prompt = await loadPromptDetail(id);
-  return prompt ? <WritingPromptDetail prompt={prompt} /> : <WritingPromptUnavailable id={id} />;
+  if (!prompt) return <WritingPromptUnavailable id={id} />;
+  // After the prompt, not beside it: a 404 never reads the learner's attempts.
+  const unfinished = await loadUnfinishedAttempt(session.user.id, prompt.id);
+  return <WritingPromptDetail prompt={prompt} unfinished={unfinished} now={new Date()} />;
 }
