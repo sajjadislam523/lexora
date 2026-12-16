@@ -141,9 +141,9 @@ export const writingAttempts = pgTable(
     title: text(),
     draft: text().notNull().default(""),
     /**
-     * 0 when created. Each accepted save sets it to `revision + 1` in a conditional update on
-     * `(id, user_id, revision)`; a save based on another revision is refused (P9.6a). It is not
-     * `$onUpdate`.
+     * 0 when created. Each save sets it to `revision + 1`, in a conditional update on the ID, the
+     * owner, the status and the revision. A save based on another revision is refused, unless it
+     * repeats the last save (P9.6a). It is not `$onUpdate`.
      */
     revision: integer().notNull().default(0),
     status: writingAttemptStatus().notNull().default("draft"),

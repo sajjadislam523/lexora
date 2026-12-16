@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 
-import { eq, inArray } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { eq, inArray, sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 /**
  * Writing attempts against PostgreSQL: each learner reaches only their own attempts and
- * assessments, a stale save changes nothing, and starting an attempt follows prompt visibility.
+ * assessments, a refused save changes nothing, and starting an attempt follows prompt visibility.
  * Uses throwaway rows with unique IDs and removes them afterwards. Skipped when no database is
  * configured.
  */
@@ -308,34 +308,108 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
   });
 
   describe("saving a draft", () => {
+    const save = (id: string, draft: string, expectedRevision: number, elapsedSeconds?: number) =>
+      mod.repo.saveWritingDraft(learner, id, { draft, expectedRevision, elapsedSeconds });
+
+    /** An attempt saved once (revision 1), then given the status. */
+    async function savedAttempt(status: "draft" | "completed" | "archived") {
+      const { db, schema } = mod;
+      const { id } = (await start())!;
+      await save(id, "Finished text", 0);
+      const completedAt = status === "completed" ? new Date() : null;
+      await db
+        .update(schema.writingAttempts)
+        .set({ status, completedAt })
+        .where(eq(schema.writingAttempts.id, id));
+      return id;
+    }
+
     it("saves on the stored revision and refuses a stale one", async () => {
-      const attempt = (await start())!;
-      const save = (draft: string, expectedRevision: number, elapsedSeconds?: number) =>
-        mod.repo.saveWritingDraft(learner, attempt.id, {
-          draft,
-          wordCount: draft.split(" ").length,
-          expectedRevision,
-          elapsedSeconds,
-        });
+      const { id } = (await start())!;
+      // The spaced dash isn't a word, so counting by spaces would store 4.
+      const first = await save(id, "cities – and towns", 0);
+      const saved = await row(id);
+      expect(saved).toMatchObject({ draft: "cities – and towns", wordCount: 3, revision: 1 });
+      expect(first).toEqual({ status: "saved", revision: 1, updatedAt: saved.updatedAt });
+      expect(await save(id, "cities and more", 1)).toMatchObject({ status: "saved", revision: 2 });
 
-      expect(await save("First words", 0, 30)).toMatchObject({ status: "saved", revision: 1 });
-      expect(await row(attempt.id)).toMatchObject({
-        draft: "First words",
-        wordCount: 2,
-        elapsedSeconds: 30,
-      });
-      expect(await save("First words and more", 1)).toMatchObject({
-        status: "saved",
-        revision: 2,
-      });
-      expect((await row(attempt.id)).elapsedSeconds).toBe(30);
-
-      const before = await row(attempt.id);
-      expect(await save("Older text from another tab", 1)).toEqual({
+      const before = await row(id);
+      expect(await save(id, "Older text from another tab", 1)).toEqual({
         status: "stale",
         revision: 2,
       });
-      expect(await row(attempt.id)).toEqual(before);
+      expect(await row(id)).toEqual(before);
+    });
+
+    it("never lowers the recorded time, and keeps it when none is sent", async () => {
+      const { id } = (await start())!;
+      const times: number[] = [];
+      for (const [revision, seconds] of [30, 10, undefined, 45].entries()) {
+        expect(await save(id, `Text ${revision}`, revision, seconds)).toMatchObject({
+          status: "saved",
+        });
+        times.push((await row(id)).elapsedSeconds);
+      }
+      expect(times).toEqual([30, 30, 30, 45]);
+    });
+
+    it("answers a repeated save as saved, and writes nothing", async () => {
+      const { id } = (await start())!;
+      const first = await save(id, "Its answer was lost", 0);
+      const before = await row(id);
+      expect(await save(id, "Its answer was lost", 0)).toEqual(first);
+      expect(await row(id)).toEqual(before);
+      // Only the last save: the same text from further back is an older copy.
+      await save(id, "Something else", 1);
+      await save(id, "Its answer was lost", 2);
+      expect(await save(id, "Its answer was lost", 0)).toEqual({ status: "stale", revision: 3 });
+    });
+
+    it("answers a save and its repeat arriving together with one revision", async () => {
+      const { id } = (await start())!;
+      const results = await Promise.all([0, 0].map((revision) => save(id, "Sent twice", revision)));
+      const { updatedAt } = await row(id);
+      expect(results).toEqual([0, 0].map(() => ({ status: "saved", revision: 1, updatedAt })));
+    });
+
+    it.each(["completed", "archived"] as const)("never changes a %s attempt", async (status) => {
+      const id = await savedAttempt(status);
+      const before = await row(id);
+      for (const [draft, revision] of [
+        ["Written after finishing", 1],
+        ["Written before finishing", 0],
+        ["Finished text", 0], // the last save again
+      ] as const) {
+        expect(await save(id, draft, revision), `${draft}, ${revision}`).toEqual({
+          status: "finished",
+        });
+      }
+      expect(await row(id)).toEqual(before);
+    });
+
+    it("refuses a save that was waiting while the attempt was completed", async () => {
+      const { db, schema } = mod;
+      const id = await savedAttempt("draft");
+      let waiting: ReturnType<typeof save>;
+      await db.transaction(async (tx) => {
+        await tx
+          .update(schema.writingAttempts)
+          .set({ status: "completed", completedAt: new Date() })
+          .where(eq(schema.writingAttempts.id, id));
+        // It sees a draft on the right revision, then has to wait for this transaction.
+        waiting = save(id, "Too late", 1);
+        await vi.waitFor(
+          async () => {
+            const blocked = await db.execute(sql`select 1 from pg_stat_activity
+              where datname = current_database() and wait_event_type = 'Lock'
+                and query like 'update "writing_attempts"%'`);
+            expect(blocked).toHaveLength(1);
+          },
+          { timeout: 5000, interval: 20 },
+        );
+      });
+      expect(await waiting!).toEqual({ status: "finished" });
+      expect(await row(id)).toMatchObject({ draft: "Finished text", revision: 1 });
     });
 
     it("lets exactly one of two racing saves win", async () => {
@@ -344,7 +418,6 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
         ["Tab one", "Tab two"].map((draft) =>
           mod.repo.saveWritingDraft(learner, attempt.id, {
             draft,
-            wordCount: 2,
             expectedRevision: 0,
           }),
         ),
@@ -359,7 +432,7 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
     it("refuses to save another learner's attempt", async () => {
       const attempt = (await start())!;
       const before = await row(attempt.id);
-      const input = { draft: "Not mine", wordCount: 2, expectedRevision: before.revision };
+      const input = { draft: "Not mine", expectedRevision: before.revision };
       expect(await mod.repo.saveWritingDraft(other, attempt.id, input)).toEqual({
         status: "not_found",
       });
@@ -377,7 +450,6 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
       const attempt = (await start())!;
       await mod.repo.saveWritingDraft(learner, attempt.id, {
         draft: "An essay",
-        wordCount: 2,
         expectedRevision: 0,
       });
       const assessment = await mod.repo.addWritingAssessment(learner, attempt.id, ratings);

@@ -6,11 +6,11 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { removeTestPrompts } from "./test-prompts";
 
 /**
- * Starting and opening Writing attempts over HTTP against a production build (P9.4): a learner
- * starts one on a published prompt, finds it on the dashboard and opens it; nobody else can; the
- * prompt's page offers to continue the latest unfinished one (P9.4b); each attempt opens with its
- * own text, in an editor until it is completed (P9.5); and one still opens once its prompt is
- * retired. No endpoint saves text yet (P9.6a), so the tests store it with SQL.
+ * Starting, saving and opening Writing attempts over HTTP against a production build (P9.4): a
+ * learner starts one on a published prompt, finds it on the dashboard and opens it; nobody else
+ * can; the prompt's page offers to continue the latest unfinished one (P9.4b); each attempt opens
+ * with its own text, in an editor until it is completed (P9.5); a save replaces only older text
+ * (P9.6a); and an attempt still opens once its prompt is retired.
  *
  * The suite adds its own prompts and removes them with their attempts (e2e/test-prompts.ts).
  */
@@ -46,7 +46,15 @@ async function startedId() {
   return ((await response.json()) as { id: string }).id;
 }
 
-/** Stores an attempt's text. */
+function save(id: string, body: { draft: string; revision: number }, cookie = learner.cookie) {
+  return fetch(`${BASE_URL}/api/writing/attempts/${id}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json", origin: ORIGIN, cookie },
+    body: JSON.stringify(body),
+  });
+}
+
+/** Stores an attempt's text but leaves its word count alone, which a real save never does. */
 async function store(id: string, draft: string) {
   await sql`update writing_attempts set draft = ${draft} where id = ${id}`;
 }
@@ -94,6 +102,30 @@ describe("writing attempts", () => {
     expect(editorText(html)).toBe("");
     // Honest until saving exists (P9.6b).
     expect(html).toContain("Your text isn’t saved");
+  });
+
+  it("saves the text, unless it is older than what is stored", async () => {
+    const id = await startedId();
+    // The longest answer, in letters that take three bytes each: the server must accept its size.
+    const longest = "ক".repeat(20_000);
+    expect((await save(id, { draft: longest, revision: 0 })).status).toBe(200);
+    expect(editorText(await page(`/writing/attempts/${id}`))).toBe(longest);
+
+    const saved = await save(id, { draft: "My newer answer – so far.", revision: 1 });
+    expect(saved.status).toBe(200);
+    expect(await saved.json()).toEqual({ revision: 2, updatedAt: expect.any(String) });
+
+    const older = await save(id, { draft: "From a tab left open.", revision: 0 });
+    expect(older.status).toBe(409);
+    expect(await older.json()).toEqual({ error: "stale_revision", revision: 2 });
+    const theirs = await save(id, { draft: "Not mine.", revision: 2 }, other.cookie);
+    expect(theirs.status).toBe(404);
+
+    expect(editorText(await page(`/writing/attempts/${id}`))).toBe("My newer answer – so far.");
+    // The dashboard shows the stored count, so the save must have counted the words.
+    const dashboard = await page("/writing");
+    const row = dashboard.slice(dashboard.indexOf(`/writing/attempts/${id}`)).split("</li>")[0];
+    expect(row).toContain("5 words");
   });
 
   it("opens each attempt with its own text", async () => {

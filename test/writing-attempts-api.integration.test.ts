@@ -4,17 +4,19 @@ import { eq, inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 /**
- * POST /api/writing/attempts against PostgreSQL: each request must authenticate itself, refuse
- * cross-site requests, take the learner only from the session and start attempts only on published
- * prompts; a refusal leaves nothing behind. Uses throwaway rows and removes them. Skipped when no
- * database is configured.
+ * POST /api/writing/attempts and PATCH /api/writing/attempts/[id] against PostgreSQL: each request
+ * must authenticate itself, refuse cross-site requests and take the learner only from the session.
+ * Attempts start only on published prompts, and a save changes only the learner's own unfinished
+ * attempt; a refusal changes nothing. Uses throwaway rows and removes them. Skipped when no database
+ * is configured.
  */
 const hasDatabase = Boolean(process.env.DATABASE_URL && process.env.BETTER_AUTH_SECRET);
 const APP_ORIGIN = new URL(process.env.BETTER_AUTH_URL ?? "http://localhost:3000").origin;
 
-describe.skipIf(!hasDatabase)("starting a Writing attempt over the API", () => {
+describe.skipIf(!hasDatabase)("Writing attempts over the API", () => {
   let mod: {
     route: typeof import("@/app/api/writing/attempts/route");
+    attemptRoute: typeof import("@/app/api/writing/attempts/[id]/route");
     auth: typeof import("@/server/auth/auth").auth;
     db: typeof import("@/server/db/client").db;
     schema: typeof import("@/server/db/schema");
@@ -34,6 +36,7 @@ describe.skipIf(!hasDatabase)("starting a Writing attempt over the API", () => {
   beforeAll(async () => {
     mod = {
       route: await import("@/app/api/writing/attempts/route"),
+      attemptRoute: await import("@/app/api/writing/attempts/[id]/route"),
       auth: (await import("@/server/auth/auth")).auth,
       db: (await import("@/server/db/client")).db,
       schema: await import("@/server/db/schema"),
@@ -115,6 +118,40 @@ describe.skipIf(!hasDatabase)("starting a Writing attempt over the API", () => {
         body: typeof body === "string" ? body : JSON.stringify(body),
       }),
     );
+  }
+
+  function patch(
+    id: string,
+    body: unknown,
+    {
+      cookie = alice.cookie,
+      origin = APP_ORIGIN,
+    }: { cookie?: string | null; origin?: string | null } = {},
+  ) {
+    const headers: Record<string, string> = { "content-type": "application/json" };
+    if (cookie) headers.cookie = cookie;
+    if (origin) headers.origin = origin;
+    return mod.attemptRoute.PATCH(
+      new Request(`${APP_ORIGIN}/api/writing/attempts/${id}`, {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify(body),
+      }),
+      { params: Promise.resolve({ id }) },
+    );
+  }
+
+  /** An attempt of the learner's, as stored. */
+  async function attemptOf(
+    learner: { id: string },
+    values: { status?: "completed"; completedAt?: Date; draft?: string; revision?: number } = {},
+  ) {
+    const { db, schema } = mod;
+    const [attempt] = await db
+      .insert(schema.writingAttempts)
+      .values({ userId: learner.id, promptId: prompts.published, ...values })
+      .returning();
+    return attempt!;
   }
 
   /** Every attempt on this run's prompts, whoever owns it. */
@@ -216,5 +253,101 @@ describe.skipIf(!hasDatabase)("starting a Writing attempt over the API", () => {
     expect(refused.headers.get("retry-after")).toBe("30");
     expect(await stored()).toHaveLength(20);
     expect((await post({ cookie: bob.cookie })).status).toBe(201);
+  });
+
+  describe("saving a draft", () => {
+    it("saves the text with its word count and the time spent", async () => {
+      const { id } = await attemptOf(alice);
+      const draft = " First paragraph.\n\nA second one – with more. ";
+      const response = await patch(id, { draft, revision: 0, elapsedSeconds: 95 });
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      const [saved] = await stored();
+      expect(saved).toMatchObject({ draft, wordCount: 7, elapsedSeconds: 95, revision: 1 });
+      expect(await response.json()).toEqual({
+        revision: 1,
+        updatedAt: saved!.updatedAt.toISOString(),
+      });
+    });
+
+    it("refuses a save based on an older revision, or on a finished attempt", async () => {
+      const ahead = await attemptOf(alice, { draft: "Newer text", revision: 2 });
+      const finished = await attemptOf(alice, {
+        status: "completed",
+        completedAt: new Date(),
+        draft: "Finished text",
+        revision: 1,
+      });
+      const before = await stored();
+
+      const stale = await patch(ahead.id, { draft: "Older text", revision: 1 });
+      expect(stale.status).toBe(409);
+      expect(await stale.json()).toEqual({ error: "stale_revision", revision: 2 });
+      const late = await patch(finished.id, { draft: "Changed", revision: 1 });
+      expect(late.status).toBe(409);
+      expect(await late.json()).toEqual({ error: "attempt_finished" });
+
+      expect(await stored()).toEqual(before);
+    });
+
+    it("gives one answer for anyone else's attempt, an unknown ID and a malformed one", async () => {
+      const theirs = await attemptOf(bob, { draft: "Bob's text" });
+      for (const id of [theirs.id, randomUUID(), "not-a-uuid"]) {
+        const response = await patch(id, { draft: "Not mine", revision: 0 });
+        expect(response.status, id).toBe(404);
+        expect(await response.json(), id).toEqual({ error: "not_found" });
+      }
+      expect(await stored()).toEqual([theirs]);
+    });
+
+    it.each([
+      ["a request from another site", { origin: "https://evil.example" }, 403, "forbidden"],
+      ["a request without an origin", { origin: null }, 403, "forbidden"],
+      ["a visitor", { cookie: null }, 401, "unauthenticated"],
+    ] as const)("refuses %s and changes nothing", async (_, from, status, error) => {
+      const attempt = await attemptOf(alice);
+      const response = await patch(attempt.id, { draft: "Text", revision: 0 }, from);
+      expect(response.status).toBe(status);
+      expect(await response.json()).toEqual({ error });
+      expect(await stored()).toEqual([attempt]);
+    });
+
+    it.each([
+      ["Bengali letters", "ক"],
+      ["emoji", "\u{1F600}"],
+    ])("stores 20,000 %s exactly", async (_, character) => {
+      const { id } = await attemptOf(alice);
+      const draft = character.repeat(20_000);
+      expect((await patch(id, { draft, revision: 0 })).status).toBe(200);
+      expect((await stored())[0]!.draft === draft).toBe(true);
+    });
+
+    it("stores text with characters PostgreSQL can't hold, and takes it twice", async () => {
+      const { id } = await attemptOf(alice);
+      const body = { draft: "My\0 answer \uD83D", revision: 0 };
+      for (const time of ["first", "again"]) {
+        const response = await patch(id, body);
+        expect(response.status, time).toBe(200);
+        expect(await response.json(), time).toMatchObject({ revision: 1 });
+      }
+      expect((await stored())[0]!.draft).toBe("My answer \uFFFD");
+    });
+
+    it("allows 60 a minute for each learner, apart from starting attempts", async () => {
+      // The middle of a minute, so the burst never straddles two windows. Timers stay real.
+      const now = new Date(Math.floor(Date.now() / 60_000) * 60_000 + 30_000);
+      vi.useFakeTimers({ toFake: ["Date"], now });
+      const [mine, theirs] = [await attemptOf(alice), await attemptOf(bob)];
+      for (let revision = 0; revision < 60; revision++) {
+        const response = await patch(mine.id, { draft: `Save ${revision}`, revision });
+        expect(response.status, `save ${revision + 1}`).toBe(200);
+      }
+      const refused = await patch(mine.id, { draft: "One too many", revision: 60 });
+      expect(refused.status).toBe(429);
+      expect(refused.headers.get("retry-after")).toBe("30");
+      expect((await post()).status).toBe(201);
+      const other = await patch(theirs.id, { draft: "Text", revision: 0 }, { cookie: bob.cookie });
+      expect(other.status).toBe(200);
+    });
   });
 });
