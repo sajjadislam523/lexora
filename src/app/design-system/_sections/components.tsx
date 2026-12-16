@@ -74,6 +74,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { SAMPLE_BANK, SAMPLE_QUERIES, SAMPLE_RESULTS } from "../_fixtures";
@@ -214,6 +215,12 @@ export function ComponentsSection() {
               Disabled
             </label>
             <Input id="ds-input-disabled" placeholder="Not available" disabled />
+          </div>
+          <div className="space-y-1.5 md:col-span-2">
+            <label htmlFor="ds-textarea" className="type-label text-foreground">
+              Longer text
+            </label>
+            <Textarea id="ds-textarea" className="h-32" />
           </div>
         </div>
       </Specimen>

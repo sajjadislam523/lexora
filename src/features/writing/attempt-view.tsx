@@ -5,17 +5,19 @@ import { DraftBadge } from "@/components/lexora/draft-badge";
 import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import type { WritingAttemptWithPrompt } from "@/server/repositories/writing-attempts";
 
 import { attemptHref, taskLabel } from "./attempt-presentation";
 import { AttemptStatus } from "./attempt-status";
 import { BackLink, PromptBrief } from "./prompt-brief";
 import { promptFacts } from "./prompt-library";
+import { WritingEditor } from "./writing-editor";
 
 /**
- * One of the learner's attempts (P9.4): what it answers and where it stands. The editor comes with
- * P9.5, so the page says writing isn't possible yet and shows nothing that looks as if it were. It
- * doesn't link to the prompt's page, which is a 404 once the prompt is retired.
+ * One of the learner's attempts (P9.4): what it answers, then their answer, side by side from xl
+ * (P9.5). Only an attempt in progress can be edited, whatever has become of its prompt. The page
+ * doesn't link to the prompt's, which is a 404 once the prompt is retired.
  */
 export function WritingAttemptView({ attempt, prompt }: WritingAttemptWithPrompt) {
   const facts = promptFacts({ ...prompt, visualKind: prompt.visual?.kind ?? null });
@@ -37,13 +39,37 @@ export function WritingAttemptView({ attempt, prompt }: WritingAttemptWithPrompt
           description={attempt.title ? `${prompt.title} · ${facts}` : facts}
         />
       </div>
-      <div className="max-w-reading min-w-0 space-y-4">
-        <Callout title="You can’t write here yet">
-          <p>The editor isn’t built yet. This attempt is saved to your Writing Lab.</p>
-        </Callout>
-        <PromptBrief prompt={prompt} />
+      <div className="grid max-w-reading gap-6 xl:max-w-none xl:grid-cols-2">
+        <div className="min-w-0">
+          <PromptBrief prompt={prompt} />
+        </div>
+        {attempt.status === "draft" ? (
+          // The key keeps one attempt's text out of another's editor.
+          <WritingEditor key={attempt.id} initialDraft={attempt.draft} />
+        ) : (
+          <FinishedAnswer draft={attempt.draft} />
+        )}
       </div>
     </PageContainer>
+  );
+}
+
+/** A completed or archived attempt's text, which can't be changed. */
+function FinishedAnswer({ draft }: { draft: string }) {
+  return (
+    <Card className="min-w-0 self-start">
+      <CardContent className="space-y-2">
+        <h2 className="type-subheading text-foreground">Your answer</h2>
+        <p className="type-caption text-muted-foreground">This attempt can’t be changed.</p>
+        {draft ? (
+          <p className="type-reading wrap-break-word whitespace-pre-wrap text-foreground">
+            {draft}
+          </p>
+        ) : (
+          <p className="type-body text-foreground">You didn’t write anything in this attempt.</p>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

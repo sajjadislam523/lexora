@@ -210,6 +210,9 @@
   --container-reading: 42rem; /* 672px: long-form text, result lists */
   --container-page: 72rem; /* 1152px: standard page content */
   --spacing-sidebar: 15.5rem; /* 248px: expanded sidebar */
+  /* A sticky pane's height: the window less the top bar, 16px above and the page's 48px below, so
+     its top stays in view at the end of the page. */
+  --spacing-pane: calc(100dvh - 7rem);
 
   /* Section rhythm — vertical space between page regions */
   --spacing-section-sm: 3rem; /* 48px: between groups inside a page */

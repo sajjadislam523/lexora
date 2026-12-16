@@ -250,6 +250,7 @@ Use as `py-section`, `mb-section-sm`. Every page follows the same **content stac
 ### 5.4 Widths & breakpoints
 
 - `max-w-reading` 42rem (long text, result lists), `max-w-page` 72rem (standard pages), `w-sidebar` 15.5rem.
+- `h-pane` is the height of a sticky pane beside content that scrolls: the window less the top bar, 16px above and the page's 48px below. Pair it with `sticky top-16`. The Writing editor uses it (§10.3d).
 - Gutters: 16px on mobile (`px-4`), 24px from `sm` (`px-6`), 32–48px inside wide content panes.
 - Breakpoints are the Tailwind defaults (`sm` 640, `md` 768, `lg` 1024, `xl` 1280).
 
@@ -342,6 +343,7 @@ Legend: ✅ built · 🔜 _Planned_ (intent only).
 **Related:**
 
 - **NativeSelect** (`ui/native-select`): a styled native `<select>` matching Input (40 / 44px, flat, 3:1 edge, chevron). It keeps the platform picker, which is the most accessible option on mobile. Use it for short fixed lists such as target band.
+- **Textarea** (`ui/textarea`): Input's edge, focus, invalid and disabled states for longer text. `type-reading` (16px) at every width. It doesn't grow with its text: give it a height, and it scrolls inside.
 - **FormField** (`lexora/form-field`): label → control → hint or error, with `aria-invalid` and `aria-describedby` wired through `fieldAria()`. Errors appear in `danger` caption text and replace the hint. A field's error clears as soon as the user edits it.
 
 ### 9.3 Search ✅
@@ -669,12 +671,15 @@ One prompt, as the learner works from it (P9.3b).
 
 ### 10.3d Writing attempt page (`/writing/attempts/[id]`)
 
-One of the learner's own attempts (P9.4). The editor joins it in P9.5.
+One of the learner's own attempts (P9.4), and where they write their answer (P9.5).
 
-- **Layout:** as the prompt's page (§10.3c), with a back link to the Writing Lab. The top bar shows _Writing Lab / Attempt_. It doesn't link to the prompt's page, which is a 404 once the prompt is retired.
+- **Layout:** a back link to the Writing Lab and the header, then the prompt and the answer. From `xl` they are two equal columns, with the prompt on the left: the page scrolls the prompt, and the editor stays in view (`h-pane`, sticky). Below `xl` they are one `max-w-reading` column, with the answer under the prompt. There are no tabs: they would hide the question while the learner writes. The top bar shows _Writing Lab / Attempt_. It doesn't link to the prompt's page, which is a 404 once the prompt is retired.
 - **Header:** "Writing Task 1" as the eyebrow, with the attempt's status pill (§10.3a) and, in local draft preview, a `DraftBadge`; the learner's title, or the prompt's when there is none; then the prompt's facts, after its title when the attempt has its own.
-- **Until the editor exists:** an info `Callout`, "You can’t write here yet", above the question. No text area, timer or save state is shown, not even a disabled one.
 - **Question and visual:** the same two cards as on the prompt's page.
+- **Your answer:** one labelled `Textarea`, 384px high below `xl`, so the question stays close however long the answer gets; its text scrolls inside. It never takes focus by itself. It can't be typed in until the page is ready. At 20,000 characters a line under it says that nothing more is added.
+- **Until saving exists (P9.6b):** a warning `Callout` above the field, "Your text isn’t saved", says that reloading or leaving the page loses the text. The browser also warns before a reload or a closed tab once the text has changed. No save state, word count or timer is shown yet.
+- **Spelling help:** a toggle under the field, _Spell check and autocorrect_, with _On_ or _Off_ in words (`Button` outline `sm`, `aria-pressed`; on adds the ink edge and `ink-soft`). It is off at first, as in the exam, and the browser remembers the learner's choice, in every tab. A line under it says that these are the browser's own tools, that the exam has neither, and that some phone keyboards correct words anyway.
+- **Completed or archived:** a `Card` with the text as the learner left it and "This attempt can’t be changed.", or "You didn’t write anything in this attempt." No editor. An attempt in progress can be edited even when its prompt is retired.
 - **States:** unavailable → a danger `Callout` with _Try again_. An unknown ID and another learner's attempt are the same 404.
 
 ### 10.4 Language detail (`/language/[slug]`)
