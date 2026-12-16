@@ -1,6 +1,6 @@
 # Lexora Architecture
 
-> Technical architecture, boundaries, and decisions. Status: **Phases 0–8 are built and released; the latest release is `v0.8.0` (Phase 8, Foundation and Content Preparation). Phase 9, the Writing Lab core workspace (specification: `.devloop/SPEC.md`), is in progress.** Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine, sense-level saving, the language bank, review sessions with a Leitner scheduler, and learning intelligence derived from them exist. The Writing and Speaking Labs have their content, tables and data access; the Writing Lab has its start page (`/writing`) and prompt libraries (`/writing/task-1`, `/writing/task-2`), and neither has endpoints yet. Anything marked _Target_ or _Planned_ is agreed direction, not built code.
+> Technical architecture, boundaries, and decisions. Status: **Phases 0–8 are built and released; the latest release is `v0.8.0` (Phase 8, Foundation and Content Preparation). Phase 9, the Writing Lab core workspace (specification: `.devloop/SPEC.md`), is in progress.** Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine, sense-level saving, the language bank, review sessions with a Leitner scheduler, and learning intelligence derived from them exist. The Writing and Speaking Labs have their content, tables and data access; the Writing Lab has its start page (`/writing`), prompt libraries (`/writing/task-1`, `/writing/task-2`) and prompt pages (`/writing/prompts/[id]`), and neither has endpoints yet. Anything marked _Target_ or _Planned_ is agreed direction, not built code.
 
 ---
 
@@ -71,6 +71,7 @@ lexora/
     │   ├── (app)/                # Personal learning: requireSession() in layout.tsx; persistent AppShell
     │   │   ├── home|finder|bank|practice|writing|speaking|progress|settings/page.tsx
     │   │   ├── writing/task-1|task-2/page.tsx   # Prompt libraries
+    │   │   ├── writing/prompts/[id]/page.tsx    # One prompt
     │   │   └── error.tsx
     │   ├── api/auth/[...all]/route.ts   # Better Auth endpoints
     │   ├── api/bank/saved/…              # Saved senses: GET state, PUT/DELETE one sense (authenticated per request)
@@ -159,6 +160,7 @@ Authenticated Personal Learning   /home · /finder · /bank · /practice · /wri
 | `/robots.txt`, `/sitemap.xml` | Public        | Static                           | Personal areas and `/api/` disallowed; sitemap lists public pages only                                                                                              |
 | `/home` … `/settings`         | Authenticated | Dynamic                          | Proxy redirect + `requireSession()` in the `(app)` layout                                                                                                           |
 | `/writing/task-1`, `/task-2`  | Authenticated | Dynamic                          | Prompt libraries (`topic`); non-canonical URLs 307; only published prompts outside local draft preview                                                              |
+| `/writing/prompts/[id]`       | Authenticated | Dynamic                          | One prompt; 404 for an unknown, malformed or retired one, and for a draft outside local draft preview; a failed read shows an error, not a 404                      |
 | `/api/auth/*`                 | Public        | —                                | Better Auth (origin-checked, rate-limited)                                                                                                                          |
 | `/api/bank/saved?senses=…`    | Authenticated | —                                | Which of the listed senses (max 60) the learner saved; 401 without a session, 400 malformed                                                                         |
 | `/api/bank/saved/[senseId]`   | Authenticated | —                                | `PUT` save / `DELETE` remove one sense; 401 without a session, 403 cross-site, 400 malformed ID, 404 unless a published sense; 503 when the database is down        |
@@ -657,7 +659,7 @@ The specification is [.devloop/SPEC.md](../.devloop/SPEC.md).
 
 **Built (Phase 8):** the content formats and their validation (content/README.md), the tables (§4.5), the import, the local draft preview (§4.6) and the attempt repositories (§4.3).
 
-**Built so far (Phase 9):** the Writing Lab's start page (`/writing`), which reads the learner's five latest attempts through `listWritingAttempts`, and the two prompt libraries (`/writing/task-1`, `/writing/task-2`). A library reads its task's prompts through `listWritingPrompts` (`repositories/writing-prompts.ts`), which takes `includeDrafts` explicitly and never selects the question, the instructions or the chart's data, and filters them by `?topic=` in memory. Prompts can't be opened yet. `TaskOneVisual` (`components/lexora/task-one-visual/`) draws all five kinds of Task 1 visual from the prompt's data, as a server component. Line graphs, bar charts and pies are SVG with an HTML data table, and pure modules (`series-layout.ts`, `pie-layout.ts`) work out every position; tables and processes are HTML. No page for learners shows it yet, only `/design-system`. Nothing in the app creates an attempt yet, and there are no endpoints.
+**Built so far (Phase 9):** the Writing Lab's start page (`/writing`), which reads the learner's five latest attempts through `listWritingAttempts`; the two prompt libraries (`/writing/task-1`, `/writing/task-2`); and a page for each prompt (`/writing/prompts/[id]`). A library reads its task's prompts through `listWritingPrompts` (`repositories/writing-prompts.ts`), which takes `includeDrafts` explicitly and never selects the question, the instructions or the chart's data, and filters them by `?topic=` in memory. A prompt's page reads it through `getWritingPrompt`, under the same visibility rule, once for the page and its title; both check the session first. `TaskOneVisual` (`components/lexora/task-one-visual/`) draws all five kinds of Task 1 visual from the prompt's data, as a server component. Line graphs, bar charts and pies are SVG with an HTML data table, and pure modules (`series-layout.ts`, `pie-layout.ts`) work out every position; tables and processes are HTML. The page uses the stored visual as it is, because the importer stored it after validation. Nothing in the app creates an attempt yet, and there are no endpoints.
 
 _Planned:_
 

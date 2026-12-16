@@ -149,9 +149,13 @@ const SUB_PAGES: Record<string, { parentId: string; label: string }> = {
   "/writing/task-2": { parentId: "writing", label: "Task 2" },
 };
 
+/** The same, for pages with an ID in their address. The page itself shows the full title. */
+const SUB_PAGE_PREFIXES = [{ prefix: "/writing/prompts/", parentId: "writing", label: "Prompt" }];
+
 /** Breadcrumb for the top bar. Language pages are public and render outside the app shell. */
 export function resolveBreadcrumb(pathname: string): { parent?: NavEntry; label: string } {
-  const page = SUB_PAGES[pathname];
+  const page =
+    SUB_PAGES[pathname] ?? SUB_PAGE_PREFIXES.find(({ prefix }) => pathname.startsWith(prefix));
   if (page) return { parent: getNavEntry(page.parentId), label: page.label };
   return { label: findNavEntry(pathname)?.label ?? "Lexora" };
 }

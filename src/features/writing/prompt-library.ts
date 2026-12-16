@@ -10,7 +10,7 @@ import {
   type WritingTaskType,
 } from "@/writing/schema/vocabulary";
 
-/** The prompt libraries' URLs, topic filter and words. Pure. */
+/** The prompt pages' URLs, the libraries' topic filter, and their words. Pure. */
 
 const LIBRARY_PATHS = {
   task_1: "/writing/task-1",
@@ -20,6 +20,8 @@ const LIBRARY_PATHS = {
 export function libraryHref(taskType: WritingTaskType, topic: Topic | null = null) {
   return topic ? `${LIBRARY_PATHS[taskType]}?topic=${topic}` : LIBRARY_PATHS[taskType];
 }
+
+export const promptHref = (id: string) => `/writing/prompts/${id}`;
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 

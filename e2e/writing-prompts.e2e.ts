@@ -7,10 +7,11 @@ import { TOPICS, type Topic } from "../src/language/schema/vocabulary";
 import { removeTestPrompts } from "./test-prompts";
 
 /**
- * The prompt libraries over HTTP against a production build (P9.2a): each task lists its published
- * prompts, filters them by topic at one URL per view, and never sends a draft, a retired prompt or
- * a chart's data. The suite adds its own prompts and removes them (e2e/test-prompts.ts); counts
- * are compared with the database, so real published prompts don't break it.
+ * The prompt libraries and the prompt page over HTTP against a production build (P9.2a, P9.3b). Each
+ * task lists its published prompts, filters them by topic at one URL per view, and never sends a
+ * draft, a retired prompt or a chart's data. A published prompt's page shows its question and chart;
+ * any other ID is a 404. The suite adds its own prompts and removes them (e2e/test-prompts.ts);
+ * counts are compared with the database, so real published prompts don't break it.
  */
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const [learner] = inject("learners");
@@ -24,6 +25,15 @@ const PROMPTS = [
   { id: "e2e-t1-retired", task: "task_1", title: "E2E withdrawn", topic: "health", visual: "bar" },
   { id: "e2e-t2-health", task: "task_2", title: "E2E sleep essay", topic: "health", visual: null },
 ] as const;
+/** A complete chart for the one Task 1 page that is opened; the other visuals are only listed. */
+const CHART = {
+  kind: "line",
+  title: CHART_DATA,
+  text_alternative: "Waits fell from 30 to 12 minutes.",
+  category_axis: { label: "Year", categories: ["2010", "2015", "2020"] },
+  value_axis: { label: "Average wait", unit: "minutes" },
+  series: [{ id: "clinics", label: "Clinics", values: [30, 21, 12] }],
+};
 const statusOf = (id: string) =>
   id.endsWith("draft") ? "draft" : id.endsWith("retired") ? "retired" : "published";
 
@@ -69,7 +79,7 @@ beforeAll(async () => {
        suggested_minutes, visual, status, source_id, authored_by)
       values (${id}, ${task}, ${title}, ${QUESTION}, 'Instructions', ${topic}, 'intermediate',
               ${task === "task_1" ? 150 : 250}, ${task === "task_1" ? 20 : 40},
-              ${visual ? sql.json({ kind: visual, title: CHART_DATA }) : null},
+              ${visual ? sql.json(visual === "line" ? CHART : { kind: visual, title: CHART_DATA }) : null},
               ${statusOf(id)}, 'lexora-editorial', 'e2e')`;
   }
 });
@@ -84,7 +94,7 @@ describe("writing prompt libraries", () => {
     const one = await page("/writing/task-1");
     expect(one).toContain("<title>Writing Task 1 prompts · Lexora</title>");
     expect(one).toMatch(/<h1[^>]*>Writing Task 1<\/h1>/);
-    expect(one).toMatch(/<h2[^>]*>E2E clinics<\/h2>/);
+    expect(one).toMatch(/<h2[^>]*><a [^>]*>E2E clinics<\/a><\/h2>/);
     expect(one).toContain("Line graph · Health · Intermediate");
     expect(one).toContain("At least 150 words · about 20 minutes");
     expect(one).toContain("Process diagram · Work and careers · Intermediate");
@@ -92,7 +102,7 @@ describe("writing prompt libraries", () => {
 
     const two = await page("/writing/task-2");
     expect(two).toContain("<title>Writing Task 2 prompts · Lexora</title>");
-    expect(two).toMatch(/<h2[^>]*>E2E sleep essay<\/h2>/);
+    expect(two).toMatch(/<h2[^>]*><a [^>]*>E2E sleep essay<\/a><\/h2>/);
     expect(two).toContain("At least 250 words · about 40 minutes");
     expect(two).not.toContain("E2E clinics");
   });
@@ -146,10 +156,57 @@ describe("writing prompt libraries", () => {
     );
   });
 
-  it("has no third task, and links to no prompt page before it exists", async () => {
-    expect((await get("/writing/task-3")).status).toBe(404);
+  it("links each card to its prompt, and has no third task", async () => {
     const html = await page("/writing/task-1");
-    expect(html).toContain("The prompt page isn’t built yet");
-    expect(html).not.toContain('href="/writing/prompts/'); // P9.3b links the cards
+    expect(html).toMatch(/<a [^>]*href="\/writing\/prompts\/e2e-t1-health"[^>]*>E2E clinics<\/a>/);
+    expect(html).not.toContain("built yet");
+    expect((await get("/writing/task-3")).status).toBe(404);
+  });
+});
+
+describe("a writing prompt's page", () => {
+  it("shows a Task 1 prompt with its question, length and chart", async () => {
+    const html = await page("/writing/prompts/e2e-t1-health");
+    expect(html).toContain("<title>E2E clinics · Lexora</title>");
+    expect(html).toMatch(/<h1[^>]*>E2E clinics<\/h1>/);
+    expect(html).toContain(QUESTION);
+    expect(html).toContain("Line graph · Health · Intermediate");
+    expect(html).toContain("At least 150 words · about 20 minutes");
+    expect(html).toMatch(new RegExp(`<figure[\\s\\S]*${CHART_DATA}[\\s\\S]*</figure>`));
+    expect(html).toContain('aria-label="Line graph: ');
+    expect(html).not.toContain('data-slot="draft-badge"');
+  });
+
+  it("shows a Task 2 prompt without a figure", async () => {
+    const html = await page("/writing/prompts/e2e-t2-health");
+    expect(html).toContain(QUESTION);
+    expect(html).toContain("At least 250 words · about 40 minutes");
+    expect(html).not.toContain("<figure");
+  });
+
+  it.each(["e2e-t1-draft", "e2e-t1-retired", "e2e-unknown", "E2E-T1-HEALTH", "%00"])(
+    "answers 404 for %s, with nothing about a prompt",
+    async (id) => {
+      const response = await get(`/writing/prompts/${id}`);
+      expect(response.status).toBe(404);
+      const html = await response.text();
+      for (const hidden of ["E2E unreviewed", "E2E withdrawn", CHART_DATA, QUESTION]) {
+        expect(html, hidden).not.toContain(hidden);
+      }
+    },
+  );
+
+  it.each([
+    ["no cookie", ""],
+    ["a cookie for no session", "lexora.session_token=made-up.value"],
+  ])("sends a visitor with %s to sign in, without the question", async (_, cookie) => {
+    const response = await fetch(`${BASE_URL}/writing/prompts/e2e-t1-health`, {
+      headers: { cookie },
+      redirect: "manual",
+    });
+    expect(response.status).toBe(307);
+    expect(new URL(response.headers.get("location")!, BASE_URL).pathname).toBe("/sign-in");
+    const body = await response.text();
+    for (const hidden of ["E2E clinics", CHART_DATA, QUESTION]) expect(body).not.toContain(hidden);
   });
 });

@@ -4,9 +4,10 @@ import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 /**
- * The prompt list against PostgreSQL: which prompts are visible, their order, and that no question
- * text or chart data comes with them. Uses throwaway rows with unique IDs, looks only at those, and
- * removes them afterwards. Skipped when no database is configured.
+ * The prompt reads against PostgreSQL: which prompts are visible, the list's order, that no question
+ * text or chart data comes with a list, and that one prompt comes without its source or review.
+ * Uses throwaway rows with unique IDs, looks only at those, and removes them afterwards. Skipped
+ * when no database is configured.
  */
 const hasDatabase = Boolean(process.env.DATABASE_URL);
 
@@ -113,5 +114,41 @@ describe.skipIf(!hasDatabase)("Writing prompts", () => {
     });
     expect((await list("task_1"))[0]).toMatchObject({ visualKind: "table" });
     expect((await list("task_1"))[0]).not.toHaveProperty("visual");
+  });
+
+  describe("reading one prompt", () => {
+    const get = (promptId: string, includeDrafts = false) =>
+      mod.repo.getWritingPrompt(promptId, { includeDrafts });
+
+    it("returns exactly what its page shows", async () => {
+      expect(await get(id("advanced"))).toEqual({
+        id: id("advanced"),
+        taskType: "task_1",
+        title: "A",
+        topic: "work",
+        difficulty: "advanced",
+        minimumWords: 150,
+        suggestedMinutes: 20,
+        status: "published",
+        prompt: "Prompt",
+        instructions: "Instructions",
+        visual: { kind: "table" },
+      });
+      expect(await get(id("essay"))).toMatchObject({ taskType: "task_2", visual: null });
+    });
+
+    it("finds a draft only when asked, and never a retired prompt", async () => {
+      expect(await get(id("draft"))).toBeNull();
+      expect(await get(id("draft"), true)).toMatchObject({ status: "draft" });
+      expect(await get(id("retired"))).toBeNull();
+      expect(await get(id("retired"), true)).toBeNull();
+    });
+
+    it.each(["it-unknown", "", "No Such Prompt", "%00", "a\u0000b", "' or true --"])(
+      "finds nothing for %j, without an error",
+      async (unknown) => {
+        expect(await get(unknown, true)).toBeNull();
+      },
+    );
   });
 });
