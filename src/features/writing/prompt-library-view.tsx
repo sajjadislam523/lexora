@@ -19,6 +19,7 @@ import type { PromptLibrary } from "./load-prompt-library";
 import {
   libraryHref,
   promptFacts,
+  promptHref,
   promptLength,
   taskDescription,
   topicFilters,
@@ -54,12 +55,20 @@ function TopicFilters({
   );
 }
 
-/** One prompt. Plain until its page exists (P9.3b). */
+/** One prompt. The whole card is one link to its page. */
 function WritingPromptCard({ prompt }: { prompt: WritingPromptSummary }) {
   return (
-    <Card className="h-full">
+    <Card className="relative h-full transition-[border-color,box-shadow] duration-120 ease-standard hover:border-border-strong hover:shadow-sm has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-ring">
       <CardContent className="space-y-1">
-        <h2 className="type-subheading wrap-break-word text-foreground">{prompt.title}</h2>
+        <h2 className="type-subheading wrap-break-word text-foreground">
+          <Link
+            href={promptHref(prompt.id)}
+            data-card-link
+            className="outline-none after:absolute after:inset-0 after:rounded-lg"
+          >
+            {prompt.title}
+          </Link>
+        </h2>
         <p className="type-caption text-muted-foreground">{promptFacts(prompt)}</p>
         <p className="type-caption text-muted-foreground">{promptLength(prompt)}</p>
         {prompt.status === "draft" ? <DraftBadge className="mt-2" /> : null}
@@ -122,18 +131,13 @@ function Prompts({
           </Link>
         </p>
       ) : (
-        <div className="space-y-3">
-          <p className="type-caption text-muted-foreground">
-            The prompt page isn’t built yet, so you can’t open a prompt yet.
-          </p>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {shown.map((prompt) => (
-              <li key={prompt.id}>
-                <WritingPromptCard prompt={prompt} />
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {shown.map((prompt) => (
+            <li key={prompt.id}>
+              <WritingPromptCard prompt={prompt} />
+            </li>
+          ))}
+        </ul>
       )}
     </>
   );

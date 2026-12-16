@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 
+import { KEY_PATTERN } from "@/language/schema/content";
 import { visibleContentStatuses } from "@/server/content/draft-preview";
 import { db } from "@/server/db/client";
 import { writingPrompts } from "@/server/db/schema";
@@ -23,6 +24,22 @@ export type WritingPromptSummary = Pick<
   /** What a Task 1 prompt shows; null for Task 2. */
   visualKind: TaskOneVisualKind | null;
 };
+
+/** A prompt as its own page shows it. The source, author and review stay in the database. */
+export type WritingPrompt = Pick<
+  PromptRow,
+  | "id"
+  | "taskType"
+  | "title"
+  | "topic"
+  | "difficulty"
+  | "minimumWords"
+  | "suggestedMinutes"
+  | "status"
+  | "prompt"
+  | "instructions"
+  | "visual"
+>;
 
 /**
  * Every visible prompt for a task, easiest first, then by title. The whole task in one statement:
@@ -52,4 +69,35 @@ export function listWritingPrompts(
       ),
     )
     .orderBy(asc(writingPrompts.difficulty), asc(writingPrompts.title), asc(writingPrompts.id));
+}
+
+/** One prompt, or null when it doesn't exist or the learner may not see it. */
+export async function getWritingPrompt(
+  id: string,
+  options: { includeDrafts: boolean },
+): Promise<WritingPrompt | null> {
+  // The id comes from a URL. PostgreSQL rejects a NUL byte, which would look like an outage.
+  if (!KEY_PATTERN.test(id)) return null;
+  const [prompt] = await db
+    .select({
+      id: writingPrompts.id,
+      taskType: writingPrompts.taskType,
+      title: writingPrompts.title,
+      topic: writingPrompts.topic,
+      difficulty: writingPrompts.difficulty,
+      minimumWords: writingPrompts.minimumWords,
+      suggestedMinutes: writingPrompts.suggestedMinutes,
+      status: writingPrompts.status,
+      prompt: writingPrompts.prompt,
+      instructions: writingPrompts.instructions,
+      visual: writingPrompts.visual,
+    })
+    .from(writingPrompts)
+    .where(
+      and(
+        eq(writingPrompts.id, id),
+        inArray(writingPrompts.status, [...visibleContentStatuses(options.includeDrafts)]),
+      ),
+    );
+  return prompt ?? null;
 }

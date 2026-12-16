@@ -6,6 +6,7 @@ import { loadPromptLibrary } from "@/features/writing/load-prompt-library";
 import {
   libraryHref,
   promptFacts,
+  promptHref,
   promptLength,
   readLibraryUrl,
   taskDescription,
@@ -130,12 +131,22 @@ describe("what a library shows", () => {
     expect(render({ ...base, prompts: [prompt()] })).not.toContain("draft-badge");
   });
 
+  it("links each prompt's title to its page", () => {
+    const prompts = [prompt(), prompt({ id: "task-1-offices", title: "Offices" })];
+    const html = render({ taskType: "task_1", topic: null, prompts });
+    const links = [...html.matchAll(/<h2[^>]*><a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a><\/h2>/g)];
+    expect(links.map(([, href, title]) => [href, title])).toEqual([
+      [promptHref("task-1-clinics"), "Clinics"],
+      ["/writing/prompts/task-1-offices", "Offices"],
+    ]);
+    expect(html).not.toContain("built yet");
+  });
+
   it("explains an empty library and points to language for the task", () => {
     const html = render({ taskType: "task_2", topic: null, prompts: [] });
     expect(html).toContain("No Task 2 prompts yet");
     expect(html).toContain('href="/finder?use=writing-2"');
     expect(html).not.toContain("Filter by topic");
-    expect(html).not.toContain("isn’t built yet");
   });
 
   it("says when only the topic is empty, and keeps the filters", () => {

@@ -8,7 +8,7 @@ Claude drafted everything listed here, and nobody has reviewed it yet. All 63 fi
 
 ## How to review
 
-1. Read each file, or ask Claude Code to show you the text. On your own computer, `LEXORA_SHOW_DRAFTS=1 pnpm dev` (in PowerShell, `$env:LEXORA_SHOW_DRAFTS="1"; pnpm dev`) lists the draft Writing prompts at `/writing/task-1` and `/writing/task-2`, labelled _Draft_. From P9.3b, each one opens with its question and chart. Model answers and Speaking questions have no screen yet.
+1. Read each file, or ask Claude Code to show you the text. On your own computer, `LEXORA_SHOW_DRAFTS=1 pnpm dev` (in PowerShell, `$env:LEXORA_SHOW_DRAFTS="1"; pnpm dev`) lists the draft Writing prompts at `/writing/task-1` and `/writing/task-2`, labelled _Draft_. Each one opens with its question, instructions and chart, as learners will see it. The text alternative is only for screen readers, so read that in the file. Model answers and Speaking questions have no screen yet.
 2. Check it against the [Writing and Speaking checklist](../../content/README.md#writing-and-speaking), and look at "Check especially" below.
 3. Tick the box if it is ready. If it isn't, write what to change in the PR or tell Claude Code, and leave the box empty.
 
@@ -33,16 +33,16 @@ Claude Code can make that edit for the rows you ticked. `pnpm content:check` ref
 
 For every prompt, check that the text alternative matches the data.
 
-| Ready | Prompt                                                                                              | Title                                  | Visual     | Topic       | Difficulty   | Check especially |
-| ----- | --------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------- | ----------- | ------------ | ---------------- |
-| ☐     | [task-1-after-school-clubs](../../content/writing/prompts/task-1-after-school-clubs.yaml)           | After-school clubs at one school       | bar chart  | education   | beginner     | —                |
-| ☐     | [task-1-bike-share-cycle](../../content/writing/prompts/task-1-bike-share-cycle.yaml)               | How a bike-sharing scheme works        | process    | transport   | beginner     | —                |
-| ☐     | [task-1-clinic-waiting-times](../../content/writing/prompts/task-1-clinic-waiting-times.yaml)       | Waiting times at three clinics         | line graph | health      | advanced     | —                |
-| ☐     | [task-1-home-technology](../../content/writing/prompts/task-1-home-technology.yaml)                 | Technology in the home, 2005–2025      | table      | technology  | advanced     | —                |
-| ☐     | [task-1-phone-refurbishment](../../content/writing/prompts/task-1-phone-refurbishment.yaml)         | Giving old smartphones a second life   | process    | environment | intermediate | —                |
-| ☐     | [task-1-small-business-openings](../../content/writing/prompts/task-1-small-business-openings.yaml) | Small businesses opening and closing   | line graph | economy     | intermediate | —                |
-| ☐     | [task-1-staff-training-hours](../../content/writing/prompts/task-1-staff-training-hours.yaml)       | Staff training by sector and firm size | bar chart  | work        | intermediate | —                |
-| ☐     | [task-1-town-council-budget](../../content/writing/prompts/task-1-town-council-budget.yaml)         | How a town council spends its budget   | pie charts | government  | intermediate | —                |
+| Ready | Prompt                                                                                              | Title                                  | Visual     | Topic       | Difficulty   | Check especially                                         |
+| ----- | --------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------- | ----------- | ------------ | -------------------------------------------------------- |
+| ☐     | [task-1-after-school-clubs](../../content/writing/prompts/task-1-after-school-clubs.yaml)           | After-school clubs at one school       | bar chart  | education   | beginner     | —                                                        |
+| ☐     | [task-1-bike-share-cycle](../../content/writing/prompts/task-1-bike-share-cycle.yaml)               | How a bike-sharing scheme works        | process    | transport   | beginner     | Its side path is only in words, not drawn: clear enough? |
+| ☐     | [task-1-clinic-waiting-times](../../content/writing/prompts/task-1-clinic-waiting-times.yaml)       | Waiting times at three clinics         | line graph | health      | advanced     | —                                                        |
+| ☐     | [task-1-home-technology](../../content/writing/prompts/task-1-home-technology.yaml)                 | Technology in the home, 2005–2025      | table      | technology  | advanced     | —                                                        |
+| ☐     | [task-1-phone-refurbishment](../../content/writing/prompts/task-1-phone-refurbishment.yaml)         | Giving old smartphones a second life   | process    | environment | intermediate | Its side path is only in words, not drawn: clear enough? |
+| ☐     | [task-1-small-business-openings](../../content/writing/prompts/task-1-small-business-openings.yaml) | Small businesses opening and closing   | line graph | economy     | intermediate | —                                                        |
+| ☐     | [task-1-staff-training-hours](../../content/writing/prompts/task-1-staff-training-hours.yaml)       | Staff training by sector and firm size | bar chart  | work        | intermediate | —                                                        |
+| ☐     | [task-1-town-council-budget](../../content/writing/prompts/task-1-town-council-budget.yaml)         | How a town council spends its budget   | pie charts | government  | intermediate | —                                                        |
 
 ### Task 2 (12)
 

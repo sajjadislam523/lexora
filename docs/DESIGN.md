@@ -649,8 +649,19 @@ One screen for both tasks (P9.2a): the task's prompts, filtered by topic.
 
 - **Layout:** the standard `PageHeader` ("Writing Task 1", then what to write, the word minimum and the time), then one `max-w-reading` column. The top bar shows _Writing Lab / Task 1_.
 - **Filters:** one wrapping row of `FilterChipLink`s with counts, in a `nav` named "Filter by topic": _All_, then each topic that has a prompt, in the app's topic order. Each view has its own URL (`?topic=health`).
-- **Prompt cards:** `Card`s in one column, two from `sm`, easiest first. Each has the title (`h2` in `type-subheading`); "Line graph · Health · Advanced" and "At least 150 words · about 20 minutes" in muted `type-caption`; and a `DraftBadge` on drafts, which only local draft preview shows. Task 2 has no visual to name. A list never shows the question. Cards aren't links until the prompt page exists (P9.3b), and a muted line says so.
+- **Prompt cards:** `Card`s in one column, two from `sm`, easiest first. Each has the title (`h2` in `type-subheading`); "Line graph · Health · Advanced" and "At least 150 words · about 20 minutes" in muted `type-caption`; and a `DraftBadge` on drafts, which only local draft preview shows. Task 2 has no visual to name. A list never shows the question. The whole card is one link to the prompt's page (§10.3c), with the title as its name; hover and focus look like a Finder result's.
 - **States:** no prompts → `EmptyState` "No Task 1 prompts yet" with _Browse language for Task 1_; no prompts for the topic → one line with _Show all_, and the filters stay; unavailable → a danger `Callout` with _Try again_, which keeps the topic.
+
+### 10.3c Writing prompt page (`/writing/prompts/[id]`)
+
+One prompt, as the learner works from it (P9.3b).
+
+- **Layout:** a back link to its library ("Task 1 prompts", as _Back to search_ in §10.4), the standard `PageHeader`, then one `max-w-reading` column. The top bar shows _Writing Lab / Prompt_; the page has the full title.
+- **Header:** "Writing Task 1" as the eyebrow, with a `DraftBadge` beside it on a draft (local draft preview only); the prompt's title; then "Line graph · Health · Advanced".
+- **Question card:** _Question_ (`type-reading`) and _How to answer_ (`type-body`), each under an `h2` in `type-subheading`, then "At least 150 words · about 20 minutes" in `type-label`.
+- **Visual card:** Task 1 only, the visual (§9.16) in a default `Card` with no padding added, because its tables are sized for one on a phone.
+- **Starting an answer:** a muted line says it can't be done yet. There is no button until it works (P9.4).
+- **States:** unavailable → a danger `Callout` with _Try again_ and a link back to the Writing Lab. A prompt that doesn't exist, or that the learner may not see, is a 404.
 
 ### 10.4 Language detail (`/language/[slug]`)
 
