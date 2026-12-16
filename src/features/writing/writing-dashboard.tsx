@@ -8,10 +8,10 @@ import { Tile } from "@/components/lexora/tile";
 import { getNavEntry } from "@/components/shell/navigation";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import type { WritingAttemptSummary } from "@/server/repositories/writing-attempts";
 
-import { activityText, attemptStatusLabel, taskLabel, wordsText } from "./attempt-presentation";
+import { activityText, attemptHref, taskLabel, wordsText } from "./attempt-presentation";
+import { AttemptStatus } from "./attempt-status";
 import { libraryHref, taskDescription } from "./prompt-library";
 
 /** The two Academic tasks, with their word minimum and time, opening their prompt libraries. */
@@ -39,45 +39,37 @@ function WritingTaskSelector() {
   );
 }
 
-/** Where the attempt stands, as a pill (DESIGN.md §9.6): text and a dot, never colour alone. */
-function AttemptStatus({ status }: { status: WritingAttemptSummary["status"] }) {
-  const completed = status === "completed";
-  return (
-    <span
-      data-slot="attempt-status"
-      className={cn(
-        "inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full px-2 type-micro whitespace-nowrap",
-        completed ? "bg-success-soft text-success" : "bg-ink-soft text-ink-strong",
-      )}
-    >
-      <span
-        aria-hidden
-        className={cn("size-1.5 rounded-full", completed ? "bg-success" : "bg-ink")}
-      />
-      {attemptStatusLabel(status)}
-    </span>
-  );
-}
-
-/** One attempt. Plain text until its page exists (P9.4). */
+/**
+ * One attempt. The whole row is one link to its page. Several attempts on a prompt can share a
+ * title, so the link is described by the line that tells them apart.
+ */
 function AttemptRow({ attempt, now }: { attempt: WritingAttemptSummary; now: Date }) {
   const details = [
     taskLabel(attempt.taskType),
     wordsText(attempt.wordCount),
     activityText(attempt, now),
   ];
+  const detailsId = `attempt-${attempt.id}-details`;
   return (
-    <li className="flex items-start justify-between gap-4 px-4 py-3.5">
+    <li className="relative flex items-start justify-between gap-4 px-4 py-3.5 transition-colors duration-120 ease-standard first:rounded-t-lg last:rounded-b-lg hover:bg-accent/60 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-inset">
       <div className="min-w-0 space-y-1">
         <p className="type-label wrap-break-word text-foreground">
-          {attempt.title ?? attempt.promptTitle}
+          <Link
+            href={attemptHref(attempt.id)}
+            aria-describedby={detailsId}
+            className="outline-none after:absolute after:inset-0"
+          >
+            {attempt.title ?? attempt.promptTitle}
+          </Link>
         </p>
         {attempt.title ? (
           <p className="type-caption wrap-break-word text-muted-foreground">
             {attempt.promptTitle}
           </p>
         ) : null}
-        <p className="type-caption text-muted-foreground">{details.join(" · ")}</p>
+        <p id={detailsId} className="type-caption text-muted-foreground">
+          {details.join(" · ")}
+        </p>
       </div>
       <AttemptStatus status={attempt.status} />
     </li>
@@ -125,8 +117,8 @@ function AttemptsError() {
 }
 
 /**
- * The Writing Lab's start page (P9.1): the two tasks and the learner's latest attempts. It links
- * only to pages that exist; P9.4 links the attempts.
+ * The Writing Lab's start page (P9.1): the two tasks, opening their prompt libraries, and the
+ * learner's latest attempts, opening their own pages.
  */
 export function WritingDashboard({
   attempts,

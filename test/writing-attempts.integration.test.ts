@@ -162,6 +162,42 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
       expect(await mod.repo.getWritingAttempt(learner, id)).toBeNull();
     });
 
+    it("opens an attempt with its prompt, whatever became of the prompt since", async () => {
+      const { db, schema } = mod;
+      const inserted = await db
+        .insert(schema.writingAttempts)
+        .values(
+          [published, draftPrompt, retired].map((promptId) => ({ userId: learner, promptId })),
+        )
+        .returning();
+      expect(inserted).toHaveLength(3);
+      for (const { userId, ...attempt } of inserted) {
+        const found = await mod.repo.getWritingAttemptWithPrompt(userId, attempt.id);
+        // Everything but the owner's ID, and the prompt without its source or review.
+        expect(found).toEqual({
+          attempt,
+          prompt: {
+            id: attempt.promptId,
+            taskType: "task_2",
+            title: `Prompt ${attempt.promptId}`,
+            topic: "work",
+            difficulty: "intermediate",
+            minimumWords: 250,
+            suggestedMinutes: 40,
+            status: attempt.promptId.split("-").at(-1),
+            prompt: "Prompt",
+            instructions: "Instructions",
+            visual: null,
+          },
+        });
+        expect(await mod.repo.getWritingAttemptWithPrompt(other, attempt.id)).toBeNull();
+      }
+    });
+
+    it.each([randomUUID(), "not-a-uuid", ""])("opens nothing for %j", async (id) => {
+      expect(await mod.repo.getWritingAttemptWithPrompt(learner, id)).toBeNull();
+    });
+
     it("lists the learner's attempts newest first, without draft text", async () => {
       const { db, schema } = mod;
       const older = (await start())!;

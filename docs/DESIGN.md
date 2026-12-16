@@ -639,7 +639,7 @@ The start page of the Writing Lab (P9.1): the two Academic tasks, then the learn
 
 - **Layout:** the standard `PageHeader`, then one `max-w-reading` column with two labelled sections (`h2` in `type-heading`).
 - **Academic tasks:** two neutral `Tile`s side by side from `sm`, each with what to write, the word minimum and the suggested time. Each tile is a link to its task's prompt library (§10.3b).
-- **Recent attempts:** the five most recently changed, newest first, in a bordered list. Each row has the learner's title (`type-label`), or the prompt's title when there is none; the prompt's title under a custom one; and "Task 2 · 180 words · Edited 3 days ago" in muted `type-caption`. Times are whole elapsed days, as in the bank. A list never shows the draft's text. Rows aren't links until the attempt page exists (P9.4).
+- **Recent attempts:** the five most recently changed, newest first, in a bordered list. Each row has the learner's title (`type-label`), or the prompt's title when there is none; the prompt's title under a custom one; and "Task 2 · 180 words · Edited 3 days ago" in muted `type-caption`. Times are whole elapsed days, as in the bank. A list never shows the draft's text. The whole row is one link to the attempt's page (§10.3d), with the title as its name and the last line as its description, because attempts on one prompt can share a title. Hover tints the row (`bg-accent/60`); focus draws an inset ring inside the list's border.
 - **Attempt status:** a pill with a dot and text at every width: _In progress_ (`bg-ink-soft text-ink-strong`) or _Completed_ (`bg-success-soft text-success`). Never "Draft", which marks unpublished content (`DraftBadge`), and never a `StatusBadge`, which is for learning status.
 - **States:** no attempts → `EmptyState` "No attempts yet" with _Task 1 prompts_ and _Task 2 prompts_; unavailable → a danger `Callout` with _Try again_, and the tasks stay visible.
 
@@ -660,8 +660,18 @@ One prompt, as the learner works from it (P9.3b).
 - **Header:** "Writing Task 1" as the eyebrow, with a `DraftBadge` beside it on a draft (local draft preview only); the prompt's title; then "Line graph · Health · Advanced".
 - **Question card:** _Question_ (`type-reading`) and _How to answer_ (`type-body`), each under an `h2` in `type-subheading`, then "At least 150 words · about 20 minutes" in `type-label`.
 - **Visual card:** Task 1 only, the visual (§9.16) in a default `Card` with no padding added, because its tables are sized for one on a phone.
-- **Starting an answer:** a muted line says it can't be done yet. There is no button until it works (P9.4).
+- **Starting an attempt:** _Start an attempt_, the page's one primary button (`lg`), below the question and the visual. While it works it is disabled, with a spinner and "Starting…", and a status message for screen readers; it stays that way until the attempt's page opens. A second press does nothing. A failure shows a danger `Callout` (`role="alert"`) under the button, and the button gets keyboard focus back: the prompt isn't available any more, too many requests, the session ended (with _Sign in_, which returns here), or "Couldn’t start your attempt. Try again."
 - **States:** unavailable → a danger `Callout` with _Try again_ and a link back to the Writing Lab. A prompt that doesn't exist, or that the learner may not see, is a 404.
+
+### 10.3d Writing attempt page (`/writing/attempts/[id]`)
+
+One of the learner's own attempts (P9.4). The editor joins it in P9.5.
+
+- **Layout:** as the prompt's page (§10.3c), with a back link to the Writing Lab. The top bar shows _Writing Lab / Attempt_. It doesn't link to the prompt's page, which is a 404 once the prompt is retired.
+- **Header:** "Writing Task 1" as the eyebrow, with the attempt's status pill (§10.3a) and, in local draft preview, a `DraftBadge`; the learner's title, or the prompt's when there is none; then the prompt's facts, after its title when the attempt has its own.
+- **Until the editor exists:** an info `Callout`, "You can’t write here yet", above the question. No text area, timer or save state is shown, not even a disabled one.
+- **Question and visual:** the same two cards as on the prompt's page.
+- **States:** unavailable → a danger `Callout` with _Try again_. An unknown ID and another learner's attempt are the same 404.
 
 ### 10.4 Language detail (`/language/[slug]`)
 

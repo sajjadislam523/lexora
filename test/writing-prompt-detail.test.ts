@@ -10,31 +10,18 @@ import {
 } from "@/features/writing/prompt-detail-view";
 import { requireSession } from "@/server/auth/session";
 import { getWritingPrompt, type WritingPrompt } from "@/server/repositories/writing-prompts";
-import { writingPromptSchema } from "@/writing/schema/content";
 
-import { writingPromptFixtures } from "./writing-prompt-fixture";
+import { promptRow } from "./writing-prompt-fixture";
 
+// The start button uses the router, which exists only inside Next. The rest stays real: notFound().
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
 vi.mock("@/server/repositories/writing-prompts", () => ({ getWritingPrompt: vi.fn() }));
 
-/** A fixture prompt as the repository returns it. */
-function row(id: string, overrides: Partial<WritingPrompt> = {}): WritingPrompt {
-  const prompt = writingPromptSchema.parse(writingPromptFixtures()[id]);
-  return {
-    id: prompt.id,
-    taskType: prompt.task_type,
-    title: prompt.title,
-    topic: prompt.topic,
-    difficulty: prompt.difficulty,
-    minimumWords: prompt.minimum_words,
-    suggestedMinutes: prompt.suggested_minutes,
-    status: prompt.status,
-    prompt: prompt.prompt,
-    instructions: prompt.instructions,
-    visual: prompt.task_type === "task_1" ? prompt.visual : null,
-    ...overrides,
-  };
-}
+const row = promptRow;
 const CHART = "task-1-commuting-linton";
 const ESSAY = "task-2-remote-work";
 
@@ -121,10 +108,12 @@ describe("the prompt page", () => {
     expect(render(row(ESSAY))).not.toContain("draft-badge");
   });
 
-  it("says an answer can't be started yet, and has no control that looks as if it could", () => {
+  it("has one control, which starts an attempt", () => {
     const html = render(row(CHART));
-    expect(html).toContain("you can’t start an answer in Lexora yet");
-    expect(html).not.toMatch(/<(button|form|textarea|input)\b/);
+    expect(html.match(/<button[\s\S]*?<\/button>/g)).toHaveLength(1);
+    expect(html).toMatch(/<button[^>]*type="button"[^>]*>Start an attempt<\/button>/);
+    expect(html).not.toMatch(/<(form|textarea|input)\b/);
+    expect(html).not.toContain("yet");
   });
 
   it("offers another try at the same address when the read failed", () => {

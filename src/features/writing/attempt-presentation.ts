@@ -1,7 +1,9 @@
 import { DAY_MS } from "@/learning/scheduler";
 import type { WritingAttemptSummary } from "@/server/repositories/writing-attempts";
 
-/** The words an attempt row shows. Pure: the caller passes the time. */
+/** An attempt's address, and the words its row shows. Pure: the caller passes the time. */
+
+export const attemptHref = (id: string) => `/writing/attempts/${id}`;
 
 const TASK_LABELS: Record<WritingAttemptSummary["taskType"], string> = {
   task_1: "Task 1",

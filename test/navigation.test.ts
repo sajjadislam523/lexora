@@ -19,6 +19,12 @@ describe("the top bar's breadcrumb", () => {
     expect(resolveBreadcrumb("/writing/prompts")).toEqual({ label: "Writing Lab" });
   });
 
+  it("shows an attempt's page inside the Writing Lab", () => {
+    expect(
+      resolveBreadcrumb("/writing/attempts/0f8fad5b-d9cb-469f-a165-70867728950e"),
+    ).toMatchObject({ parent: { href: "/writing" }, label: "Attempt" });
+  });
+
   it("shows a destination on its own", () => {
     expect(resolveBreadcrumb("/writing")).toEqual({ label: "Writing Lab" });
     expect(resolveBreadcrumb("/bank")).toEqual({ label: "Language bank" });

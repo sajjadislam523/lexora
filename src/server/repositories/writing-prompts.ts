@@ -11,7 +11,9 @@ import type { TaskOneVisualKind, WritingTaskType } from "@/writing/schema/vocabu
 /**
  * Writing prompts as learners may read them (.devloop/SPEC.md → Writing Lab). Prompts are global
  * content, so nothing here takes a user id. Every read filters by `visibleContentStatuses`:
- * published only, plus drafts when the caller passes `includeDrafts` (pages: `showDrafts()`).
+ * published only, plus drafts when the caller passes `includeDrafts` (pages: `showDrafts()`). The
+ * one exception is a learner's own attempt, which shows its prompt whatever became of it since
+ * (`writing-attempts.ts`).
  */
 
 type PromptRow = typeof writingPrompts.$inferSelect;
@@ -40,6 +42,21 @@ export type WritingPrompt = Pick<
   | "instructions"
   | "visual"
 >;
+
+/** The columns of a `WritingPrompt`. The learner's own attempt reads them too (writing-attempts.ts). */
+export const writingPromptColumns = {
+  id: writingPrompts.id,
+  taskType: writingPrompts.taskType,
+  title: writingPrompts.title,
+  topic: writingPrompts.topic,
+  difficulty: writingPrompts.difficulty,
+  minimumWords: writingPrompts.minimumWords,
+  suggestedMinutes: writingPrompts.suggestedMinutes,
+  status: writingPrompts.status,
+  prompt: writingPrompts.prompt,
+  instructions: writingPrompts.instructions,
+  visual: writingPrompts.visual,
+};
 
 /**
  * Every visible prompt for a task, easiest first, then by title. The whole task in one statement:
@@ -79,19 +96,7 @@ export async function getWritingPrompt(
   // The id comes from a URL. PostgreSQL rejects a NUL byte, which would look like an outage.
   if (!KEY_PATTERN.test(id)) return null;
   const [prompt] = await db
-    .select({
-      id: writingPrompts.id,
-      taskType: writingPrompts.taskType,
-      title: writingPrompts.title,
-      topic: writingPrompts.topic,
-      difficulty: writingPrompts.difficulty,
-      minimumWords: writingPrompts.minimumWords,
-      suggestedMinutes: writingPrompts.suggestedMinutes,
-      status: writingPrompts.status,
-      prompt: writingPrompts.prompt,
-      instructions: writingPrompts.instructions,
-      visual: writingPrompts.visual,
-    })
+    .select(writingPromptColumns)
     .from(writingPrompts)
     .where(
       and(

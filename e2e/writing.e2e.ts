@@ -113,12 +113,17 @@ describe("writing lab", () => {
     }
   });
 
-  it("links to no page that doesn't exist yet", async () => {
-    // P9.4 links each attempt to its page.
+  it("links each attempt to its own page, and nothing else but the libraries", async () => {
+    const latest = await sql`select id from writing_attempts
+      where user_id = ${userId} and status <> 'archived' order by updated_at desc limit 5`;
     const links = [...(await page()).matchAll(/href="(\/writing\/[^"]*)"/g)].map(
       ([, href]) => href,
     );
-    expect([...new Set(links)].sort()).toEqual(["/writing/task-1", "/writing/task-2"]);
+    expect([...new Set(links)]).toEqual([
+      "/writing/task-1",
+      "/writing/task-2",
+      ...latest.map(({ id }) => `/writing/attempts/${id}`),
+    ]);
   });
 
   it("shows a learner's attempts to nobody else", async () => {

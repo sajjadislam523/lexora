@@ -174,6 +174,8 @@ describe("a writing prompt's page", () => {
     expect(html).toContain("At least 150 words · about 20 minutes");
     expect(html).toMatch(new RegExp(`<figure[\\s\\S]*${CHART_DATA}[\\s\\S]*</figure>`));
     expect(html).toContain('aria-label="Line graph: ');
+    expect(html).toMatch(/<button[^>]*>Start an attempt<\/button>/);
+    expect(html).not.toContain("isn’t built yet");
     expect(html).not.toContain('data-slot="draft-badge"');
   });
 

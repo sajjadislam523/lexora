@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+
+import { WritingAttemptUnavailable, WritingAttemptView } from "@/features/writing/attempt-view";
+import { loadAttempt } from "@/features/writing/load-attempt";
+import { requireSession } from "@/server/auth/session";
+
+type Props = PageProps<"/writing/attempts/[id]">;
+
+/** Next runs this beside the layout and the page, so it checks the session itself. */
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const session = await requireSession();
+  const { id } = await props.params;
+  const found = await loadAttempt(session.user.id, id);
+  // "Your attempt" tells this tab from the prompt's own.
+  return {
+    title: found ? `Your attempt: ${found.attempt.title ?? found.prompt.title}` : "Writing attempt",
+  };
+}
+
+// No loading.tsx or Suspense above this page: it would turn a 404 into a 200 (ARCHITECTURE.md §11).
+export default async function WritingAttemptPage(props: Props) {
+  // The learner comes from the session, never from the request.
+  const session = await requireSession();
+  const { id } = await props.params;
+  const found = await loadAttempt(session.user.id, id);
+  return found ? <WritingAttemptView {...found} /> : <WritingAttemptUnavailable id={id} />;
+}
