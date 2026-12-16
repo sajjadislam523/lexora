@@ -24,6 +24,9 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
   const retired = `it-task-2-${run}-retired`;
   const learner = `it-user-${run}`;
   const other = `it-other-${run}`;
+  // Their own learners, so the attempts they need don't change what the lists above them hold.
+  const returning = `it-returning-${run}`;
+  const neighbour = `it-neighbour-${run}`;
   const ratings = {
     taskAchievementResponse: 6,
     coherenceCohesion: 7,
@@ -38,9 +41,13 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
       repo: await import("@/server/repositories/writing-attempts"),
     };
     const { db, schema } = mod;
-    await db
-      .insert(schema.users)
-      .values([learner, other].map((id) => ({ id, name: "Writer", email: `${id}@lexora.test` })));
+    await db.insert(schema.users).values(
+      [learner, other, returning, neighbour].map((id) => ({
+        id,
+        name: "Writer",
+        email: `${id}@lexora.test`,
+      })),
+    );
     await db.insert(schema.contentSources).values({
       id: sourceId,
       name: "Integration test",
@@ -73,7 +80,9 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
   afterAll(async () => {
     if (!mod) return;
     const { db, schema } = mod;
-    await db.delete(schema.users).where(inArray(schema.users.id, [learner, other]));
+    await db
+      .delete(schema.users)
+      .where(inArray(schema.users.id, [learner, other, returning, neighbour]));
     await db
       .delete(schema.writingPrompts)
       .where(inArray(schema.writingPrompts.id, [published, draftPrompt, retired]));
@@ -251,6 +260,50 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
       expect(otherIds).toEqual([own.id]);
       const learnerIds = (await mod.repo.listWritingAttempts(learner)).map((a) => a.id);
       expect(learnerIds).not.toContain(own.id);
+    });
+  });
+
+  describe("finding the attempt to continue", () => {
+    const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);
+
+    it("finds the latest unfinished one on the prompt, and only the learner's own", async () => {
+      const { db, schema } = mod;
+      const updatedAt = hoursAgo(2);
+      const mine = { userId: returning, promptId: published };
+      // First in, so that without an order it would come back first.
+      await db
+        .insert(schema.writingAttempts)
+        .values({ ...mine, draft: "Older", wordCount: 300, updatedAt: hoursAgo(3) });
+      const [latest] = await db
+        .insert(schema.writingAttempts)
+        .values({ ...mine, draft: "Latest", wordCount: 120, updatedAt })
+        .returning();
+      // Every other row it must not pick is newer.
+      await db.insert(schema.writingAttempts).values([
+        { ...mine, status: "completed", completedAt: hoursAgo(1), updatedAt: hoursAgo(1) },
+        { ...mine, status: "archived", updatedAt: hoursAgo(1) },
+        { ...mine, promptId: draftPrompt, updatedAt: hoursAgo(1) },
+        { ...mine, userId: neighbour, updatedAt: hoursAgo(1) },
+      ]);
+      // Exactly these fields: no draft text, title or owner.
+      expect(await mod.repo.getUnfinishedWritingAttempt(returning, published)).toStrictEqual({
+        id: latest!.id,
+        status: "draft",
+        completedAt: null,
+        wordCount: 120,
+        updatedAt,
+      });
+    });
+
+    it("finds none when the learner's are finished and only someone else's isn't", async () => {
+      const { db, schema } = mod;
+      const mine = { userId: returning, promptId: retired };
+      await db.insert(schema.writingAttempts).values([
+        { ...mine, status: "completed", completedAt: hoursAgo(1) },
+        { ...mine, status: "archived" },
+        { ...mine, userId: neighbour },
+      ]);
+      expect(await mod.repo.getUnfinishedWritingAttempt(returning, retired)).toBeNull();
     });
   });
 

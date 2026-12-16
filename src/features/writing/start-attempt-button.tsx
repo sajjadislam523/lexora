@@ -18,10 +18,17 @@ import { startAttempt, type StartFailure } from "./start-attempt";
 export function StartAttemptButton({
   promptId,
   returnTo,
+  label = "Start an attempt",
+  variant = "default",
+  children,
 }: {
   promptId: string;
   /** Where to come back to after signing in again. */
   returnTo: string;
+  label?: string;
+  variant?: "default" | "outline";
+  /** A control that comes first, in the same row. It stays usable while an attempt is starting. */
+  children?: React.ReactNode;
 }) {
   const router = useRouter();
   const button = useRef<HTMLButtonElement>(null);
@@ -41,6 +48,8 @@ export function StartAttemptButton({
     if (!mounted.current) return;
     if (result.ok) {
       router.push(result.href);
+      // Next shows a visited page unchanged on Back. This makes it offer the new attempt instead.
+      router.refresh();
       return;
     }
     busy.current = false;
@@ -62,23 +71,29 @@ export function StartAttemptButton({
 
   return (
     <div className="space-y-3">
-      <Button
-        ref={button}
-        type="button"
-        size="lg"
-        onClick={start}
-        disabled={pending}
-        aria-busy={pending}
-      >
-        {pending ? (
-          <>
-            <LoaderCircle data-icon="inline-start" className="animate-spin" aria-hidden />
-            Starting…
-          </>
-        ) : (
-          "Start an attempt"
-        )}
-      </Button>
+      {/* One under the other on a phone: side by side, "Starting…" would fit where the label doesn't,
+          and the button would jump while it works. */}
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
+        {children}
+        <Button
+          ref={button}
+          type="button"
+          size="lg"
+          variant={variant}
+          onClick={start}
+          disabled={pending}
+          aria-busy={pending}
+        >
+          {pending ? (
+            <>
+              <LoaderCircle data-icon="inline-start" className="animate-spin" aria-hidden />
+              Starting…
+            </>
+          ) : (
+            label
+          )}
+        </Button>
+      </div>
       <p role="status" className="sr-only">
         {pending ? "Starting your attempt" : ""}
       </p>

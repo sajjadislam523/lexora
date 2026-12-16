@@ -52,6 +52,12 @@ export type WritingAttemptWithPrompt = {
   prompt: WritingPrompt;
 };
 
+/** What a prompt's page says about the attempt a learner can continue. */
+export type UnfinishedWritingAttempt = Pick<
+  WritingAttempt,
+  "id" | "status" | "completedAt" | "wordCount" | "updatedAt"
+>;
+
 export type WritingAssessmentInput = Pick<
   typeof writingAssessments.$inferInsert,
   "taskAchievementResponse" | "coherenceCohesion" | "lexicalResource" | "grammarAccuracy" | "notes"
@@ -113,6 +119,35 @@ export async function getWritingAttemptWithPrompt(
     .where(owned(userId, attemptId))
     .limit(1);
   return found ?? null;
+}
+
+/**
+ * The learner's latest unfinished attempt on a prompt, or null. Latest by last change, as the
+ * dashboard orders them. Completed and archived attempts are never offered to continue.
+ */
+export async function getUnfinishedWritingAttempt(
+  userId: string,
+  promptId: string,
+): Promise<UnfinishedWritingAttempt | null> {
+  const [attempt] = await db
+    .select({
+      id: writingAttempts.id,
+      status: writingAttempts.status,
+      completedAt: writingAttempts.completedAt,
+      wordCount: writingAttempts.wordCount,
+      updatedAt: writingAttempts.updatedAt,
+    })
+    .from(writingAttempts)
+    .where(
+      and(
+        eq(writingAttempts.userId, userId),
+        eq(writingAttempts.promptId, promptId),
+        eq(writingAttempts.status, "draft"),
+      ),
+    )
+    .orderBy(desc(writingAttempts.updatedAt), desc(writingAttempts.id))
+    .limit(1);
+  return attempt ?? null;
 }
 
 /** One of the learner's attempts, whatever its status. */

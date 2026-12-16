@@ -159,3 +159,8 @@ One line per change: `- YYYY-MM-DD <step id or "import"/"replan">: <what changed
 - 2026-12-16 P9.4: until P9.5 the attempt's page says "You can’t write here yet", and shows no control that suggests otherwise
 - 2026-12-16 P9.4b (owner): new step. A learner with an unfinished attempt on a prompt is offered that one first. Without it, every press starts another empty attempt, and learners can't delete any until P9.9
 - 2026-12-16 P9.12b: gains a fourth browser test, for the start button (P9.4). Ignoring a second press and giving focus back need a real browser; P9.4 checked them by hand in Chrome
+- 2026-12-16 P9.4b: built as planned. "Latest" is by last change, so an empty attempt started later is offered before a longer, older one; the line above the buttons says what it holds. The dashboard lists only the five latest attempts on any prompt, so an older one may not be reachable until history (P9.9)
+- 2026-12-16 P9.4b: the unfinished attempt is read after the prompt, not beside it, so a 404 never reads a learner's attempts. If that read fails, the page says so and still offers to start one
+- 2026-12-16 P9.4b: starting an attempt also refreshes the router, because Next shows a visited page unchanged on Back. P9.6b (saves), P9.9 (delete) and P10.9 (complete) need the same, or Back shows old details, or offers an attempt that is deleted or finished
+- 2026-12-16 P9.4b: accepted gap. If the learner leaves the prompt's page before a start is answered, nothing refreshes, so Back still shows _Start an attempt_. The attempt is on the dashboard, and reloading the page offers it
+- 2026-12-16 P9.12b: the start-button test also checks Back, which the HTTP tests can't
