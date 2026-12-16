@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import WritingAttemptPage, { generateMetadata } from "@/app/(app)/writing/attempts/[id]/page";
 import { WritingAttemptUnavailable, WritingAttemptView } from "@/features/writing/attempt-view";
 import { loadAttempt } from "@/features/writing/load-attempt";
+import { WordCountIndicator } from "@/features/writing/word-count-indicator";
 import { WritingDashboard } from "@/features/writing/writing-dashboard";
 import { requireSession } from "@/server/auth/session";
 import {
@@ -195,10 +196,8 @@ describe("the answer", () => {
     expect(button[0]).toMatch(/Spell check and autocorrect<span aria-hidden="true"[^>]*>Off</);
   });
 
-  it("shows nothing that doesn't work yet: no count, timer or save state", () => {
-    expect(render({ draft: DRAFT, wordCount: 5 })).not.toMatch(
-      /5 words|\bSaved\b|Saving…|[Tt]imer/,
-    );
+  it("shows nothing that doesn't work yet: no timer or save state", () => {
+    expect(render({ draft: DRAFT })).not.toMatch(/\bSaved\b|Saving…|[Tt]imer/);
   });
 
   it.each(["completed", "archived"] as const)("is only read once the attempt is %s", (status) => {
@@ -213,6 +212,52 @@ describe("the answer", () => {
     expect(render({ status: "completed", completedAt: at })).toContain(
       "You didn’t write anything in this attempt.",
     );
+  });
+});
+
+describe("the word count", () => {
+  const words = (count: number) => Array.from({ length: count }, () => "word").join(" ");
+  const essay = (minimumWords: number) => promptRow("task-2-remote-work", { minimumWords });
+  const render = (attempt: Partial<WritingAttemptWithPrompt["attempt"]>, minimumWords = 250) =>
+    renderToStaticMarkup(createElement(WritingAttemptView, found(attempt, essay(minimumWords))));
+  const indicators = (html: string) => html.match(/<p data-slot="word-count"[\s\S]*?<\/p>/g) ?? [];
+  const textOf = (html: string) => html.replace(/<[^>]+>/g, "");
+
+  it.each([
+    [0, "0 words · Minimum 250", false],
+    [1, "1 word · 249 below the minimum of 250", true],
+    [249, "249 words · 1 below the minimum of 250", true],
+    [250, "250 words · Minimum of 250 reached", false],
+    [251, "251 words · Minimum of 250 reached", false],
+    [1200, "1,200 words · Minimum of 250 reached", false],
+  ])(
+    "says where %i words stand, in words, and warns only below the minimum",
+    (count, text, warns) => {
+      const html = renderToStaticMarkup(createElement(WordCountIndicator, { count, minimum: 250 }));
+      expect(textOf(html)).toBe(text);
+      expect(html.includes("text-warning")).toBe(warns);
+    },
+  );
+
+  it("counts the text on the page, not the stored number, against the prompt's own minimum", () => {
+    const shown = indicators(render({ draft: words(59), wordCount: 99 }, 60));
+    expect(shown.map(textOf)).toEqual(["59 words · 1 below the minimum of 60"]);
+  });
+
+  it("isn't tied to the field, and the first HTML has nothing to announce", () => {
+    const html = render({ draft: words(300) });
+    expect(html.match(/<textarea\b[^>]*>/)![0]).toContain('aria-describedby="answer-unsaved"');
+    const statuses = [...html.matchAll(/<p role="status"[^>]*>([\s\S]*?)<\/p>/g)];
+    expect(statuses.map(([, message]) => message)).toEqual(["", ""]);
+    expect(indicators(html)[0]).not.toMatch(/role=|aria-live/);
+  });
+
+  it.each(["completed", "archived"] as const)("is shown for %s text, if there is any", (status) => {
+    const finished = { status, completedAt: at, wordCount: 99 };
+    expect(indicators(render({ ...finished, draft: words(250) })).map(textOf)).toEqual([
+      "250 words · Minimum of 250 reached",
+    ]);
+    expect(indicators(render(finished))).toEqual([]);
   });
 });
 

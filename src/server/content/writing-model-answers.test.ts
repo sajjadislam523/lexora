@@ -306,6 +306,17 @@ describe("writing model answers", () => {
         ]);
       });
 
+      it("is counted as a learner's answer is, so a lone dash is no word", () => {
+        const issues = issuesAfter((answers, prompts: Prompts) => {
+          prompts["task-2-remote-work"]!.minimum_words = 258;
+          const paragraphs = answers[T2]!.paragraphs as string[];
+          paragraphs[0] = `${paragraphs[0]} –`;
+        });
+        expect(issues).toEqual([
+          expect.stringMatching(/paragraphs: has 257 words; the prompt asks for at least 258/),
+        ]);
+      });
+
       it("is at most 100 words over it", () => {
         const issues = issuesAfter((_, prompts: Prompts) => {
           prompts["task-2-remote-work"]!.minimum_words = 150;

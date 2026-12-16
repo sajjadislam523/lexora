@@ -26,6 +26,7 @@ describe("an attempt row's words", () => {
     [0, "Nothing written yet"],
     [1, "1 word"],
     [180, "180 words"],
+    [1200, "1,200 words"],
   ])("counts %i words", (count, text) => {
     expect(wordsText(count)).toBe(text);
   });
