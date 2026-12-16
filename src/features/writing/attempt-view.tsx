@@ -7,11 +7,13 @@ import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { WritingAttemptWithPrompt } from "@/server/repositories/writing-attempts";
+import { countWords } from "@/writing/word-count";
 
 import { attemptHref, taskLabel } from "./attempt-presentation";
 import { AttemptStatus } from "./attempt-status";
 import { BackLink, PromptBrief } from "./prompt-brief";
 import { promptFacts } from "./prompt-library";
+import { WordCountIndicator } from "./word-count-indicator";
 import { WritingEditor } from "./writing-editor";
 
 /**
@@ -45,21 +47,29 @@ export function WritingAttemptView({ attempt, prompt }: WritingAttemptWithPrompt
         </div>
         {attempt.status === "draft" ? (
           // The key keeps one attempt's text out of another's editor.
-          <WritingEditor key={attempt.id} initialDraft={attempt.draft} />
+          <WritingEditor
+            key={attempt.id}
+            initialDraft={attempt.draft}
+            minimumWords={prompt.minimumWords}
+          />
         ) : (
-          <FinishedAnswer draft={attempt.draft} />
+          <FinishedAnswer draft={attempt.draft} minimumWords={prompt.minimumWords} />
         )}
       </div>
     </PageContainer>
   );
 }
 
-/** A completed or archived attempt's text, which can't be changed. */
-function FinishedAnswer({ draft }: { draft: string }) {
+/**
+ * A completed or archived attempt's text, which can't be changed. Its words are counted from the
+ * text shown, not read from the stored count, so the two on this page always agree.
+ */
+function FinishedAnswer({ draft, minimumWords }: { draft: string; minimumWords: number }) {
   return (
     <Card className="min-w-0 self-start">
       <CardContent className="space-y-2">
         <h2 className="type-subheading text-foreground">Your answer</h2>
+        {draft ? <WordCountIndicator count={countWords(draft)} minimum={minimumWords} /> : null}
         <p className="type-caption text-muted-foreground">This attempt can’t be changed.</p>
         {draft ? (
           <p className="type-reading wrap-break-word whitespace-pre-wrap text-foreground">

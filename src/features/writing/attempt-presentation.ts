@@ -12,11 +12,13 @@ const TASK_LABELS: Record<WritingAttemptSummary["taskType"], string> = {
 
 export const taskLabel = (taskType: WritingAttemptSummary["taskType"]) => TASK_LABELS[taskType];
 
-/** "180 words", "1 word", or "Nothing written yet". */
-export function wordsText(wordCount: number) {
-  if (wordCount === 0) return "Nothing written yet";
-  return `${wordCount} ${wordCount === 1 ? "word" : "words"}`;
-}
+/** "1 word", "1,200 words". */
+export const wordTotal = (count: number) =>
+  `${count.toLocaleString("en-GB")} ${count === 1 ? "word" : "words"}`;
+
+/** The same for a list of attempts, or "Nothing written yet". */
+export const wordsText = (wordCount: number) =>
+  wordCount === 0 ? "Nothing written yet" : wordTotal(wordCount);
 
 /** Never "Draft": that word marks unpublished content (DraftBadge). */
 export function attemptStatusLabel(status: WritingAttemptSummary["status"]) {

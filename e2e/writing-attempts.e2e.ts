@@ -55,6 +55,11 @@ function editorText(html: string) {
   return html.match(/<textarea\b[^>]*>([\s\S]*?)<\/textarea>/)?.[1];
 }
 
+/** The word count beside the answer, as it reads. */
+function wordCount(html: string) {
+  return html.match(/<p data-slot="word-count"[\s\S]*?<\/p>/)?.[0].replace(/<[^>]+>/g, "");
+}
+
 beforeAll(async () => {
   sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false });
   await removeTestPrompts(sql);
@@ -92,15 +97,20 @@ describe("writing attempts", () => {
   });
 
   it("opens each attempt with its own text", async () => {
+    // The stored count stays 0, so the page must count the words itself.
     const drafts = new Map([
       [await startedId(), "Text of the first.\n\nIts second paragraph."],
       [await startedId(), "Text of the second."],
     ]);
+    const below = ["7 words", "4 words"];
     for (const [id, draft] of drafts) await store(id, draft);
     // Both pages, so one that ignored the ID would be wrong on one of them.
     for (const [id, draft] of drafts) {
       const html = await page(`/writing/attempts/${id}`);
       expect(editorText(html)).toBe(draft);
+      expect(wordCount(html)).toMatch(
+        new RegExp(`^${below.shift()} · \\d+ below the minimum of 250$`),
+      );
       // Only the first line: the page data, checked too, escapes line breaks.
       for (const other of drafts.values()) {
         if (other !== draft) expect(html).not.toContain(other.split("\n")[0]);
@@ -116,6 +126,7 @@ describe("writing attempts", () => {
     const html = await page(`/writing/attempts/${id}`);
     expect(html).toMatch(/<p[^>]*>My finished answer\.<\/p>/);
     expect(html).toContain("This attempt can’t be changed.");
+    expect(wordCount(html)).toBe("3 words · 247 below the minimum of 250");
     expect(html).not.toContain("<textarea");
   });
 

@@ -55,14 +55,15 @@ export const uniqueList = <T extends z.ZodType<string>>(schema: T) =>
     .min(1)
     .refine((list) => new Set(list).size === list.length, "must not repeat a value");
 
-/** Words in a piece of prose, as a learner would count them. */
-export function countWords(value: string) {
-  return value.split(/\s+/).filter(Boolean).length;
-}
-
-/** Prose of at most `maxWords` words. */
+/**
+ * Prose of at most `maxWords` words: a limit for authors, so it simply splits on spaces. The count a
+ * learner sees is in src/writing/word-count.ts.
+ */
 export const prose = (maxWords: number) =>
-  text.refine((value) => countWords(value) <= maxWords, `must be at most ${maxWords} words`);
+  text.refine(
+    (value) => value.split(/\s+/).filter(Boolean).length <= maxWords,
+    `must be at most ${maxWords} words`,
+  );
 
 /** Text of at most `maxChars` characters (titles, labels). */
 export const shortText = (maxChars: number) =>

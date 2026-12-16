@@ -5,7 +5,6 @@ import type { z } from "zod";
 
 import { normaliseTerm } from "@/language/normalise";
 import {
-  countWords,
   intentSchema,
   itemSchema,
   sourcesFileSchema,
@@ -31,6 +30,7 @@ import {
   type WritingModelAnswerFile,
 } from "@/writing/schema/model-answers";
 import { MODEL_ANSWER_LIMITS } from "@/writing/schema/vocabulary";
+import { countWords } from "@/writing/word-count";
 
 import { buildRows } from "./build";
 import type { ContentFile } from "./files";
@@ -673,7 +673,8 @@ function checkWritingModelAnswers(
     }
 
     // A model answer shows what a good response to its prompt looks like, so it keeps to the
-    // prompt's length: at least the minimum, and not far beyond it. The intro isn't counted.
+    // prompt's length: at least the minimum, and not far beyond it. The intro isn't counted. The
+    // words are counted as a learner's are.
     if (prompt && live) {
       const words = answer.paragraphs.reduce((total, p) => total + countWords(p), 0);
       const maximum = prompt.minimum_words + MODEL_ANSWER_LIMITS.wordsOverMinimum;
