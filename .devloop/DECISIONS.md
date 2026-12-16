@@ -164,3 +164,10 @@ One line per change: `- YYYY-MM-DD <step id or "import"/"replan">: <what changed
 - 2026-12-16 P9.4b: starting an attempt also refreshes the router, because Next shows a visited page unchanged on Back. P9.6b (saves), P9.9 (delete) and P10.9 (complete) need the same, or Back shows old details, or offers an attempt that is deleted or finished
 - 2026-12-16 P9.4b: accepted gap. If the learner leaves the prompt's page before a start is answered, nothing refreshes, so Back still shows _Start an attempt_. The attempt is on the dashboard, and reloading the page offers it
 - 2026-12-16 P9.12b: the start-button test also checks Back, which the HTTP tests can't
+- 2026-12-16 P9.5 (owner): the editor has a toggle for the browser's spell check and autocorrect. It is off at first, as in the exam, because corrections would hide the mistakes a learner later rates. The choice stays in the browser, so it needs no database change
+- 2026-12-16 P9.5: the order stays P9.5, P9.7, P9.6a, P9.6b. The editor says plainly that nothing is saved, and the browser's leave warning moves here from P9.6b. Saving with the editor would be three steps in one, and nothing reaches production before P9.13
+- 2026-12-16 P9.5: only an attempt in progress can be edited, also on a retired prompt. Completed and archived ones show their text. Nothing creates either yet (P10.9)
+- 2026-12-16 P9.5: the prompt and the editor are side by side from `xl` and stacked below it: at 1024px two columns would be only about 325px each. No question and answer tabs, because they hide the question while the learner writes
+- 2026-12-16 P9.5: the field is read-only until the page is ready. When React takes over a text area that has text, it puts that text back and erases anything typed earlier
+- 2026-12-16 P9.12b: gains a fifth browser test, for the spell check button. No test here runs a browser, so P9.5 checked it by hand in Chrome
+- 2026-12-16 P13.2: from `sm` up, a chart or table too wide for its card scrolls without the line that says so (P9.3c), and the new column is narrower than the prompt's page. None of the authored prompts scrolls there at 1280px

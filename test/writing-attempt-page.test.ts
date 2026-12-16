@@ -12,6 +12,8 @@ import {
   type WritingAttemptWithPrompt,
 } from "@/server/repositories/writing-attempts";
 
+import { WRITING_ATTEMPT_LIMITS } from "@/writing/schema/vocabulary";
+
 import { promptRow } from "./writing-prompt-fixture";
 
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
@@ -127,15 +129,10 @@ describe("the attempt page", () => {
     expect(html).toContain("How people commute in Linton · Line graph");
   });
 
-  it("says writing isn't possible yet, and has no control that looks as if it were", () => {
-    const html = render(found());
-    expect(html).toContain("You can’t write here yet");
-    expect(html).not.toMatch(/<(button|form|textarea|input)\b|contenteditable/i);
-  });
-
-  it("opens on a retired prompt, without a link to the prompt's own page", () => {
+  it("opens on a retired prompt, still to be written, without a link to the prompt's page", () => {
     const html = render(found({}, promptRow("task-2-remote-work", { status: "retired" })));
     expect(html).toContain("Writing Task 2");
+    expect(html).toContain("<textarea");
     expect(html).not.toContain("/writing/prompts/");
     expect(html).not.toContain("draft-badge");
   });
@@ -150,6 +147,72 @@ describe("the attempt page", () => {
     const html = renderToStaticMarkup(createElement(WritingAttemptUnavailable, { id: ID }));
     expect(html).toContain('role="alert"');
     expect(html).toMatch(new RegExp(`href="/writing/attempts/${ID}"[^>]*>Try again`));
+  });
+});
+
+describe("the answer", () => {
+  const DRAFT = "First paragraph, with <em> & “quotes”.\n\nSecond paragraph.";
+  const ESCAPED = DRAFT.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+  const render = (attempt: Partial<WritingAttemptWithPrompt["attempt"]>) =>
+    renderToStaticMarkup(createElement(WritingAttemptView, found(attempt)));
+  /** React keeps some attribute names in camel case in HTML, where case doesn't matter. */
+  const textarea = (html: string) => html.match(/<textarea\b[^>]*>/)![0].toLowerCase();
+
+  it("is written in one labelled field, which holds the stored draft", () => {
+    const html = render({ draft: DRAFT });
+    expect(html.match(/<textarea\b/g)).toHaveLength(1);
+    expect(html).toContain('<label for="answer">Your answer</label>');
+    expect(textarea(html)).toContain('id="answer"');
+    expect(html.match(/<textarea\b[^>]*>([\s\S]*?)<\/textarea>/)![1]).toBe(ESCAPED);
+  });
+
+  it("can't be typed in until the page is ready, which would lose the typing", () => {
+    expect(textarea(render({ draft: DRAFT }))).toContain('readonly=""');
+  });
+
+  it("says it isn't saved, to screen readers with the field too", () => {
+    const html = render({});
+    expect(html).toMatch(/<div [^>]*id="answer-unsaved"[^>]*>[\s\S]*?Your text isn’t saved/);
+    expect(textarea(html)).toContain('aria-describedby="answer-unsaved"');
+  });
+
+  it("stops at the length the database takes, and keeps no text of the browser's own", () => {
+    const field = textarea(render({}));
+    expect(field).toContain(`maxlength="${WRITING_ATTEMPT_LIMITS.draftChars}"`);
+    expect(field).toContain('autocomplete="off"');
+    const full = "a".repeat(WRITING_ATTEMPT_LIMITS.draftChars);
+    expect(render({ draft: full })).toContain("You’ve reached the limit of 20,000 characters.");
+    expect(render({ draft: full.slice(1) })).not.toContain("You’ve reached the limit");
+  });
+
+  it("starts without spelling help, and has a button that says so", () => {
+    const html = render({});
+    expect(textarea(html)).toContain('spellcheck="false"');
+    expect(textarea(html)).toContain('autocorrect="off"');
+    const button = html.match(/<button\b[\s\S]*?<\/button>/g)!;
+    expect(button).toHaveLength(1);
+    expect(button[0]).toContain('aria-pressed="false"');
+    expect(button[0]).toMatch(/Spell check and autocorrect<span aria-hidden="true"[^>]*>Off</);
+  });
+
+  it("shows nothing that doesn't work yet: no count, timer or save state", () => {
+    expect(render({ draft: DRAFT, wordCount: 5 })).not.toMatch(
+      /5 words|\bSaved\b|Saving…|[Tt]imer/,
+    );
+  });
+
+  it.each(["completed", "archived"] as const)("is only read once the attempt is %s", (status) => {
+    const html = render({ status, draft: DRAFT, completedAt: at });
+    expect(html).toContain(ESCAPED);
+    expect(html).toContain("This attempt can’t be changed.");
+    expect(html).not.toMatch(/<(textarea|button|input)\b/);
+    expect(html).not.toContain("isn’t saved");
+  });
+
+  it("says when a completed attempt has no text", () => {
+    expect(render({ status: "completed", completedAt: at })).toContain(
+      "You didn’t write anything in this attempt.",
+    );
   });
 });
 

@@ -8,9 +8,11 @@ import { removeTestPrompts } from "./test-prompts";
 /**
  * Starting and opening Writing attempts over HTTP against a production build (P9.4): a learner
  * starts one on a published prompt, finds it on the dashboard and opens it; nobody else can; the
- * prompt's page offers to continue the latest unfinished one (P9.4b); and an attempt still opens
- * once its prompt is retired. The suite adds its own prompts and removes them with
- * their attempts (e2e/test-prompts.ts).
+ * prompt's page offers to continue the latest unfinished one (P9.4b); each attempt opens with its
+ * own text, in an editor until it is completed (P9.5); and one still opens once its prompt is
+ * retired. No endpoint saves text yet (P9.6a), so the tests store it with SQL.
+ *
+ * The suite adds its own prompts and removes them with their attempts (e2e/test-prompts.ts).
  */
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const ORIGIN = new URL(BASE_URL).origin;
@@ -44,6 +46,15 @@ async function startedId() {
   return ((await response.json()) as { id: string }).id;
 }
 
+/** Stores an attempt's text. */
+async function store(id: string, draft: string) {
+  await sql`update writing_attempts set draft = ${draft} where id = ${id}`;
+}
+/** What the editor holds. The text is in Next's page data too, so this reads only the field. */
+function editorText(html: string) {
+  return html.match(/<textarea\b[^>]*>([\s\S]*?)<\/textarea>/)?.[1];
+}
+
 beforeAll(async () => {
   sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false });
   await removeTestPrompts(sql);
@@ -75,13 +86,42 @@ describe("writing attempts", () => {
     expect(html).toMatch(new RegExp(`<h1[^>]*>${TITLE}</h1>`));
     expect(html).toContain("At least 250 words · about 40 minutes");
     expect(html).toContain("In progress");
-    // Honest until the editor exists (P9.5).
-    expect(html).toContain("You can’t write here yet");
+    expect(editorText(html)).toBe("");
+    // Honest until saving exists (P9.6b).
+    expect(html).toContain("Your text isn’t saved");
+  });
+
+  it("opens each attempt with its own text", async () => {
+    const drafts = new Map([
+      [await startedId(), "Text of the first.\n\nIts second paragraph."],
+      [await startedId(), "Text of the second."],
+    ]);
+    for (const [id, draft] of drafts) await store(id, draft);
+    // Both pages, so one that ignored the ID would be wrong on one of them.
+    for (const [id, draft] of drafts) {
+      const html = await page(`/writing/attempts/${id}`);
+      expect(editorText(html)).toBe(draft);
+      // Only the first line: the page data, checked too, escapes line breaks.
+      for (const other of drafts.values()) {
+        if (other !== draft) expect(html).not.toContain(other.split("\n")[0]);
+      }
+    }
+  });
+
+  it("shows a completed attempt's text without an editor", async () => {
+    const id = await startedId();
+    await store(id, "My finished answer.");
+    await sql`update writing_attempts set status = 'completed', completed_at = now()
+      where id = ${id}`;
+    const html = await page(`/writing/attempts/${id}`);
+    expect(html).toMatch(/<p[^>]*>My finished answer\.<\/p>/);
+    expect(html).toContain("This attempt can’t be changed.");
     expect(html).not.toContain("<textarea");
   });
 
   it("answers 404 for anyone else's attempt, an unknown ID and a malformed one", async () => {
     const id = await startedId();
+    await store(id, "Only its learner may read this.");
     for (const [path, cookie] of [
       [`/writing/attempts/${id}`, other.cookie],
       [`/writing/attempts/${randomUUID()}`, learner.cookie],
@@ -93,6 +133,7 @@ describe("writing attempts", () => {
       const html = await response.text();
       expect(html, path).not.toContain(TITLE);
       expect(html, path).not.toContain(QUESTION);
+      expect(html, path).not.toContain("Only its learner may read this.");
     }
   });
 
@@ -134,6 +175,7 @@ describe("writing attempts", () => {
     try {
       const html = await page(`/writing/attempts/${id}`);
       expect(html).toContain(QUESTION);
+      expect(editorText(html)).toBe("");
       expect(html).not.toContain(`/writing/prompts/${PROMPT}`);
       expect((await get(`/writing/prompts/${PROMPT}`)).status).toBe(404);
       expect((await start(PROMPT)).status).toBe(404);
