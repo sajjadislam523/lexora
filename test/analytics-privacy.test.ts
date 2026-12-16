@@ -73,8 +73,22 @@ describe("analytics URL sanitising", () => {
     expect(sanitizeAnalyticsUrl("/practice?step=two")).toBe("/practice");
   });
 
+  it("replaces the ID of a learner's own record, and keeps content IDs", () => {
+    const id = "0f8fad5b-d9cb-469f-a165-70867728950e";
+    expect(sanitizeAnalyticsUrl(`/writing/attempts/${id}`)).toBe("/writing/attempts/[id]");
+    expect(sanitizeAnalyticsUrl(`${ORIGIN}/writing/attempts/${id.toUpperCase()}/x?q=1`)).toBe(
+      `${ORIGIN}/writing/attempts/[id]/x`,
+    );
+    expect(sanitizeAnalyticsUrl("/writing/prompts/task-1-commuting-linton")).toBe(
+      "/writing/prompts/task-1-commuting-linton",
+    );
+  });
+
   it("fails closed on a URL it can't parse", () => {
     expect(sanitizeAnalyticsUrl("http://[bad?q=important#token=x")).toBe("http://[bad");
+    expect(
+      sanitizeAnalyticsUrl("http://[bad/writing/attempts/0f8fad5b-d9cb-469f-a165-70867728950e"),
+    ).toBe("http://[bad/writing/attempts/[id]");
   });
 
   it("sanitises the event's URL and keeps its type, without changing the original", () => {

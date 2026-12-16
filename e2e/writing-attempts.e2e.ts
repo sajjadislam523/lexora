@@ -1,0 +1,127 @@
+import { randomUUID } from "node:crypto";
+
+import postgres from "postgres";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+
+import { removeTestPrompts } from "./test-prompts";
+
+/**
+ * Starting and opening Writing attempts over HTTP against a production build (P9.4): a learner
+ * starts one on a published prompt, finds it on the dashboard and opens it; nobody else can; and it
+ * still opens once its prompt is retired. The suite adds its own prompts and removes them with
+ * their attempts (e2e/test-prompts.ts).
+ */
+const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+const ORIGIN = new URL(BASE_URL).origin;
+const [learner, other] = inject("learners");
+
+const PROMPT = "e2e-attempt-essay";
+const DRAFT = "e2e-attempt-unreviewed";
+const TITLE = "E2E attempt essay";
+const QUESTION = "e2e question for the learner's own attempt";
+
+let sql: ReturnType<typeof postgres>;
+
+function get(path: string, cookie = learner.cookie) {
+  return fetch(`${BASE_URL}${path}`, { headers: { cookie }, redirect: "manual" });
+}
+async function page(path: string, cookie = learner.cookie) {
+  const response = await get(path, cookie);
+  expect(response.status, path).toBe(200);
+  return (await response.text()).replaceAll("<!-- -->", "");
+}
+function start(promptId: string, { cookie = learner.cookie, origin = ORIGIN } = {}) {
+  return fetch(`${BASE_URL}/api/writing/attempts`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin, cookie },
+    body: JSON.stringify({ promptId }),
+  });
+}
+async function startedId() {
+  const response = await start(PROMPT);
+  expect(response.status).toBe(201);
+  return ((await response.json()) as { id: string }).id;
+}
+
+beforeAll(async () => {
+  sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false });
+  await removeTestPrompts(sql);
+  for (const [id, title, status] of [
+    [PROMPT, TITLE, "published"],
+    [DRAFT, "E2E unreviewed essay", "draft"],
+  ] as const) {
+    await sql`insert into writing_prompts
+      (id, task_type, title, prompt, instructions, topic, difficulty, minimum_words,
+       suggested_minutes, visual, status, source_id, authored_by)
+      values (${id}, 'task_2', ${title}, ${QUESTION}, 'Instructions', 'work', 'intermediate',
+              250, 40, null, ${status}, 'lexora-editorial', 'e2e')`;
+  }
+});
+
+afterAll(async () => {
+  await removeTestPrompts(sql);
+  await sql.end();
+});
+
+describe("writing attempts", () => {
+  it("starts on a published prompt, then opens from the dashboard", async () => {
+    const id = await startedId();
+    const dashboard = await page("/writing");
+    expect(dashboard).toMatch(new RegExp(`<a [^>]*href="/writing/attempts/${id}"[^>]*>${TITLE}<`));
+
+    const html = await page(`/writing/attempts/${id}`);
+    expect(html).toContain(`<title>Your attempt: ${TITLE} · Lexora</title>`);
+    expect(html).toMatch(new RegExp(`<h1[^>]*>${TITLE}</h1>`));
+    expect(html).toContain("At least 250 words · about 40 minutes");
+    expect(html).toContain("In progress");
+    // Honest until the editor exists (P9.5).
+    expect(html).toContain("You can’t write here yet");
+    expect(html).not.toContain("<textarea");
+  });
+
+  it("answers 404 for anyone else's attempt, an unknown ID and a malformed one", async () => {
+    const id = await startedId();
+    for (const [path, cookie] of [
+      [`/writing/attempts/${id}`, other.cookie],
+      [`/writing/attempts/${randomUUID()}`, learner.cookie],
+      ["/writing/attempts/not-an-id", learner.cookie],
+      ["/writing/attempts/%00", learner.cookie],
+    ] as const) {
+      const response = await get(path, cookie);
+      expect(response.status, path).toBe(404);
+      const html = await response.text();
+      expect(html, path).not.toContain(TITLE);
+      expect(html, path).not.toContain(QUESTION);
+    }
+  });
+
+  it("sends a visitor to sign in, and starts nothing for one", async () => {
+    const id = await startedId();
+    const response = await get(`/writing/attempts/${id}`, "");
+    expect(response.status).toBe(307);
+    expect(new URL(response.headers.get("location")!, BASE_URL).pathname).toBe("/sign-in");
+    expect(await response.text()).not.toContain(QUESTION);
+    expect((await start(PROMPT, { cookie: "" })).status).toBe(401);
+  });
+
+  it("refuses another site, and a prompt that isn't published", async () => {
+    expect((await start(PROMPT, { origin: "https://evil.example" })).status).toBe(403);
+    expect((await start(DRAFT)).status).toBe(404);
+    expect((await start("e2e-unknown")).status).toBe(404);
+  });
+
+  it("still opens once its prompt is retired, and only there", async () => {
+    const id = await startedId();
+    await sql`update writing_prompts set status = 'retired' where id = ${PROMPT}`;
+    try {
+      const html = await page(`/writing/attempts/${id}`);
+      expect(html).toContain(QUESTION);
+      expect(html).not.toContain(`/writing/prompts/${PROMPT}`);
+      expect((await get(`/writing/prompts/${PROMPT}`)).status).toBe(404);
+      expect((await start(PROMPT)).status).toBe(404);
+      expect(await page("/writing/task-2")).not.toContain(TITLE);
+    } finally {
+      await sql`update writing_prompts set status = 'published' where id = ${PROMPT}`;
+    }
+  });
+});

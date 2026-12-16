@@ -6,6 +6,7 @@ import { visibleContentStatuses } from "@/server/content/draft-preview";
 import { db } from "@/server/db/client";
 import { writingAssessments, writingAttempts, writingPrompts } from "@/server/db/schema";
 import { isUuid } from "@/server/repositories/ids";
+import { writingPromptColumns, type WritingPrompt } from "@/server/repositories/writing-prompts";
 
 /**
  * Writing attempts and their self-assessments (.devloop/SPEC.md → Writing API). Every function
@@ -18,8 +19,8 @@ import { isUuid } from "@/server/repositories/ids";
 export type WritingAttempt = typeof writingAttempts.$inferSelect;
 export type WritingAssessment = typeof writingAssessments.$inferSelect;
 
-/** An attempt as lists show it: never the draft text. */
-const summaryColumns = {
+/** An attempt without its draft text, or its owner: the caller already knows who that is. */
+const attemptColumns = {
   id: writingAttempts.id,
   promptId: writingAttempts.promptId,
   title: writingAttempts.title,
@@ -31,6 +32,11 @@ const summaryColumns = {
   wordCount: writingAttempts.wordCount,
   createdAt: writingAttempts.createdAt,
   updatedAt: writingAttempts.updatedAt,
+};
+
+/** An attempt as lists show it: never the draft text. */
+const summaryColumns = {
+  ...attemptColumns,
   taskType: writingPrompts.taskType,
   promptTitle: writingPrompts.title,
 };
@@ -38,6 +44,12 @@ const summaryColumns = {
 export type WritingAttemptSummary = Omit<WritingAttempt, "userId" | "draft"> & {
   taskType: (typeof writingPrompts.$inferSelect)["taskType"];
   promptTitle: string;
+};
+
+/** An attempt as its own page shows it, with the prompt it answers. */
+export type WritingAttemptWithPrompt = {
+  attempt: Omit<WritingAttempt, "userId">;
+  prompt: WritingPrompt;
 };
 
 export type WritingAssessmentInput = Pick<
@@ -81,7 +93,29 @@ export async function createWritingAttempt(
   return attempt ?? null;
 }
 
-/** One of the learner's attempts, whatever its status (P9.4 workspace, P9.9 reopen). */
+/**
+ * One of the learner's attempts with its prompt, for the attempt's page. The prompt's status isn't
+ * checked: work on a prompt retired since must still open. That can't expose other prompts, because
+ * one is reached only through an attempt this learner already has, never by a prompt's own ID.
+ */
+export async function getWritingAttemptWithPrompt(
+  userId: string,
+  attemptId: string,
+): Promise<WritingAttemptWithPrompt | null> {
+  if (!isUuid(attemptId)) return null;
+  const [found] = await db
+    .select({
+      attempt: { ...attemptColumns, draft: writingAttempts.draft },
+      prompt: writingPromptColumns,
+    })
+    .from(writingAttempts)
+    .innerJoin(writingPrompts, eq(writingPrompts.id, writingAttempts.promptId))
+    .where(owned(userId, attemptId))
+    .limit(1);
+  return found ?? null;
+}
+
+/** One of the learner's attempts, whatever its status. */
 export async function getWritingAttempt(
   userId: string,
   attemptId: string,
@@ -199,7 +233,7 @@ export async function addWritingAssessment(
 
 /**
  * The self-assessments of one of the learner's attempts, newest first, so `[0]` is the latest
- * (P9.4 and P10.7b latest and history, P12.2 progress).
+ * (P10.7b latest and history, P12.2 progress).
  */
 export async function listWritingAssessments(
   userId: string,

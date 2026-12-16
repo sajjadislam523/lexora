@@ -1,69 +1,20 @@
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 import { Callout } from "@/components/lexora/callout";
 import { DraftBadge } from "@/components/lexora/draft-badge";
 import { PageHeader } from "@/components/lexora/page-header";
-import { TaskOneVisual } from "@/components/lexora/task-one-visual";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import type { WritingPrompt } from "@/server/repositories/writing-prompts";
 
 import { taskLabel } from "./attempt-presentation";
-import { libraryHref, promptFacts, promptHref, promptLength } from "./prompt-library";
-
-function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    // In a block of its own, so the link's negative margin doesn't cancel the space below it.
-    <div>
-      <Link
-        href={href}
-        className="-my-1 inline-flex items-center gap-1.5 rounded-sm py-1 type-label text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <ArrowLeft aria-hidden className="size-4" />
-        {children}
-      </Link>
-    </div>
-  );
-}
-
-/** What the learner works from: the question, how to answer it, and a Task 1 prompt's visual. */
-function PromptBrief({ prompt }: { prompt: WritingPrompt }) {
-  return (
-    <div className="space-y-4">
-      <Card>
-        <CardContent className="space-y-5">
-          <section className="space-y-2">
-            <h2 className="type-subheading text-foreground">Question</h2>
-            <p className="type-reading wrap-break-word whitespace-pre-line text-foreground">
-              {prompt.prompt}
-            </p>
-          </section>
-          <section className="space-y-2">
-            <h2 className="type-subheading text-foreground">How to answer</h2>
-            <p className="type-body wrap-break-word whitespace-pre-line text-foreground">
-              {prompt.instructions}
-            </p>
-            <p className="type-label text-foreground">{promptLength(prompt)}</p>
-          </section>
-        </CardContent>
-      </Card>
-      {prompt.visual ? (
-        <Card>
-          {/* No padding of its own: the visual's tables are sized for a plain card on a phone. */}
-          <CardContent>
-            <TaskOneVisual visual={prompt.visual} />
-          </CardContent>
-        </Card>
-      ) : null}
-    </div>
-  );
-}
+import { BackLink, PromptBrief } from "./prompt-brief";
+import { libraryHref, promptFacts, promptHref } from "./prompt-library";
+import { StartAttemptButton } from "./start-attempt-button";
 
 /**
  * One Writing prompt (P9.3b): the question, the instructions, what it asks for and, in Task 1, its
- * chart, table or diagram. Starting an answer comes with P9.4, so the page says it can't yet.
+ * chart, table or diagram. Then the button that starts the learner's own attempt (P9.4).
  */
 export function WritingPromptDetail({ prompt }: { prompt: WritingPrompt }) {
   const task = taskLabel(prompt.taskType);
@@ -84,9 +35,7 @@ export function WritingPromptDetail({ prompt }: { prompt: WritingPrompt }) {
       </div>
       <div className="max-w-reading min-w-0 space-y-4">
         <PromptBrief prompt={prompt} />
-        <p className="type-caption text-muted-foreground">
-          The writing page isn’t built yet, so you can’t start an answer in Lexora yet.
-        </p>
+        <StartAttemptButton promptId={prompt.id} returnTo={promptHref(prompt.id)} />
       </div>
     </PageContainer>
   );
