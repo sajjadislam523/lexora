@@ -1,12 +1,13 @@
 import "server-only";
 
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 
 import { visibleContentStatuses } from "@/server/content/draft-preview";
 import { db } from "@/server/db/client";
 import { writingAssessments, writingAttempts, writingPrompts } from "@/server/db/schema";
 import { isUuid } from "@/server/repositories/ids";
 import { writingPromptColumns, type WritingPrompt } from "@/server/repositories/writing-prompts";
+import { countWords } from "@/writing/word-count";
 
 /**
  * Writing attempts and their self-assessments (.devloop/SPEC.md → Writing API). Every function
@@ -66,6 +67,7 @@ export type WritingAssessmentInput = Pick<
 export type SaveDraftResult =
   | { status: "saved"; revision: number; updatedAt: Date }
   | { status: "stale"; revision: number }
+  | { status: "finished" }
   | { status: "not_found" };
 
 const owned = (userId: string, attemptId: string) =>
@@ -183,36 +185,62 @@ export async function listWritingAttempts(
 }
 
 /**
- * Saves the draft (P9.6a autosave) if it is based on the stored revision, and bumps the revision.
- * The update is conditional, so two tabs or a slow older request can never overwrite newer text:
- * Postgres re-checks `revision` after waiting for the row lock. A stale save changes nothing and
- * returns the current revision. An omitted `elapsedSeconds` keeps the stored value; the title is
- * set only when the attempt starts.
+ * Saves the draft (P9.6a) if it is based on the stored revision and the attempt is unfinished, and
+ * bumps the revision. One conditional update decides: Postgres re-checks both conditions after
+ * waiting for the row lock, so two tabs, a slow older request or an attempt being completed can
+ * never end with older text over newer. The read after it only explains why nothing was written.
+ *
+ * Saving the same text again on the same revision is a retry whose first answer was lost: the row
+ * already holds that save, so it answers "saved" and writes nothing.
+ *
+ * Words are counted here, so a stored count always matches its text. `elapsedSeconds` is the
+ * attempt's total writing time: it never goes down, and omitting it keeps the stored value.
  */
 export async function saveWritingDraft(
   userId: string,
   attemptId: string,
-  input: { draft: string; wordCount: number; elapsedSeconds?: number; expectedRevision: number },
+  input: { draft: string; elapsedSeconds?: number; expectedRevision: number },
 ): Promise<SaveDraftResult> {
   if (!isUuid(attemptId)) return { status: "not_found" };
   const [saved] = await db
     .update(writingAttempts)
     .set({
       draft: input.draft,
-      wordCount: input.wordCount,
+      wordCount: countWords(input.draft),
       revision: input.expectedRevision + 1,
-      ...(input.elapsedSeconds === undefined ? {} : { elapsedSeconds: input.elapsedSeconds }),
+      ...(input.elapsedSeconds === undefined
+        ? {}
+        : {
+            elapsedSeconds: sql`greatest(${writingAttempts.elapsedSeconds}, ${input.elapsedSeconds})`,
+          }),
     })
-    .where(and(owned(userId, attemptId), eq(writingAttempts.revision, input.expectedRevision)))
+    .where(
+      and(
+        owned(userId, attemptId),
+        eq(writingAttempts.status, "draft"),
+        eq(writingAttempts.revision, input.expectedRevision),
+      ),
+    )
     .returning({ revision: writingAttempts.revision, updatedAt: writingAttempts.updatedAt });
   if (saved) return { status: "saved", ...saved };
 
   const [current] = await db
-    .select({ revision: writingAttempts.revision })
+    .select({
+      status: writingAttempts.status,
+      revision: writingAttempts.revision,
+      draft: writingAttempts.draft,
+      updatedAt: writingAttempts.updatedAt,
+    })
     .from(writingAttempts)
     .where(owned(userId, attemptId))
     .limit(1);
-  return current ? { status: "stale", revision: current.revision } : { status: "not_found" };
+  if (!current) return { status: "not_found" };
+  if (current.status !== "draft") return { status: "finished" };
+  const { revision, updatedAt } = current;
+  if (revision === input.expectedRevision + 1 && current.draft === input.draft) {
+    return { status: "saved", revision, updatedAt };
+  }
+  return { status: "stale", revision };
 }
 
 /**

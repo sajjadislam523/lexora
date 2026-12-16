@@ -1,6 +1,6 @@
 /**
- * How many words a piece of writing has: the one count for learners, in the editor now and for the
- * stored `word_count` from P9.6a. Pure, so the browser and the server count the same.
+ * How many words a piece of writing has: the one count for learners, in the editor and in the
+ * stored `word_count`. Pure, so the browser and the server count the same.
  *
  * Words are separated by spaces, line breaks, em dashes, ellipses and double hyphens. A piece counts
  * when it has a letter or a digit, so a hyphenated word, a contraction, a date and "£2,500" are one
