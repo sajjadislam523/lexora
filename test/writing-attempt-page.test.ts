@@ -201,21 +201,17 @@ describe("the answer", () => {
     const html = render({});
     expect(textarea(html)).toContain('spellcheck="false"');
     expect(textarea(html)).toContain('autocorrect="off"');
-    const button = html.match(/<button\b[\s\S]*?<\/button>/g)!;
+    const button = html.match(/<button\b[\s\S]*?<\/button>/g)!.filter((b) => b.includes("Spell"));
     expect(button).toHaveLength(1);
     expect(button[0]).toContain('aria-pressed="false"');
     expect(button[0]).toMatch(/Spell check and autocorrect<span aria-hidden="true"[^>]*>Off</);
-  });
-
-  it("shows nothing that doesn't work yet: no timer", () => {
-    expect(render({ draft: DRAFT })).not.toMatch(/[Tt]imer/);
   });
 
   it.each(["completed", "archived"] as const)("is only read once the attempt is %s", (status) => {
     const html = render({ status, draft: DRAFT, completedAt: at });
     expect(html).toContain(ESCAPED);
     expect(html).toContain("This attempt can’t be changed.");
-    expect(html).not.toMatch(/<(textarea|button|input)\b|save-status/);
+    expect(html).not.toMatch(/<(textarea|button|input|select)\b|save-status|[Tt]imer/);
   });
 
   it("says when a completed attempt has no text", () => {
@@ -306,6 +302,45 @@ describe("whether the text is saved", () => {
   });
 });
 
+describe("the timer", () => {
+  const render = (prompt = promptRow("task-1-commuting-linton")) =>
+    renderToStaticMarkup(createElement(WritingAttemptView, found({}, prompt)));
+  const timer = (html: string) =>
+    html.match(/<div role="group" aria-label="Writing timer">[\s\S]*?<p role="status"/)![0];
+  const chosen = (html: string) =>
+    [...timer(html).matchAll(/<option value="(\d+)"( selected="")?>/g)]
+      .filter(([, , selected]) => selected)
+      .map(([, minutes]) => Number(minutes));
+
+  it("starts at the prompt's suggested time, ready to start, above the answer", () => {
+    const html = render();
+    expect(html.indexOf("Writing timer")).toBeLessThan(html.indexOf('id="answer-title"'));
+    expect(timer(html)).toMatch(
+      /<label for="timer-length"[^>]*>Timer<span class="sr-only"> length<\/span><\/label>/,
+    );
+    expect(timer(html)).toContain('id="timer-length"');
+    expect(chosen(html)).toEqual([20]);
+    expect(chosen(render(promptRow("task-2-remote-work")))).toEqual([40]);
+    expect(timer(html)).toMatch(
+      /<button\b[^>]*type="button"[^>]*>[\s\S]*Start<span class="sr-only"> timer<\/span><\/button>/,
+    );
+    // Reset comes only once the timer has started.
+    expect(timer(html).match(/<button\b/g)).toHaveLength(1);
+  });
+
+  it("offers 5 to 90 minutes in steps of 5, and a prompt's own length between them", () => {
+    const options = (html: string) =>
+      [...timer(html).matchAll(/<option value="(\d+)"/g)].map(([, minutes]) => Number(minutes));
+    expect(options(render())).toEqual([
+      5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90,
+    ]);
+    const odd = render(promptRow("task-2-remote-work", { suggestedMinutes: 33 }));
+    expect(options(odd)).toContain(33);
+    expect(chosen(odd)).toEqual([33]);
+    expect(timer(odd)).toContain(">33 min<");
+  });
+});
+
 describe("the word count", () => {
   const words = (count: number) => Array.from({ length: count }, () => "word").join(" ");
   const essay = (minimumWords: number) => promptRow("task-2-remote-work", { minimumWords });
@@ -338,9 +373,9 @@ describe("the word count", () => {
   it("isn't tied to the field, and the first HTML has nothing to announce", () => {
     const html = render({ draft: words(300) });
     expect(html.match(/<textarea\b[^>]*>/)![0]).not.toContain("aria-describedby");
-    // Saving, the length limit and the minimum.
+    // The timer, saving, the length limit and the minimum.
     const statuses = [...html.matchAll(/<p role="status"[^>]*>([\s\S]*?)<\/p>/g)];
-    expect(statuses.map(([, message]) => message)).toEqual(["", "", ""]);
+    expect(statuses.map(([, message]) => message)).toEqual(["", "", "", ""]);
     expect(indicators(html)[0]).not.toMatch(/role=|aria-live/);
   });
 
