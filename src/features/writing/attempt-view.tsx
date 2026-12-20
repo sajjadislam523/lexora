@@ -53,6 +53,7 @@ export function WritingAttemptView({ attempt, prompt }: WritingAttemptWithPrompt
             initialDraft={attempt.draft}
             initialRevision={attempt.revision}
             minimumWords={prompt.minimumWords}
+            suggestedMinutes={prompt.suggestedMinutes}
           />
         ) : (
           <FinishedAnswer draft={attempt.draft} minimumWords={prompt.minimumWords} />

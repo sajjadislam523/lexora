@@ -14,6 +14,7 @@ import { WritingAutosaveIndicator } from "./autosave-indicator";
 import { openDraft } from "./draft-keeper";
 import { setSpellingHelp, useSpellingHelp } from "./spelling-help";
 import { WordCountIndicator } from "./word-count-indicator";
+import { WritingTimer } from "./writing-timer";
 
 const LIMIT = WRITING_ATTEMPT_LIMITS.draftChars;
 /** How long typing must pause before a screen reader hears that the minimum was crossed. */
@@ -23,18 +24,21 @@ const noSubscription = () => () => {};
 /**
  * Where the learner writes (P9.5). The text saves itself (P9.6c): a keeper outside React holds and
  * saves it, so leaving the page loses nothing. The stored draft and revision are read only when the
- * editor opens. A later refresh of the page never changes the text.
+ * editor opens. A later refresh of the page never changes the text. A timer sits above it (P9.8a),
+ * at the prompt's suggested time; it never touches the text.
  */
 export function WritingEditor({
   attemptId,
   initialDraft,
   initialRevision,
   minimumWords,
+  suggestedMinutes,
 }: {
   attemptId: string;
   initialDraft: string;
   initialRevision: number;
   minimumWords: number;
+  suggestedMinutes: number;
 }) {
   const [keeper] = useState(() =>
     openDraft(attemptId, { draft: initialDraft, revision: initialRevision }),
@@ -75,6 +79,7 @@ export function WritingEditor({
       aria-labelledby="answer-title"
       className="flex min-w-0 flex-col gap-3 xl:sticky xl:top-16 xl:h-pane xl:min-h-min xl:self-start"
     >
+      <WritingTimer attemptId={attemptId} suggestedMinutes={suggestedMinutes} />
       {/* On a phone the count has its own line from the start, so the field stays still when the
           text gets longer. Only at 320px can it need a second line. */}
       <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-4">
