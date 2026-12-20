@@ -13,6 +13,7 @@ import { countWords } from "@/writing/word-count";
 import { WritingAutosaveIndicator } from "./autosave-indicator";
 import { openDraft } from "./draft-keeper";
 import { setSpellingHelp, useSpellingHelp } from "./spelling-help";
+import { openAttemptTimer } from "./timer-keeper";
 import { WordCountIndicator } from "./word-count-indicator";
 import { WritingTimer } from "./writing-timer";
 
@@ -25,7 +26,8 @@ const noSubscription = () => () => {};
  * Where the learner writes (P9.5). The text saves itself (P9.6c): a keeper outside React holds and
  * saves it, so leaving the page loses nothing. The stored draft and revision are read only when the
  * editor opens. A later refresh of the page never changes the text. A timer sits above it (P9.8a),
- * at the prompt's suggested time; it never touches the text.
+ * at the prompt's suggested time; it never touches the text. The editor opens the attempt's timer
+ * with the stored writing time, which the timer adds its runs to (P9.8b).
  */
 export function WritingEditor({
   attemptId,
@@ -33,13 +35,20 @@ export function WritingEditor({
   initialRevision,
   minimumWords,
   suggestedMinutes,
+  initialElapsedSeconds,
 }: {
   attemptId: string;
   initialDraft: string;
   initialRevision: number;
   minimumWords: number;
   suggestedMinutes: number;
+  /** The writing time stored when the page was read, in seconds. */
+  initialElapsedSeconds: number;
 }) {
+  // Opened before the draft, so P9.8c's saves can read the writing time from it.
+  const [timer] = useState(() =>
+    openAttemptTimer(attemptId, suggestedMinutes, initialElapsedSeconds),
+  );
   const [keeper] = useState(() =>
     openDraft(attemptId, { draft: initialDraft, revision: initialRevision }),
   );
@@ -68,8 +77,8 @@ export function WritingEditor({
     const message = met
       ? `You’ve reached the minimum of ${minimumWords} words.`
       : `You’re below the minimum of ${minimumWords} words again.`;
-    const timer = window.setTimeout(() => setTold({ met, message }), PAUSE_MS);
-    return () => window.clearTimeout(timer);
+    const wait = window.setTimeout(() => setTold({ met, message }), PAUSE_MS);
+    return () => window.clearTimeout(wait);
     // `text` is here so that each keystroke starts the pause again.
   }, [text, met, told, minimumWords]);
 
@@ -79,7 +88,7 @@ export function WritingEditor({
       aria-labelledby="answer-title"
       className="flex min-w-0 flex-col gap-3 xl:sticky xl:top-16 xl:h-pane xl:min-h-min xl:self-start"
     >
-      <WritingTimer attemptId={attemptId} suggestedMinutes={suggestedMinutes} />
+      <WritingTimer keeper={timer} suggestedMinutes={suggestedMinutes} />
       {/* On a phone the count has its own line from the start, so the field stays still when the
           text gets longer. Only at 320px can it need a second line. */}
       <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-4">
