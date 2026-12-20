@@ -19,6 +19,10 @@ const idle: FormState = { status: "idle" };
  * Submit through a transition instead of the `action` prop, so React doesn't auto-reset the form
  * after saving — the fields keep showing what the user just saved.
  */
+/**
+ * Sends a form through its server action. The forms also say `method="post"`: sent by the browser
+ * before the page is ready, they would otherwise put the learner's details in the address.
+ */
 function submitWith(action: (formData: FormData) => void) {
   return (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -80,7 +84,7 @@ export function NameForm({ name }: { name: string }) {
   const form = useFocusOnFieldErrors(state);
 
   return (
-    <form ref={form} onSubmit={submitWith(action)} className="max-w-md space-y-2">
+    <form ref={form} method="post" onSubmit={submitWith(action)} className="max-w-md space-y-2">
       <FormError state={state} />
       <FormField
         id="name"
@@ -135,7 +139,7 @@ export function LearnerProfileForm({
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
 
   return (
-    <form ref={form} onSubmit={submitWith(action)}>
+    <form ref={form} method="post" onSubmit={submitWith(action)}>
       <Card>
         <CardContent className="space-y-6">
           <FormError state={state} />

@@ -611,6 +611,7 @@ Authentication should be calm and quick, and should look like Lexora rather than
 - **Fields:** `Input size="lg"` (44px), `FormField` labels, and correct `autoComplete` values (`email`, `current-password`, `new-password`, `name`). Password fields have a show/hide toggle (ghost icon button with `aria-pressed`).
 - **Validation:** Zod mirrors the server rules. Fields validate on blur and on submit, and errors clear on edit. A password hint ("At least 8 characters…") is shown until there's an error.
 - **Submitting:** the full-width primary button shows a spinner with "Signing in…" or "Creating your account…". The fieldset is disabled and `aria-busy` is set.
+- **Before the page is ready:** the submit button is disabled until React has taken over the page, so neither a click nor the Enter key can send the form before its checks run. Each form also says `method="post"`, so a form the browser sends by itself never puts an email or password in the address.
 - **Messages:** callouts appear above the form.
   - Invalid credentials (danger, deliberately generic: "Email or password is incorrect.")
   - Rate limited (danger)

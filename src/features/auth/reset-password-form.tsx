@@ -92,7 +92,7 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-5">
       {formError ? <Callout role="alert" tone="danger" title={formError} /> : null}
 
       <fieldset disabled={pending || token === undefined} className="space-y-4">

@@ -64,7 +64,7 @@ export function SignUpForm({ next }: { next: string }) {
   const signInHref = next === "/home" ? "/sign-in" : `/sign-in?next=${encodeURIComponent(next)}`;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-5">
       {formError === "exists" ? (
         <Callout role="alert" tone="info" title="You already have an account">
           An account with this email exists.{" "}
