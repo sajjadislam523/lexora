@@ -6,6 +6,7 @@ import WritingAttemptPage, { generateMetadata } from "@/app/(app)/writing/attemp
 import { WritingAttemptUnavailable, WritingAttemptView } from "@/features/writing/attempt-view";
 import { WritingAutosaveIndicator } from "@/features/writing/autosave-indicator";
 import { loadAttempt } from "@/features/writing/load-attempt";
+import { openAttemptTimer } from "@/features/writing/timer-keeper";
 import { WordCountIndicator } from "@/features/writing/word-count-indicator";
 import { WritingDashboard } from "@/features/writing/writing-dashboard";
 import { requireSession } from "@/server/auth/session";
@@ -24,6 +25,11 @@ vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
   useRouter: () => ({ refresh: vi.fn() }),
 }));
+// Watched, not replaced: the editor opens the attempt's timer with the stored writing time.
+vi.mock("@/features/writing/timer-keeper", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/features/writing/timer-keeper")>();
+  return { ...real, openAttemptTimer: vi.fn(real.openAttemptTimer) };
+});
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
 vi.mock("@/server/repositories/writing-attempts", () => ({ getWritingAttemptWithPrompt: vi.fn() }));
 
@@ -338,6 +344,11 @@ describe("the timer", () => {
     expect(options(odd)).toContain(33);
     expect(chosen(odd)).toEqual([33]);
     expect(timer(odd)).toContain(">33 min<");
+  });
+
+  it("is opened with the attempt's stored writing time", () => {
+    renderToStaticMarkup(createElement(WritingAttemptView, found({ elapsedSeconds: 754 })));
+    expect(openAttemptTimer).toHaveBeenLastCalledWith(ID, 20, 754);
   });
 });
 

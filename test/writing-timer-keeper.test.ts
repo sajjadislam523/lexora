@@ -4,8 +4,8 @@ import { saveStatus } from "@/writing/autosave";
 
 /**
  * The writing timers kept in one tab: one per attempt, counted from the clock, and never touching
- * the draft. A tab is a fresh copy of the modules with its own `window`. Fake timers fake the clock
- * too.
+ * the draft. Each also keeps its attempt's writing time (P9.8b). A tab is a fresh copy of the modules
+ * with its own `window`. Fake timers fake the clock too.
  */
 const A = "0f8fad5b-d9cb-469f-a165-70867728950e";
 const B = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
@@ -48,31 +48,31 @@ afterEach(() => {
 
 describe("a writing timer in this tab", () => {
   it("opens at the prompt's suggested time, one per attempt, the same one each time", () => {
-    const timer = timers.openAttemptTimer(A, 40);
+    const timer = timers.openAttemptTimer(A, 40, 0);
     expect(timer.read()).toEqual({ phase: "ready", remainingMs: 40 * MINUTE, minutes: 40 });
     timer.setMinutes(25);
-    expect(timers.openAttemptTimer(A, 40)).toBe(timer);
-    expect(timers.openAttemptTimer(A, 40).read().minutes).toBe(25);
-    expect(timers.openAttemptTimer(B, 20)).not.toBe(timer);
-    expect(timers.openAttemptTimer(B, 20).read().minutes).toBe(20);
+    expect(timers.openAttemptTimer(A, 40, 0)).toBe(timer);
+    expect(timers.openAttemptTimer(A, 40, 0).read().minutes).toBe(25);
+    expect(timers.openAttemptTimer(B, 20, 0)).not.toBe(timer);
+    expect(timers.openAttemptTimer(B, 20, 0).read().minutes).toBe(20);
   });
 
   it("is never kept on the server, which learners share", () => {
     vi.stubGlobal("window", undefined);
-    const timer = timers.openAttemptTimer(A, 20);
+    const timer = timers.openAttemptTimer(A, 20, 0);
     timer.start();
-    expect(timers.openAttemptTimer(A, 20)).not.toBe(timer);
+    expect(timers.openAttemptTimer(A, 20, 0)).not.toBe(timer);
   });
 
   it("goes on counting while nobody watches, and shows the right time on coming back", async () => {
-    timers.openAttemptTimer(A, 20).start();
+    timers.openAttemptTimer(A, 20, 0).start();
     await wait(7 * MINUTE + 500);
     expect(vi.getTimerCount()).toBe(0);
-    expect(show(timers.openAttemptTimer(A, 20))).toBe("running 780");
+    expect(show(timers.openAttemptTimer(A, 20, 0))).toBe("running 780");
   });
 
   it("tells its listeners each second and when time runs out, and nothing in between", async () => {
-    const timer = timers.openAttemptTimer(A, 5);
+    const timer = timers.openAttemptTimer(A, 5, 0);
     const seen: string[] = [];
     const stop = timer.subscribe(() => seen.push(show(timer)));
     timer.start();
@@ -92,7 +92,7 @@ describe("a writing timer in this tab", () => {
   });
 
   it("waits for nothing while paused, ready or unwatched", async () => {
-    const timer = timers.openAttemptTimer(A, 20);
+    const timer = timers.openAttemptTimer(A, 20, 0);
     const stop = timer.subscribe(() => {});
     expect(vi.getTimerCount()).toBe(0);
     timer.start();
@@ -111,7 +111,7 @@ describe("a writing timer in this tab", () => {
   });
 
   it("shows the right time at once when a hidden tab is shown again", async () => {
-    const timer = timers.openAttemptTimer(A, 20);
+    const timer = timers.openAttemptTimer(A, 20, 0);
     const stop = timer.subscribe(() => {});
     timer.start();
     page.visibilityState = "hidden";
@@ -125,22 +125,117 @@ describe("a writing timer in this tab", () => {
     stop();
   });
 
-  it("never gains time when the computer's clock is set back", async () => {
-    const timer = timers.openAttemptTimer(A, 20);
+  it("never gains time when the computer's clock is set back, nor adds it to the writing time", async () => {
+    const timer = timers.openAttemptTimer(A, 20, 0);
     const stop = timer.subscribe(() => {});
     timer.start();
     await wait(2 * MINUTE);
+    expect(timer.elapsedSeconds()).toBe(120);
     vi.setSystemTime(Date.now() - 30 * MINUTE);
+    expect(timer.elapsedSeconds()).toBe(120);
     await wait(1_000);
     expect(show(timer)).toBe("running 1079");
+    expect(timer.elapsedSeconds()).toBe(121);
     vi.setSystemTime(Date.now() + 30 * MINUTE + 5_000);
     await wait(1_000);
     // Put right again, with 5 seconds to spare: only those count.
     expect(show(timer)).toBe("running 1073");
+    expect(timer.elapsedSeconds()).toBe(127);
     vi.setSystemTime(Date.now() + 3 * MINUTE);
     await wait(1_000);
     // Put forward with nothing owed, it counts: a timer may end sooner, never later.
     expect(show(timer)).toBe("running 892");
+    expect(timer.elapsedSeconds()).toBe(308);
+    stop();
+  });
+});
+
+describe("the writing time", () => {
+  it("adds up every run, and a reset never lowers it", async () => {
+    const timer = timers.openAttemptTimer(A, 20, 0);
+    expect(timer.elapsedSeconds()).toBe(0);
+    timer.start();
+    await wait(2 * MINUTE);
+    expect(timer.elapsedSeconds()).toBe(120);
+    timer.pause();
+    await wait(10 * MINUTE);
+    expect(timer.elapsedSeconds()).toBe(120);
+    timer.resume();
+    await wait(30_000);
+    expect(timer.elapsedSeconds()).toBe(150);
+    timer.reset();
+    expect(timer.elapsedSeconds()).toBe(150);
+    await wait(MINUTE);
+    expect(timer.elapsedSeconds()).toBe(150);
+    timer.start();
+    await wait(1_999);
+    // Rounded down: a part of a second is never claimed.
+    expect(timer.elapsedSeconds()).toBe(151);
+  });
+
+  it("counts a run that ran out as its length, not the time since", async () => {
+    const timer = timers.openAttemptTimer(A, 5, 0);
+    timer.start();
+    await wait(7 * MINUTE);
+    // Opened again, as the page does, it catches up.
+    expect(timers.openAttemptTimer(A, 5, 0).read().phase).toBe("expired");
+    expect(timer.elapsedSeconds()).toBe(300);
+    // "Start again"
+    timer.reset();
+    timer.start();
+    await wait(MINUTE);
+    expect(timer.elapsedSeconds()).toBe(360);
+  });
+
+  it("starts at the larger of the page's time and the tab's, and never counts a run twice", async () => {
+    const timer = timers.openAttemptTimer(A, 20, 100);
+    expect(timer.elapsedSeconds()).toBe(100);
+    timer.start();
+    await wait(MINUTE);
+    expect(timer.elapsedSeconds()).toBe(160);
+    // Back: the page as it was first read, with the older time.
+    expect(timers.openAttemptTimer(A, 20, 100).elapsedSeconds()).toBe(160);
+    // A fresh read after a save, which already holds this tab's minute.
+    expect(timers.openAttemptTimer(A, 20, 160).elapsedSeconds()).toBe(160);
+    // Another device saved more.
+    expect(timers.openAttemptTimer(A, 20, 500).elapsedSeconds()).toBe(500);
+    await wait(30_000);
+    expect(timer.elapsedSeconds()).toBe(530);
+    expect(timers.openAttemptTimer(A, 20, 0).elapsedSeconds()).toBe(530);
+  });
+
+  it("is the stored time while the timer is never used: writing untimed adds nothing", async () => {
+    const timed = timers.openAttemptTimer(B, 20, 300);
+    await wait(10 * MINUTE);
+    expect(timed.elapsedSeconds()).toBe(300);
+    const untimed = timers.openAttemptTimer(A, 20, 0);
+    await wait(10 * MINUTE);
+    expect(untimed.elapsedSeconds()).toBe(0);
+  });
+
+  it("is the stored time on the server, where nothing is kept", async () => {
+    vi.stubGlobal("window", undefined);
+    const timer = timers.openAttemptTimer(A, 20, 754);
+    expect(timer.elapsedSeconds()).toBe(754);
+    timer.start();
+    await wait(MINUTE);
+    expect(timer.elapsedSeconds()).toBe(814);
+    expect(timers.openAttemptTimer(A, 20, 754).elapsedSeconds()).toBe(754);
+  });
+
+  it("changes nothing shown when it is read, and tells no listener", () => {
+    const timer = timers.openAttemptTimer(A, 20, 0);
+    let told = 0;
+    const stop = timer.subscribe(() => told++);
+    timer.start();
+    const shownNow = timer.read();
+    const toldNow = told;
+    // The clock moves on with no wait run, so only a read of the clock would see it.
+    vi.setSystemTime(Date.now() + 5_000);
+    expect(timer.elapsedSeconds()).toBe(5);
+    expect(timer.elapsedSeconds()).toBe(5);
+    expect(timer.read()).toBe(shownNow);
+    expect(told).toBe(toldNow);
     stop();
   });
 });
@@ -154,7 +249,7 @@ describe("running out of time", () => {
     expect(saves).toEqual([{ draft: "Stored. More", revision: 1 }]);
     expect(saveStatus(draft.read())).toBe("saved");
 
-    const timer = timers.openAttemptTimer(A, 5);
+    const timer = timers.openAttemptTimer(A, 5, 0);
     const stopTimer = timer.subscribe(() => {});
     timer.start();
     await wait(5 * MINUTE + 1_000);

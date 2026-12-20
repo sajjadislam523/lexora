@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { TIMER_MINUTES_RANGE, formatRemaining, spokenRemaining } from "@/writing/timer";
 
-import { openAttemptTimer, type TimerSnapshot } from "./timer-keeper";
+import type { TimerKeeper, TimerSnapshot } from "./timer-keeper";
 
 const [MIN, MAX] = TIMER_MINUTES_RANGE;
 const STEP = 5;
@@ -40,16 +40,16 @@ function announcement(from: TimerSnapshot["phase"], to: TimerSnapshot) {
  * picks another length. Running out stops it and says so: the answer stays and goes on saving.
  *
  * One row in every phase, so the field below never moves. Start, pause and resume are one button
- * whose label changes, so the keyboard focus stays on it.
+ * whose label changes, so the keyboard focus stays on it. The editor opens the attempt's timer
+ * (P9.8b), because it also keeps the writing time the saves will send.
  */
 export function WritingTimer({
-  attemptId,
+  keeper,
   suggestedMinutes,
 }: {
-  attemptId: string;
+  keeper: TimerKeeper;
   suggestedMinutes: number;
 }) {
-  const [keeper] = useState(() => openAttemptTimer(attemptId, suggestedMinutes));
   const timer = useSyncExternalStore(keeper.subscribe, keeper.read, keeper.read);
   const toggle = useRef<HTMLButtonElement>(null);
 

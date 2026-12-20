@@ -5,6 +5,10 @@ import { SUGGESTED_MINUTES_RANGE } from "./schema/vocabulary";
  * stops a hidden tab's timers, and a computer can sleep: the time left is always the duration less
  * the time counted, read from the clock. Nothing here reads a clock or sets a timer; every time
  * arrives in milliseconds as `at`. It knows nothing about drafts, so the Speaking Lab can use it.
+ *
+ * It also adds up how long it has run (P9.8b): every run's counted time, kept through resets, so
+ * starting again never takes time off. That total is what the attempt saves as its writing time;
+ * the countdown shown is separate and goes back to the full length on a reset.
  */
 
 /** The lengths a learner can choose, the same as a prompt's suggested time. */
@@ -19,13 +23,15 @@ export type Timer = {
   readonly countedMs: number;
   /** When the current run began, while running. */
   readonly since: number | null;
+  /** Time counted by earlier runs, kept through resets. */
+  readonly ranMs: number;
 };
 
 export type TimerEvent =
   | { type: "start"; at: number }
   | { type: "pause"; at: number }
   | { type: "resume"; at: number }
-  | { type: "reset" }
+  | { type: "reset"; at: number }
   | { type: "set_minutes"; minutes: number };
 
 /** "expired" isn't stored: it is a running timer whose time has run out. */
@@ -49,6 +55,7 @@ export function openTimer(minutes: number): Timer {
     status: "ready",
     countedMs: 0,
     since: null,
+    ranMs: 0,
   };
 }
 
@@ -70,7 +77,8 @@ export function stepTimer(timer: Timer, event: TimerEvent): Timer {
       return { ...timer, status: "running", since: event.at };
     case "reset":
       if (timer.status === "ready") return timer;
-      return openTimer(timer.minutes);
+      // The run ends, and the time it counted is kept.
+      return { ...openTimer(timer.minutes), ranMs: timer.ranMs + counted(timer, event.at) };
     case "set_minutes":
       if (timer.status !== "ready" || !isTimerMinutes(event.minutes)) return timer;
       if (event.minutes === timer.minutes) return timer;
@@ -83,6 +91,15 @@ export function timerView(timer: Timer, at: number): TimerView {
   const remainingMs = durationMs(timer) - counted(timer, at);
   if (timer.status === "ready") return { phase: "ready", remainingMs };
   return { phase: remainingMs === 0 ? "expired" : timer.status, remainingMs };
+}
+
+/**
+ * How long the timer has run by `at`: every run's counted time, added up. It never goes down while
+ * `at` doesn't, a reset included. A run that ran out counts its length, not the time since, and a
+ * timer that is ready or paused counts nothing more.
+ */
+export function timeRunMs(timer: Timer, at: number) {
+  return timer.ranMs + counted(timer, at);
 }
 
 /** "20:00", "0:01", "0:00". A part of a second counts as a whole one, so 0:00 means the end. */

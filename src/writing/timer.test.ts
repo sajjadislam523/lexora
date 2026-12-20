@@ -5,6 +5,7 @@ import {
   openTimer,
   spokenRemaining,
   stepTimer,
+  timeRunMs,
   timerView,
   type Timer,
   type TimerEvent,
@@ -21,10 +22,11 @@ function open(minutes = 20) {
     read: () => timer,
     view: (at: number) => timerView(timer, at),
     shows: (at: number) => formatRemaining(timerView(timer, at).remainingMs),
+    ran: (at: number) => timeRunMs(timer, at),
     start: (at: number) => feed({ type: "start", at }),
     pause: (at: number) => feed({ type: "pause", at }),
     resume: (at: number) => feed({ type: "resume", at }),
-    reset: () => feed({ type: "reset" }),
+    reset: (at: number) => feed({ type: "reset", at }),
     setMinutes: (minutes: number) => feed({ type: "set_minutes", minutes }),
   };
 }
@@ -99,16 +101,16 @@ describe("a timer", () => {
     expect(timer.view(12 * MINUTE)).toEqual({ phase: "expired", remainingMs: 0 });
   });
 
-  it("goes back to ready at its length from every phase", () => {
-    for (const reach of [
-      (t: ReturnType<typeof open>) => t.start(0),
-      (t: ReturnType<typeof open>) => (t.start(0), t.pause(MINUTE)),
-      (t: ReturnType<typeof open>) => t.start(-30 * MINUTE),
-    ]) {
+  it("goes back to ready at its length from every phase, keeping the time it ran", () => {
+    for (const [reach, ranMs] of [
+      [(t: ReturnType<typeof open>) => t.start(0), 0],
+      [(t: ReturnType<typeof open>) => (t.start(0), t.pause(MINUTE)), MINUTE],
+      [(t: ReturnType<typeof open>) => t.start(-30 * MINUTE), 30 * MINUTE],
+    ] as const) {
       const timer = open(30);
       reach(timer);
-      timer.reset();
-      expect(timer.read()).toEqual(openTimer(30));
+      timer.reset(0);
+      expect(timer.read()).toEqual({ ...openTimer(30), ranMs });
       expect(timer.view(0)).toEqual({ phase: "ready", remainingMs: 30 * MINUTE });
     }
   });
@@ -124,7 +126,7 @@ describe("a timer", () => {
     timer.start(0);
     timer.setMinutes(10);
     expect(timer.read().minutes).toBe(25);
-    timer.reset();
+    timer.reset(0);
     timer.setMinutes(90);
     expect(timer.shows(0)).toBe("90:00");
   });
@@ -134,7 +136,7 @@ describe("a timer", () => {
     const same: [Timer, TimerEvent][] = [
       [ready, { type: "pause", at: 1 }],
       [ready, { type: "resume", at: 1 }],
-      [ready, { type: "reset" }],
+      [ready, { type: "reset", at: 1 }],
       [ready, { type: "set_minutes", minutes: 20 }],
       [ready, { type: "set_minutes", minutes: 3 }],
     ];
@@ -159,6 +161,65 @@ describe("a timer", () => {
     timer.resume(12 * MINUTE);
     timer.pause(11 * MINUTE);
     expect(timer.view(11 * MINUTE).remainingMs).toBe(20 * MINUTE);
+  });
+});
+
+describe("the time a timer has run", () => {
+  it("adds up every run through pauses, resets, a new length and starting again, never going down", () => {
+    const timer = open(20);
+    // [when, what happens then]: the total is read before and after each step.
+    const steps: [number, () => unknown][] = [
+      [0, () => timer.start(0)],
+      [2 * MINUTE, () => timer.pause(2 * MINUTE)],
+      [50 * MINUTE, () => timer.resume(50 * MINUTE)],
+      [50 * MINUTE + 30 * SECOND, () => timer.reset(50 * MINUTE + 30 * SECOND)],
+      [60 * MINUTE, () => timer.setMinutes(5)],
+      [61 * MINUTE, () => timer.start(61 * MINUTE)],
+      [62 * MINUTE, () => timer.pause(62 * MINUTE)],
+      [63 * MINUTE, () => timer.resume(63 * MINUTE)],
+      [80 * MINUTE, () => timer.reset(80 * MINUTE)],
+      [81 * MINUTE, () => timer.start(81 * MINUTE)],
+    ];
+    let last = 0;
+    for (const [at, step] of steps) {
+      for (const read of [timer.ran(at), (step(), timer.ran(at))]) {
+        expect(read, `at ${at}`).toBeGreaterThanOrEqual(last);
+        last = read;
+      }
+    }
+    // 2 min, then 30 s, then a 5-minute timer that ran out (1 min, then 4 more), then 1 min 15 s.
+    const total = 2 * MINUTE + 30 * SECOND + 5 * MINUTE + MINUTE + 15 * SECOND;
+    expect(timer.ran(82 * MINUTE + 15 * SECOND)).toBe(total);
+    expect(timer.view(82 * MINUTE + 15 * SECOND).remainingMs).toBe(5 * MINUTE - 75 * SECOND);
+  });
+
+  it("counts a run that ran out as its length, not the time since", () => {
+    const timer = open(5);
+    timer.start(0);
+    expect(timer.ran(70 * MINUTE)).toBe(5 * MINUTE);
+    timer.reset(70 * MINUTE);
+    expect(timer.ran(70 * MINUTE)).toBe(5 * MINUTE);
+    timer.start(70 * MINUTE);
+    expect(timer.ran(71 * MINUTE)).toBe(6 * MINUTE);
+  });
+
+  it("is nothing for a timer never started, at any time", () => {
+    const timer = open(20);
+    for (const at of [0, MINUTE, 10_000 * MINUTE, -MINUTE]) expect(timer.ran(at)).toBe(0);
+    timer.setMinutes(45);
+    expect(timer.ran(90 * MINUTE)).toBe(0);
+  });
+
+  it("gains nothing, and loses nothing it has kept, when the clock is set back during a run", () => {
+    const timer = open(20);
+    timer.start(0);
+    timer.reset(2 * MINUTE);
+    timer.start(10 * MINUTE);
+    expect(timer.ran(9 * MINUTE)).toBe(2 * MINUTE);
+    timer.pause(5 * MINUTE);
+    expect(timer.ran(5 * MINUTE)).toBe(2 * MINUTE);
+    timer.resume(12 * MINUTE);
+    expect(timer.ran(13 * MINUTE)).toBe(3 * MINUTE);
   });
 });
 
