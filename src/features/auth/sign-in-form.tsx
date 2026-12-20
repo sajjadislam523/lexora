@@ -69,6 +69,7 @@ export function SignInForm({
 
   return (
     <form
+      method="post"
       onSubmit={onSubmit}
       noValidate
       className="space-y-5"
