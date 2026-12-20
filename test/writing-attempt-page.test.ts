@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import WritingAttemptPage, { generateMetadata } from "@/app/(app)/writing/attempts/[id]/page";
 import { WritingAttemptUnavailable, WritingAttemptView } from "@/features/writing/attempt-view";
+import { WritingAutosaveIndicator } from "@/features/writing/autosave-indicator";
 import { loadAttempt } from "@/features/writing/load-attempt";
 import { WordCountIndicator } from "@/features/writing/word-count-indicator";
 import { WritingDashboard } from "@/features/writing/writing-dashboard";
@@ -13,10 +14,16 @@ import {
   type WritingAttemptWithPrompt,
 } from "@/server/repositories/writing-attempts";
 
+import type { SaveStatus } from "@/writing/autosave";
 import { WRITING_ATTEMPT_LIMITS } from "@/writing/schema/vocabulary";
 
 import { promptRow } from "./writing-prompt-fixture";
 
+// The editor uses the router, which exists only inside Next. The rest stays real: notFound().
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
 vi.mock("@/server/repositories/writing-attempts", () => ({ getWritingAttemptWithPrompt: vi.fn() }));
 
@@ -171,10 +178,14 @@ describe("the answer", () => {
     expect(textarea(render({ draft: DRAFT }))).toContain('readonly=""');
   });
 
-  it("says it isn't saved, to screen readers with the field too", () => {
-    const html = render({});
-    expect(html).toMatch(/<div [^>]*id="answer-unsaved"[^>]*>[\s\S]*?Your text isn’t saved/);
-    expect(textarea(html)).toContain('aria-describedby="answer-unsaved"');
+  it("saves itself, and says so under the field: that it will, or that it has", () => {
+    const status = (html: string) =>
+      html.split("</textarea>")[1]!.match(/<p data-slot="save-status"[^>]*>(.*?)<\/p>/)![1];
+    expect(status(render({}))).toBe("Saves as you write");
+    expect(status(render({ draft: DRAFT, revision: 3 }))).toMatch(/<\/svg>Saved$/);
+    // A learner can delete everything. That is saved too, so it doesn't look new.
+    expect(status(render({ revision: 4 }))).toMatch(/<\/svg>Saved$/);
+    expect(render({ draft: DRAFT, revision: 3 })).not.toContain("isn’t saved");
   });
 
   it("stops at the length the database takes, and keeps no text of the browser's own", () => {
@@ -196,22 +207,102 @@ describe("the answer", () => {
     expect(button[0]).toMatch(/Spell check and autocorrect<span aria-hidden="true"[^>]*>Off</);
   });
 
-  it("shows nothing that doesn't work yet: no timer or save state", () => {
-    expect(render({ draft: DRAFT })).not.toMatch(/\bSaved\b|Saving…|[Tt]imer/);
+  it("shows nothing that doesn't work yet: no timer", () => {
+    expect(render({ draft: DRAFT })).not.toMatch(/[Tt]imer/);
   });
 
   it.each(["completed", "archived"] as const)("is only read once the attempt is %s", (status) => {
     const html = render({ status, draft: DRAFT, completedAt: at });
     expect(html).toContain(ESCAPED);
     expect(html).toContain("This attempt can’t be changed.");
-    expect(html).not.toMatch(/<(textarea|button|input)\b/);
-    expect(html).not.toContain("isn’t saved");
+    expect(html).not.toMatch(/<(textarea|button|input)\b|save-status/);
   });
 
   it("says when a completed attempt has no text", () => {
     expect(render({ status: "completed", completedAt: at })).toContain(
       "You didn’t write anything in this attempt.",
     );
+  });
+});
+
+describe("whether the text is saved", () => {
+  const render = (status: SaveStatus, props: { saving?: boolean; recovered?: boolean } = {}) =>
+    renderToStaticMarkup(
+      createElement(WritingAutosaveIndicator, {
+        status,
+        saving: false,
+        recovered: false,
+        attemptId: ID,
+        field: { current: null },
+        onRetry: () => {},
+        ...props,
+      }),
+    );
+  const line = (html: string) => html.match(/<p data-slot="save-status"([^>]*)>(.*?)<\/p>/)!;
+  const textOf = (html: string) => html.replace(/<[^>]+>/g, "");
+  const announced = (html: string) => html.match(/<p role="status"[^>]*>(.*?)<\/p>/)![1];
+  const actions = (html: string) =>
+    [...html.matchAll(/<(button|a)\b[^>]*>(.*?)<\/\1>/g)].map(([, , label]) => textOf(label!));
+  const KEEPS_TRYING = "Your latest changes aren’t saved. Lexora keeps trying.";
+
+  it.each<[SaveStatus, string, string, string[]]>([
+    ["new", "Saves as you write", "text-muted-foreground", []],
+    ["unsaved", "Unsaved changes", "text-muted-foreground", []],
+    ["saving", "Saving…", "text-muted-foreground", []],
+    ["saved", "Saved", "text-muted-foreground", []],
+    ["unavailable", "Save failed. Trying again…", "text-warning", ["Try now"]],
+    ["offline", "You’re offline. Not saved yet.", "text-warning", ["Try now"]],
+    ["rate_limited", "Save failed. Trying again in a moment.", "text-warning", []],
+  ])("%s: says %j, without a callout", (status, words, tone, buttons) => {
+    const html = render(status);
+    const [, attributes, content] = line(html);
+    expect(textOf(content!)).toBe(words);
+    expect(attributes).toContain(tone);
+    expect(attributes).not.toMatch(/role=|aria-live/);
+    expect(actions(html)).toEqual(buttons);
+    expect(html).not.toContain('role="alert"');
+    // Screen readers hear a failure once, and never an ordinary save.
+    expect(announced(html)).toBe(tone === "text-warning" ? KEEPS_TRYING : "");
+  });
+
+  it.each<[SaveStatus, string, string[]]>([
+    ["signed_out", "Your session ended", ["Sign in (opens in a new tab)", "Try again"]],
+    [
+      "conflict",
+      "A newer version was saved somewhere else",
+      ["Open the saved version (opens in a new tab)"],
+    ],
+    ["finished", "This attempt is finished", []],
+    ["not_found", "This attempt can’t be saved", ["Try again"]],
+    ["refused", "Your text can’t be saved right now", ["Try again"]],
+  ])("%s: stops, and an alert says %j and what to do", (status, title, buttons) => {
+    const html = render(status, { recovered: true });
+    expect(textOf(line(html)[2]!)).toBe("Save failed");
+    expect(line(html)[1]).toContain("text-danger");
+    const alert = html.match(/<div[^>]*role="alert"[^>]*>[\s\S]*/)![0];
+    expect(alert).toContain(title);
+    expect(actions(alert)).toEqual(buttons);
+    expect(announced(html)).toBe(""); // the alert speaks for itself
+    // Trying again keeps the alert, so it isn't read out twice.
+    const again = render(status, { saving: true });
+    expect(textOf(line(again)[2]!)).toBe("Saving…");
+    expect(again).toContain(title);
+  });
+
+  it("opens links in a new tab, because this one holds unsaved text", () => {
+    const links = (status: SaveStatus) => render(status).match(/<a\b[^>]*>/g);
+    expect(links("signed_out")).toEqual([
+      expect.stringMatching(/href="\/sign-in\?next=\/writing"[^>]*target="_blank"/),
+    ]);
+    expect(links("conflict")).toEqual([
+      expect.stringMatching(new RegExp(`href="/writing/attempts/${ID}"[^>]*target="_blank"`)),
+    ]);
+  });
+
+  it("says that saving works again, only after a problem", () => {
+    expect(announced(render("saved", { recovered: true }))).toBe("Saving works again.");
+    expect(announced(render("saved"))).toBe("");
+    expect(announced(render("offline", { recovered: true }))).toBe(KEEPS_TRYING);
   });
 });
 
@@ -246,9 +337,10 @@ describe("the word count", () => {
 
   it("isn't tied to the field, and the first HTML has nothing to announce", () => {
     const html = render({ draft: words(300) });
-    expect(html.match(/<textarea\b[^>]*>/)![0]).toContain('aria-describedby="answer-unsaved"');
+    expect(html.match(/<textarea\b[^>]*>/)![0]).not.toContain("aria-describedby");
+    // Saving, the length limit and the minimum.
     const statuses = [...html.matchAll(/<p role="status"[^>]*>([\s\S]*?)<\/p>/g)];
-    expect(statuses.map(([, message]) => message)).toEqual(["", ""]);
+    expect(statuses.map(([, message]) => message)).toEqual(["", "", ""]);
     expect(indicators(html)[0]).not.toMatch(/role=|aria-live/);
   });
 

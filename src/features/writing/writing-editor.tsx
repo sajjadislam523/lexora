@@ -1,14 +1,17 @@
 "use client";
 
 import { SpellCheck } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { Callout } from "@/components/lexora/callout";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { saveStatus } from "@/writing/autosave";
 import { WRITING_ATTEMPT_LIMITS } from "@/writing/schema/vocabulary";
 import { countWords } from "@/writing/word-count";
 
+import { WritingAutosaveIndicator } from "./autosave-indicator";
+import { openDraft } from "./draft-keeper";
 import { setSpellingHelp, useSpellingHelp } from "./spelling-help";
 import { WordCountIndicator } from "./word-count-indicator";
 
@@ -18,18 +21,30 @@ const PAUSE_MS = 1000;
 const noSubscription = () => () => {};
 
 /**
- * Where the learner writes (P9.5). Nothing is saved yet: that comes with P9.6b, so the editor says
- * so, and the browser warns before a reload or a closed tab loses text. It can't warn about a link
- * inside Lexora or Back, which is why the notice mentions leaving.
+ * Where the learner writes (P9.5). The text saves itself (P9.6c): a keeper outside React holds and
+ * saves it, so leaving the page loses nothing. The stored draft and revision are read only when the
+ * editor opens. A later refresh of the page never changes the text.
  */
 export function WritingEditor({
+  attemptId,
   initialDraft,
+  initialRevision,
   minimumWords,
 }: {
+  attemptId: string;
   initialDraft: string;
+  initialRevision: number;
   minimumWords: number;
 }) {
-  const [text, setText] = useState(initialDraft);
+  const [keeper] = useState(() =>
+    openDraft(attemptId, { draft: initialDraft, revision: initialRevision }),
+  );
+  const autosave = useSyncExternalStore(keeper.subscribe, keeper.read, keeper.read);
+  const { text } = autosave;
+  const { refresh } = useRouter();
+  useEffect(() => keeper.visit(refresh), [keeper, refresh]);
+  const field = useRef<HTMLTextAreaElement>(null);
+
   const words = countWords(text);
   const spellingHelp = useSpellingHelp();
   // React puts the stored draft back when it takes over the page, which would erase anything typed
@@ -39,14 +54,6 @@ export function WritingEditor({
     () => true,
     () => false,
   );
-
-  const changed = text !== initialDraft;
-  useEffect(() => {
-    if (!changed) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [changed]);
 
   // The count changes with every word, so a screen reader hears only that the minimum was reached,
   // or lost again: once, after a pause, and never on load.
@@ -76,24 +83,28 @@ export function WritingEditor({
         </h2>
         <WordCountIndicator count={words} minimum={minimumWords} />
       </div>
-      <Callout id="answer-unsaved" tone="warning" title="Your text isn’t saved">
-        <p>
-          Saving isn’t built yet. Reloading or leaving this page loses what you write, so copy
-          anything you want to keep.
-        </p>
-      </Callout>
       <Textarea
+        ref={field}
         id="answer"
         value={text}
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => keeper.type(event.target.value)}
+        // Clicking a link leaves the field first, so the save usually lands before the next page.
+        onBlur={keeper.flush}
         readOnly={!hydrated}
         maxLength={LIMIT}
         spellCheck={spellingHelp}
         autoCorrect={spellingHelp ? "on" : "off"}
         // Or the browser may put the text from before a reload back without React knowing.
         autoComplete="off"
-        aria-describedby="answer-unsaved"
         className="h-96 min-h-64 xl:flex-1 xl:resize-none"
+      />
+      <WritingAutosaveIndicator
+        status={saveStatus(autosave)}
+        saving={autosave.inFlight}
+        recovered={autosave.recovered}
+        attemptId={attemptId}
+        field={field}
+        onRetry={keeper.retry}
       />
       {/* Always there, so a screen reader hears the message when it appears. */}
       <p role="status" className="type-label text-foreground empty:sr-only">

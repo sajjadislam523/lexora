@@ -49,7 +49,9 @@ export function WritingAttemptView({ attempt, prompt }: WritingAttemptWithPrompt
           // The key keeps one attempt's text out of another's editor.
           <WritingEditor
             key={attempt.id}
+            attemptId={attempt.id}
             initialDraft={attempt.draft}
+            initialRevision={attempt.revision}
             minimumWords={prompt.minimumWords}
           />
         ) : (

@@ -2,7 +2,6 @@
 
 import { ChevronsUpDown, LoaderCircle, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import {
@@ -14,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { authClient } from "@/lib/auth-client";
+import { signOutAndLeave } from "@/lib/sign-out";
 import { cn } from "@/lib/utils";
 
 import { useShell } from "./shell-provider";
@@ -48,20 +47,17 @@ export function UserMenu({
   collapsed: boolean;
   onNavigate?: () => void;
 }) {
-  const router = useRouter();
   const { user } = useShell();
+  const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
   async function signOut() {
     setSigningOut(true);
-    try {
-      await authClient.signOut();
-    } finally {
-      // Even if the request failed, leave the app; the server rejects a revoked/missing session.
-      onNavigate?.();
-      router.replace("/sign-in?reason=signed-out");
-      router.refresh();
-    }
+    await signOutAndLeave();
+    // Still here: the learner stayed to keep unsaved text. Show it.
+    setSigningOut(false);
+    setOpen(false);
+    onNavigate?.();
   }
 
   const trigger = (
@@ -86,7 +82,7 @@ export function UserMenu({
   );
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       {collapsed ? (
         <Tooltip>
           <TooltipTrigger asChild>{trigger}</TooltipTrigger>
