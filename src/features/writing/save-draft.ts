@@ -1,19 +1,34 @@
-import type { SaveOutcome } from "@/writing/autosave";
+import type { SaveOutcome, SaveRequest } from "@/writing/autosave";
 
 /** How long to wait for an answer before trying again. */
 const TIMEOUT_MS = 15_000;
 /** Browsers refuse a `keepalive` request with more than 64 KB, counted over all in progress. */
 const KEEPALIVE_MAX_BYTES = 64_000;
 const LONGEST_WAIT_S = 60;
+/**
+ * The largest writing time the server accepts: `saveDraftSchema` in
+ * `src/server/writing/attempt-requests.ts`, which is server-only. A test holds them equal.
+ */
+const MAX_ELAPSED_SECONDS = 2_147_483_646;
 
 /**
- * Sends one save (PATCH /api/writing/attempts/[id]) and says what came of it. Never throws.
+ * Sends one save (PATCH /api/writing/attempts/[id]): the text, its revision and the attempt's
+ * writing time. Says what came of it. Never throws.
  *
  * `keepalive` lets a save that is already under way finish when the tab closes. Nearly every draft
  * fits; a longer one is sent without it.
  */
-export async function saveDraft(id: string, draft: string, revision: number): Promise<SaveOutcome> {
-  const body = JSON.stringify({ draft, revision });
+export async function saveDraft(
+  id: string,
+  { draft, revision, elapsedSeconds }: SaveRequest,
+): Promise<SaveOutcome> {
+  // A time the server would refuse is left out, which keeps the stored one: a 400 would stop all
+  // saving over a timer number (DECISIONS #182).
+  const timeFits =
+    Number.isInteger(elapsedSeconds) &&
+    elapsedSeconds >= 0 &&
+    elapsedSeconds <= MAX_ELAPSED_SECONDS;
+  const body = JSON.stringify(timeFits ? { draft, revision, elapsedSeconds } : { draft, revision });
   try {
     const response = await fetch(`/api/writing/attempts/${id}`, {
       method: "PATCH",

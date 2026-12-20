@@ -7,6 +7,10 @@
  * - Only a "saved" answer ends a save. After any other, the next request repeats the same text and
  *   revision, because the first may have reached the server. Newer text on the old revision would
  *   then be refused as if another tab had changed the attempt.
+ *
+ * Each save also carries the attempt's writing time (P9.8c), which arrives in the events that can
+ * start one. A repeat carries the time its text first went with, so it is the first request exactly.
+ * Time alone never saves: only text does, also when the learner leaves.
  */
 
 /** How long typing must pause before a save. */
@@ -33,7 +37,12 @@ export type SaveOutcome =
   | { kind: "rate_limited"; retryAfterMs: number }
   | { kind: Exclude<SaveProblem, "rate_limited"> };
 
-export type SaveRequest = { draft: string; revision: number };
+export type SaveRequest = {
+  draft: string;
+  revision: number;
+  /** The attempt's writing time in seconds, as it was when this text first went. */
+  elapsedSeconds: number;
+};
 
 export type Autosave = {
   /** What the editor holds now. */
@@ -47,6 +56,8 @@ export type Autosave = {
   revision: number;
   /** The text of a save that hasn't been confirmed. The next request repeats it. */
   sent: string | null;
+  /** The writing time `sent` went with. A repeat sends it again, so it is the first request exactly. */
+  sentSeconds: number | null;
   inFlight: boolean;
   /** Since when the editor has held text that no request carries. */
   changedAt: number | null;
@@ -61,15 +72,19 @@ export type Autosave = {
   recovered: boolean;
 };
 
+/**
+ * `seconds`, in the events that can start a save, is the attempt's writing time now. Only a new
+ * save uses it, and it never starts one.
+ */
 export type AutosaveEvent =
   | { type: "typed"; text: string; at: number }
   /** `dueAt` has come. */
-  | { type: "due" }
+  | { type: "due"; seconds: number }
   /** The learner is leaving the page, the tab or the field. */
-  | { type: "flush" }
+  | { type: "flush"; seconds: number }
   /** The learner asked to try again, or came back. */
-  | { type: "retry" }
-  | { type: "answered"; outcome: SaveOutcome; at: number };
+  | { type: "retry"; seconds: number }
+  | { type: "answered"; outcome: SaveOutcome; at: number; seconds: number };
 
 /** The next state, and the save to send now, if any. */
 export type AutosaveStep = { state: Autosave; send?: SaveRequest };
@@ -80,6 +95,7 @@ export function openAutosave(draft: string, revision: number): Autosave {
     saved: draft,
     revision,
     sent: null,
+    sentSeconds: null,
     inFlight: false,
     changedAt: null,
     dueAt: null,
@@ -114,13 +130,13 @@ export function step(state: Autosave, event: AutosaveEvent): AutosaveStep {
       return { state: typed(state, event.text, event.at) };
     case "due":
       // Not compared with the clock: a timer can fire slightly early, and nothing would set another.
-      return state.dueAt === null ? { state } : start(state);
+      return state.dueAt === null ? { state } : start(state, event.seconds);
     case "flush":
-      return flush(state);
+      return flush(state, event.seconds);
     case "retry":
-      return canRetry(state) ? start(state) : { state };
+      return canRetry(state) ? start(state, event.seconds) : { state };
     case "answered":
-      return answered(state, event.outcome, event.at);
+      return answered(state, event.outcome, event.at, event.seconds);
   }
 }
 
@@ -138,28 +154,32 @@ function nextDue({ changedAt }: Autosave, at: number) {
   return changedAt === null ? null : Math.min(at + SAVE_PAUSE_MS, changedAt + SAVE_MAX_WAIT_MS);
 }
 
-function start(state: Autosave): AutosaveStep {
+function start(state: Autosave, seconds: number): AutosaveStep {
   const draft = state.sent ?? state.text;
+  // A repeat goes as it first went. A repeat whose first try landed writes nothing, so it loses
+  // nothing that try carried; newer time goes with the next text.
+  const elapsedSeconds = state.sent === null ? seconds : (state.sentSeconds ?? seconds);
   const isNewest = draft === state.text;
   return {
     state: {
       ...state,
       sent: draft,
+      sentSeconds: elapsedSeconds,
       inFlight: true,
       dueAt: null,
       changedAt: isNewest ? null : state.changedAt,
       hurry: state.hurry && !isNewest,
     },
-    send: { draft, revision: state.revision },
+    send: { draft, revision: state.revision, elapsedSeconds },
   };
 }
 
-function flush(state: Autosave): AutosaveStep {
+function flush(state: Autosave, seconds: number): AutosaveStep {
   if (!hasUnsaved(state)) return { state };
   if (state.inFlight) return { state: state.hurry ? state : { ...state, hurry: true } };
   const worthTrying =
     state.problem === null || state.problem === "unavailable" || state.problem === "offline";
-  return worthTrying ? start({ ...state, hurry: true }) : { state };
+  return worthTrying ? start({ ...state, hurry: true }, seconds) : { state };
 }
 
 /** Not while rate limited, which would be refused again, nor when the server's text has moved on. */
@@ -173,7 +193,12 @@ function canRetry({ inFlight, problem }: Autosave) {
   );
 }
 
-function answered(state: Autosave, outcome: SaveOutcome, at: number): AutosaveStep {
+function answered(
+  state: Autosave,
+  outcome: SaveOutcome,
+  at: number,
+  seconds: number,
+): AutosaveStep {
   if (state.sent === null) return { state };
   switch (outcome.kind) {
     case "saved": {
@@ -183,13 +208,15 @@ function answered(state: Autosave, outcome: SaveOutcome, at: number): AutosaveSt
         saved: state.sent,
         revision: outcome.revision,
         sent: null,
+        sentSeconds: null,
         inFlight: false,
         failures: 0,
         problem: null,
         recovered: state.recovered || state.problem !== null,
       };
       if (!hasUnsaved(next)) return { state: { ...next, changedAt: null, hurry: false } };
-      return next.hurry ? start(next) : { state: { ...next, dueAt: nextDue(next, at) } };
+      // The text that follows goes with the time it goes at.
+      return next.hurry ? start(next, seconds) : { state: { ...next, dueAt: nextDue(next, at) } };
     }
     case "unavailable":
     case "offline": {

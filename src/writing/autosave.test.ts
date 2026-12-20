@@ -12,9 +12,13 @@ import {
   type SaveRequest,
 } from "./autosave";
 
-/** Runs events through the machine and keeps what it sends. The caller sets the time. */
+/**
+ * Runs events through the machine and keeps what it sends. The caller sets the time, and the
+ * writing time with `time`.
+ */
 function open(draft = "", revision = 0) {
   let state = openAutosave(draft, revision);
+  let seconds = 0;
   const sent: SaveRequest[] = [];
   const feed = (event: AutosaveEvent) => {
     const next = step(state, event);
@@ -24,13 +28,14 @@ function open(draft = "", revision = 0) {
   return {
     sent,
     read: () => state,
+    time: (now: number) => void (seconds = now),
     type: (text: string, at = 0) => feed({ type: "typed", text, at }),
-    due: () => feed({ type: "due" }),
-    flush: () => feed({ type: "flush" }),
-    retry: () => feed({ type: "retry" }),
-    answer: (outcome: SaveOutcome, at = 0) => feed({ type: "answered", outcome, at }),
+    due: () => feed({ type: "due", seconds }),
+    flush: () => feed({ type: "flush", seconds }),
+    retry: () => feed({ type: "retry", seconds }),
+    answer: (outcome: SaveOutcome, at = 0) => feed({ type: "answered", outcome, at, seconds }),
     saved: (revision: number, at = 0) =>
-      feed({ type: "answered", outcome: { kind: "saved", revision }, at }),
+      feed({ type: "answered", outcome: { kind: "saved", revision }, at, seconds }),
   };
 }
 
@@ -46,7 +51,7 @@ describe("when a save goes", () => {
     expect(draft.sent).toEqual([]);
     // Whenever the timer fires, even a little early.
     draft.due();
-    expect(draft.sent).toEqual([{ draft: "Stored. More", revision: 4 }]);
+    expect(draft.sent).toEqual([{ draft: "Stored. More", revision: 4, elapsedSeconds: 0 }]);
     draft.due();
     expect(draft.sent).toHaveLength(1);
   });
@@ -94,10 +99,10 @@ describe("when a save goes", () => {
     const state = openAutosave("Stored", 1);
     for (const event of [
       { type: "typed", text: "Stored", at: 5 },
-      { type: "due" },
-      { type: "flush" },
-      { type: "retry" },
-      { type: "answered", outcome: { kind: "saved", revision: 9 }, at: 5 },
+      { type: "due", seconds: 60 },
+      { type: "flush", seconds: 60 },
+      { type: "retry", seconds: 60 },
+      { type: "answered", outcome: { kind: "saved", revision: 9 }, at: 5, seconds: 60 },
     ] as const) {
       expect(step(state, event).state, event.type).toBe(state);
     }
@@ -118,7 +123,7 @@ describe("during a save", () => {
     expect(hasUnsaved(draft.read())).toBe(true);
     expect(draft.read().dueAt).toBe(4_500);
     draft.due();
-    expect(draft.sent.at(-1)).toEqual({ draft: "One two", revision: 1 });
+    expect(draft.sent.at(-1)).toEqual({ draft: "One two", revision: 1, elapsedSeconds: 0 });
     draft.saved(2);
     expect(hasUnsaved(draft.read())).toBe(false);
     expect(draft.read().dueAt).toBeNull();
@@ -136,8 +141,8 @@ describe("during a save", () => {
     expect(draft.sent).toHaveLength(1);
     draft.saved(1, 2_500);
     expect(draft.sent).toEqual([
-      { draft: "One", revision: 0 },
-      { draft: "One two", revision: 1 },
+      { draft: "One", revision: 0, elapsedSeconds: 0 },
+      { draft: "One two", revision: 1, elapsedSeconds: 0 },
     ]);
     draft.saved(2, 2_600);
     expect(draft.sent).toHaveLength(2);
@@ -163,7 +168,7 @@ describe("during a save", () => {
     // The server now holds the text the learner took back, so the undone one must follow.
     draft.saved(2, 2_500);
     draft.due();
-    expect(draft.sent.at(-1)).toEqual({ draft: "Stored", revision: 2 });
+    expect(draft.sent.at(-1)).toEqual({ draft: "Stored", revision: 2, elapsedSeconds: 0 });
   });
 });
 
@@ -176,12 +181,12 @@ describe("a save without a useful answer", () => {
     draft.type("One two", 2_500);
     draft.due();
     expect(draft.sent).toEqual([
-      { draft: "One", revision: 3 },
-      { draft: "One", revision: 3 },
+      { draft: "One", revision: 3, elapsedSeconds: 0 },
+      { draft: "One", revision: 3, elapsedSeconds: 0 },
     ]);
     draft.saved(4, 4_100);
     draft.due();
-    expect(draft.sent.at(-1)).toEqual({ draft: "One two", revision: 4 });
+    expect(draft.sent.at(-1)).toEqual({ draft: "One two", revision: 4, elapsedSeconds: 0 });
   });
 
   it("is repeated even when the learner has undone the change", () => {
@@ -195,9 +200,9 @@ describe("a save without a useful answer", () => {
     draft.saved(2, 4_100);
     draft.due();
     expect(draft.sent).toEqual([
-      { draft: "Stored!", revision: 1 },
-      { draft: "Stored!", revision: 1 },
-      { draft: "Stored", revision: 2 },
+      { draft: "Stored!", revision: 1, elapsedSeconds: 0 },
+      { draft: "Stored!", revision: 1, elapsedSeconds: 0 },
+      { draft: "Stored", revision: 2, elapsedSeconds: 0 },
     ]);
   });
 
@@ -239,7 +244,7 @@ describe("a save without a useful answer", () => {
       expect(draft.sent.map((save) => save.draft)).toEqual(["One", "One", "One"]);
       // Leaving: the newest text follows as soon as the older one is in.
       draft.saved(1, 3_500);
-      expect(draft.sent.at(-1)).toEqual({ draft: "One two", revision: 1 });
+      expect(draft.sent.at(-1)).toEqual({ draft: "One two", revision: 1, elapsedSeconds: 0 });
     },
   );
 
@@ -253,7 +258,7 @@ describe("a save without a useful answer", () => {
     expect(draft.sent).toHaveLength(1);
     expect(draft.read().dueAt).toBe(44_000);
     draft.due();
-    expect(draft.sent.at(-1)).toEqual({ draft: "One", revision: 0 });
+    expect(draft.sent.at(-1)).toEqual({ draft: "One", revision: 0, elapsedSeconds: 0 });
   });
 
   it.each(STOPPED)("stops after %s, and keeps the text", (kind) => {
@@ -286,9 +291,95 @@ describe("a save without a useful answer", () => {
     draft.retry();
     expect(draft.sent).toHaveLength(again ? 2 : 1);
     if (!again) return;
-    expect(draft.sent[1]).toEqual({ draft: "One", revision: 0 });
+    expect(draft.sent[1]).toEqual({ draft: "One", revision: 0, elapsedSeconds: 0 });
     draft.saved(1, 4_000);
     expect(draft.read()).toMatchObject({ problem: null, recovered: true, dueAt: 6_000 });
+  });
+});
+
+describe("the writing time", () => {
+  it("goes with every save as it is when the save goes, not when the text was typed", () => {
+    const draft = open();
+    draft.time(5);
+    draft.type("One", 0);
+    draft.time(7);
+    draft.due();
+    expect(draft.sent).toEqual([{ draft: "One", revision: 0, elapsedSeconds: 7 }]);
+    draft.saved(1, 100);
+    draft.time(12);
+    draft.type("One two", 200);
+    draft.flush();
+    expect(draft.sent.at(-1)).toEqual({ draft: "One two", revision: 1, elapsedSeconds: 12 });
+  });
+
+  it.each<[SaveOutcome, "due" | "retry" | "flush"]>([
+    [{ kind: "unavailable" }, "due"],
+    [{ kind: "signed_out" }, "retry"],
+    [{ kind: "offline" }, "flush"],
+    [{ kind: "rate_limited", retryAfterMs: 5_000 }, "due"],
+  ])("is repeated as it first went: after %j, by %s", (outcome, again) => {
+    const draft = open();
+    draft.time(10);
+    draft.type("One", 0);
+    draft.due();
+    draft.time(40);
+    draft.answer(outcome, 2_000);
+    draft[again]();
+    expect(draft.sent).toEqual([
+      { draft: "One", revision: 0, elapsedSeconds: 10 },
+      { draft: "One", revision: 0, elapsedSeconds: 10 },
+    ]);
+    draft.saved(1, 3_000);
+    expect(draft.read()).toMatchObject({ sent: null, sentSeconds: null });
+    draft.time(50);
+    draft.type("Two", 4_000);
+    draft.due();
+    expect(draft.sent.at(-1)).toEqual({ draft: "Two", revision: 1, elapsedSeconds: 50 });
+  });
+
+  it("goes with the save that follows one in progress as it is when that save goes", () => {
+    const draft = open();
+    draft.time(10);
+    draft.type("One", 0);
+    draft.due();
+    draft.type("One two", 2_100);
+    draft.time(20);
+    draft.flush();
+    draft.time(30);
+    draft.saved(1, 2_500);
+    expect(draft.sent).toEqual([
+      { draft: "One", revision: 0, elapsedSeconds: 10 },
+      { draft: "One two", revision: 1, elapsedSeconds: 30 },
+    ]);
+  });
+
+  it("never saves alone, and never counts as unsaved", () => {
+    const draft = open("Stored", 1);
+    const state = draft.read();
+    for (const seconds of [1, 60, 3_600]) {
+      draft.time(seconds);
+      for (const event of [draft.due, draft.flush, draft.retry, () => draft.saved(9)]) {
+        event();
+        expect(draft.read()).toBe(state);
+      }
+    }
+    expect(draft.sent).toEqual([]);
+    expect(saveStatus(draft.read())).toBe("saved");
+
+    // During a save, with newer text waiting to follow it.
+    draft.type("Stored!", 0);
+    draft.flush();
+    draft.type("Stored!!", 100);
+    draft.flush();
+    const saving = draft.read();
+    for (const seconds of [4_000, 5_000]) {
+      draft.time(seconds);
+      for (const event of [draft.due, draft.flush, draft.retry]) {
+        event();
+        expect(draft.read()).toBe(saving);
+      }
+    }
+    expect(draft.sent).toHaveLength(1);
   });
 });
 

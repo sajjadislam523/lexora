@@ -27,7 +27,8 @@ const noSubscription = () => () => {};
  * saves it, so leaving the page loses nothing. The stored draft and revision are read only when the
  * editor opens. A later refresh of the page never changes the text. A timer sits above it (P9.8a),
  * at the prompt's suggested time; it never touches the text. The editor opens the attempt's timer
- * with the stored writing time, which the timer adds its runs to (P9.8b).
+ * with the stored writing time, which the timer adds its runs to (P9.8b). Each save carries that
+ * time (P9.8c); time alone never saves.
  */
 export function WritingEditor({
   attemptId,
@@ -45,12 +46,12 @@ export function WritingEditor({
   /** The writing time stored when the page was read, in seconds. */
   initialElapsedSeconds: number;
 }) {
-  // Opened before the draft, so P9.8c's saves can read the writing time from it.
+  // Opened first: each save reads the writing time from it.
   const [timer] = useState(() =>
     openAttemptTimer(attemptId, suggestedMinutes, initialElapsedSeconds),
   );
   const [keeper] = useState(() =>
-    openDraft(attemptId, { draft: initialDraft, revision: initialRevision }),
+    openDraft(attemptId, { draft: initialDraft, revision: initialRevision }, timer.elapsedSeconds),
   );
   const autosave = useSyncExternalStore(keeper.subscribe, keeper.read, keeper.read);
   const { text } = autosave;

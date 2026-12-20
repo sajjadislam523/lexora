@@ -4,6 +4,7 @@ import {
   step,
   type Autosave,
   type AutosaveEvent,
+  type SaveRequest,
 } from "@/writing/autosave";
 
 import { saveDraft } from "./save-draft";
@@ -15,6 +16,10 @@ import { saveDraft } from "./save-draft";
  * A draft outlives its editor, until the page is loaded again. So a link clicked right after typing
  * loses nothing, and neither does leaving during a save. Next shows a visited page again on Back as
  * it was first read, with an old draft and revision: the editor takes the kept ones instead.
+ *
+ * Each save carries the attempt's writing time (P9.8c), read when the save goes. The editor hands in
+ * a reader, so this module never knows about the timer. Time alone never saves, also when the
+ * learner leaves.
  */
 export type DraftKeeper = {
   subscribe(listener: () => void): () => void;
@@ -50,18 +55,29 @@ let refreshPages = () => {};
  * The attempt's draft: the kept one, unless the page brought a newer one and nothing is unsaved.
  * No editor can still hold a replaced one, because Next removes a page's editor when it leaves the
  * page. It would keep it if `cacheComponents` were turned on.
+ *
+ * `elapsedSeconds` reads the attempt's writing time. A kept draft keeps the reader it was first
+ * opened with: the attempt's own timer, which this tab keeps as long as the draft.
  */
-export function openDraft(id: string, stored: { draft: string; revision: number }): DraftKeeper {
+export function openDraft(
+  id: string,
+  stored: { draft: string; revision: number },
+  elapsedSeconds: () => number,
+): DraftKeeper {
   // The server's modules are shared between learners, so a draft must never be kept there.
-  if (typeof window === "undefined") return createKeeper(id, stored);
+  if (typeof window === "undefined") return createKeeper(id, stored, elapsedSeconds);
   const kept = keepers.get(id);
   if (kept && (hasUnsaved(kept.read()) || kept.read().revision >= stored.revision)) return kept;
-  const keeper = createKeeper(id, stored);
+  const keeper = createKeeper(id, stored, elapsedSeconds);
   keepers.set(id, keeper);
   return keeper;
 }
 
-function createKeeper(id: string, stored: { draft: string; revision: number }): DraftKeeper {
+function createKeeper(
+  id: string,
+  stored: { draft: string; revision: number },
+  elapsedSeconds: () => number,
+): DraftKeeper {
   let state = openAutosave(stored.draft, stored.revision);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const listeners = new Set<() => void>();
@@ -72,23 +88,27 @@ function createKeeper(id: string, stored: { draft: string; revision: number }): 
     state = next.state;
     clearTimeout(timer);
     if (next.send) {
-      void send(next.send.draft, next.send.revision);
+      void send(next.send);
     } else if (state.dueAt !== null) {
-      timer = setTimeout(() => dispatch({ type: "due" }), state.dueAt - now());
+      timer = setTimeout(
+        () => dispatch({ type: "due", seconds: elapsedSeconds() }),
+        state.dueAt - now(),
+      );
     }
     warnWhileUnsaved();
     for (const listener of listeners) listener();
   }
 
-  async function send(draft: string, revision: number) {
-    const outcome = await saveDraft(id, draft, revision);
+  async function send(request: SaveRequest) {
+    const outcome = await saveDraft(id, request);
     if (outcome.kind === "saved") landed = true;
-    dispatch({ type: "answered", outcome, at: now() });
+    // Read after the answer, so text that follows goes with the time it goes at.
+    dispatch({ type: "answered", outcome, at: now(), seconds: elapsedSeconds() });
     refreshOnceLeft();
   }
 
-  const flush = () => dispatch({ type: "flush" });
-  const retry = () => dispatch({ type: "retry" });
+  const flush = () => dispatch({ type: "flush", seconds: elapsedSeconds() });
+  const retry = () => dispatch({ type: "retry", seconds: elapsedSeconds() });
 
   return {
     subscribe(listener) {

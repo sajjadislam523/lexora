@@ -4,8 +4,8 @@ import { saveStatus } from "@/writing/autosave";
 
 /**
  * The writing timers kept in one tab: one per attempt, counted from the clock, and never touching
- * the draft. Each also keeps its attempt's writing time (P9.8b). A tab is a fresh copy of the modules
- * with its own `window`. Fake timers fake the clock too.
+ * the draft. Each also keeps its attempt's writing time (P9.8b), which the draft's saves carry
+ * (P9.8c). A tab is a fresh copy of the modules with its own `window`. Fake timers fake the clock too.
  */
 const A = "0f8fad5b-d9cb-469f-a165-70867728950e";
 const B = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
@@ -14,7 +14,7 @@ const MINUTE = 60_000;
 let timers: typeof import("@/features/writing/timer-keeper");
 let drafts: typeof import("@/features/writing/draft-keeper");
 let page: EventTarget & { visibilityState: string };
-let saves: { draft: string; revision: number }[];
+let saves: { draft: string; revision: number; elapsedSeconds?: number }[];
 
 const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 const shown = () => (timer: { read(): { phase: string; remainingMs: number } }) =>
@@ -32,7 +32,7 @@ beforeEach(async () => {
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(async (_, init) => {
-      const save = JSON.parse(init!.body as string) as { draft: string; revision: number };
+      const save = JSON.parse(init!.body as string) as (typeof saves)[number];
       saves.push(save);
       return Response.json({ revision: save.revision + 1 });
     }),
@@ -241,19 +241,27 @@ describe("the writing time", () => {
 });
 
 describe("running out of time", () => {
-  it("neither sends, submits nor clears the draft, and saving goes on", async () => {
-    const draft = drafts.openDraft(A, { draft: "Stored", revision: 1 });
+  it("neither sends, submits nor clears the draft, and saving goes on with the time run", async () => {
+    // Opened as the editor opens them: the timer first, and the draft reads the time from it.
+    const timer = timers.openAttemptTimer(A, 5, 0);
+    const draft = drafts.openDraft(A, { draft: "Stored", revision: 1 }, timer.elapsedSeconds);
     const stopDraft = draft.subscribe(() => {});
+    const leave = draft.visit(() => {});
     draft.type("Stored. More");
     await wait(2_000);
-    expect(saves).toEqual([{ draft: "Stored. More", revision: 1 }]);
+    expect(saves).toEqual([{ draft: "Stored. More", revision: 1, elapsedSeconds: 0 }]);
     expect(saveStatus(draft.read())).toBe("saved");
 
-    const timer = timers.openAttemptTimer(A, 5, 0);
     const stopTimer = timer.subscribe(() => {});
     timer.start();
     await wait(5 * MINUTE + 1_000);
     expect(timer.read().phase).toBe("expired");
+    // The time has moved on, but no text has: leaving the tab sends nothing.
+    window.dispatchEvent(new Event("pagehide"));
+    for (const visibility of ["hidden", "visible"]) {
+      page.visibilityState = visibility;
+      page.dispatchEvent(new Event("visibilitychange"));
+    }
     expect(saves).toHaveLength(1);
     expect(draft.read().text).toBe("Stored. More");
     expect(saveStatus(draft.read())).toBe("saved");
@@ -261,9 +269,15 @@ describe("running out of time", () => {
     window.dispatchEvent(leaving);
     expect(leaving.defaultPrevented).toBe(false);
 
+    // The time run since the last save goes with the next one.
     draft.type("Stored. More, after the time.");
     await wait(2_000);
-    expect(saves.at(-1)).toEqual({ draft: "Stored. More, after the time.", revision: 2 });
+    expect(saves.at(-1)).toEqual({
+      draft: "Stored. More, after the time.",
+      revision: 2,
+      elapsedSeconds: 300,
+    });
+    leave();
     stopTimer();
     stopDraft();
   });
