@@ -4,17 +4,21 @@ import { saveStatus } from "@/writing/autosave";
 
 /**
  * The drafts kept in one tab: what opens, when requests go, what survives leaving the editor, and
- * when other pages are refreshed. A tab is a fresh copy of the module with its own `window`.
+ * when other pages are refreshed, and the writing time each save carries. A tab is a fresh copy of
+ * the module with its own `window`.
  */
 const A = "0f8fad5b-d9cb-469f-a165-70867728950e";
 const B = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
 
-type Save = { id: string; draft: string; revision: number };
+type Save = { id: string; draft: string; revision: number; elapsedSeconds: number };
 let keeper: typeof import("@/features/writing/draft-keeper");
 let page: EventTarget & { visibilityState: string };
 let saves: Save[];
 /** Answers each save. By default the server accepts it. */
 let respond: (save: Save) => Response | Promise<Response>;
+/** The attempt's writing time, which the timer would give. */
+let writingTime: number;
+const time = () => writingTime;
 
 const ok = ({ revision }: Save) => Response.json({ revision: revision + 1 });
 const status = (code: number, body: unknown = {}) => Response.json(body, { status: code });
@@ -32,6 +36,7 @@ beforeEach(async () => {
   vi.useFakeTimers();
   saves = [];
   respond = ok;
+  writingTime = 0;
   page = Object.assign(new EventTarget(), { visibilityState: "visible" });
   vi.stubGlobal("window", new EventTarget());
   vi.stubGlobal("document", page);
@@ -39,8 +44,8 @@ beforeEach(async () => {
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(async (url, init) => {
-      const { draft, revision } = JSON.parse(init!.body as string) as Save;
-      const save = { id: String(url).split("/").at(-1)!, draft, revision };
+      const { draft, revision, elapsedSeconds } = JSON.parse(init!.body as string) as Save;
+      const save = { id: String(url).split("/").at(-1)!, draft, revision, elapsedSeconds };
       saves.push(save);
       return respond(save);
     }),
@@ -55,7 +60,7 @@ afterEach(() => {
 
 describe("saving while writing", () => {
   it("saves 2 seconds after the last key, and tells the editor", async () => {
-    const draft = keeper.openDraft(A, { draft: "Stored", revision: 4 });
+    const draft = keeper.openDraft(A, { draft: "Stored", revision: 4 }, time);
     const seen: string[] = [];
     const stop = draft.subscribe(() => seen.push(saveStatus(draft.read())));
     draft.type("Stored.");
@@ -64,7 +69,7 @@ describe("saving while writing", () => {
     await wait(1_999);
     expect(saves).toEqual([]);
     await wait(1);
-    expect(saves).toEqual([{ id: A, draft: "Stored. More", revision: 4 }]);
+    expect(saves).toEqual([{ id: A, draft: "Stored. More", revision: 4, elapsedSeconds: 0 }]);
     expect(seen).toEqual(["unsaved", "unsaved", "saving", "saved"]);
     expect(draft.read()).toBe(draft.read());
     stop();
@@ -73,7 +78,7 @@ describe("saving while writing", () => {
   });
 
   it("tries again after a failure, then sends the newest text", async () => {
-    const draft = keeper.openDraft(A, { draft: "", revision: 0 });
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     respond = () => status(503);
     draft.type("One");
     await wait(2_000);
@@ -90,8 +95,68 @@ describe("saving while writing", () => {
     ]);
   });
 
+  it("sends the writing time when the save goes, not when the text was typed", async () => {
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
+    writingTime = 10;
+    draft.type("One");
+    writingTime = 25;
+    await wait(2_000);
+    expect(saves).toEqual([{ id: A, draft: "One", revision: 0, elapsedSeconds: 25 }]);
+    const leave = draft.visit(() => {});
+    draft.type("One more");
+    writingTime = 33;
+    leave();
+    expect(saves.at(-1)).toEqual({ id: A, draft: "One more", revision: 1, elapsedSeconds: 33 });
+  });
+
+  it("repeats a failed save with the time it first went with", async () => {
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
+    respond = () => status(503);
+    writingTime = 10;
+    draft.type("One");
+    await wait(2_000);
+    writingTime = 40;
+    respond = ok;
+    await wait(2_000);
+    writingTime = 50;
+    draft.type("One two");
+    await wait(2_000);
+    expect(
+      saves.map(({ draft, revision, elapsedSeconds }) => [draft, revision, elapsedSeconds]),
+    ).toEqual([
+      ["One", 0, 10],
+      ["One", 0, 10],
+      ["One two", 1, 50],
+    ]);
+  });
+
+  it("saves nothing, tells nothing and lets the tab close when only the time moves", async () => {
+    const draft = keeper.openDraft(A, { draft: "Stored", revision: 1 }, time);
+    const listener = vi.fn();
+    const stop = draft.subscribe(listener);
+    const leave = draft.visit(() => {});
+    for (const seconds of [1, 60, 3_600]) {
+      writingTime = seconds;
+      draft.flush();
+      draft.retry();
+      for (const name of ["pagehide", "online", "focus"]) window.dispatchEvent(new Event(name));
+      for (const visibility of ["hidden", "visible"]) {
+        page.visibilityState = visibility;
+        page.dispatchEvent(new Event("visibilitychange"));
+      }
+      expect(asksBeforeClosing()).toBe(false);
+      await wait(60_000);
+    }
+    leave();
+    await wait(0);
+    expect(saves).toEqual([]);
+    expect(listener).not.toHaveBeenCalled();
+    expect(saveStatus(draft.read())).toBe("saved");
+    stop();
+  });
+
   it("still tries again on time when the computer's clock is set back", async () => {
-    const draft = keeper.openDraft(A, { draft: "", revision: 0 });
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     respond = () => status(503);
     draft.type("One");
     await wait(2_000);
@@ -105,7 +170,7 @@ describe("saving while writing", () => {
     ["NUL", "My\0 answer"],
     ["half an emoji", "My answer \uD83D"],
   ])("counts text with %s as saved, though the server repairs it", async (_, text) => {
-    const draft = keeper.openDraft(A, { draft: "", revision: 0 });
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     draft.type(text);
     await wait(60_000);
     expect(saves).toHaveLength(1);
@@ -117,9 +182,9 @@ describe("saving while writing", () => {
 describe("which text opens", () => {
   it("is the kept one when Back brings an old page", async () => {
     const stored = { draft: "", revision: 0 };
-    keeper.openDraft(A, stored).type("Written since");
+    keeper.openDraft(A, stored, time).type("Written since");
     await wait(2_000);
-    const again = keeper.openDraft(A, stored);
+    const again = keeper.openDraft(A, stored, time);
     expect(again.read()).toMatchObject({ text: "Written since", revision: 1 });
     again.type("Written since, and more");
     await wait(2_000);
@@ -127,28 +192,31 @@ describe("which text opens", () => {
   });
 
   it("is the page's when another device has saved since", async () => {
-    keeper.openDraft(A, { draft: "Here", revision: 1 });
+    keeper.openDraft(A, { draft: "Here", revision: 1 }, time);
     const newer = { draft: "On the phone", revision: 2 };
-    expect(keeper.openDraft(A, newer).read()).toMatchObject({ text: "On the phone", revision: 2 });
+    expect(keeper.openDraft(A, newer, time).read()).toMatchObject({
+      text: "On the phone",
+      revision: 2,
+    });
   });
 
   it("is never replaced while it is unsaved", () => {
-    keeper.openDraft(A, { draft: "", revision: 0 }).type("Only here");
-    expect(keeper.openDraft(A, { draft: "Other", revision: 5 }).read()).toMatchObject({
+    keeper.openDraft(A, { draft: "", revision: 0 }, time).type("Only here");
+    expect(keeper.openDraft(A, { draft: "Other", revision: 5 }, time).read()).toMatchObject({
       text: "Only here",
       revision: 0,
     });
   });
 
   it("keeps each attempt's own", () => {
-    keeper.openDraft(A, { draft: "First", revision: 1 });
-    expect(keeper.openDraft(B, { draft: "Second", revision: 1 }).read().text).toBe("Second");
+    keeper.openDraft(A, { draft: "First", revision: 1 }, time);
+    expect(keeper.openDraft(B, { draft: "Second", revision: 1 }, time).read().text).toBe("Second");
   });
 
   it("is never kept on the server, which learners share", () => {
     vi.stubGlobal("window", undefined);
-    const first = keeper.openDraft(A, { draft: "Private", revision: 3 });
-    const second = keeper.openDraft(A, { draft: "", revision: 0 });
+    const first = keeper.openDraft(A, { draft: "Private", revision: 3 }, time);
+    const second = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     expect(second).not.toBe(first);
     expect(second.read().text).toBe("");
   });
@@ -158,26 +226,31 @@ describe("leaving", () => {
   it("saves at once when the editor goes, and the newest text after a save in progress", async () => {
     let answerFirst = () => {};
     respond = (save) => new Promise((resolve) => (answerFirst = () => resolve(ok(save))));
-    const draft = keeper.openDraft(A, { draft: "", revision: 0 });
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     const leave = draft.visit(() => {});
     draft.type("One");
+    writingTime = 5;
     leave();
     expect(saves).toHaveLength(1);
     // Back at once, some more typing, and away again.
-    const leaveAgain = keeper.openDraft(A, { draft: "", revision: 0 }).visit(() => {});
+    const leaveAgain = keeper.openDraft(A, { draft: "", revision: 0 }, time).visit(() => {});
     draft.type("One two");
     leaveAgain();
     respond = ok;
+    // The newest text goes with the time when it goes, after the answer.
+    writingTime = 9;
     answerFirst();
     await wait(0);
-    expect(saves.map(({ draft, revision }) => [draft, revision])).toEqual([
-      ["One", 0],
-      ["One two", 1],
+    expect(
+      saves.map(({ draft, revision, elapsedSeconds }) => [draft, revision, elapsedSeconds]),
+    ).toEqual([
+      ["One", 0, 5],
+      ["One two", 1, 9],
     ]);
   });
 
   it("saves when the tab is hidden or closed, but only while the editor is there", () => {
-    const draft = keeper.openDraft(A, { draft: "", revision: 0 });
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     respond = () => new Promise(() => {});
     const leave = draft.visit(() => {});
     draft.type("One");
@@ -185,7 +258,7 @@ describe("leaving", () => {
     page.dispatchEvent(new Event("visibilitychange"));
     expect(saves).toHaveLength(1);
 
-    const other = keeper.openDraft(B, { draft: "", revision: 0 });
+    const other = keeper.openDraft(B, { draft: "", revision: 0 }, time);
     const leaveOther = other.visit(() => {});
     other.type("Two");
     window.dispatchEvent(new Event("pagehide"));
@@ -199,7 +272,7 @@ describe("leaving", () => {
     ["the learner comes back to the window", () => window.dispatchEvent(new Event("focus"))],
     ["the tab is shown again", () => page.dispatchEvent(new Event("visibilitychange"))],
   ])("tries a failed save again when %s", async (_, happen) => {
-    const draft = keeper.openDraft(A, { draft: "", revision: 0 });
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     const leave = draft.visit(() => {});
     respond = () => status(401);
     draft.type("One");
@@ -214,18 +287,18 @@ describe("leaving", () => {
   });
 
   it("tries a failed save again when the attempt is opened again", async () => {
-    const draft = keeper.openDraft(A, { draft: "", revision: 0 });
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     respond = () => status(401);
     draft.type("One");
     await wait(60_000);
     expect(saves).toHaveLength(1);
-    keeper.openDraft(A, { draft: "", revision: 0 }).visit(() => {});
+    keeper.openDraft(A, { draft: "", revision: 0 }, time).visit(() => {});
     expect(saves).toHaveLength(2);
   });
 
   it("stops listening once the editor has gone", async () => {
     respond = () => status(503);
-    const draft = keeper.openDraft(A, { draft: "", revision: 0 });
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     const leave = draft.visit(() => {});
     draft.type("One");
     leave();
@@ -240,7 +313,7 @@ describe("leaving", () => {
   });
 
   it("makes the browser ask only while something is unsaved, and saves meanwhile", async () => {
-    const draft = keeper.openDraft(A, { draft: "Stored", revision: 1 });
+    const draft = keeper.openDraft(A, { draft: "Stored", revision: 1 }, time);
     expect(asksBeforeClosing()).toBe(false);
     draft.type("Stored, and more");
     expect(asksBeforeClosing()).toBe(true);
@@ -252,12 +325,12 @@ describe("leaving", () => {
 
   it("makes the browser ask about a draft left unsaved on another page of Lexora", async () => {
     respond = () => status(503);
-    const left = keeper.openDraft(A, { draft: "", revision: 0 });
+    const left = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     const leave = left.visit(() => {});
     left.type("One");
     leave();
     await wait(100);
-    keeper.openDraft(B, { draft: "", revision: 0 });
+    keeper.openDraft(B, { draft: "", revision: 0 }, time);
     expect(asksBeforeClosing()).toBe(true);
   });
 });
@@ -265,7 +338,7 @@ describe("leaving", () => {
 describe("refreshing the other pages", () => {
   it("happens once after leaving, when the last save is in", async () => {
     const refresh = vi.fn();
-    const draft = keeper.openDraft(A, { draft: "", revision: 0 });
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     const leave = draft.visit(refresh);
     draft.type("One");
     await wait(60_000);
@@ -286,7 +359,7 @@ describe("refreshing the other pages", () => {
 
   it("also happens when everything was saved before leaving", async () => {
     const refresh = vi.fn();
-    const draft = keeper.openDraft(A, { draft: "", revision: 0 });
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     const leave = draft.visit(refresh);
     draft.type("One");
     await wait(60_000);
@@ -297,13 +370,13 @@ describe("refreshing the other pages", () => {
 
   it("waits when one editor replaces another", async () => {
     const refresh = vi.fn();
-    const first = keeper.openDraft(A, { draft: "", revision: 0 });
+    const first = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     const leaveFirst = first.visit(refresh);
     first.type("One");
     await wait(2_000);
     // React removes the old editor and adds the new one in one go.
     leaveFirst();
-    const leaveSecond = keeper.openDraft(B, { draft: "", revision: 0 }).visit(refresh);
+    const leaveSecond = keeper.openDraft(B, { draft: "", revision: 0 }, time).visit(refresh);
     await wait(1_000);
     expect(refresh).not.toHaveBeenCalled();
     leaveSecond();
@@ -313,13 +386,13 @@ describe("refreshing the other pages", () => {
 
   it("doesn't happen while any draft is unsaved, or offline", async () => {
     const refresh = vi.fn();
-    const failing = keeper.openDraft(B, { draft: "", revision: 0 });
+    const failing = keeper.openDraft(B, { draft: "", revision: 0 }, time);
     respond = () => status(404);
     failing.type("Can't be saved");
     await wait(2_000);
 
     respond = ok;
-    const draft = keeper.openDraft(A, { draft: "", revision: 0 });
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     const leave = draft.visit(refresh);
     draft.type("One");
     leave();
@@ -336,7 +409,7 @@ describe("refreshing the other pages", () => {
 
   it("doesn't happen long after leaving, when it could restart a Practice session", async () => {
     const refresh = vi.fn();
-    const draft = keeper.openDraft(A, { draft: "", revision: 0 });
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
     respond = () => status(503);
     const leave = draft.visit(refresh);
     draft.type("One");

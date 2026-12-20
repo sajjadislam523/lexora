@@ -5,8 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import WritingAttemptPage, { generateMetadata } from "@/app/(app)/writing/attempts/[id]/page";
 import { WritingAttemptUnavailable, WritingAttemptView } from "@/features/writing/attempt-view";
 import { WritingAutosaveIndicator } from "@/features/writing/autosave-indicator";
+import { openDraft } from "@/features/writing/draft-keeper";
 import { loadAttempt } from "@/features/writing/load-attempt";
-import { openAttemptTimer } from "@/features/writing/timer-keeper";
+import { openAttemptTimer, type TimerKeeper } from "@/features/writing/timer-keeper";
 import { WordCountIndicator } from "@/features/writing/word-count-indicator";
 import { WritingDashboard } from "@/features/writing/writing-dashboard";
 import { requireSession } from "@/server/auth/session";
@@ -29,6 +30,10 @@ vi.mock("next/navigation", async (importOriginal) => ({
 vi.mock("@/features/writing/timer-keeper", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/features/writing/timer-keeper")>();
   return { ...real, openAttemptTimer: vi.fn(real.openAttemptTimer) };
+});
+vi.mock("@/features/writing/draft-keeper", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/features/writing/draft-keeper")>();
+  return { ...real, openDraft: vi.fn(real.openDraft) };
 });
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
 vi.mock("@/server/repositories/writing-attempts", () => ({ getWritingAttemptWithPrompt: vi.fn() }));
@@ -349,6 +354,20 @@ describe("the timer", () => {
   it("is opened with the attempt's stored writing time", () => {
     renderToStaticMarkup(createElement(WritingAttemptView, found({ elapsedSeconds: 754 })));
     expect(openAttemptTimer).toHaveBeenLastCalledWith(ID, 20, 754);
+  });
+
+  it("hands the draft the timer's writing time, so each save carries it", () => {
+    renderToStaticMarkup(
+      createElement(WritingAttemptView, found({ draft: "Text", revision: 3, elapsedSeconds: 754 })),
+    );
+    const timer = vi.mocked(openAttemptTimer).mock.results.at(-1)!.value as TimerKeeper;
+    // Compared by reference: a stand-in reader fails.
+    expect(openDraft).toHaveBeenLastCalledWith(
+      ID,
+      { draft: "Text", revision: 3 },
+      timer.elapsedSeconds,
+    );
+    expect(timer.elapsedSeconds()).toBe(754);
   });
 });
 

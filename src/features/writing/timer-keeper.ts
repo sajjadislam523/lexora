@@ -27,8 +27,8 @@ export type TimerKeeper = {
   reset(): void;
   setMinutes(minutes: number): void;
   /**
-   * The attempt's writing time in whole seconds, rounded down: what saves send as `elapsedSeconds`
-   * from P9.8c. It never goes down, and writing without the timer adds nothing to it. Reading it
+   * The attempt's writing time in whole seconds, rounded down: what each save sends as
+   * `elapsedSeconds`. It never goes down, and writing without the timer adds nothing to it. Reading it
    * changes nothing shown and tells no listener.
    */
   elapsedSeconds: () => number;
