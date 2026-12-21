@@ -431,4 +431,18 @@ describe("the dashboard's attempts", () => {
     const details = link.match(/aria-describedby="([^"]+)"/)![1]!;
     expect(html).toMatch(new RegExp(`<p id="${details}"[^>]*>Task 1 · Nothing written yet`));
   });
+
+  it("link to the history with View all, only when there are some", () => {
+    const { attempt, prompt } = found();
+    const dashboard = (attempts: Parameters<typeof WritingDashboard>[0]["attempts"]) =>
+      renderToStaticMarkup(createElement(WritingDashboard, { attempts, now: at }));
+    const html = dashboard([{ ...attempt, taskType: prompt.taskType, promptTitle: prompt.title }]);
+    const viewAll = html.match(/<a [^>]*href="\/writing\/history"[^>]*>([\s\S]*?)<\/a>/);
+    expect(viewAll?.[1]).toBe('View all<span class="sr-only"> attempts</span>');
+    // In the heading row, after the heading.
+    expect(html.indexOf("Recent attempts")).toBeLessThan(html.indexOf('href="/writing/history"'));
+    for (const none of [[], null]) expect(dashboard(none)).not.toContain('href="/writing/history"');
+    // A failed read tries the Writing Lab again.
+    expect(dashboard(null)).toMatch(/<a [^>]*href="\/writing"[^>]*>Try again<\/a>/);
+  });
 });

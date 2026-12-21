@@ -641,7 +641,7 @@ The start page of the Writing Lab (P9.1): the two Academic tasks, then the learn
 
 - **Layout:** the standard `PageHeader`, then one `max-w-reading` column with two labelled sections (`h2` in `type-heading`).
 - **Academic tasks:** two neutral `Tile`s side by side from `sm`, each with what to write, the word minimum and the suggested time. Each tile is a link to its task's prompt library (§10.3b).
-- **Recent attempts:** the five most recently changed, newest first, in a bordered list. Each row has the learner's title (`type-label`), or the prompt's title when there is none; the prompt's title under a custom one; and "Task 2 · 180 words · Edited 3 days ago" in muted `type-caption`. Times are whole elapsed days, as in the bank. A list never shows the draft's text. The whole row is one link to the attempt's page (§10.3d), with the title as its name and the last line as its description, because attempts on one prompt can share a title. Hover tints the row (`bg-accent/60`); focus draws an inset ring inside the list's border.
+- **Recent attempts:** the five most recently changed, newest first, in a bordered list. _View all_ (`type-label` in `text-ink`, underlined on hover; "View all attempts" for screen readers) sits at the right of the section's heading, as on Home, and opens the history (§10.3e). It is there only when the list has attempts. Each row has the learner's title (`type-label`), or the prompt's title when there is none; the prompt's title under a custom one; and "Task 2 · 180 words · Edited 3 days ago" in muted `type-caption`. Times are whole elapsed days, as in the bank. A list never shows the draft's text. The whole row is one link to the attempt's page (§10.3d), with the title as its name and the last line as its description, because attempts on one prompt can share a title. Hover tints the row (`bg-accent/60`); focus draws an inset ring inside the list's border.
 - **Attempt status:** a pill with a dot and text at every width: _In progress_ (`bg-ink-soft text-ink-strong`) or _Completed_ (`bg-success-soft text-success`). Never "Draft", which marks unpublished content (`DraftBadge`), and never a `StatusBadge`, which is for learning status.
 - **States:** no attempts → `EmptyState` "No attempts yet" with _Task 1 prompts_ and _Task 2 prompts_; unavailable → a danger `Callout` with _Try again_, and the tasks stay visible.
 
@@ -664,7 +664,7 @@ One prompt, as the learner works from it (P9.3b).
 - **Visual card:** Task 1 only, the visual (§9.16) in a default `Card` with no padding added, because its tables are sized for one on a phone.
 - **Attempt controls:** below the question and the visual, with one primary button (`lg`).
   - _No unfinished attempt:_ _Start an attempt_.
-  - _An unfinished attempt:_ a muted `type-caption` line about it, "In progress · 120 words · Edited 3 days ago", which also describes the link for screen readers. Then _Continue your attempt_, primary, which opens it, and _Start another attempt_ (outline) beside it, or below it on phones. With several unfinished, only the one changed last is offered. The Writing Lab lists the learner’s five latest attempts on any prompt, so an older one may not be reachable until the history page (P9.9).
+  - _An unfinished attempt:_ a muted `type-caption` line about it, "In progress · 120 words · Edited 3 days ago", which also describes the link for screen readers. Then _Continue your attempt_, primary, which opens it, and _Start another attempt_ (outline) beside it, or below it on phones. With several unfinished, only the one changed last is offered. The Writing Lab lists the learner’s five latest attempts on any prompt; the history (§10.3e) lists them all.
   - _Couldn’t check:_ a muted line that says so and links to the Writing Lab, then _Start an attempt_. No danger `Callout`, because the page still works.
 - **Starting an attempt:** while the button works it is disabled, with a spinner and "Starting…", and a status message for screen readers; it stays that way until the attempt's page opens. A second press does nothing. _Continue your attempt_ stays usable meanwhile. A failure shows a danger `Callout` (`role="alert"`) under the buttons, and the one pressed gets keyboard focus back: the prompt isn't available any more, too many requests, the session ended (with _Sign in_, which returns here), or "Couldn’t start your attempt. Try again."
 - **States:** unavailable → a danger `Callout` with _Try again_ and a link back to the Writing Lab. A prompt that doesn't exist, or that the learner may not see, is a 404.
@@ -695,6 +695,18 @@ One of the learner's own attempts (P9.4), and where they write their answer (P9.
 - **Spelling help:** a toggle under the field, _Spell check and autocorrect_, with _On_ or _Off_ in words (`Button` outline `sm`, `aria-pressed`; on adds the ink edge and `ink-soft`). It is off at first, as in the exam, and the browser remembers the learner's choice, in every tab. A line under it says that these are the browser's own tools, that the exam has neither, and that some phone keyboards correct words anyway.
 - **Completed or archived:** a `Card` with the text as the learner left it and "This attempt can’t be changed.", or "You didn’t write anything in this attempt." No editor. An attempt in progress can be edited even when its prompt is retired.
 - **States:** unavailable → a danger `Callout` with _Try again_. An unknown ID and another learner's attempt are the same 404.
+
+### 10.3e Writing attempt history (`/writing/history`)
+
+Every Writing attempt the learner has started (P9.9a), so any of them can be opened again.
+
+- **Layout:** a back link to the Writing Lab, the standard `PageHeader` ("Attempt history", then "Every Writing attempt you’ve started, the most recently changed first."), then one `max-w-reading` column. The top bar shows _Writing Lab / History_.
+- **Rows:** the Writing Lab's rows (§10.3a), with two muted `type-caption` lines instead of one: "Task 2 · 270 words · Timed for 38 minutes", then "Started 12 days ago · Edited 3 days ago" (or "Completed …"). Both describe the row's link for screen readers. The list never shows the draft's text.
+- **Writing time:** how long the timer ran on the attempt (§10.3d), as stored by the last save. "Not timed" when it never ran; "Timed for less than a minute"; otherwise whole minutes, rounded down, so it never claims time that didn't run: "Timed for 38 minutes", "Timed for 1 hour 5 minutes".
+- **Dates:** whole elapsed days, as on the Writing Lab's page. The page is made on the server, which doesn't know the learner's timezone, so there are no calendar dates.
+- **Order and length:** the most recently changed first, every attempt, with no pagination until P13.6.
+- **States:** no attempts → the Writing Lab's `EmptyState` "No attempts yet" with _Task 1 prompts_ and _Task 2 prompts_; unavailable → a danger `Callout` with _Try again_, which reloads the history.
+- **Not here:** filters (revisited with pagination in P13.6), the assessment summary (P10.7b), titles (no title field in the MVP), and deleting (P9.9b).
 
 ### 10.4 Language detail (`/language/[slug]`)
 
