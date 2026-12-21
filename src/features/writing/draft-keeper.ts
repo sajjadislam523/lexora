@@ -20,6 +20,8 @@ import { saveDraft } from "./save-draft";
  * Each save carries the attempt's writing time (P9.8c), read when the save goes. The editor hands in
  * a reader, so this module never knows about the timer. Time alone never saves, also when the
  * learner leaves.
+ *
+ * A deleted attempt's draft is forgotten (P9.9b): nothing more is sent for it.
  */
 export type DraftKeeper = {
   subscribe(listener: () => void): () => void;
@@ -43,7 +45,7 @@ const REFRESH_WITHIN_MS = 3_000;
 /** A clock that only moves forward, as timers do. The computer's own can be set back. */
 const now = () => performance.now();
 
-const keepers = new Map<string, DraftKeeper>();
+const keepers = new Map<string, { keeper: DraftKeeper; forget(): void }>();
 /** How many editors are on the page: one, or none. */
 let editors = 0;
 let leftAt = 0;
@@ -65,24 +67,41 @@ export function openDraft(
   elapsedSeconds: () => number,
 ): DraftKeeper {
   // The server's modules are shared between learners, so a draft must never be kept there.
-  if (typeof window === "undefined") return createKeeper(id, stored, elapsedSeconds);
-  const kept = keepers.get(id);
+  if (typeof window === "undefined") return createKeeper(id, stored, elapsedSeconds).keeper;
+  const kept = keepers.get(id)?.keeper;
   if (kept && (hasUnsaved(kept.read()) || kept.read().revision >= stored.revision)) return kept;
-  const keeper = createKeeper(id, stored, elapsedSeconds);
-  keepers.set(id, keeper);
-  return keeper;
+  const created = createKeeper(id, stored, elapsedSeconds);
+  keepers.set(id, created);
+  return created.keeper;
+}
+
+/**
+ * Forgets the draft of an attempt that was deleted (P9.9b). Nothing more is sent for it, the answer
+ * of a save already on its way changes nothing, and the browser stops asking about its text. Opening
+ * the attempt again starts from the page. Does nothing when this tab keeps no draft for it, as on
+ * the server.
+ */
+export function forgetDraft(id: string) {
+  const kept = keepers.get(id);
+  if (!kept) return;
+  kept.forget();
+  keepers.delete(id);
+  warnWhileUnsaved();
 }
 
 function createKeeper(
   id: string,
   stored: { draft: string; revision: number },
   elapsedSeconds: () => number,
-): DraftKeeper {
+): { keeper: DraftKeeper; forget(): void } {
   let state = openAutosave(stored.draft, stored.revision);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const listeners = new Set<() => void>();
+  /** The attempt was deleted: the draft is inert. */
+  let forgotten = false;
 
   function dispatch(event: AutosaveEvent) {
+    if (forgotten) return;
     const next = step(state, event);
     if (next.state === state) return;
     state = next.state;
@@ -101,6 +120,8 @@ function createKeeper(
 
   async function send(request: SaveRequest) {
     const outcome = await saveDraft(id, request);
+    // Its answer is for an attempt that is gone: no retry, no listener, no refresh.
+    if (forgotten) return;
     if (outcome.kind === "saved") landed = true;
     // Read after the answer, so text that follows goes with the time it goes at.
     dispatch({ type: "answered", outcome, at: now(), seconds: elapsedSeconds() });
@@ -110,7 +131,7 @@ function createKeeper(
   const flush = () => dispatch({ type: "flush", seconds: elapsedSeconds() });
   const retry = () => dispatch({ type: "retry", seconds: elapsedSeconds() });
 
-  return {
+  const keeper: DraftKeeper = {
     subscribe(listener) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
@@ -143,6 +164,14 @@ function createKeeper(
       };
     },
   };
+
+  function forget() {
+    forgotten = true;
+    clearTimeout(timer);
+    listeners.clear();
+  }
+
+  return { keeper, forget };
 }
 
 /**
@@ -159,7 +188,7 @@ function refreshOnceLeft() {
 }
 
 function anyUnsaved() {
-  return [...keepers.values()].some((keeper) => hasUnsaved(keeper.read()));
+  return [...keepers.values()].some(({ keeper }) => hasUnsaved(keeper.read()));
 }
 
 /**
@@ -174,6 +203,6 @@ function warnWhileUnsaved() {
 
 function warn(event: Event) {
   // Usually saved by the time the learner answers the browser's question.
-  for (const keeper of keepers.values()) keeper.flush();
+  for (const { keeper } of keepers.values()) keeper.flush();
   event.preventDefault();
 }

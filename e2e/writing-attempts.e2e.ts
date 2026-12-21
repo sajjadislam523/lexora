@@ -10,10 +10,11 @@ import { removeTestPrompts } from "./test-prompts";
  * learner starts one on a published prompt, finds it on the dashboard and opens it; nobody else
  * can; the prompt's page offers to continue the latest unfinished one (P9.4b); each attempt opens
  * with its own text, in an editor until it is completed (P9.5); a save replaces only older text
- * (P9.6a), and a reload shows the last one (P9.6c); and an attempt still opens once its prompt is
- * retired.
+ * (P9.6a), and a reload shows the last one (P9.6c); an attempt still opens once its prompt is
+ * retired; and its learner can delete it (P9.9b).
  *
- * The suite adds its own prompts and removes them with their attempts (e2e/test-prompts.ts).
+ * The suite adds its own prompts and removes them with their attempts (e2e/test-prompts.ts). Starting
+ * and deleting share a limit of 20 a minute: these tests make 17 such requests as the learner.
  */
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const ORIGIN = new URL(BASE_URL).origin;
@@ -52,6 +53,13 @@ function save(id: string, body: { draft: string; revision: number }, cookie = le
     method: "PATCH",
     headers: { "content-type": "application/json", origin: ORIGIN, cookie },
     body: JSON.stringify(body),
+  });
+}
+
+function remove(id: string, { cookie = learner.cookie, origin = ORIGIN } = {}) {
+  return fetch(`${BASE_URL}/api/writing/attempts/${id}`, {
+    method: "DELETE",
+    headers: { origin, cookie },
   });
 }
 
@@ -238,5 +246,33 @@ describe("writing attempts", () => {
     } finally {
       await sql`update writing_prompts set status = 'published' where id = ${PROMPT}`;
     }
+  });
+
+  // Four of the learner's 20 a minute: the start, the unknown ID, the delete and its repeat.
+  it("deletes an attempt for its own learner only, with its self-assessments", async () => {
+    const id = await startedId();
+    await store(id, "Text to delete.");
+    await sql`insert into writing_assessments
+      (attempt_id, user_id, task_achievement_response, coherence_cohesion, lexical_resource,
+       grammar_accuracy)
+      select id, user_id, 6, 6, 6, 6 from writing_attempts where id = ${id}`;
+
+    expect((await remove(id, { origin: "https://evil.example" })).status).toBe(403);
+    expect((await remove(id, { cookie: "" })).status).toBe(401);
+    const theirs = await remove(id, { cookie: other.cookie });
+    expect(theirs.status).toBe(404);
+    expect(await theirs.json()).toEqual({ error: "not_found" });
+    expect(editorText(await page(`/writing/attempts/${id}`))).toBe("Text to delete.");
+    expect((await remove(randomUUID())).status).toBe(404);
+
+    const deleted = await remove(id);
+    expect(deleted.status).toBe(200);
+    expect(await deleted.json()).toEqual({ deleted: true });
+
+    expect((await get(`/writing/attempts/${id}`)).status).toBe(404);
+    expect(await page("/writing/history")).not.toContain(id);
+    expect(await sql`select id from writing_assessments where attempt_id = ${id}`).toHaveLength(0);
+    expect((await remove(id)).status).toBe(404);
+    expect((await save(id, { draft: "Too late", revision: 1 })).status).toBe(404);
   });
 });

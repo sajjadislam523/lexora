@@ -15,7 +15,7 @@ export const limitedAction = pgEnum("limited_action", [
   "review_answer",
   // Phase 8 (P8.9b): added before their endpoints, as review_answer was. Append new values at the
   // end: a value inserted mid-list makes drizzle-kit emit ADD VALUE … BEFORE.
-  // Creating, completing and assessing a writing attempt (P9.4, P10.9, P10.7a).
+  // Creating, deleting, completing and assessing a writing attempt (P9.4, P9.9b, P10.9, P10.7a).
   "writing_attempt_write",
   // Draft autosave (PATCH /api/writing/attempts/[id], P9.6a): its own bucket, so typing can't use up
   // the limit for creating or assessing.

@@ -706,7 +706,7 @@ Every Writing attempt the learner has started (P9.9a), so any of them can be ope
 - **Dates:** whole elapsed days, as on the Writing Lab's page. The page is made on the server, which doesn't know the learner's timezone, so there are no calendar dates.
 - **Order and length:** the most recently changed first, every attempt, with no pagination until P13.6.
 - **States:** no attempts → the Writing Lab's `EmptyState` "No attempts yet" with _Task 1 prompts_ and _Task 2 prompts_; unavailable → a danger `Callout` with _Try again_, which reloads the history.
-- **Not here:** filters (revisited with pagination in P13.6), the assessment summary (P10.7b), titles (no title field in the MVP), and deleting (P9.9b).
+- **Not here:** filters (revisited with pagination in P13.6), the assessment summary (P10.7b), titles (no title field in the MVP), and deleting (P9.9c).
 
 ### 10.4 Language detail (`/language/[slug]`)
 

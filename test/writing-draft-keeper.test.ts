@@ -421,3 +421,98 @@ describe("refreshing the other pages", () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 });
+
+describe("forgetting a deleted attempt (P9.9b)", () => {
+  it("sends nothing more, tells nobody and lets the tab close", async () => {
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
+    const listener = vi.fn();
+    draft.subscribe(listener);
+    draft.type("One");
+    expect(asksBeforeClosing()).toBe(true);
+    // The browser's question saves at once: let that answer come, then type again.
+    await wait(0);
+    draft.type("One two");
+    const told = listener.mock.calls.length;
+    const sent = saves.length;
+    keeper.forgetDraft(A);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(asksBeforeClosing()).toBe(false);
+    await wait(60_000);
+    draft.type("One two three");
+    draft.flush();
+    draft.retry();
+    await wait(60_000);
+    expect(saves).toHaveLength(sent);
+    expect(listener).toHaveBeenCalledTimes(told);
+  });
+
+  it.each([200, 503, 404])("ignores the answer of a save on its way, here %i", async (code) => {
+    let answer = () => {};
+    respond = (save) =>
+      new Promise((resolve) => (answer = () => resolve(code === 200 ? ok(save) : status(code))));
+    const refresh = vi.fn();
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
+    const listener = vi.fn();
+    draft.subscribe(listener);
+    const leave = draft.visit(refresh);
+    draft.type("One");
+    leave();
+    expect(saves).toHaveLength(1);
+    keeper.forgetDraft(A);
+    const told = listener.mock.calls.length;
+    answer();
+    await wait(60_000);
+    expect(saves).toHaveLength(1);
+    expect(listener).toHaveBeenCalledTimes(told);
+    expect(refresh).not.toHaveBeenCalled();
+    expect(asksBeforeClosing()).toBe(false);
+    // Nor does it count as a save that landed when another editor is left.
+    keeper.openDraft(B, { draft: "", revision: 0 }, time).visit(refresh)();
+    await wait(0);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("forgets only that attempt", async () => {
+    respond = () => status(503);
+    keeper.openDraft(A, { draft: "", revision: 0 }, time).type("One");
+    keeper.openDraft(B, { draft: "", revision: 0 }, time).type("Two");
+    await wait(2_000);
+    keeper.forgetDraft(A);
+    expect(asksBeforeClosing()).toBe(true); // B is still unsaved
+    const sentFor = (id: string) => saves.filter((save) => save.id === id).length;
+    const [a, b] = [sentFor(A), sentFor(B)];
+    await wait(60_000);
+    expect(sentFor(A)).toBe(a);
+    expect(sentFor(B)).toBeGreaterThan(b);
+    keeper.forgetDraft(B);
+    expect(asksBeforeClosing()).toBe(false);
+  });
+
+  it("opens the attempt again from the page, and keeps the others", async () => {
+    respond = () => status(503);
+    const forgotten = keeper.openDraft(A, { draft: "", revision: 0 }, time);
+    forgotten.type("Unsaved");
+    const other = keeper.openDraft(B, { draft: "Kept", revision: 1 }, time);
+    await wait(2_000);
+    keeper.forgetDraft(A);
+    const reopened = keeper.openDraft(A, { draft: "From the page", revision: 3 }, time);
+    expect(reopened).not.toBe(forgotten);
+    expect(reopened.read().text).toBe("From the page");
+    expect(reopened.read().revision).toBe(3);
+    expect(keeper.openDraft(B, { draft: "", revision: 0 }, time)).toBe(other);
+  });
+
+  it("does nothing for an attempt this tab doesn't keep", () => {
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
+    draft.type("One");
+    keeper.forgetDraft(B);
+    expect(keeper.openDraft(A, { draft: "", revision: 0 }, time)).toBe(draft);
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it("does nothing on the server, where nothing is kept", () => {
+    vi.stubGlobal("window", undefined);
+    keeper.openDraft(A, { draft: "Private", revision: 3 }, time);
+    expect(() => keeper.forgetDraft(A)).not.toThrow();
+  });
+});
