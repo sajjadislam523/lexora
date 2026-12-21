@@ -147,6 +147,7 @@ export function findNavEntry(pathname: string) {
 const SUB_PAGES: Record<string, { parentId: string; label: string }> = {
   "/writing/task-1": { parentId: "writing", label: "Task 1" },
   "/writing/task-2": { parentId: "writing", label: "Task 2" },
+  "/writing/history": { parentId: "writing", label: "History" },
 };
 
 /** The same, for pages with an ID in their address. The page itself shows the full title. */

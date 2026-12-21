@@ -3,10 +3,10 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
 /**
  * The Writing Lab's start page over HTTP against a production build (P9.1): both tasks, an honest
- * empty state, then the learner's latest attempts, shown to that learner only. Uses the second E2E
- * learner. The two test prompts are drafts: if a run dies before removing them, a content import can
- * still delete them once their attempts are gone (the next run removes both), while a leftover
- * published prompt would make every import refuse.
+ * empty state, then the learner's latest attempts, and the history of all of them (P9.9a), shown to
+ * that learner only. Uses the second E2E learner. The two test prompts are drafts: if a run dies
+ * before removing them, a content import can still delete them once their attempts are gone (the
+ * next run removes both), while a leftover published prompt would make every import refuse.
  */
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const [other, learner] = inject("learners");
@@ -34,17 +34,25 @@ async function reset() {
 async function addAttempt(attempt: {
   prompt: string;
   hoursAgo: number;
+  startedHoursAgo?: number;
   title?: string;
   words?: number;
+  seconds?: number;
   status?: "draft" | "completed" | "archived";
 }) {
-  const { prompt, hoursAgo, title = null, words = 0, status = "draft" } = attempt;
+  const { prompt, hoursAgo, title = null, words = 0, seconds = 0, status = "draft" } = attempt;
   const at = new Date(Date.now() - hoursAgo * 3_600_000);
+  const startedAt = new Date(Date.now() - (attempt.startedHoursAgo ?? hoursAgo) * 3_600_000);
   await sql`insert into writing_attempts
-    (user_id, prompt_id, title, draft, word_count, status, completed_at, updated_at)
-    values (${userId}, ${prompt}, ${title}, ${DRAFT_TEXT}, ${words}, ${status},
-            ${status === "completed" ? at : null}, ${at})`;
+    (user_id, prompt_id, title, draft, word_count, elapsed_seconds, status, started_at,
+     completed_at, updated_at)
+    values (${userId}, ${prompt}, ${title}, ${DRAFT_TEXT}, ${words}, ${seconds}, ${status},
+            ${startedAt}, ${status === "completed" ? at : null}, ${at})`;
 }
+const rowsOf = (html: string) =>
+  [...main(html).matchAll(/<li[\s\S]*?<\/li>/g)].map(([row]) =>
+    row.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|"),
+  );
 
 beforeAll(async () => {
   sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false });
@@ -80,10 +88,18 @@ describe("writing lab", () => {
     expect(content).toMatch(/href="\/writing\/task-2"[^>]*>Task 2 prompts</);
     expect(content).not.toContain("Not built yet"); // the old placeholder's badge
     expect(content).not.toMatch(/preposition|collocation/i);
+    // Nothing to view all of.
+    expect(content).not.toContain('href="/writing/history"');
   });
 
   it("lists the five latest attempts, newest first, without their text", async () => {
-    await addAttempt({ prompt: TASK_2, hoursAgo: 24 * 9, title: "Sixth attempt" });
+    await addAttempt({
+      prompt: TASK_2,
+      hoursAgo: 24 * 9,
+      startedHoursAgo: 24 * 12,
+      title: "Sixth attempt",
+      seconds: 2_280,
+    });
     await addAttempt({ prompt: TASK_2, hoursAgo: 24 * 5 + 1, title: "Fifth attempt", words: 1 });
     await addAttempt({ prompt: TASK_2, hoursAgo: 24 * 4 + 1, title: "Fourth attempt" });
     await addAttempt({
@@ -98,10 +114,7 @@ describe("writing lab", () => {
     await addAttempt({ prompt: TASK_2, hoursAgo: 0, title: "Put away", status: "archived" });
 
     const html = await page();
-    const rows = [...main(html).matchAll(/<li[\s\S]*?<\/li>/g)].map(([row]) =>
-      row.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|"),
-    );
-    expect(rows).toEqual([
+    expect(rowsOf(html)).toEqual([
       "|E2E chart prompt|Task 1 · Nothing written yet · Edited less than a day ago|In progress|",
       "|Second attempt|E2E essay prompt|Task 2 · 180 words · Edited 1 day ago|In progress|",
       "|Third attempt|E2E essay prompt|Task 2 · 262 words · Completed 3 days ago|Completed|",
@@ -122,15 +135,40 @@ describe("writing lab", () => {
     expect([...new Set(links)]).toEqual([
       "/writing/task-1",
       "/writing/task-2",
+      "/writing/history",
       ...latest.map(({ id }) => `/writing/attempts/${id}`),
     ]);
   });
 
+  it("lists every attempt in the history, newest first, with its writing time and dates", async () => {
+    const html = await page("/writing/history");
+    expect(html).toContain("<title>Writing attempt history · Lexora</title>");
+    expect(rowsOf(html)).toEqual([
+      "|E2E chart prompt|Task 1 · Nothing written yet · Not timed|Started less than a day ago · Edited less than a day ago|In progress|",
+      "|Second attempt|E2E essay prompt|Task 2 · 180 words · Not timed|Started 1 day ago · Edited 1 day ago|In progress|",
+      "|Third attempt|E2E essay prompt|Task 2 · 262 words · Not timed|Started 3 days ago · Completed 3 days ago|Completed|",
+      "|Fourth attempt|E2E essay prompt|Task 2 · Nothing written yet · Not timed|Started 4 days ago · Edited 4 days ago|In progress|",
+      "|Fifth attempt|E2E essay prompt|Task 2 · 1 word · Not timed|Started 5 days ago · Edited 5 days ago|In progress|",
+      "|Sixth attempt|E2E essay prompt|Task 2 · Nothing written yet · Timed for 38 minutes|Started 12 days ago · Edited 9 days ago|In progress|",
+    ]);
+    const all = await sql`select id from writing_attempts
+      where user_id = ${userId} and status <> 'archived' order by updated_at desc`;
+    const opened = [...main(html).matchAll(/href="\/writing\/attempts\/([^"]+)"/g)].map(
+      ([, id]) => id,
+    );
+    expect(opened).toEqual(all.map(({ id }) => id));
+    for (const hidden of ["Put away", DRAFT_TEXT, "No attempts yet"]) {
+      expect(html, hidden).not.toContain(hidden);
+    }
+  });
+
   it("shows a learner's attempts to nobody else", async () => {
-    const theirs = await page("/writing", other.cookie);
-    expect(theirs).toContain("No attempts yet");
-    expect(theirs).not.toContain("E2E chart prompt");
-    expect(theirs).not.toContain("Second attempt");
+    for (const path of ["/writing", "/writing/history"]) {
+      const theirs = await page(path, other.cookie);
+      expect(theirs, path).toContain("No attempts yet");
+      expect(theirs, path).not.toContain("E2E chart prompt");
+      expect(theirs, path).not.toContain("Second attempt");
+    }
   });
 
   it("says which phase builds the Speaking Lab", async () => {

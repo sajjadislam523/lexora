@@ -5,6 +5,9 @@ import type { WritingAttemptSummary } from "@/server/repositories/writing-attemp
 
 export const attemptHref = (id: string) => `/writing/attempts/${id}`;
 
+/** Every attempt the learner has started (P9.9a). */
+export const HISTORY_HREF = "/writing/history";
+
 const TASK_LABELS: Record<WritingAttemptSummary["taskType"], string> = {
   task_1: "Task 1",
   task_2: "Task 2",
@@ -26,17 +29,70 @@ export function attemptStatusLabel(status: WritingAttemptSummary["status"]) {
 }
 
 /**
- * "Edited 3 days ago", or "Completed 3 days ago" for a finished attempt. Whole elapsed days, no
- * timezones, as the next review is worded (src/learning/status.ts). The database writes the time
- * and the app reads the clock, so a time slightly ahead counts as now.
+ * "less than a day ago", "1 day ago", "3 days ago". Whole elapsed days, no timezones, as the next
+ * review is worded (src/learning/status.ts). The database writes the time and the app reads the
+ * clock, so a time slightly ahead counts as now.
  */
+export function daysAgo(from: Date, now: Date) {
+  const days = Math.max(0, Math.floor((now.getTime() - from.getTime()) / DAY_MS));
+  return days === 0 ? "less than a day ago" : `${days} ${days === 1 ? "day" : "days"} ago`;
+}
+
+/** "Edited 3 days ago", or "Completed 3 days ago" for a finished attempt. */
 export function activityText(
   attempt: Pick<WritingAttemptSummary, "status" | "completedAt" | "updatedAt">,
   now: Date,
 ) {
   const completedAt = attempt.status === "completed" ? attempt.completedAt : null;
-  const elapsed = now.getTime() - (completedAt ?? attempt.updatedAt).getTime();
-  const days = Math.max(0, Math.floor(elapsed / DAY_MS));
-  const when = days === 0 ? "less than a day ago" : `${days} ${days === 1 ? "day" : "days"} ago`;
-  return `${completedAt ? "Completed" : "Edited"} ${when}`;
+  return `${completedAt ? "Completed" : "Edited"} ${daysAgo(completedAt ?? attempt.updatedAt, now)}`;
+}
+
+const count = (n: number, one: string) =>
+  `${n.toLocaleString("en-GB")} ${n === 1 ? one : `${one}s`}`;
+
+/**
+ * How long the timer ran on the attempt (P9.8b): "Not timed", "Timed for less than a minute",
+ * "Timed for 38 minutes", "Timed for 1 hour 5 minutes". Whole minutes, rounded down, so it never
+ * claims time that didn't run.
+ */
+export function writingTimeText(seconds: number) {
+  if (!(seconds > 0)) return "Not timed";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes === 0) return "Timed for less than a minute";
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `Timed for ${count(minutes, "minute")}`;
+  return `Timed for ${count(hours, "hour")}${rest === 0 ? "" : ` ${count(rest, "minute")}`}`;
+}
+
+type AttemptDates = Pick<
+  WritingAttemptSummary,
+  "taskType" | "wordCount" | "status" | "completedAt" | "updatedAt"
+>;
+
+/** The dashboard's one line: "Task 1 · 250 words · Edited 3 days ago". */
+export function recentAttemptDetails(attempt: AttemptDates, now: Date) {
+  return [
+    [taskLabel(attempt.taskType), wordsText(attempt.wordCount), activityText(attempt, now)].join(
+      " · ",
+    ),
+  ];
+}
+
+/**
+ * The history's two lines: "Task 2 · 270 words · Timed for 38 minutes", then "Started 12 days ago ·
+ * Edited 3 days ago".
+ */
+export function historyAttemptDetails(
+  attempt: AttemptDates & Pick<WritingAttemptSummary, "elapsedSeconds" | "startedAt">,
+  now: Date,
+) {
+  return [
+    [
+      taskLabel(attempt.taskType),
+      wordsText(attempt.wordCount),
+      writingTimeText(attempt.elapsedSeconds),
+    ].join(" · "),
+    `Started ${daysAgo(attempt.startedAt, now)} · ${activityText(attempt, now)}`,
+  ];
 }

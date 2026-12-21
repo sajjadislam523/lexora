@@ -29,6 +29,7 @@ const PROTECTED_PAGES = [
   "/writing",
   "/writing/task-1",
   "/writing/task-2",
+  "/writing/history",
   "/speaking",
   "/progress",
   "/settings",

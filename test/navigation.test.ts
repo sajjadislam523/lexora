@@ -9,6 +9,10 @@ describe("the top bar's breadcrumb", () => {
       label: "Task 1",
     });
     expect(resolveBreadcrumb("/writing/task-2").label).toBe("Task 2");
+    expect(resolveBreadcrumb("/writing/history")).toMatchObject({
+      parent: { href: "/writing", label: "Writing Lab" },
+      label: "History",
+    });
   });
 
   it("shows any prompt's page inside the Writing Lab", () => {
