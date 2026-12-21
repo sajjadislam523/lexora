@@ -9,10 +9,19 @@ import {
   type WritingAttemptSummary,
 } from "@/server/repositories/writing-attempts";
 
+// The rows' delete buttons refresh the router, which exists only inside Next.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
 vi.mock("@/server/repositories/writing-attempts", () => ({ listWritingAttempts: vi.fn() }));
 
-/** The history (P9.9a): every attempt of the session's learner, each opening its page. */
+/**
+ * The history (P9.9a): every attempt of the session's learner, each opening its page and each with a
+ * button that deletes it (P9.9c). The dialog it opens is checked in a browser: it renders nothing
+ * until it opens.
+ */
 const FIRST = "0f8fad5b-d9cb-469f-a165-70867728950e";
 const SECOND = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
 const day = (n: number) => new Date(Date.now() - n * DAY_MS - 60_000);
@@ -137,5 +146,52 @@ describe("the attempt history", () => {
     const html = await render();
     expect(html).toMatch(/<a [^>]*href="\/writing"[^>]*>[\s\S]*?Writing Lab<\/a>/);
     expect(html).toContain("Attempt history");
+  });
+
+  describe("deleting (P9.9c)", () => {
+    const buttons = (html: string) => html.match(/<button [^>]*>[\s\S]*?<\/button>/g) ?? [];
+    const labelOf = (button: string) => button.match(/aria-label="([^"]*)"/)?.[1];
+
+    it("offers to delete each attempt, after its link, with no text of its own", async () => {
+      vi.mocked(listWritingAttempts).mockResolvedValue([
+        summary(),
+        summary({ id: SECOND, title: "Second go", startedAt: day(0), updatedAt: day(0) }),
+      ]);
+      const html = await render();
+      const found = buttons(html);
+      expect(found.map(labelOf)).toEqual([
+        "Delete “Working from home”, started 12 days ago",
+        "Delete “Second go”, started less than a day ago",
+      ]);
+      for (const button of found) {
+        expect(button).toContain('type="button"');
+        expect(button).toContain('aria-haspopup="dialog"');
+        expect(button.replace(/<[^>]+>/g, "")).toBe("");
+      }
+      const at = (text: string) => html.indexOf(text);
+      const order = [
+        at(`href="/writing/attempts/${FIRST}"`),
+        at(found[0]!),
+        at(`href="/writing/attempts/${SECOND}"`),
+        at(found[1]!),
+      ];
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+    });
+
+    it("has an empty status line, and no dialog until one is asked for", async () => {
+      vi.mocked(listWritingAttempts).mockResolvedValue([summary()]);
+      const html = await render();
+      expect(html).toContain('<p role="status" class="sr-only"></p>');
+      expect(html).not.toContain("Delete this attempt?");
+      expect(html).not.toContain("alertdialog");
+    });
+
+    it("offers none when there are no attempts, or they can't be read", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.mocked(listWritingAttempts).mockResolvedValueOnce([]);
+      expect(buttons(await render())).toEqual([]);
+      vi.mocked(listWritingAttempts).mockRejectedValueOnce(new TypeError("down"));
+      expect(await render()).not.toContain("aria-haspopup");
+    });
   });
 });

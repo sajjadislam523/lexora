@@ -445,4 +445,16 @@ describe("the dashboard's attempts", () => {
     // A failed read tries the Writing Lab again.
     expect(dashboard(null)).toMatch(/<a [^>]*href="\/writing"[^>]*>Try again<\/a>/);
   });
+
+  it("have no delete button: deleting is on the history (P9.9c)", () => {
+    const { attempt, prompt } = found();
+    const html = renderToStaticMarkup(
+      createElement(WritingDashboard, {
+        attempts: [{ ...attempt, taskType: prompt.taskType, promptTitle: prompt.title }],
+        now: at,
+      }),
+    );
+    expect(html).not.toMatch(/aria-label="Delete/);
+    expect(html).not.toContain('aria-haspopup="dialog"');
+  });
 });
