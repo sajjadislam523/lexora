@@ -4,9 +4,11 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 /**
  * The Writing Lab's start page over HTTP against a production build (P9.1): both tasks, an honest
  * empty state, then the learner's latest attempts, and the history of all of them (P9.9a), shown to
- * that learner only. Uses the second E2E learner. The two test prompts are drafts: if a run dies
- * before removing them, a content import can still delete them once their attempts are gone (the
- * next run removes both), while a leftover published prompt would make every import refuse.
+ * that learner only, with a delete button on each history row (P9.9c). Deleting itself is tested in
+ * writing-attempts.e2e.ts: these tests only read pages. Uses the second E2E learner. The two test
+ * prompts are drafts: if a run dies before removing them, a content import can still delete them
+ * once their attempts are gone (the next run removes both), while a leftover published prompt would
+ * make every import refuse.
  */
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const [other, learner] = inject("learners");
@@ -124,6 +126,8 @@ describe("writing lab", () => {
     for (const hidden of ["Sixth attempt", "Put away", DRAFT_TEXT, "No attempts yet"]) {
       expect(html, hidden).not.toContain(hidden);
     }
+    // Deleting is on the history only (P9.9c).
+    expect(main(html)).not.toContain('aria-label="Delete');
   });
 
   it("links each attempt to its own page, and nothing else but the libraries", async () => {
@@ -160,6 +164,22 @@ describe("writing lab", () => {
     for (const hidden of ["Put away", DRAFT_TEXT, "No attempts yet"]) {
       expect(html, hidden).not.toContain(hidden);
     }
+
+    // A delete button on each row (P9.9c), named after its attempt; the rows above show it adds no
+    // text. The list reaches the browser as page data, with no `userId` key. (The shell sends the
+    // learner's own ID to every signed-in page, so checking for the value would prove nothing.)
+    const deletes = [...main(html).matchAll(/<button [^>]*aria-label="(Delete “[^"]*)"[^>]*>/g)];
+    expect(deletes.map(([, label]) => label)).toEqual([
+      "Delete “E2E chart prompt”, started less than a day ago",
+      "Delete “Second attempt”, started 1 day ago",
+      "Delete “Third attempt”, started 3 days ago",
+      "Delete “Fourth attempt”, started 4 days ago",
+      "Delete “Fifth attempt”, started 5 days ago",
+      "Delete “Sixth attempt”, started 12 days ago",
+    ]);
+    for (const [button] of deletes) expect(button).toContain('aria-haspopup="dialog"');
+    expect(html).not.toContain("Delete this attempt?");
+    expect(html).not.toContain("userId");
   });
 
   it("shows a learner's attempts to nobody else", async () => {

@@ -1,7 +1,10 @@
 import { DAY_MS } from "@/learning/scheduler";
 import type { WritingAttemptSummary } from "@/server/repositories/writing-attempts";
 
-/** An attempt's address, and the words its row shows. Pure: the caller passes the time. */
+/**
+ * An attempt's address, and the words its row and its delete button (P9.9c) use. Pure: the caller
+ * passes the time.
+ */
 
 export const attemptHref = (id: string) => `/writing/attempts/${id}`;
 
@@ -95,4 +98,31 @@ export function historyAttemptDetails(
     ].join(" · "),
     `Started ${daysAgo(attempt.startedAt, now)} · ${activityText(attempt, now)}`,
   ];
+}
+
+/** What the learner calls the attempt: its own title, else its prompt's. */
+export const attemptName = (attempt: Pick<WritingAttemptSummary, "title" | "promptTitle">) =>
+  attempt.title ?? attempt.promptTitle;
+
+type Named = Pick<WritingAttemptSummary, "title" | "promptTitle" | "startedAt">;
+
+/**
+ * The delete button's name (P9.9c): "Delete “Working from home”, started 12 days ago". Attempts on
+ * one prompt share a name, so when it started tells them apart.
+ */
+export const deleteAttemptLabel = (attempt: Named, now: Date) =>
+  `Delete “${attemptName(attempt)}”, started ${daysAgo(attempt.startedAt, now)}`;
+
+/** What the confirmation says goes, and that it can't come back. */
+export const deleteAttemptWarning = (attempt: Named, now: Date) =>
+  `“${attemptName(attempt)}”, started ${daysAgo(attempt.startedAt, now)}, and everything saved with it will be deleted. You can’t undo this.`;
+
+/**
+ * Where the keyboard goes after a row is deleted: the next row, else the one before it. Null when
+ * it was the only one, or isn't listed.
+ */
+export function rowToFocusAfterDelete(ids: readonly string[], id: string): string | null {
+  const at = ids.indexOf(id);
+  if (at === -1) return null;
+  return ids[at + 1] ?? ids[at - 1] ?? null;
 }

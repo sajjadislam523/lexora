@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   activityText,
+  attemptName,
   attemptStatusLabel,
+  deleteAttemptLabel,
+  deleteAttemptWarning,
   historyAttemptDetails,
   recentAttemptDetails,
+  rowToFocusAfterDelete,
   taskLabel,
   wordsText,
   writingTimeText,
@@ -119,4 +123,47 @@ describe("an attempt row's lines", () => {
       "Started less than a day ago · Edited less than a day ago",
     ]);
   });
+});
+
+describe("deleting an attempt (P9.9c)", () => {
+  const attempt = { title: null, promptTitle: "Working from home", startedAt: ago(12 * DAY_MS) };
+
+  it("names the attempt by its own title, else its prompt's", () => {
+    expect(attemptName(attempt)).toBe("Working from home");
+    expect(attemptName({ ...attempt, title: "Second go" })).toBe("Second go");
+  });
+
+  it.each([
+    [attempt, "Delete “Working from home”, started 12 days ago"],
+    [{ ...attempt, title: "Second go" }, "Delete “Second go”, started 12 days ago"],
+    [
+      { ...attempt, startedAt: ago(60_000) },
+      "Delete “Working from home”, started less than a day ago",
+    ],
+    [
+      { ...attempt, startedAt: ago(DAY_MS + 60_000) },
+      "Delete “Working from home”, started 1 day ago",
+    ],
+  ])("names the button after the attempt and when it started: %#", (named, label) => {
+    expect(deleteAttemptLabel(named, NOW)).toBe(label);
+  });
+
+  it("says what goes, and that it can't come back", () => {
+    expect(deleteAttemptWarning(attempt, NOW)).toBe(
+      "“Working from home”, started 12 days ago, and everything saved with it will be deleted. You can’t undo this.",
+    );
+  });
+
+  it.each([
+    [["a", "b", "c"], "b", "c"],
+    [["a", "b", "c"], "c", "b"],
+    [["a", "b", "c"], "a", "b"],
+    [["a"], "a", null],
+    [["a", "b"], "z", null],
+  ])(
+    "moves the keyboard from a deleted row to the next, else the one before: %j without %s",
+    (ids, id, next) => {
+      expect(rowToFocusAfterDelete(ids, id)).toBe(next);
+    },
+  );
 });

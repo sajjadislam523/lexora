@@ -456,6 +456,7 @@ The generic container: white, flat, `rounded-lg`, 20px padding, with an optional
 - **Tooltip:** charcoal, 12px, 300ms delay, `shadow-md`. Use it for names and shortcuts, never for essential information.
 - **Menu:** white, `border`, `rounded-md`, `shadow-md`. Items are `rounded-sm`, 32px, and highlight with `bg-accent`.
 - **Dialog:** `rounded-xl`, `shadow-lg`, `max-w-md`, over a charcoal 20% overlay with **no blur**. The footer sits on `bg-muted/50`; cancel goes left of confirm.
+- **Alert dialog:** confirms something that can't be undone (P9.9c). The same dialog with `role="alertdialog"` and no close button. The title asks ("Delete this attempt?"); the description names what goes and says it can't be undone. _Cancel_ (outline) comes first, so it has the focus when the dialog opens, then the `destructive` action; on phones the action is on top. Clicking outside never closes it; Escape and _Cancel_ do, and the focus goes back to what opened it. While the action is on its way, both buttons are disabled, the action shows a spinner ("Deleting…"), and nothing closes it. A failure shows a danger `Callout` (`role="alert"`) in the dialog and gives the focus back to the action.
 
 ### 9.14 Feedback & states ✅ `lexora/callout`, `lexora/empty-state`, `ui/skeleton`
 
@@ -706,7 +707,8 @@ Every Writing attempt the learner has started (P9.9a), so any of them can be ope
 - **Dates:** whole elapsed days, as on the Writing Lab's page. The page is made on the server, which doesn't know the learner's timezone, so there are no calendar dates.
 - **Order and length:** the most recently changed first, every attempt, with no pagination until P13.6.
 - **States:** no attempts → the Writing Lab's `EmptyState` "No attempts yet" with _Task 1 prompts_ and _Task 2 prompts_; unavailable → a danger `Callout` with _Try again_, which reloads the history.
-- **Not here:** filters (revisited with pagination in P13.6), the assessment summary (P10.7b), titles (no title field in the MVP), and deleting (P9.9c).
+- **Deleting (P9.9c):** a ghost trash button (`icon-sm`, 44px below `sm`, `text-subtle-foreground`) under each row's status pill, after the row's link in keyboard order. It has no visible text; its name is "Delete “Working from home”, started 12 days ago", because attempts on one prompt share a name. The Writing Lab's rows have none. It opens an alert dialog (§9.13): "Delete this attempt?", then "“Working from home”, started 12 days ago, and everything saved with it will be deleted. You can’t undo this.", with _Cancel_ and _Delete attempt_. A failure keeps the attempt and says why in the dialog: "Couldn’t delete this attempt. Try again.", "You’re going a little fast…", or "Your session ended…" with _Sign in_. A delete that worked removes the row at once; once the dialog has gone, "Attempt deleted." is announced and the focus moves to the next row's link, else the previous one's, else the empty state's _Task 1 prompts_. The page data is read again, so Back no longer shows the attempt.
+- **Not here:** filters (revisited with pagination in P13.6), the assessment summary (P10.7b), titles (no title field in the MVP), and deleting from the attempt's page or the Writing Lab, an undo, or deleting several at once.
 
 ### 10.4 Language detail (`/language/[slug]`)
 

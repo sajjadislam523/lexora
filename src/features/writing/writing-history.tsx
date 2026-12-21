@@ -2,14 +2,15 @@ import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
 import type { WritingAttemptSummary } from "@/server/repositories/writing-attempts";
 
-import { AttemptList, AttemptRow, AttemptsUnavailable, NoAttempts } from "./attempt-list";
-import { HISTORY_HREF, historyAttemptDetails } from "./attempt-presentation";
+import { AttemptsUnavailable } from "./attempt-list";
+import { HISTORY_HREF } from "./attempt-presentation";
+import { HistoryAttempts } from "./history-attempts";
 import { BackLink } from "./prompt-brief";
 
 /**
  * Every Writing attempt the learner has started (P9.9a), the most recently changed first, each
- * opening its page. All of them: a limit would leave older ones out of reach until pagination
- * (P13.6). No draft text is read for it.
+ * opening its page, and each can be deleted from here (P9.9c). All of them: a limit would leave
+ * older ones out of reach until pagination (P13.6). No draft text is read for it.
  */
 export function WritingHistory({
   attempts,
@@ -31,18 +32,9 @@ export function WritingHistory({
       <div className="max-w-reading min-w-0">
         {attempts === null ? (
           <AttemptsUnavailable retryHref={HISTORY_HREF} />
-        ) : attempts.length === 0 ? (
-          <NoAttempts />
         ) : (
-          <AttemptList>
-            {attempts.map((attempt) => (
-              <AttemptRow
-                key={attempt.id}
-                attempt={attempt}
-                details={historyAttemptDetails(attempt, now)}
-              />
-            ))}
-          </AttemptList>
+          // Also when there are none: the list draws the empty state, which a delete can bring.
+          <HistoryAttempts attempts={attempts} now={now} />
         )}
       </div>
     </PageContainer>

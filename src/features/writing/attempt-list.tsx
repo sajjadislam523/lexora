@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/lexora/empty-state";
 import { Button } from "@/components/ui/button";
 import type { WritingAttemptSummary } from "@/server/repositories/writing-attempts";
 
-import { attemptHref } from "./attempt-presentation";
+import { attemptHref, attemptName } from "./attempt-presentation";
 import { AttemptStatus } from "./attempt-status";
 import { libraryHref } from "./prompt-library";
 
@@ -25,14 +25,20 @@ export function AttemptList({ children }: { children: React.ReactNode }) {
 /**
  * One attempt. Several attempts on a prompt can share a title, so the link is described by the
  * lines that tell them apart.
+ *
+ * An `action` (the history's delete button, P9.9c) sits under the status, after the link in
+ * keyboard order. The caller makes it `relative z-10`, above the link's overlay; the wrapper stays
+ * below it, so the pill still opens the attempt.
  */
 export function AttemptRow({
   attempt,
   details,
+  action,
 }: {
   attempt: WritingAttemptSummary;
   /** One caption line each. */
   details: string[];
+  action?: React.ReactNode;
 }) {
   const ids = details.map((_, i) => `attempt-${attempt.id}-details-${i}`);
   return (
@@ -44,7 +50,7 @@ export function AttemptRow({
             aria-describedby={ids.join(" ")}
             className="outline-none after:absolute after:inset-0"
           >
-            {attempt.title ?? attempt.promptTitle}
+            {attemptName(attempt)}
           </Link>
         </p>
         {attempt.title ? (
@@ -58,7 +64,14 @@ export function AttemptRow({
           </p>
         ))}
       </div>
-      <AttemptStatus status={attempt.status} />
+      {action ? (
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          <AttemptStatus status={attempt.status} />
+          {action}
+        </div>
+      ) : (
+        <AttemptStatus status={attempt.status} />
+      )}
     </li>
   );
 }

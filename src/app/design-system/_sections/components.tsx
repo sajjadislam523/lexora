@@ -622,7 +622,12 @@ export function ComponentsSection() {
             <DialogTrigger asChild>
               <Button variant="outline">Open dialog</Button>
             </DialogTrigger>
-            <DialogContent>
+            {/* An alert dialog (DESIGN §9.13): no close button, and only Escape or Cancel dismiss it. */}
+            <DialogContent
+              role="alertdialog"
+              showCloseButton={false}
+              onInteractOutside={(event) => event.preventDefault()}
+            >
               <DialogHeader>
                 <DialogTitle>Remove from language bank?</DialogTitle>
                 <DialogDescription>
