@@ -16,7 +16,10 @@ vi.mock("@/server/auth/session", () => ({ getRequestSession: vi.fn() }));
 vi.mock("@/server/db/client", () => ({ db: { execute: vi.fn() } }));
 vi.mock("@/server/http/rate-limit", () => ({ enforceRateLimit: vi.fn() }));
 vi.mock("@/server/http/same-origin", () => ({ isSameOrigin: vi.fn() }));
-vi.mock("@/server/repositories/writing-attempts", () => ({ saveWritingDraft: vi.fn() }));
+vi.mock("@/server/repositories/writing-attempts", () => ({
+  saveWritingDraft: vi.fn(),
+  deleteWritingAttempt: vi.fn(),
+}));
 
 const ATTEMPT = "0b7e5f0e-6c1b-4a53-9a35-0d8f8f6a3f11";
 const BODY = { draft: "My answer", revision: 3 };

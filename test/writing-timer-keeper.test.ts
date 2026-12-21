@@ -282,3 +282,44 @@ describe("running out of time", () => {
     stopDraft();
   });
 });
+
+describe("forgetting a deleted attempt (P9.9b)", () => {
+  it("leaves no wait, tells nobody, and opens again from the page's time", async () => {
+    const timer = timers.openAttemptTimer(A, 20, 0);
+    const listener = vi.fn();
+    timer.subscribe(listener);
+    timer.start();
+    const other = timers.openAttemptTimer(B, 20, 0);
+    other.start();
+    await wait(65_000);
+    expect(vi.getTimerCount()).toBe(1);
+    timers.forgetAttemptTimer(A);
+    expect(vi.getTimerCount()).toBe(0);
+    const told = listener.mock.calls.length;
+    const last = timer.read();
+    await wait(5 * MINUTE);
+    // Coming back to the tab reads nothing for it, and the old object tells nobody.
+    page.visibilityState = "hidden";
+    page.dispatchEvent(new Event("visibilitychange"));
+    page.visibilityState = "visible";
+    page.dispatchEvent(new Event("visibilitychange"));
+    expect(timer.read()).toBe(last);
+    timer.pause();
+    expect(listener).toHaveBeenCalledTimes(told);
+    expect(vi.getTimerCount()).toBe(0);
+
+    // A new timer, with the stored time: a kept one would say 65 seconds.
+    const reopened = timers.openAttemptTimer(A, 20, 30);
+    expect(reopened).not.toBe(timer);
+    expect(reopened.read()).toEqual({ phase: "ready", remainingMs: 20 * MINUTE, minutes: 20 });
+    expect(reopened.elapsedSeconds()).toBe(30);
+    expect(timers.openAttemptTimer(B, 20, 0)).toBe(other);
+    expect(other.read().phase).toBe("running");
+  });
+
+  it("does nothing for an attempt this tab doesn't keep", () => {
+    const timer = timers.openAttemptTimer(A, 20, 0);
+    timers.forgetAttemptTimer(B);
+    expect(timers.openAttemptTimer(A, 20, 0)).toBe(timer);
+  });
+});

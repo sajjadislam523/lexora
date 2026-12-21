@@ -3,7 +3,7 @@ import { readJsonBody } from "@/server/http/json-body";
 import { enforceRateLimit } from "@/server/http/rate-limit";
 import { guarded, json, unauthenticated } from "@/server/http/responses";
 import { isSameOrigin } from "@/server/http/same-origin";
-import { saveWritingDraft } from "@/server/repositories/writing-attempts";
+import { deleteWritingAttempt, saveWritingDraft } from "@/server/repositories/writing-attempts";
 import { saveDraftSchema } from "@/server/writing/attempt-requests";
 import { WRITING_ATTEMPT_LIMITS } from "@/writing/schema/vocabulary";
 
@@ -51,4 +51,26 @@ export function PATCH(request: Request, { params }: RouteContext<"/api/writing/a
         return json({ error: "not_found" }, 404);
     }
   }, "Save Writing draft");
+}
+
+/**
+ * DELETE /api/writing/attempts/[id] — delete the attempt (.devloop/SPEC.md → Writing API, P9.9b).
+ * Same origin, then the session, then the learner's limit for writing attempts (20 a minute,
+ * shared with starting them), then the delete.
+ *
+ * Any status can be deleted, and its self-assessments go with it. The learner comes from the
+ * session and no body is read. Another learner's attempt, an unknown ID and a malformed one get
+ * the same 404 as PATCH, and nothing is deleted.
+ */
+export function DELETE(request: Request, { params }: RouteContext<"/api/writing/attempts/[id]">) {
+  return guarded(async () => {
+    if (!isSameOrigin(request)) return json({ error: "forbidden" }, 403);
+    const session = await getRequestSession(request);
+    if (!session) return unauthenticated();
+    const limited = await enforceRateLimit(session.user.id, "writing_attempt_write");
+    if (limited) return limited;
+
+    const deleted = await deleteWritingAttempt(session.user.id, (await params).id);
+    return deleted ? json({ deleted: true }, 200) : json({ error: "not_found" }, 404);
+  }, "Delete Writing attempt");
 }

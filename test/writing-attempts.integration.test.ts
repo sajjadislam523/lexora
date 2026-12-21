@@ -513,4 +513,68 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
       }
     });
   });
+
+  // Last: deleting must not change what the lists above them hold.
+  describe("deleting (P9.9b)", () => {
+    /** The attempt's assessments, read directly: the repository only reads its learner's. */
+    async function assessmentsOf(attemptId: string) {
+      const { db, schema } = mod;
+      return db
+        .select({ id: schema.writingAssessments.id })
+        .from(schema.writingAssessments)
+        .where(eq(schema.writingAssessments.attemptId, attemptId));
+    }
+
+    it("deletes the attempt once, with its assessments, and nothing else", async () => {
+      const [first, second] = [(await start())!, (await start())!];
+      await mod.repo.addWritingAssessment(learner, first.id, ratings);
+      await mod.repo.addWritingAssessment(learner, first.id, ratings);
+      await mod.repo.addWritingAssessment(learner, second.id, ratings);
+      const secondBefore = await row(second.id);
+      const kept = await assessmentsOf(second.id);
+
+      expect(await mod.repo.deleteWritingAttempt(learner, first.id)).toBe(true);
+      expect(await row(first.id)).toBeUndefined();
+      expect(await assessmentsOf(first.id)).toEqual([]);
+      expect(await row(second.id)).toEqual(secondBefore);
+      expect(await assessmentsOf(second.id)).toEqual(kept);
+      expect(await mod.repo.deleteWritingAttempt(learner, first.id)).toBe(false);
+
+      const { db, schema } = mod;
+      const prompts = await db
+        .select({ id: schema.writingPrompts.id })
+        .from(schema.writingPrompts)
+        .where(eq(schema.writingPrompts.id, published));
+      expect(prompts).toHaveLength(1);
+    });
+
+    it.each([
+      ["a completed attempt", { status: "completed" as const, completedAt: new Date() }],
+      ["an archived attempt", { status: "archived" as const }],
+      ["an attempt on a retired prompt", { promptId: retired }],
+      ["an attempt on a draft prompt", { promptId: draftPrompt }],
+    ])("deletes %s too", async (_, values) => {
+      const { db, schema } = mod;
+      const [attempt] = await db
+        .insert(schema.writingAttempts)
+        .values({ userId: learner, promptId: published, ...values })
+        .returning();
+      expect(await mod.repo.deleteWritingAttempt(learner, attempt!.id)).toBe(true);
+      expect(await row(attempt!.id)).toBeUndefined();
+    });
+
+    it("refuses another learner's attempt, an unknown ID and a malformed one", async () => {
+      const attempt = (await start())!;
+      await mod.repo.addWritingAssessment(learner, attempt.id, ratings);
+      const before = await row(attempt.id);
+      const assessments = await assessmentsOf(attempt.id);
+      expect(await mod.repo.deleteWritingAttempt(other, attempt.id)).toBe(false);
+      expect(await row(attempt.id)).toEqual(before);
+      expect(await assessmentsOf(attempt.id)).toEqual(assessments);
+      for (const id of [randomUUID(), "not-a-uuid", ""]) {
+        expect(await mod.repo.deleteWritingAttempt(learner, id)).toBe(false);
+      }
+      expect(await row(attempt.id)).toEqual(before);
+    });
+  });
 });

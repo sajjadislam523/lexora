@@ -263,6 +263,21 @@ export async function completeWritingAttempt(
 }
 
 /**
+ * Deletes the learner's attempt for good (P9.9b), whatever its status (.devloop/SPEC.md → W8: a
+ * completed attempt can be deleted too). Its self-assessments go with it through the cascade on
+ * `writing_assessments_attempt_owner_fk`; its prompt stays. False when the attempt is missing,
+ * another learner's or its ID is malformed, and then nothing changes.
+ */
+export async function deleteWritingAttempt(userId: string, attemptId: string): Promise<boolean> {
+  if (!isUuid(attemptId)) return false;
+  const deleted = await db
+    .delete(writingAttempts)
+    .where(owned(userId, attemptId))
+    .returning({ id: writingAttempts.id });
+  return deleted.length > 0;
+}
+
+/**
  * Adds a self-assessment of the learner's attempt (P10.7a). A reassessment adds a row and never
  * replaces one. The composite FK `writing_assessments_attempt_owner_fk` also guarantees, in the
  * database, that the assessment's owner is the attempt's owner.

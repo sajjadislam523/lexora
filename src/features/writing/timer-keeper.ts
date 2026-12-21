@@ -15,6 +15,8 @@ import {
  *
  * It also keeps the attempt's writing time (P9.8b): the time stored when the attempt was opened,
  * plus every run of the timer since. A reset ends a run without taking its time off.
+ *
+ * A deleted attempt's timer is forgotten (P9.9b).
  */
 export type TimerKeeper = {
   subscribe(listener: () => void): () => void;
@@ -61,7 +63,7 @@ function now() {
 
 const timers = new Map<
   string,
-  { keeper: TimerKeeper; refresh(): void; adopt(storedSeconds: number): void }
+  { keeper: TimerKeeper; refresh(): void; adopt(storedSeconds: number): void; forget(): void }
 >();
 
 /**
@@ -87,6 +89,16 @@ export function openAttemptTimer(
   const created = createKeeper(suggestedMinutes, storedSeconds);
   timers.set(id, created);
   return created.keeper;
+}
+
+/**
+ * Forgets the timer of an attempt that was deleted (P9.9b): no wait is left and nobody is told
+ * anything more. Opening the attempt again starts a new timer from the page's stored time. Does
+ * nothing when this tab keeps no timer for it.
+ */
+export function forgetAttemptTimer(id: string) {
+  timers.get(id)?.forget();
+  timers.delete(id);
 }
 
 function createKeeper(minutes: number, storedSeconds: number) {
@@ -166,5 +178,12 @@ function createKeeper(minutes: number, storedSeconds: number) {
     baseMs = Math.max(baseMs, storedSeconds * 1000 - timeRunMs(timer, now()));
   }
 
-  return { keeper, refresh, adopt };
+  function forget() {
+    clearTimeout(wake);
+    wake = undefined;
+    listeners.clear();
+    document.removeEventListener("visibilitychange", onVisibility);
+  }
+
+  return { keeper, refresh, adopt, forget };
 }

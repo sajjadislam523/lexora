@@ -4,11 +4,11 @@ import { eq, inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 /**
- * POST /api/writing/attempts and PATCH /api/writing/attempts/[id] against PostgreSQL: each request
- * must authenticate itself, refuse cross-site requests and take the learner only from the session.
- * Attempts start only on published prompts, and a save changes only the learner's own unfinished
- * attempt; a refusal changes nothing. Uses throwaway rows and removes them. Skipped when no database
- * is configured.
+ * POST /api/writing/attempts, and PATCH and DELETE /api/writing/attempts/[id], against PostgreSQL:
+ * each request must authenticate itself, refuse cross-site requests and take the learner only from
+ * the session. Attempts start only on published prompts, a save changes only the learner's own
+ * unfinished attempt, and a delete removes only the learner's own; a refusal changes nothing.
+ * Uses throwaway rows and removes them. Skipped when no database is configured.
  */
 const hasDatabase = Boolean(process.env.DATABASE_URL && process.env.BETTER_AUTH_SECRET);
 const APP_ORIGIN = new URL(process.env.BETTER_AUTH_URL ?? "http://localhost:3000").origin;
@@ -137,6 +137,22 @@ describe.skipIf(!hasDatabase)("Writing attempts over the API", () => {
         headers,
         body: JSON.stringify(body),
       }),
+      { params: Promise.resolve({ id }) },
+    );
+  }
+
+  function del(
+    id: string,
+    {
+      cookie = alice.cookie,
+      origin = APP_ORIGIN,
+    }: { cookie?: string | null; origin?: string | null } = {},
+  ) {
+    const headers: Record<string, string> = {};
+    if (cookie) headers.cookie = cookie;
+    if (origin) headers.origin = origin;
+    return mod.attemptRoute.DELETE(
+      new Request(`${APP_ORIGIN}/api/writing/attempts/${id}`, { method: "DELETE", headers }),
       { params: Promise.resolve({ id }) },
     );
   }
@@ -348,6 +364,104 @@ describe.skipIf(!hasDatabase)("Writing attempts over the API", () => {
       expect((await post()).status).toBe(201);
       const other = await patch(theirs.id, { draft: "Text", revision: 0 }, { cookie: bob.cookie });
       expect(other.status).toBe(200);
+    });
+  });
+
+  describe("deleting an attempt (P9.9b)", () => {
+    /** Every assessment of the learners', read directly. */
+    async function assessments() {
+      const { db, schema } = mod;
+      return db
+        .select({
+          id: schema.writingAssessments.id,
+          attemptId: schema.writingAssessments.attemptId,
+        })
+        .from(schema.writingAssessments)
+        .where(inArray(schema.writingAssessments.userId, [alice.id, bob.id]));
+    }
+
+    async function assess(attempt: { id: string; userId: string }) {
+      const { db, schema } = mod;
+      await db.insert(schema.writingAssessments).values({
+        attemptId: attempt.id,
+        userId: attempt.userId,
+        taskAchievementResponse: 6,
+        coherenceCohesion: 6,
+        lexicalResource: 6,
+        grammarAccuracy: 6,
+      });
+    }
+
+    it("deletes the learner's own attempt with its assessments, once", async () => {
+      const attempt = await attemptOf(alice, { draft: "Text to delete" });
+      await assess(attempt);
+      const response = await del(attempt.id);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(await response.json()).toEqual({ deleted: true });
+      expect(await stored()).toEqual([]);
+      expect(await assessments()).toEqual([]);
+
+      const again = await del(attempt.id);
+      expect(again.status).toBe(404);
+      expect(await again.json()).toEqual({ error: "not_found" });
+    });
+
+    it("deletes a completed attempt, which a save refuses", async () => {
+      const finished = await attemptOf(alice, { status: "completed", completedAt: new Date() });
+      expect((await del(finished.id)).status).toBe(200);
+      expect(await stored()).toEqual([]);
+    });
+
+    it("gives one answer for anyone else's attempt, an unknown ID and a malformed one", async () => {
+      const theirs = await attemptOf(bob, { draft: "Bob's text" });
+      await assess(theirs);
+      for (const id of [theirs.id, randomUUID(), "not-a-uuid"]) {
+        const response = await del(id);
+        expect(response.status, id).toBe(404);
+        expect(await response.json(), id).toEqual({ error: "not_found" });
+      }
+      expect(await stored()).toEqual([theirs]);
+      expect(await assessments()).toHaveLength(1);
+    });
+
+    it.each([
+      ["a request from another site", { origin: "https://evil.example" }, 403, "forbidden"],
+      ["a request without an origin", { origin: null }, 403, "forbidden"],
+      ["a visitor", { cookie: null }, 401, "unauthenticated"],
+      [
+        "a made-up session",
+        { cookie: "lexora.session_token=made-up.value" },
+        401,
+        "unauthenticated",
+      ],
+    ] as const)("refuses %s and deletes nothing", async (_, from, status, error) => {
+      const attempt = await attemptOf(alice);
+      const response = await del(attempt.id, from);
+      expect(response.status).toBe(status);
+      expect(await response.json()).toEqual({ error });
+      expect(await stored()).toEqual([attempt]);
+    });
+
+    it("shares the learner's 20 a minute with starting attempts, apart from saves", async () => {
+      // The middle of a minute, so the burst never straddles two windows. Timers stay real.
+      const now = new Date(Math.floor(Date.now() / 60_000) * 60_000 + 30_000);
+      vi.useFakeTimers({ toFake: ["Date"], now });
+      const ids: string[] = [];
+      for (let i = 1; i <= 19; i++) {
+        const response = await post();
+        expect(response.status, `start ${i}`).toBe(201);
+        ids.push(((await response.json()) as { id: string }).id);
+      }
+      expect((await del(ids[0]!)).status, "the 20th request").toBe(200);
+      const refused = await del(ids[1]!);
+      expect(refused.status).toBe(429);
+      expect(refused.headers.get("retry-after")).toBe("30");
+      expect((await stored()).map(({ id }) => id)).toContain(ids[1]);
+      expect((await post()).status).toBe(429);
+      expect((await patch(ids[1]!, { draft: "Still saving", revision: 0 })).status).toBe(200);
+      const theirs = await attemptOf(bob);
+      expect((await del(theirs.id, { cookie: bob.cookie })).status).toBe(200);
     });
   });
 });
