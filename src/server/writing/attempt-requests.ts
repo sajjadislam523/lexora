@@ -6,6 +6,12 @@ import { KEY_PATTERN } from "@/language/schema/content";
 import { ASSESSMENT_SCORE_RANGE, WRITING_ATTEMPT_LIMITS } from "@/writing/schema/vocabulary";
 
 /**
+ * Room for any text the editor allows. One UTF-16 unit, which is what the editor's limit counts,
+ * takes at most 6 bytes of JSON (`\u0001`); the rest of the body is far under 1 KB.
+ */
+export const MAX_DRAFT_BODY_BYTES = 6 * WRITING_ATTEMPT_LIMITS.draftChars + 1024;
+
+/**
  * The body of POST /api/writing/attempts. Strict, so a user ID, a status or any other field is
  * refused rather than ignored. The title is one line of text: control characters include the NUL
  * byte, which PostgreSQL rejects.
@@ -68,4 +74,15 @@ export const assessmentSchema = z.strictObject({
     .transform((text) => text.replaceAll("\0", "").toWellFormed().trim() || null)
     .nullable()
     .optional(),
+});
+
+/**
+ * The body of POST /api/writing/analyze (P10.4b). The same repair as a saved draft, but each
+ * character is replaced, never removed: the findings' offsets must fit the text the learner sees.
+ */
+export const analyzeSchema = z.strictObject({
+  text: z
+    .string()
+    .max(WRITING_ATTEMPT_LIMITS.draftChars)
+    .transform((text) => text.replaceAll("\0", "\uFFFD").toWellFormed()),
 });
