@@ -4,14 +4,7 @@ import { enforceRateLimit } from "@/server/http/rate-limit";
 import { guarded, json, unauthenticated } from "@/server/http/responses";
 import { isSameOrigin } from "@/server/http/same-origin";
 import { deleteWritingAttempt, saveWritingDraft } from "@/server/repositories/writing-attempts";
-import { saveDraftSchema } from "@/server/writing/attempt-requests";
-import { WRITING_ATTEMPT_LIMITS } from "@/writing/schema/vocabulary";
-
-/**
- * Room for any text the editor allows. One UTF-16 unit, which is what the editor's limit counts,
- * takes at most 6 bytes of JSON (`\u0001`); the rest of the body is far under 1 KB.
- */
-const MAX_BODY_BYTES = 6 * WRITING_ATTEMPT_LIMITS.draftChars + 1024;
+import { MAX_DRAFT_BODY_BYTES, saveDraftSchema } from "@/server/writing/attempt-requests";
 
 /**
  * PATCH /api/writing/attempts/[id] — save the draft (.devloop/SPEC.md → Writing API). Same origin,
@@ -31,7 +24,7 @@ export function PATCH(request: Request, { params }: RouteContext<"/api/writing/a
     const limited = await enforceRateLimit(session.user.id, "writing_draft_save");
     if (limited) return limited;
 
-    const parsed = saveDraftSchema.safeParse(await readJsonBody(request, MAX_BODY_BYTES));
+    const parsed = saveDraftSchema.safeParse(await readJsonBody(request, MAX_DRAFT_BODY_BYTES));
     if (!parsed.success) return json({ error: "invalid_request" }, 400);
 
     const { draft, revision, elapsedSeconds } = parsed.data;
