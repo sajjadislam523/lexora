@@ -7,21 +7,45 @@ import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { WritingAttemptWithPrompt } from "@/server/repositories/writing-attempts";
+import type { SavedAssessment } from "@/writing/self-assessment";
 import { countWords } from "@/writing/word-count";
 
-import { attemptHref, taskLabel } from "./attempt-presentation";
+import { AnalysisPanel } from "./analysis-panel";
+import { activityText, attemptHref, taskLabel, writingTimeText } from "./attempt-presentation";
 import { AttemptStatus } from "./attempt-status";
+import { FinishedAnswerHeading } from "./finished-notice";
 import { BackLink, PromptBrief } from "./prompt-brief";
-import { promptFacts } from "./prompt-library";
+import type { ModelAnswerView } from "./load-model-answers";
+import { ModelAnswers } from "./model-answers";
+import { promptFacts, promptHref } from "./prompt-library";
+import { SelfAssessment } from "./self-assessment";
+import { FINISHED_ANSWER_ID, fieldText } from "./show-place";
 import { WordCountIndicator } from "./word-count-indicator";
 import { WritingEditor } from "./writing-editor";
 
 /**
  * One of the learner's attempts (P9.4): what it answers, then their answer, side by side from xl
- * (P9.5). Only an attempt in progress can be edited, whatever has become of its prompt. The page
- * doesn't link to the prompt's, which is a 404 once the prompt is retired.
+ * (P9.5), then the Phase 10 sections: the check of the writing (P10.5a), the learner's self-assessment
+ * (P10.7b) and the model answers (P10.8b). In one column they follow the answer; from xl they sit under the prompt while the
+ * answer stays in view on the right. Only an attempt in progress can be edited, whatever has become
+ * of its prompt. A finished one links to its prompt to start again (P10.9c), but only while the
+ * prompt is visible: once it is retired, its page is a 404.
  */
-export function WritingAttemptView({ attempt, prompt }: WritingAttemptWithPrompt) {
+export function WritingAttemptView({
+  attempt,
+  prompt,
+  modelAnswers,
+  assessments,
+  canStartAgain,
+  now,
+}: WritingAttemptWithPrompt & {
+  modelAnswers: ModelAnswerView[] | null;
+  /** Newest first; null when they couldn't be read. */
+  assessments: SavedAssessment[] | null;
+  /** Whether the prompt's own page is visible to the learner. */
+  canStartAgain: boolean;
+  now: Date;
+}) {
   const facts = promptFacts({ ...prompt, visualKind: prompt.visual?.kind ?? null });
   return (
     <PageContainer className="space-y-8">
@@ -41,7 +65,9 @@ export function WritingAttemptView({ attempt, prompt }: WritingAttemptWithPrompt
           description={attempt.title ? `${prompt.title} · ${facts}` : facts}
         />
       </div>
-      <div className="grid max-w-reading gap-6 xl:max-w-none xl:grid-cols-2">
+      {/* From xl the answer spans both rows; the flexible second row takes its extra height, so the
+          prompt's row never grows and the sections sit right under the prompt. */}
+      <div className="grid max-w-reading gap-6 xl:max-w-none xl:grid-cols-2 xl:grid-rows-[auto_1fr]">
         <div className="min-w-0">
           <PromptBrief prompt={prompt} />
         </div>
@@ -57,31 +83,79 @@ export function WritingAttemptView({ attempt, prompt }: WritingAttemptWithPrompt
             initialElapsedSeconds={attempt.elapsedSeconds}
           />
         ) : (
-          <FinishedAnswer draft={attempt.draft} minimumWords={prompt.minimumWords} />
+          <FinishedAnswer
+            attempt={attempt}
+            minimumWords={prompt.minimumWords}
+            startAgainHref={canStartAgain ? promptHref(prompt.id) : null}
+            now={now}
+          />
         )}
+        <div className="min-w-0 space-y-8 xl:col-start-1">
+          <AnalysisPanel
+            key={`analysis-${attempt.id}-${attempt.status}`}
+            attemptId={attempt.id}
+            finishedText={attempt.status === "draft" ? null : attempt.draft}
+          />
+          <SelfAssessment
+            // A new attempt starts with an empty form.
+            key={attempt.id}
+            attemptId={attempt.id}
+            taskType={prompt.taskType}
+            assessments={assessments}
+            now={now.toISOString()}
+            canAssess={attempt.status !== "archived"}
+          />
+          <ModelAnswers answers={modelAnswers} />
+        </div>
       </div>
     </PageContainer>
   );
 }
 
 /**
- * A completed or archived attempt's text, which can't be changed. Its words are counted from the
- * text shown, not read from the stored count, so the two on this page always agree.
+ * A completed or archived attempt's text, which can't be changed, and how long it took. Its words
+ * are counted from the text shown, not read from the stored count, so the two on this page always
+ * agree. It is deleted from the history, never here.
  */
-function FinishedAnswer({ draft, minimumWords }: { draft: string; minimumWords: number }) {
+function FinishedAnswer({
+  attempt,
+  minimumWords,
+  startAgainHref,
+  now,
+}: {
+  attempt: WritingAttemptWithPrompt["attempt"];
+  minimumWords: number;
+  /** The prompt's page, or null while it isn't visible. */
+  startAgainHref: string | null;
+  now: Date;
+}) {
+  const { draft } = attempt;
   return (
-    <Card className="min-w-0 self-start">
+    <Card className="min-w-0 self-start xl:col-start-2 xl:row-span-2 xl:row-start-1">
       <CardContent className="space-y-2">
-        <h2 className="type-subheading text-foreground">Your answer</h2>
+        <FinishedAnswerHeading attemptId={attempt.id} />
         {draft ? <WordCountIndicator count={countWords(draft)} minimum={minimumWords} /> : null}
+        <p className="type-caption text-muted-foreground">
+          {activityText(attempt, now)} · {writingTimeText(attempt.elapsedSeconds)}
+        </p>
         <p className="type-caption text-muted-foreground">This attempt can’t be changed.</p>
         {draft ? (
-          <p className="type-reading wrap-break-word whitespace-pre-wrap text-foreground">
-            {draft}
+          // Focusable from code only: the writing check selects words in it (P10.5b).
+          <p
+            id={FINISHED_ANSWER_ID}
+            tabIndex={-1}
+            className="rounded-xs type-reading wrap-break-word whitespace-pre-wrap text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {fieldText(draft)}
           </p>
         ) : (
           <p className="type-body text-foreground">You didn’t write anything in this attempt.</p>
         )}
+        {startAgainHref ? (
+          <Button asChild variant="outline" size="sm" className="mt-2">
+            <Link href={startAgainHref}>Answer this prompt again</Link>
+          </Button>
+        ) : null}
       </CardContent>
     </Card>
   );

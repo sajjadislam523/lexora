@@ -456,20 +456,50 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
       const completed = await mod.repo.completeWritingAttempt(learner, attempt.id, {
         elapsedSeconds: 1800,
       });
-      expect(completed).toMatchObject({
+      const stored = await row(attempt.id);
+      expect(stored).toMatchObject({
         status: "completed",
         elapsedSeconds: 1800,
         draft: "An essay",
         revision: 1,
       });
-      expect(completed!.completedAt).toBeInstanceOf(Date);
+      expect(stored.completedAt).toBeInstanceOf(Date);
+      // Everything about the attempt but its text and its owner.
+      const { draft: _draft, userId: _userId, ...shown } = stored;
+      expect(completed).toEqual({ status: "completed", attempt: shown });
 
       const again = await mod.repo.completeWritingAttempt(learner, attempt.id, {
         elapsedSeconds: 2000,
       });
-      expect(again!.completedAt).toEqual(completed!.completedAt);
-      expect(again!.elapsedSeconds).toBe(1800);
+      expect(again).toEqual(completed);
+      expect(await row(attempt.id)).toEqual(stored);
       expect(await mod.repo.listWritingAssessments(learner, attempt.id)).toEqual([assessment]);
+    });
+
+    it("never lowers the recorded time", async () => {
+      const attempt = (await start())!;
+      await mod.repo.saveWritingDraft(learner, attempt.id, {
+        draft: "An essay",
+        elapsedSeconds: 900,
+        expectedRevision: 0,
+      });
+      expect(
+        await mod.repo.completeWritingAttempt(learner, attempt.id, { elapsedSeconds: 30 }),
+      ).toMatchObject({ status: "completed", attempt: { elapsedSeconds: 900 } });
+    });
+
+    it("refuses an archived attempt and changes nothing", async () => {
+      const { db, schema } = mod;
+      const attempt = (await start())!;
+      await db
+        .update(schema.writingAttempts)
+        .set({ status: "archived" })
+        .where(eq(schema.writingAttempts.id, attempt.id));
+      const before = await row(attempt.id);
+      expect(
+        await mod.repo.completeWritingAttempt(learner, attempt.id, { elapsedSeconds: 60 }),
+      ).toEqual({ status: "finished" });
+      expect(await row(attempt.id)).toEqual(before);
     });
 
     it("refuses to complete another learner's attempt", async () => {
@@ -477,11 +507,11 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
       const before = await row(attempt.id);
       expect(
         await mod.repo.completeWritingAttempt(other, attempt.id, { elapsedSeconds: 60 }),
-      ).toBeNull();
+      ).toEqual({ status: "not_found" });
       expect(await row(attempt.id)).toEqual(before);
       expect(
         await mod.repo.completeWritingAttempt(learner, "not-a-uuid", { elapsedSeconds: 60 }),
-      ).toBeNull();
+      ).toEqual({ status: "not_found" });
     });
   });
 
@@ -511,6 +541,46 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
         expect(await mod.repo.addWritingAssessment(learner, id, ratings)).toBeNull();
         expect(await mod.repo.listWritingAssessments(learner, id)).toEqual([]);
       }
+    });
+
+    it("lists only the latest assessment of each attempt, without notes (P10.7c)", async () => {
+      const twice = (await start())!;
+      const once = (await start())!;
+      const never = (await start())!;
+      await mod.repo.addWritingAssessment(learner, twice.id, ratings);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      const latest = await mod.repo.addWritingAssessment(learner, twice.id, {
+        ...ratings,
+        grammarAccuracy: 8,
+        notes: "Stays on the attempt's page.",
+      });
+      const onlyOne = await mod.repo.addWritingAssessment(learner, once.id, ratings);
+      const mine = (await mod.repo.listLatestWritingAssessments(learner)).filter(({ attemptId }) =>
+        [twice.id, once.id, never.id].includes(attemptId),
+      );
+      expect(
+        mine.sort((a, b) => (a.attemptId === twice.id ? -1 : b.attemptId === twice.id ? 1 : 0)),
+      ).toEqual([
+        {
+          attemptId: twice.id,
+          ...ratings,
+          grammarAccuracy: 8,
+          createdAt: latest!.createdAt,
+        },
+        { attemptId: once.id, ...ratings, createdAt: onlyOne!.createdAt },
+      ]);
+      expect(Object.keys(mine[0]!)).not.toContain("notes");
+    });
+
+    it("never lists another learner's latest assessments", async () => {
+      const theirs = (await start(other))!;
+      await mod.repo.addWritingAssessment(other, theirs.id, ratings);
+      const mine = await mod.repo.listLatestWritingAssessments(learner);
+      expect(mine.map(({ attemptId }) => attemptId)).not.toContain(theirs.id);
+      expect(
+        (await mod.repo.listLatestWritingAssessments(other)).map(({ attemptId }) => attemptId),
+      ).toContain(theirs.id);
+      expect(await mod.repo.listLatestWritingAssessments(`it-nobody-${run}`)).toEqual([]);
     });
   });
 

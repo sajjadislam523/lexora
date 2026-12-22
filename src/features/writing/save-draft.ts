@@ -9,7 +9,7 @@ const LONGEST_WAIT_S = 60;
  * The largest writing time the server accepts: `saveDraftSchema` in
  * `src/server/writing/attempt-requests.ts`, which is server-only. A test holds them equal.
  */
-const MAX_ELAPSED_SECONDS = 2_147_483_646;
+export const MAX_ELAPSED_SECONDS = 2_147_483_646;
 
 /**
  * Sends one save (PATCH /api/writing/attempts/[id]): the text, its revision and the attempt's

@@ -70,6 +70,12 @@ export type SaveDraftResult =
   | { status: "finished" }
   | { status: "not_found" };
 
+/** `finished`: the attempt is archived, so it can't be completed. */
+export type CompleteAttemptResult =
+  | { status: "completed"; attempt: Omit<WritingAttempt, "userId" | "draft"> }
+  | { status: "finished" }
+  | { status: "not_found" };
+
 const owned = (userId: string, attemptId: string) =>
   and(eq(writingAttempts.id, attemptId), eq(writingAttempts.userId, userId));
 
@@ -244,22 +250,37 @@ export async function saveWritingDraft(
 }
 
 /**
- * Completes a draft attempt (P10.9). Completing one already completed returns it unchanged, with
- * its original completion time, so a retry is harmless. The draft, revision and assessments are
- * untouched.
+ * Completes a draft attempt (P10.9a). One conditional update decides, as for a save. Completing an
+ * attempt already completed returns it unchanged, with its first completion time, so a retry whose
+ * first answer was lost is harmless. An archived attempt is refused. The draft, revision and
+ * assessments are untouched. `elapsedSeconds` never lowers the stored writing time.
  */
 export async function completeWritingAttempt(
   userId: string,
   attemptId: string,
   input: { elapsedSeconds: number },
-): Promise<WritingAttempt | null> {
-  if (!isUuid(attemptId)) return null;
+): Promise<CompleteAttemptResult> {
+  if (!isUuid(attemptId)) return { status: "not_found" };
   const [completed] = await db
     .update(writingAttempts)
-    .set({ status: "completed", completedAt: new Date(), elapsedSeconds: input.elapsedSeconds })
+    .set({
+      status: "completed",
+      completedAt: new Date(),
+      elapsedSeconds: sql`greatest(${writingAttempts.elapsedSeconds}, ${input.elapsedSeconds})`,
+    })
     .where(and(owned(userId, attemptId), eq(writingAttempts.status, "draft")))
-    .returning();
-  return completed ?? getWritingAttempt(userId, attemptId);
+    .returning(attemptColumns);
+  if (completed) return { status: "completed", attempt: completed };
+
+  const [current] = await db
+    .select(attemptColumns)
+    .from(writingAttempts)
+    .where(owned(userId, attemptId))
+    .limit(1);
+  if (!current) return { status: "not_found" };
+  return current.status === "completed"
+    ? { status: "completed", attempt: current }
+    : { status: "finished" };
 }
 
 /**
@@ -323,4 +344,42 @@ export async function listWritingAssessments(
     .from(writingAssessments)
     .where(and(eq(writingAssessments.attemptId, attemptId), eq(writingAssessments.userId, userId)))
     .orderBy(desc(writingAssessments.createdAt), desc(writingAssessments.id));
+}
+
+/** The latest self-assessment of one attempt, as the history shows it: ratings and date, no notes. */
+export type LatestWritingAssessment = Pick<
+  WritingAssessment,
+  | "attemptId"
+  | "taskAchievementResponse"
+  | "coherenceCohesion"
+  | "lexicalResource"
+  | "grammarAccuracy"
+  | "createdAt"
+>;
+
+/**
+ * The latest self-assessment of each of the learner's attempts that has one (P10.7c), in no
+ * particular order. Ratings and date only: notes stay on the attempt's page. One query, with
+ * `distinct on (attempt_id)` and the same newest-first order as `listWritingAssessments`, so both
+ * agree on which is the latest.
+ */
+export async function listLatestWritingAssessments(
+  userId: string,
+): Promise<LatestWritingAssessment[]> {
+  return db
+    .selectDistinctOn([writingAssessments.attemptId], {
+      attemptId: writingAssessments.attemptId,
+      taskAchievementResponse: writingAssessments.taskAchievementResponse,
+      coherenceCohesion: writingAssessments.coherenceCohesion,
+      lexicalResource: writingAssessments.lexicalResource,
+      grammarAccuracy: writingAssessments.grammarAccuracy,
+      createdAt: writingAssessments.createdAt,
+    })
+    .from(writingAssessments)
+    .where(eq(writingAssessments.userId, userId))
+    .orderBy(
+      writingAssessments.attemptId,
+      desc(writingAssessments.createdAt),
+      desc(writingAssessments.id),
+    );
 }

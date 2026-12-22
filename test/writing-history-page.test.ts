@@ -5,6 +5,7 @@ import WritingHistoryPage, { metadata } from "@/app/(app)/writing/history/page";
 import { DAY_MS } from "@/learning/scheduler";
 import { requireSession } from "@/server/auth/session";
 import {
+  listLatestWritingAssessments,
   listWritingAttempts,
   type WritingAttemptSummary,
 } from "@/server/repositories/writing-attempts";
@@ -15,7 +16,10 @@ vi.mock("next/navigation", async (importOriginal) => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
-vi.mock("@/server/repositories/writing-attempts", () => ({ listWritingAttempts: vi.fn() }));
+vi.mock("@/server/repositories/writing-attempts", () => ({
+  listWritingAttempts: vi.fn(),
+  listLatestWritingAssessments: vi.fn(async () => []),
+}));
 
 /**
  * The history (P9.9a): every attempt of the session's learner, each opening its page and each with a
@@ -54,6 +58,7 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({ user: { id: "learner" } } as never);
   vi.mocked(listWritingAttempts).mockReset();
+  vi.mocked(listLatestWritingAssessments).mockReset().mockResolvedValue([]);
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -193,5 +198,60 @@ describe("the attempt history", () => {
       vi.mocked(listWritingAttempts).mockRejectedValueOnce(new TypeError("down"));
       expect(await render()).not.toContain("aria-haspopup");
     });
+  });
+});
+
+describe("the latest estimate on each row (P10.7c)", () => {
+  const latest = (attemptId: string, change = {}) => ({
+    attemptId,
+    taskAchievementResponse: 6,
+    coherenceCohesion: 7,
+    lexicalResource: 5,
+    grammarAccuracy: 6,
+    createdAt: day(2),
+    ...change,
+  });
+  const captions = (html: string, id: string) => {
+    const ids = link(html, id)![0]
+      .match(/aria-describedby="([^"]+)"/)![1]!
+      .split(" ");
+    return ids.map((each) => html.match(new RegExp(`<p id="${each}"[^>]*>([^<]*)</p>`))![1]);
+  };
+
+  it("reads the session learner's latest estimates", async () => {
+    vi.mocked(listWritingAttempts).mockResolvedValue([]);
+    await render();
+    expect(listLatestWritingAssessments).toHaveBeenCalledExactlyOnceWith("learner");
+  });
+
+  it("adds a third line to an assessed attempt only, with the task's own names", async () => {
+    vi.mocked(listWritingAttempts).mockResolvedValue([
+      summary(),
+      summary({ id: SECOND, taskType: "task_1" }),
+    ]);
+    vi.mocked(listLatestWritingAssessments).mockResolvedValue([latest(FIRST)]);
+    const html = await render();
+    expect(captions(html, FIRST)[2]).toBe(
+      "Your latest estimate, 2 days ago: Task Response 6 · Coherence and Cohesion 7 · Lexical Resource 5 · Grammatical Range and Accuracy 6",
+    );
+    expect(captions(html, SECOND)).toHaveLength(2);
+    expect(html).not.toMatch(/average|overall band|band score/i);
+  });
+
+  it("shows the rows without them when they can't be read, and says so once", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(listWritingAttempts).mockResolvedValue([summary()]);
+    vi.mocked(listLatestWritingAssessments).mockRejectedValue(new TypeError("secret detail"));
+    const html = await render();
+    expect(captions(html, FIRST)).toHaveLength(2);
+    expect(html.match(/Your latest estimates aren’t available right now/g)).toHaveLength(1);
+    expect(log).toHaveBeenCalledExactlyOnceWith("Writing assessments failed to load", "TypeError");
+  });
+
+  it("says nothing about estimates when there are no attempts", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(listWritingAttempts).mockResolvedValue([]);
+    vi.mocked(listLatestWritingAssessments).mockRejectedValue(new Error("down"));
+    expect(await render()).not.toContain("estimates");
   });
 });

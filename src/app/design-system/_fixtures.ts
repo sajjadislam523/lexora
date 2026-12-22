@@ -5,6 +5,9 @@
  */
 import type { LanguageResultCardProps } from "@/components/lexora/language-result-card";
 import type { BarChartData, LineChartData, TaskOneVisualData } from "@/writing/schema/content";
+import type { ModelAnswerView } from "@/features/writing/load-model-answers";
+import type { WritingAnalysis } from "@/writing/analysis/results";
+import type { SavedAssessment } from "@/writing/self-assessment";
 
 type SampleResult = Omit<LanguageResultCardProps, "saved" | "onSaveToggle" | "className"> & {
   id: string;
@@ -422,5 +425,116 @@ export const SAMPLE_VISUALS: SampleVisual[] = [
         { id: "check", label: "Checking", description: "Staff repair any damage." },
       ],
     },
+  },
+];
+
+/** A model answer for the viewer's sample (P10.8b). Invented, like every sample here. */
+export const SAMPLE_MODEL_ANSWER: ModelAnswerView = {
+  id: "sample-model-answer",
+  intro: "This answer groups the clubs by how they changed, with an overview before any figures.",
+  estimatedBand: 7.5,
+  status: "published",
+  paragraphs: [
+    "The bar chart compares how many students joined five clubs at one school in two years.",
+    "Overall, most clubs grew, and coding changed the most. Music, in contrast, lost members.",
+  ],
+  notes: [
+    {
+      id: "overall",
+      phrase: "Overall,",
+      kind: "linking",
+      note: "Signals the overview: the main trends before any figures.",
+      span: { paragraph: 1, start: 0, end: 8 },
+      link: { href: "/language/overall", label: "overall" },
+    },
+    {
+      id: "in-contrast",
+      phrase: "in contrast",
+      kind: "linking",
+      note: "Moves to the club that behaved differently.",
+      span: { paragraph: 1, start: 62, end: 73 },
+      link: null,
+    },
+  ],
+};
+
+/** What a writing check finds in a short invented text (P10.5a). Sample data. */
+export const SAMPLE_ANALYSIS_TEXT =
+  "However, many parents work late. However, schools close at three. In addition, important clubs are important only if children can reach them. However, an important bus is important too.";
+const sampleOccurrences = (words: RegExp) =>
+  [...SAMPLE_ANALYSIS_TEXT.matchAll(words)].map(({ index, 0: text }) => ({
+    start: index,
+    end: index + text.length,
+    text,
+  }));
+export const SAMPLE_ANALYSIS: WritingAnalysis = {
+  linkers: [
+    {
+      senseId: "however.contrast",
+      headword: "however",
+      function: "contrast",
+      occurrences: sampleOccurrences(/However/g),
+      overused: true,
+      suggestions: [
+        {
+          senseId: "nevertheless.contrast",
+          term: "nevertheless",
+          href: "/language/nevertheless",
+          relation: "more_formal",
+          note: "Sample note on how the two differ.",
+        },
+      ],
+    },
+    {
+      senseId: "in-addition.addition",
+      headword: "in addition",
+      function: "addition",
+      occurrences: sampleOccurrences(/In addition/g),
+      overused: false,
+      suggestions: [],
+    },
+  ],
+  repeated: [
+    {
+      kind: "word",
+      label: "important",
+      forms: ["important"],
+      occurrences: sampleOccurrences(/important/g),
+      suggestions: [
+        {
+          senseId: "significant.notable",
+          term: "significant",
+          href: "/language/significant",
+          relation: "synonym",
+        },
+      ],
+    },
+  ],
+};
+
+/** Two self-assessments of one attempt, newest first (P10.7b). Sample data. */
+export const SAMPLE_ASSESSMENTS_NOW = "2026-12-20T10:00:00.000Z";
+export const SAMPLE_ASSESSMENTS: SavedAssessment[] = [
+  {
+    id: "sample-assessment-2",
+    ratings: {
+      taskAchievementResponse: 7,
+      coherenceCohesion: 6,
+      lexicalResource: 6,
+      grammarAccuracy: 6,
+    },
+    notes: "The overview is clearer now. Still too few linking words between the paragraphs.",
+    createdAt: "2026-12-20T09:00:00.000Z",
+  },
+  {
+    id: "sample-assessment-1",
+    ratings: {
+      taskAchievementResponse: 5,
+      coherenceCohesion: 6,
+      lexicalResource: 6,
+      grammarAccuracy: 5,
+    },
+    notes: null,
+    createdAt: "2026-12-17T09:00:00.000Z",
   },
 ];

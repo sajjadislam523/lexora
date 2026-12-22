@@ -3,7 +3,13 @@ import "server-only";
 import { z } from "zod";
 
 import { KEY_PATTERN } from "@/language/schema/content";
-import { WRITING_ATTEMPT_LIMITS } from "@/writing/schema/vocabulary";
+import { ASSESSMENT_SCORE_RANGE, WRITING_ATTEMPT_LIMITS } from "@/writing/schema/vocabulary";
+
+/**
+ * Room for any text the editor allows. One UTF-16 unit, which is what the editor's limit counts,
+ * takes at most 6 bytes of JSON (`\u0001`); the rest of the body is far under 1 KB.
+ */
+export const MAX_DRAFT_BODY_BYTES = 6 * WRITING_ATTEMPT_LIMITS.draftChars + 1024;
 
 /**
  * The body of POST /api/writing/attempts. Strict, so a user ID, a status or any other field is
@@ -40,4 +46,43 @@ export const saveDraftSchema = z.strictObject({
     .transform((text) => text.replaceAll("\0", "").toWellFormed()),
   revision: wholeNumber,
   elapsedSeconds: wholeNumber.optional(),
+});
+
+/**
+ * The body of POST /api/writing/attempts/[id]/complete (P10.9a): the attempt's total writing time.
+ * The text isn't in it: the editor saves the draft first (P10.9b).
+ */
+export const completeAttemptSchema = z.strictObject({ elapsedSeconds: wholeNumber });
+
+/** A self-assessment rating: a whole band, 1–9 (ASSESSMENT_SCORE_RANGE). */
+const band = z.int().min(ASSESSMENT_SCORE_RANGE[0]).max(ASSESSMENT_SCORE_RANGE[1]);
+
+/**
+ * The body of POST /api/writing/attempts/[id]/assessments (P10.7a): all four ratings, and optional
+ * notes. Strict, so a user ID or an attempt ID in the body is refused. The notes are limited before
+ * trimming, then repaired as the draft is (NUL removed, half of a surrogate pair replaced), and
+ * stored as null when nothing is left.
+ */
+export const assessmentSchema = z.strictObject({
+  taskAchievementResponse: band,
+  coherenceCohesion: band,
+  lexicalResource: band,
+  grammarAccuracy: band,
+  notes: z
+    .string()
+    .max(WRITING_ATTEMPT_LIMITS.notesChars)
+    .transform((text) => text.replaceAll("\0", "").toWellFormed().trim() || null)
+    .nullable()
+    .optional(),
+});
+
+/**
+ * The body of POST /api/writing/analyze (P10.4b). The same repair as a saved draft, but each
+ * character is replaced, never removed: the findings' offsets must fit the text the learner sees.
+ */
+export const analyzeSchema = z.strictObject({
+  text: z
+    .string()
+    .max(WRITING_ATTEMPT_LIMITS.draftChars)
+    .transform((text) => text.replaceAll("\0", "\uFFFD").toWellFormed()),
 });

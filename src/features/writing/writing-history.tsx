@@ -1,6 +1,9 @@
 import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
-import type { WritingAttemptSummary } from "@/server/repositories/writing-attempts";
+import type {
+  LatestWritingAssessment,
+  WritingAttemptSummary,
+} from "@/server/repositories/writing-attempts";
 
 import { AttemptListSkeleton, AttemptsUnavailable } from "./attempt-list";
 import { HISTORY_HREF } from "./attempt-presentation";
@@ -26,14 +29,18 @@ function HistoryFrame({ children }: { children: React.ReactNode }) {
 /**
  * Every Writing attempt the learner has started (P9.9a), the most recently changed first, each
  * opening its page, and each can be deleted from here (P9.9c). All of them: a limit would leave
- * older ones out of reach until pagination (P13.6). No draft text is read for it.
+ * older ones out of reach until pagination (P13.6). No draft text is read for it. Each row assessed
+ * by the learner shows their latest estimate (P10.7c).
  */
 export function WritingHistory({
   attempts,
+  estimates,
   now,
 }: {
   /** Null when they couldn't be read. */
   attempts: WritingAttemptSummary[] | null;
+  /** By attempt ID; null when they couldn't be read, and the rows show without them. */
+  estimates: Record<string, LatestWritingAssessment> | null;
   now: Date;
 }) {
   return (
@@ -41,8 +48,15 @@ export function WritingHistory({
       {attempts === null ? (
         <AttemptsUnavailable retryHref={HISTORY_HREF} />
       ) : (
-        // Also when there are none: the list draws the empty state, which a delete can bring.
-        <HistoryAttempts attempts={attempts} now={now} />
+        <div className="space-y-3">
+          {estimates === null && attempts.length > 0 ? (
+            <p className="type-caption text-muted-foreground">
+              Your latest estimates aren’t available right now. Reload the page later to see them.
+            </p>
+          ) : null}
+          {/* Also when there are none: the list draws the empty state, which a delete can bring. */}
+          <HistoryAttempts attempts={attempts} estimates={estimates ?? {}} now={now} />
+        </div>
       )}
     </HistoryFrame>
   );

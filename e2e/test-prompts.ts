@@ -46,10 +46,20 @@ const TEST_CHART = {
 
 export async function removeTestPrompts(sql: ReturnType<typeof postgres>) {
   await sql`delete from writing_attempts where prompt_id like 'e2e-%'`;
+  await sql`delete from writing_model_answers where prompt_id like 'e2e-%'`;
   await sql`delete from writing_prompts where id like 'e2e-%'`;
 }
 
-/** Adds `TEST_PROMPTS`, both published. Remove them with `removeTestPrompts`. */
+/** Every test prompt's published model answer (P10.10). Its own words, as it appears in the page. */
+export const TEST_MODEL_ANSWER = {
+  intro: "E2E introduction to the model answer.",
+  text: "E2E model answer: one clear sentence.",
+};
+
+/**
+ * Adds `TEST_PROMPTS`, both published and each with a published model answer. Remove them with
+ * `removeTestPrompts`.
+ */
 export async function addTestPrompts(sql: ReturnType<typeof postgres>) {
   for (const prompt of [TEST_PROMPTS.task1, TEST_PROMPTS.task2]) {
     const visual = prompt.taskType === "task_1" ? sql.json(TEST_CHART) : null;
@@ -60,5 +70,11 @@ export async function addTestPrompts(sql: ReturnType<typeof postgres>) {
               'Instructions', ${prompt.taskType === "task_1" ? "health" : "work"}, 'intermediate',
               ${prompt.minimumWords}, ${prompt.suggestedMinutes}, ${visual}, 'published',
               'lexora-editorial', 'e2e')`;
+    await sql`insert into writing_model_answers
+      (id, prompt_id, content, intro, annotations, editorial_band_label, status, source_id,
+       authored_by)
+      values (${`${prompt.id}-answer`}, ${prompt.id}, ${TEST_MODEL_ANSWER.text},
+              ${TEST_MODEL_ANSWER.intro}, ${sql.json([])}, 7.5, 'published', 'lexora-editorial',
+              'e2e')`;
   }
 }

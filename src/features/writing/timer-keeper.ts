@@ -92,7 +92,7 @@ export function openAttemptTimer(
 }
 
 /**
- * Forgets the timer of an attempt that was deleted (P9.9b): no wait is left and nobody is told
+ * Forgets the timer of an attempt that was deleted (P9.9b) or finished (P10.9b): no wait is left and nobody is told
  * anything more. Opening the attempt again starts a new timer from the page's stored time. Does
  * nothing when this tab keeps no timer for it.
  */

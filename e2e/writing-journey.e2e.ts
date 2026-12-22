@@ -2,20 +2,24 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
 import { main } from "./streamed-html";
-import { TEST_PROMPTS, addTestPrompts, removeTestPrompts } from "./test-prompts";
+import { TEST_MODEL_ANSWER, TEST_PROMPTS, addTestPrompts, removeTestPrompts } from "./test-prompts";
 import { WRITING_404_TITLE, editorText, saveStatus, wordCount } from "./writing-html";
 
 /**
  * One Writing attempt from start to reopening, over HTTP only, against a production build (P9.11): a
  * learner starts it on a published prompt, saves, reloads, saves again, then finds it in the history
  * and follows that link back to the latest text; the dashboard and the prompt's page offer it too.
- * Nobody else can open or save it. It runs once on a Task 1 prompt, whose page draws the chart, and
- * once on a Task 2 prompt. P10.10 extends it with analysis, completing and self-assessment.
+ * Nobody else can open or save it. Then (P10.10) the learner checks the text, assesses it, finds the
+ * published model answer and completes the attempt, which takes no more saves and shows in the
+ * history with the estimate. It runs once on a Task 1 prompt, whose page draws the chart, and once
+ * on a Task 2 prompt.
  *
  * Runs as the second E2E learner, because writing-attempts.e2e.ts uses 17 of the first learner's 20
  * starts and deletes a minute, and files may share a minute. Requests counted against the limits:
- * the learner makes 2 starts (one per task) and 4 saves of their 60 a minute, the first learner 2
- * saves (one refused for each task); refusals for another site or no session come first and count
+ * the learner makes 6 attempt writes of their 20 a minute (a start, an assessment and a completion
+ * per task), 2 checks of 20 and 6 saves of 60 (one refused per task), the first learner 2 saves (one
+ * refused per task); writing-attempts.e2e.ts adds one refused save and delete of the learner's;
+ * refusals for another site or no session come first and count
  * for nobody. No SQL touches an attempt, apart from the cleanup that removes the test prompts.
  */
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
@@ -33,14 +37,23 @@ async function page(path: string, cookie = learner.cookie) {
   return (await response.text()).replaceAll("<!-- -->", "");
 }
 
-/** What the start button sends: the prompt only, no title. */
-function start(promptId: string) {
-  return fetch(`${BASE_URL}/api/writing/attempts`, {
+function post(path: string, body: unknown) {
+  return fetch(`${BASE_URL}${path}`, {
     method: "POST",
     headers: { "content-type": "application/json", origin: ORIGIN, cookie: learner.cookie },
-    body: JSON.stringify({ promptId }),
+    body: JSON.stringify(body),
   });
 }
+/** What the start button sends: the prompt only, no title. */
+const start = (promptId: string) => post("/api/writing/attempts", { promptId });
+
+/** Three uses of one linker and four of one word, on content every database has. */
+const CHECKED =
+  "However, sleep matters. However, sleep is short. However, sleep heals. People need sleep.";
+type Found = {
+  occurrences: { start: number; end: number; text: string }[];
+  suggestions: { term: string; href: string }[];
+};
 
 function save(
   id: string,
@@ -79,6 +92,7 @@ const JOURNEYS = [
   {
     ...TEST_PROMPTS.task1,
     task: "Task 1",
+    criterion: "Task Achievement",
     first: "The chart shows waiting times.",
     second: "The chart shows waiting times.\n\nThey fell from 30 to 12 minutes.",
     words: 12,
@@ -86,6 +100,7 @@ const JOURNEYS = [
   {
     ...TEST_PROMPTS.task2,
     task: "Task 2",
+    criterion: "Task Response",
     first: "Some people work from home.",
     // A spaced dash isn't a word.
     second: "Some people work from home.\n\nOthers prefer an office – for now.",
@@ -95,7 +110,7 @@ const JOURNEYS = [
 
 describe("a learner's Writing attempt over HTTP", () => {
   it.each(JOURNEYS)(
-    "is started, saved, reloaded and reopened on the $task prompt",
+    "is started, saved, reopened, checked, assessed and completed on the $task prompt",
     async (journey) => {
       const { id: promptId, title, question, minimumWords, suggestedMinutes } = journey;
       const promptPage = await page(`/writing/prompts/${promptId}`);
@@ -213,6 +228,62 @@ describe("a learner's Writing attempt over HTTP", () => {
       expect(editorText(unchanged)).toBe(journey.second);
       expect(unchanged).toMatch(/initialRevision\\?":2\b/);
       expect(await page("/writing/history", other.cookie)).not.toContain(attempt.id);
+
+      // A text is checked, and a suggestion's page opens.
+      const checked = await post("/api/writing/analyze", { text: CHECKED });
+      expect(checked.status).toBe(200);
+      const { linkers, repeated } = (await checked.json()) as {
+        linkers: (Found & { headword: string; overused: boolean })[];
+        repeated: (Found & { label: string })[];
+      };
+      expect(linkers).toMatchObject([{ headword: "however", overused: true }]);
+      expect(repeated).toMatchObject([{ label: "sleep" }]);
+      expect(linkers[0]!.occurrences).toHaveLength(3);
+      expect(repeated[0]!.occurrences).toHaveLength(4);
+      for (const place of [...linkers[0]!.occurrences, ...repeated[0]!.occurrences]) {
+        expect(CHECKED.slice(place.start, place.end)).toBe(place.text);
+      }
+      const [suggestion] = linkers[0]!.suggestions;
+      expect(await page(suggestion!.href)).toContain(suggestion!.term);
+
+      // The model answer is there to read, closed.
+      expect(unchanged).toContain("Check my writing");
+      const sections = main(unchanged);
+      const answer = sections.match(
+        /<details\b[^>]*>(?:(?!<\/details>)[\s\S])*E2E model answer/,
+      )?.[0];
+      expect(answer).toContain("Lexora’s estimate: band 7.5");
+      expect(answer).toContain(TEST_MODEL_ANSWER.intro);
+      expect(sections).toContain(TEST_MODEL_ANSWER.text);
+      expect(sections).not.toMatch(/<details\b[^>]*\bopen\b/);
+
+      // Assessed, then completed: no more text is taken.
+      const assessed = await post(`/api/writing/attempts/${attempt.id}/assessments`, {
+        taskAchievementResponse: 6,
+        coherenceCohesion: 7,
+        lexicalResource: 5,
+        grammarAccuracy: 6,
+        notes: "E2E notes.",
+      });
+      expect(assessed.status).toBe(201);
+      const completed = await post(`/api/writing/attempts/${attempt.id}/complete`, {
+        elapsedSeconds: 250,
+      });
+      expect(completed.status).toBe(200);
+      expect(await completed.json()).toMatchObject({ status: "completed", revision: 2 });
+      const late = await save(attempt.id, { draft: "Too late.", revision: 2 });
+      expect(late.status).toBe(409);
+      expect(await late.json()).toEqual({ error: "attempt_finished" });
+
+      const finished = main(await page(path));
+      expect(finished).not.toContain('id="answer"');
+      for (const line of journey.second.split("\n\n")) expect(finished).toContain(line);
+      expect(finished).not.toContain("Too late.");
+      expect(finished).toContain("Timed for 4 minutes");
+      expect(finished).toContain("E2E notes.");
+      expect(textOf(rowOf(await page("/writing/history"), attempt.id))).toBe(
+        `|${title}|${journey.task} · ${journey.words} words · Timed for 4 minutes|Started less than a day ago · Completed less than a day ago|Your latest estimate, less than a day ago: ${journey.criterion} 6 · Coherence and Cohesion 7 · Lexical Resource 5 · Grammatical Range and Accuracy 6|Completed|`,
+      );
     },
   );
 });

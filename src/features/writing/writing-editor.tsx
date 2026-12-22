@@ -12,6 +12,7 @@ import { countWords } from "@/writing/word-count";
 
 import { WritingAutosaveIndicator } from "./autosave-indicator";
 import { openDraft } from "./draft-keeper";
+import { FinishAttempt } from "./finish-attempt";
 import { setSpellingHelp, useSpellingHelp } from "./spelling-help";
 import { openAttemptTimer } from "./timer-keeper";
 import { WordCountIndicator } from "./word-count-indicator";
@@ -28,7 +29,7 @@ const noSubscription = () => () => {};
  * editor opens. A later refresh of the page never changes the text. A timer sits above it (P9.8a),
  * at the prompt's suggested time; it never touches the text. The editor opens the attempt's timer
  * with the stored writing time, which the timer adds its runs to (P9.8b). Each save carries that
- * time (P9.8c); time alone never saves.
+ * time (P9.8c); time alone never saves. Finishing (P10.9c) saves the text first.
  */
 export function WritingEditor({
   attemptId,
@@ -87,7 +88,7 @@ export function WritingEditor({
     // From xl it stays beside the prompt while the page scrolls, as tall as the window allows.
     <section
       aria-labelledby="answer-title"
-      className="flex min-w-0 flex-col gap-3 xl:sticky xl:top-16 xl:h-pane xl:min-h-min xl:self-start"
+      className="flex min-w-0 flex-col gap-3 xl:sticky xl:top-16 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:h-pane xl:min-h-min xl:self-start"
     >
       <WritingTimer keeper={timer} suggestedMinutes={suggestedMinutes} />
       {/* On a phone the count has its own line from the start, so the field stays still when the
@@ -152,6 +153,14 @@ export function WritingEditor({
           words anyway.
         </p>
       </div>
+      <FinishAttempt
+        attemptId={attemptId}
+        keeper={keeper}
+        elapsedSeconds={timer.elapsedSeconds}
+        words={words}
+        minimumWords={minimumWords}
+        ready={hydrated}
+      />
     </section>
   );
 }

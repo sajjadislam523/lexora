@@ -42,14 +42,17 @@ export function normaliseTerm(input: string) {
 }
 
 function clean(input: string) {
-  return input
-    .toLowerCase()
-    .replace(/[‘’ʼ`´]/g, "'")
-    .replace(/[^\p{L}\p{N}'+?\s-]/gu, " ")
-    .replace(/(^|\s)['-]+/g, "$1")
-    .replace(/['-]+(?=\s|$)/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  return (
+    input
+      .toLowerCase()
+      .replace(/[‘’ʼ`´]/g, "'")
+      .replace(/[^\p{L}\p{N}'+?\s-]/gu, " ")
+      .replace(/(^|\s)['-]+/g, "$1")
+      // Only from the start of a run, so a long one takes linear time.
+      .replace(/(?<!['-])['-]+(?=\s|$)/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }
 
 /** The words of a normalised string. */
