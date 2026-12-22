@@ -168,7 +168,8 @@ describe("writing attempts", () => {
     expect(html).toMatch(/<p[^>]*>My finished answer\.<\/p>/);
     expect(html).toContain("This attempt can’t be changed.");
     expect(wordCount(html)).toBe("3 words · 247 below the minimum of 250");
-    expect(html).not.toContain("<textarea");
+    // The self-assessment's notes are a textarea too, so this looks for the editor's own field.
+    expect(html).not.toMatch(/<textarea\b[^>]*\bid="answer"/);
   });
 
   it("answers 404 for anyone else's attempt, an unknown ID and a malformed one", async () => {
