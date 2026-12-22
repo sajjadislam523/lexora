@@ -162,10 +162,10 @@ describe("writing prompt libraries", () => {
     const html = await page("/writing/task-1");
     expect(html).toMatch(/<a [^>]*href="\/writing\/prompts\/e2e-t1-health"[^>]*>E2E clinics<\/a>/);
     expect(html).not.toContain("built yet");
-    // No Writing route matches it, so the global 404 answers, outside the shell.
+    // No Writing route matches it, so the Writing Lab's own 404 answers (P13.5).
     const third = await get("/writing/task-3");
     expect(third.status).toBe(404);
-    expect(await third.text()).not.toContain(WRITING_404_TITLE);
+    expect(await third.text()).toContain(WRITING_404_TITLE);
   });
 });
 

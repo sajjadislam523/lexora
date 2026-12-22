@@ -1,24 +1,40 @@
 import "server-only";
 
 import { getSessionCookie } from "better-auth/cookies";
+import { sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { AUTH_COOKIE_PREFIX } from "@/lib/auth-constants";
 import { safeRedirect } from "@/lib/safe-redirect";
+import { db } from "@/server/db/client";
 
 import { auth } from "./auth";
 
+/**
+ * The validated session, or null for a visitor or an ended session. Better Auth also answers null
+ * when it can't reach the database, which would tell a signed-in learner that their session ended
+ * (P13.4). So for a request with a session cookie, null counts only while the database answers;
+ * otherwise this throws, and the page or endpoint says that Lexora isn't available.
+ */
+async function readSession(requestHeaders: Headers) {
+  const session = await auth.api.getSession({ headers: requestHeaders });
+  if (!session && getSessionCookie(requestHeaders, { cookiePrefix: AUTH_COOKIE_PREFIX })) {
+    await db.execute(sql`select 1`);
+  }
+  return session;
+}
+
 /** The validated session for this request, or null. Deduplicated per request. */
-export const getSession = cache(async () => auth.api.getSession({ headers: await headers() }));
+export const getSession = cache(async () => readSession(await headers()));
 
 /**
  * The validated session for a route handler's request, or null. Route handlers answer with a
  * status code (401) instead of redirecting, so API callers can react — e.g. the save gate.
  */
 export async function getRequestSession(request: Request) {
-  return auth.api.getSession({ headers: request.headers });
+  return readSession(request.headers);
 }
 
 /**

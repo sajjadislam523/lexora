@@ -732,7 +732,7 @@ Every Writing attempt the learner has started (P9.9a), so any of them can be ope
 
 What a Writing page shows when it can't show itself (P9.10a). Both stay inside the shell, so the sidebar and the top bar (_Writing Lab / Attempt_, _Writing Lab / Prompt_) are still there.
 
-- **Page not found:** every 404 on a Writing page: an unknown, malformed, draft or retired prompt, and an unknown, malformed, deleted or another learner's attempt. One page whatever the reason, so it never says whether something exists or whose it is. The standard `PageHeader` ("Page not found" as the eyebrow, "This page isn’t in your Writing Lab", then "The link may be out of date, or the prompt or attempt is no longer available."), then _Go to the Writing Lab_ (primary) and _See your attempt history_ (outline). No icon, `EmptyState` or `Callout`: nothing failed on Lexora's side. Tab title: "Page not found". A URL that matches no route (`/writing/task-3`) keeps the global 404 (`app/not-found.tsx`), outside the shell.
+- **Page not found:** every 404 on a Writing page: an unknown, malformed, draft or retired prompt, and an unknown, malformed, deleted or another learner's attempt. One page whatever the reason, so it never says whether something exists or whose it is. The standard `PageHeader` ("Page not found" as the eyebrow, "This page isn’t in your Writing Lab", then "The link may be out of date, or the prompt or attempt is no longer available."), then _Go to the Writing Lab_ (primary) and _See your attempt history_ (outline). No icon, `EmptyState` or `Callout`: nothing failed on Lexora's side. Tab title: "Page not found". A URL that matches no route (`/writing/task-3`) gets it too (P13.5). In the areas without a 404 of their own, that is the global one (`app/not-found.tsx`), outside the shell.
 - **Something went wrong:** an unexpected error on a Writing page (a read that fails has its own callout on the page). `PageHeader` ("Writing Lab", "Something went wrong"), then a danger `Callout` (`role="alert"`): "This page couldn’t be shown", "It wasn’t something you did, and your saved writing is safe. Please try again." Then _Try again_ (outline), which fetches the page again (`retry`), and _Go to the Writing Lab_ (ghost), which isn't shown on the Writing Lab itself. It never shows the error's message or code.
 - **Loading (P9.10b):** skeletons go only where a Suspense boundary can't change a status code: the Writing Lab's attempts (inside the page, after the session check) and the history (`loading.tsx`, below the layout's session check). None goes above the prompt and attempt pages, where a 404 would be sent as a 200, or above the libraries, where a 307 would become a redirect inside a 200; `test/writing-route-states.test.ts` enforces it. Skeletons mirror the rows they stand for, and their pulse stops under reduced motion.
 
@@ -884,6 +884,8 @@ Every data-backed view ships with:
 - **Disabled:** a recessed fill and disabled text, with an explanation nearby if it isn't obvious.
 
 ---
+
+**A whole page that can't be shown** (`lexora/page-failed`, P13.4): outside the shell, when a layout itself fails, for example while the session can't be read. `type-title` "Lexora isn’t available right now", one muted line that saved work is safe, and _Try again_, which reloads. An error inside one page is shown inside the shell instead.
 
 ## 12. Accessibility
 

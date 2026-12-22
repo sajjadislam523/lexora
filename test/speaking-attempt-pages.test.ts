@@ -163,6 +163,14 @@ describe("the history", () => {
     expect(listSpeakingAttempts).toHaveBeenLastCalledWith("learner", { limit: 20, offset: 40 });
   });
 
+  it("doesn't say there are no attempts while other pages have some", async () => {
+    vi.mocked(countSpeakingAttempts).mockResolvedValue(21);
+    vi.mocked(listSpeakingAttempts).mockResolvedValue([]);
+    const html = await historyPage({ page: "2" });
+    expect(html).toContain("You’ve deleted every attempt on this page.");
+    expect(html).not.toContain("No attempts yet");
+  });
+
   it("shows its header while it loads", () => {
     const html = renderToStaticMarkup(SpeakingHistoryLoading());
     expect(html).toContain("Attempt history");

@@ -140,6 +140,17 @@ export function DeletableAttempts<T extends { id: string }>({
     (row ?? list.current?.querySelector<HTMLElement>("a"))?.focus();
   }
 
+  // The page's last row was deleted, and the refresh brought other rows in place of the link that
+  // had the focus: give it to the first of them.
+  const count = visible.length;
+  const hadNone = useRef(false);
+  useEffect(() => {
+    if (count > 0 && hadNone.current && document.activeElement === document.body) {
+      list.current?.querySelector<HTMLElement>("a")?.focus();
+    }
+    hadNone.current = count === 0;
+  }, [count]);
+
   useEffect(() => {
     mounted.current = true;
     return () => {

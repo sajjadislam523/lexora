@@ -13,7 +13,8 @@ export const metadata: Metadata = { title: "Page not found" };
  * unknown, malformed, draft or retired prompt, and an unknown, malformed, deleted or another
  * learner's attempt. One page whatever the reason, so it never says whether something exists or
  * whose it is. A server component with no session read: the (app) layout has checked it, and Next
- * sends this file with every Writing page. URLs that match no route keep the global 404.
+ * sends this file with every Writing page. Its `[...unknown]` route sends every other Writing URL
+ * here too (P13.5).
  */
 export default function WritingNotFound() {
   return (
