@@ -2,19 +2,14 @@ import { ChartLine, MessageSquareText } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { AttemptList, AttemptListSkeleton } from "@/components/lexora/attempt-list";
 import { PageHeader } from "@/components/lexora/page-header";
 import { Tile } from "@/components/lexora/tile";
 import { getNavEntry } from "@/components/shell/navigation";
 import { PageContainer } from "@/components/shell/page-container";
 import type { WritingAttemptSummary } from "@/server/repositories/writing-attempts";
 
-import {
-  AttemptList,
-  AttemptListSkeleton,
-  AttemptRow,
-  AttemptsUnavailable,
-  NoAttempts,
-} from "./attempt-list";
+import { WritingAttemptRow, AttemptsUnavailable, NoAttempts } from "./attempt-list";
 import { HISTORY_HREF, recentAttemptDetails, taskLabel } from "./attempt-presentation";
 import { libraryHref, taskDescription } from "./prompt-library";
 
@@ -48,7 +43,7 @@ function RecentAttemptRows({ attempts, now }: { attempts: WritingAttemptSummary[
   return (
     <AttemptList>
       {attempts.map((attempt) => (
-        <AttemptRow
+        <WritingAttemptRow
           key={attempt.id}
           attempt={attempt}
           details={recentAttemptDetails(attempt, now)}

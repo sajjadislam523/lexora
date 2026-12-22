@@ -1,3 +1,4 @@
+import { AttemptListSkeleton } from "@/components/lexora/attempt-list";
 import { BackLink } from "@/components/lexora/back-link";
 import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
@@ -6,7 +7,7 @@ import type {
   WritingAttemptSummary,
 } from "@/server/repositories/writing-attempts";
 
-import { AttemptListSkeleton, AttemptsUnavailable } from "./attempt-list";
+import { AttemptsUnavailable } from "./attempt-list";
 import { HISTORY_HREF } from "./attempt-presentation";
 import { HistoryAttempts } from "./history-attempts";
 

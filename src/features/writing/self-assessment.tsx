@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { daysAgo } from "@/learning/days-ago";
 import { CRITERIA, criterionGuide, type Criterion } from "@/writing/criteria";
 import type { WritingTaskType } from "@/writing/schema/vocabulary";
 import {
@@ -22,7 +23,6 @@ import {
   type SavedAssessment,
 } from "@/writing/self-assessment";
 
-import { daysAgo } from "./attempt-presentation";
 import { NewTabLink } from "./autosave-indicator";
 import { refreshAfterChange } from "./draft-keeper";
 import { saveAssessment, type SaveAssessmentFailure } from "./save-assessment";

@@ -106,7 +106,7 @@ Refined on 2026-12-22 from `.devloop/next-phase-draft.md` (DECISIONS.md, P10.0).
 
 Goal: A learner can practise all three Speaking parts, prepare with cue cards, record answers, replay them and save self-assessments.
 
-- [ ] P11.1 Speaking dashboard: replace the `/speaking` placeholder with Parts 1–3, short explanations and recent attempts. Done when: all three parts and useful empty states show
+- [x] P11.1 Speaking dashboard: replace the `/speaking` placeholder with Parts 1–3, short explanations and recent attempts. Done when: all three parts and useful empty states show
 - [x] P11.2a Part 1 and Part 3 libraries: browse questions by topic; Part 3 grouped by its related Part 2 card. Done when: published questions show by part and topic, and drafts appear only in local draft preview
 - [x] P11.2b Part 2 cue cards: cue cards with their topic and bullet points. Done when: published cue cards render with all their points
 - [ ] P11.3 Question detail and useful expressions: `/speaking/questions/[id]`, where a learner practises one question, shows published expressions grouped by `discourse_function` for its topic, with the existing language links and save button. Done when: expressions are relevant to the topic and saving works as on language pages

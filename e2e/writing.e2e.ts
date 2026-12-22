@@ -214,10 +214,4 @@ describe("writing lab", () => {
       expect(await response.text()).not.toContain('data-slot="skeleton"');
     },
   );
-
-  it("says which phase builds the Speaking Lab", async () => {
-    const speaking = main(await page("/speaking"));
-    expect(speaking).toContain("Planned for Phase 11");
-    expect(speaking).not.toContain("Phase 8");
-  });
 });

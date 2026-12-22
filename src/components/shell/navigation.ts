@@ -77,18 +77,7 @@ export const PRIMARY_NAV: NavEntry[] = [
     icon: Mic,
     description:
       "Practise Speaking Parts 1 to 3: record an answer, play it back and rate it yourself.",
-    status: "Planned for Phase 11 — Speaking Lab.",
-    plans: [
-      "Answer Part 1, 2 and 3 questions, with a cue card and timers for Part 2",
-      "Record an answer, replay it in this browser and rate it yourself",
-      "See useful expressions for the topic, and save the ones you want",
-    ],
-    seeAlso: [
-      {
-        label: "Writing vs speaking in the Finder",
-        href: "/finder?q=natural+speaking+alternative+to+furthermore",
-      },
-    ],
+    status: "Available.",
   },
 ];
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { AttemptList } from "@/components/lexora/attempt-list";
 import { Callout } from "@/components/lexora/callout";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,7 +21,7 @@ import type {
   WritingAttemptSummary,
 } from "@/server/repositories/writing-attempts";
 
-import { AttemptList, AttemptRow, NoAttempts } from "./attempt-list";
+import { WritingAttemptRow, NoAttempts } from "./attempt-list";
 import {
   attemptHref,
   deleteAttemptLabel,
@@ -153,7 +154,7 @@ export function HistoryAttempts({
         ) : (
           <AttemptList>
             {visible.map((attempt) => (
-              <AttemptRow
+              <WritingAttemptRow
                 key={attempt.id}
                 attempt={attempt}
                 details={historyAttemptDetails(attempt, now, estimates[attempt.id])}
