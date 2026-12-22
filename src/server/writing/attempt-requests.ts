@@ -42,6 +42,12 @@ export const saveDraftSchema = z.strictObject({
   elapsedSeconds: wholeNumber.optional(),
 });
 
+/**
+ * The body of POST /api/writing/attempts/[id]/complete (P10.9a): the attempt's total writing time.
+ * The text isn't in it: the editor saves the draft first (P10.9b).
+ */
+export const completeAttemptSchema = z.strictObject({ elapsedSeconds: wholeNumber });
+
 /** A self-assessment rating: a whole band, 1–9 (ASSESSMENT_SCORE_RANGE). */
 const band = z.int().min(ASSESSMENT_SCORE_RANGE[0]).max(ASSESSMENT_SCORE_RANGE[1]);
 
