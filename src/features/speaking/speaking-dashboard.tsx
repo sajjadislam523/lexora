@@ -1,7 +1,12 @@
 import { type LucideIcon, MessageCircle, MessagesSquare, Timer } from "lucide-react";
 import { Suspense } from "react";
 
-import { AttemptList, AttemptListSkeleton, AttemptRow } from "@/components/lexora/attempt-list";
+import {
+  AttemptList,
+  AttemptListSkeleton,
+  AttemptRow,
+  RecentAttemptsHeading,
+} from "@/components/lexora/attempt-list";
 import { PageHeader } from "@/components/lexora/page-header";
 import { Tile } from "@/components/lexora/tile";
 import { getNavEntry } from "@/components/shell/navigation";
@@ -9,7 +14,7 @@ import { PageContainer } from "@/components/shell/page-container";
 import type { SpeakingAttemptSummary } from "@/server/repositories/speaking-attempts";
 import { SPEAKING_PARTS, type SpeakingPart } from "@/speaking/schema/vocabulary";
 
-import { attemptHref, recentAttemptDetails } from "./attempt-presentation";
+import { attemptHref, HISTORY_HREF, recentAttemptDetails } from "./attempt-presentation";
 import { AttemptsUnavailable, NoAttempts } from "./attempts-states";
 import { libraryHref, partDescription, partLabel } from "./question-library";
 
@@ -52,9 +57,11 @@ export function RecentAttempts({
 }) {
   return (
     <section aria-labelledby="attempts-title">
-      <h2 id="attempts-title" className="mb-3 type-heading text-foreground">
-        Recent attempts
-      </h2>
+      <RecentAttemptsHeading
+        id="attempts-title"
+        historyHref={HISTORY_HREF}
+        viewAll={!!attempts && attempts.length > 0}
+      />
       {attempts === null ? (
         <AttemptsUnavailable retryHref="/speaking" />
       ) : attempts.length === 0 ? (
@@ -80,7 +87,7 @@ export function RecentAttempts({
 export function RecentAttemptsSkeleton() {
   return (
     <div>
-      <h2 className="mb-3 type-heading text-foreground">Recent attempts</h2>
+      <RecentAttemptsHeading historyHref={HISTORY_HREF} viewAll={false} />
       <AttemptListSkeleton
         label="Loading your recent attempts…"
         captionLines={1}

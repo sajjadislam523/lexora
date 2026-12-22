@@ -17,7 +17,8 @@ import type { RecordingProblem, RecordingState } from "@/speaking/recording";
 import { formatRemaining, spokenRemaining } from "@/writing/timer";
 
 import { AudioPlayback } from "./audio-playback";
-import { canRecord, leaveRecorder, NOT_RECORDING, openRecorder, type Recorder } from "./recorder";
+import { removeAudio } from "./audio-store";
+import { canRecord, NOT_RECORDING, type Recorder } from "./recorder";
 
 const PROBLEMS: Record<RecordingProblem, { title: string; text: string }> = {
   unsupported: {
@@ -51,8 +52,8 @@ function announcement(state: RecordingState) {
       return "Recording.";
     case "recorded":
       return `Recording finished: ${spokenRemaining(state.seconds * 1000)}. You can play it back.`;
+    // Discarding says so itself: a recording also goes when it has been saved.
     case "idle":
-      return "Recording discarded.";
     // The callout is an alert of its own.
     case "stopping":
     case "problem":
@@ -60,27 +61,8 @@ function announcement(state: RecordingState) {
   }
 }
 
-const noSubscription = () => () => {};
-
-/**
- * Records and plays back an answer (P11.5, SPEC S3). The microphone is asked for only on the
- * learner's press; every reason it can't be used has its own message, and the rest of the page works
- * without it. Start and stop are one button, so the keyboard focus stays on it. When the recording
- * takes its place, the focus it had goes to the recording.
- */
-export function RecorderPanel({
-  learnerId,
-  questionId,
-}: {
-  learnerId: string;
-  questionId: string;
-}) {
-  // The recorder lives in the browser; until React takes over, the button waits.
-  const recorder = useSyncExternalStore(
-    noSubscription,
-    () => openRecorder(learnerId, questionId),
-    () => null,
-  );
+/** The recorder's section (P11.5, SPEC S3). The answer panel opens the recorder and saves with it. */
+export function RecorderSection({ children }: { children: React.ReactNode }) {
   return (
     <section aria-labelledby="recorder-title" className="space-y-3">
       <div className="space-y-1">
@@ -88,22 +70,38 @@ export function RecorderPanel({
           Record your answer
         </h2>
         <p className="type-caption text-muted-foreground">
-          Optional. The recording stays in this browser: Lexora never uploads it.
+          Optional. The recording stays in this browser: Lexora never uploads it. Clearing the
+          browser’s data deletes it.
         </p>
       </div>
-      {recorder ? (
-        <Controls recorder={recorder} onLeave={() => leaveRecorder(learnerId, questionId)} />
-      ) : (
-        <Button type="button" disabled>
-          <Mic data-icon="inline-start" aria-hidden />
-          Start recording
-        </Button>
-      )}
+      {children}
     </section>
   );
 }
 
-function Controls({ recorder, onLeave }: { recorder: Recorder; onLeave: () => void }) {
+/** The start button before React takes over: the recorder lives in the browser. */
+export function RecorderPlaceholder() {
+  return (
+    <Button type="button" disabled>
+      <Mic data-icon="inline-start" aria-hidden />
+      Start recording
+    </Button>
+  );
+}
+
+/**
+ * Records and plays back an answer. The microphone is asked for only on the learner's press; every
+ * reason it can't be used has its own message, and the rest of the page works without it. Start and
+ * stop are one button, so the keyboard focus stays on it. When the recording takes its place, the
+ * focus it had goes to the recording.
+ */
+export function RecorderControls({
+  recorder,
+  onLeave,
+}: {
+  recorder: Recorder;
+  onLeave: () => void;
+}) {
   const { state, elapsedSeconds, audio } = useSyncExternalStore(
     recorder.subscribe,
     recorder.read,
@@ -152,7 +150,12 @@ function Controls({ recorder, onLeave }: { recorder: Recorder; onLeave: () => vo
             size="sm"
             onClick={() => {
               // This button goes with the recording; the start button takes the focus.
-              flushSync(() => recorder.discard());
+              flushSync(() => {
+                setTold({ phase: "idle", message: "Recording discarded." });
+                recorder.discard();
+              });
+              // A save that failed may have kept it already.
+              void removeAudio(audio.key);
               toggle.current?.focus();
             }}
           >

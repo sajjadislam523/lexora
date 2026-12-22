@@ -89,6 +89,11 @@ const ratingColumns = (ratings: SpeakingRatings | null) => ({
  * local draft preview (`includeDrafts`, from `showDrafts()`); never a retired one. Null when the
  * question isn't visible or doesn't exist. The question, duration and audio reference are fixed
  * from here on.
+ *
+ * A recording is one attempt: its key is random, so saving it again means that the first answer was
+ * lost on the way (P11.7b). That attempt is changed instead of saving a second one, and
+ * keeps what this request leaves out: the learner may have added to it since. Two at the very
+ * same moment could still both save; the learner can delete one.
  */
 export async function createSpeakingAttempt(
   userId: string,
@@ -106,6 +111,14 @@ export async function createSpeakingAttempt(
     )
     .limit(1);
   if (!question) return null;
+  const again = input.audio && (await attemptWithRecording(userId, input, input.audio));
+  if (again) {
+    return updateSpeakingAttempt(userId, again, {
+      transcript: input.transcript ?? undefined,
+      ratings: input.ratings ?? undefined,
+      notes: input.notes ?? undefined,
+    });
+  }
   const [attempt] = await db
     .insert(speakingAttempts)
     .values({
@@ -122,6 +135,26 @@ export async function createSpeakingAttempt(
   return attempt ?? null;
 }
 
+/** The learner's attempt on this question that already holds this recording. */
+async function attemptWithRecording(
+  userId: string,
+  { questionId }: SpeakingAttemptInput,
+  audio: SpeakingAudioReference,
+): Promise<string | undefined> {
+  const [found] = await db
+    .select({ id: speakingAttempts.id })
+    .from(speakingAttempts)
+    .where(
+      and(
+        eq(speakingAttempts.userId, userId),
+        eq(speakingAttempts.questionId, questionId),
+        eq(speakingAttempts.audioStorageKey, audio.audioStorageKey),
+      ),
+    )
+    .limit(1);
+  return found?.id;
+}
+
 /** One of the learner's attempts (P11.8 open). */
 export async function getSpeakingAttempt(
   userId: string,
@@ -134,6 +167,41 @@ export async function getSpeakingAttempt(
     .where(owned(userId, attemptId))
     .limit(1);
   return attempt ?? null;
+}
+
+/** What an attempt's page shows about its question, whatever its status now. */
+export type AttemptedQuestion = Pick<
+  typeof speakingQuestions.$inferSelect,
+  "id" | "part" | "topic" | "difficulty" | "question" | "cueCardPoints" | "status"
+>;
+
+/**
+ * One of the learner's attempts with the question it answers (P11.8). A question retired since
+ * still shows: the learner answered it. Its `status` says whether it can be practised again.
+ */
+export async function getSpeakingAttemptWithQuestion(
+  userId: string,
+  attemptId: string,
+): Promise<{ attempt: SpeakingAttempt; question: AttemptedQuestion } | null> {
+  if (!isUuid(attemptId)) return null;
+  const [found] = await db
+    .select({
+      attempt: speakingAttempts,
+      question: {
+        id: speakingQuestions.id,
+        part: speakingQuestions.part,
+        topic: speakingQuestions.topic,
+        difficulty: speakingQuestions.difficulty,
+        question: speakingQuestions.question,
+        cueCardPoints: speakingQuestions.cueCardPoints,
+        status: speakingQuestions.status,
+      },
+    })
+    .from(speakingAttempts)
+    .innerJoin(speakingQuestions, eq(speakingQuestions.id, speakingAttempts.questionId))
+    .where(owned(userId, attemptId))
+    .limit(1);
+  return found ?? null;
 }
 
 /**

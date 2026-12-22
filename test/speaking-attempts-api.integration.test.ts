@@ -159,6 +159,21 @@ describe.skipIf(!hasDatabase)("Speaking attempts over the API", () => {
     expect(await stored()).toMatchObject([{ ...fields, userId: alice.id }]);
   });
 
+  it("saves one attempt when the same recording is sent again, and keeps what it leaves out", async () => {
+    const recorded = { ...plain, durationSeconds: 48, audio };
+    const first = await savedId({ ...recorded, ratings, notes: "First." });
+    expect(await savedId({ ...recorded, notes: "Second." })).toBe(first);
+    expect(await stored()).toMatchObject([{ notes: "Second.", ...ratings }]);
+    // Another learner's attempt is never touched, whatever key they send.
+    expect(await savedId(recorded, { cookie: bob.cookie })).not.toBe(first);
+    expect(await stored()).toHaveLength(2);
+  });
+
+  it("repairs text PostgreSQL can't hold", async () => {
+    await savedId({ ...plain, transcript: "One\0 two \ud800" });
+    expect(await stored()).toMatchObject([{ transcript: "One two \ufffd" }]);
+  });
+
   it("saves an answer without a recording or ratings", async () => {
     await savedId();
     expect(await stored()).toMatchObject([

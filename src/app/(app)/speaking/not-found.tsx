@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
+import { HISTORY_HREF } from "@/features/speaking/attempt-presentation";
 
 export const metadata: Metadata = { title: "Page not found" };
 
@@ -19,9 +20,14 @@ export default function SpeakingNotFound() {
         title="This page isn’t in your Speaking Lab"
         description="The link may be out of date, or the question or attempt is no longer available."
       />
-      <Button asChild>
-        <Link href="/speaking">Go to the Speaking Lab</Link>
-      </Button>
+      <div className="flex max-w-reading flex-wrap gap-2">
+        <Button asChild>
+          <Link href="/speaking">Go to the Speaking Lab</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href={HISTORY_HREF}>See your attempt history</Link>
+        </Button>
+      </div>
     </PageContainer>
   );
 }

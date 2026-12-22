@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { rowToFocusAfterDelete } from "@/components/lexora/deletable-attempts";
 import {
   activityText,
   attemptName,
@@ -9,7 +10,6 @@ import {
   historyAttemptDetails,
   latestEstimateText,
   recentAttemptDetails,
-  rowToFocusAfterDelete,
   taskLabel,
   wordsText,
   writingTimeText,

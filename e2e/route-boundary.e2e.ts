@@ -34,12 +34,16 @@ const PROTECTED_PAGES = [
   "/speaking/part-1",
   "/speaking/part-2",
   "/speaking/part-3",
+  "/speaking/history",
   "/progress",
   "/settings",
 ];
 
 /** Pages of one item, with an ID nobody has: signing in comes first, and only then is it a 404. */
-const PROTECTED_ITEMS = ["/speaking/questions/part-1-anything"];
+const PROTECTED_ITEMS = [
+  "/speaking/questions/part-1-anything",
+  "/speaking/attempts/0f8fad5b-d9cb-469f-a165-70867728950e",
+];
 
 function get(path: string, cookie?: string) {
   return fetch(`${BASE_URL}${path}`, {

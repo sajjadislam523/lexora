@@ -85,10 +85,12 @@ describe("the recorder", () => {
     expect(ask).toHaveBeenCalledExactlyOnceWith({ audio: true });
     expect(recorder.read()).toMatchObject({ state: { phase: "recording" }, elapsedSeconds: 12 });
     recorder.stop();
+    // At once, not when the audio arrives.
+    expect(tracks[0]!.stop).toHaveBeenCalled();
     await settle();
     expect(recorder.read()).toMatchObject({
       state: { phase: "recorded", seconds: 12 },
-      audio: { url: "blob:one", seconds: 12 },
+      audio: { url: "blob:one", seconds: 12, key: expect.stringMatching(/^[0-9a-f-]{36}$/) },
     });
     expect(recorder.read().audio?.blob.type).toBe("audio/mp4");
     expect(tracks[0]!.stop).toHaveBeenCalled();

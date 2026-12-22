@@ -1,0 +1,191 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import SpeakingAttemptPage, { generateMetadata } from "@/app/(app)/speaking/attempts/[id]/page";
+import SpeakingHistoryLoading from "@/app/(app)/speaking/history/loading";
+import SpeakingHistoryPage from "@/app/(app)/speaking/history/page";
+import {
+  deleteAttemptLabel,
+  deleteAttemptWarning,
+  historyAttemptDetails,
+} from "@/features/speaking/attempt-presentation";
+import { requireSession } from "@/server/auth/session";
+import {
+  getSpeakingAttemptWithQuestion,
+  listSpeakingAttempts,
+  type AttemptedQuestion,
+  type SpeakingAttempt,
+  type SpeakingAttemptSummary,
+} from "@/server/repositories/speaking-attempts";
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
+vi.mock("@/server/repositories/speaking-attempts", () => ({
+  getSpeakingAttemptWithQuestion: vi.fn(),
+  listSpeakingAttempts: vi.fn(),
+}));
+
+/** One saved answer, and the history of them all (P11.8). */
+const ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
+const DAY = 24 * 60 * 60 * 1000;
+const attempt: SpeakingAttempt = {
+  id: ID,
+  userId: "learner",
+  questionId: "part-2-trip",
+  transcript: null,
+  audioStorageType: "indexeddb",
+  audioStorageKey: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  durationSeconds: 80,
+  fluencyRating: 6,
+  vocabularyRating: 7,
+  grammarRating: 6,
+  pronunciationRating: 5,
+  notes: "Too many pauses.",
+  createdAt: new Date(Date.now() - 4 * DAY),
+  updatedAt: new Date(Date.now() - 1.5 * DAY),
+};
+const question: AttemptedQuestion = {
+  id: "part-2-trip",
+  part: "part_2",
+  topic: "transport",
+  difficulty: "beginner",
+  question: "Describe a trip.",
+  cueCardPoints: ["where you went"],
+  status: "published",
+};
+const summary = { ...attempt, part: question.part, question: question.question };
+const props = { params: Promise.resolve({ id: ID }) } as never;
+const attemptPage = async () => renderToStaticMarkup(await SpeakingAttemptPage(props));
+const historyPage = async () => renderToStaticMarkup(await SpeakingHistoryPage());
+
+beforeEach(() => {
+  vi.mocked(requireSession)
+    .mockReset()
+    .mockResolvedValue({ user: { id: "learner" } } as never);
+  vi.mocked(getSpeakingAttemptWithQuestion).mockReset().mockResolvedValue({ attempt, question });
+  vi.mocked(listSpeakingAttempts).mockReset().mockResolvedValue([summary]);
+});
+
+describe("an attempt's page", () => {
+  it("shows the question, the ratings and the notes, and never the learner's ID", async () => {
+    const html = await attemptPage();
+    expect(getSpeakingAttemptWithQuestion).toHaveBeenCalledWith("learner", ID);
+    for (const text of ["Describe a trip.", "where you went", "Saved 4 days ago"]) {
+      expect(html).toContain(text);
+    }
+    expect(html).toContain("Loading your recording…");
+    expect(html).toMatch(/name="pronunciationRating"[\s\S]*?<option value="5" selected="">/);
+    expect(html).toContain("Too many pauses.");
+    expect(html).toContain("not an official score");
+    expect(html).toMatch(/href="\/speaking\/questions\/part-2-trip"[^>]*>Practise this question/);
+    expect(html).not.toContain(">learner<");
+    expect((await generateMetadata(props)).title).toBe("Your attempt: Describe a trip.");
+  });
+
+  it("works without a recording, and for a question no longer published", async () => {
+    vi.mocked(getSpeakingAttemptWithQuestion).mockResolvedValue({
+      attempt: { ...attempt, audioStorageType: null, audioStorageKey: null, durationSeconds: 0 },
+      question: { ...question, status: "retired" },
+    });
+    const html = await attemptPage();
+    expect(html).toContain("You saved this attempt without a recording.");
+    expect(html).toContain("no longer in the library");
+    expect(html).not.toContain("/speaking/questions/");
+  });
+
+  it("is a 404 when the learner has no such attempt", async () => {
+    vi.mocked(getSpeakingAttemptWithQuestion).mockResolvedValue(null);
+    await expect(attemptPage()).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+  });
+
+  it("says so when it can't be read, without the reason", async () => {
+    const log = vi.spyOn(console, "error").mockReturnValue();
+    vi.mocked(getSpeakingAttemptWithQuestion).mockRejectedValue(new Error("secret"));
+    const html = await attemptPage();
+    expect(html).toContain("This attempt isn’t available right now");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
+    log.mockRestore();
+  });
+
+  it("reads nothing for someone signed out", async () => {
+    vi.mocked(requireSession).mockReset().mockRejectedValue(new Error("to sign-in"));
+    await expect(attemptPage()).rejects.toThrow("to sign-in");
+    await expect(historyPage()).rejects.toThrow("to sign-in");
+    expect(getSpeakingAttemptWithQuestion).not.toHaveBeenCalled();
+    expect(listSpeakingAttempts).not.toHaveBeenCalled();
+  });
+});
+
+describe("the history", () => {
+  it("lists each attempt with its estimates and a delete button", async () => {
+    const html = await historyPage();
+    expect(listSpeakingAttempts).toHaveBeenCalledExactlyOnceWith("learner");
+    expect(html).toMatch(new RegExp(`href="/speaking/attempts/${ID}"[^>]*>Describe a trip\\.`));
+    expect(html).toContain("Your estimates: fluency 6, vocabulary 7, grammar 6, pronunciation 5");
+    expect(html).toContain(
+      'aria-label="Delete “Describe a trip.”, saved 4 days ago, 1 minute 20 seconds recorded"',
+    );
+  });
+
+  it("says where to start when there are none, and offers to try again after a failure", async () => {
+    vi.mocked(listSpeakingAttempts).mockResolvedValue([]);
+    expect(await historyPage()).toContain("No attempts yet");
+    const log = vi.spyOn(console, "error").mockReturnValue();
+    vi.mocked(listSpeakingAttempts).mockRejectedValue(new Error("down"));
+    expect(await historyPage()).toMatch(/href="\/speaking\/history"[^>]*>Try again</);
+    log.mockRestore();
+  });
+
+  it("shows its header while it loads", () => {
+    const html = renderToStaticMarkup(SpeakingHistoryLoading());
+    expect(html).toContain("Attempt history");
+    expect(html).toContain("Loading your attempt history…");
+  });
+});
+
+describe("a history row's words", () => {
+  const now = new Date(attempt.updatedAt.getTime() + 1.5 * DAY);
+  const row: SpeakingAttemptSummary = summary;
+
+  it("says when it was saved, and changed if later", () => {
+    expect(historyAttemptDetails(row, now)).toEqual([
+      "Part 2 · 1 minute 20 seconds recorded",
+      "Saved 4 days ago · Changed 1 day ago",
+      "Your estimates: fluency 6, vocabulary 7, grammar 6, pronunciation 5",
+    ]);
+    const unrated = { ...row, updatedAt: row.createdAt, durationSeconds: 0, fluencyRating: null };
+    expect(historyAttemptDetails(unrated, now)).toEqual([
+      "Part 2 · No recording",
+      "Saved 4 days ago",
+    ]);
+  });
+
+  it("warns that a recording goes too, only when there is one", () => {
+    expect(deleteAttemptWarning(row, now)).toContain("with its recording in this browser");
+    expect(deleteAttemptWarning({ ...row, durationSeconds: 0 }, now)).not.toContain("recording");
+    expect(deleteAttemptLabel({ ...row, durationSeconds: 0 }, now)).toContain("no recording");
+  });
+});
+
+describe("no loading file above a Speaking page that answers 404 or redirects", () => {
+  // It would send the status as 200 before the page can answer (ARCHITECTURE.md §11).
+  const speaking = path.join(process.cwd(), "src/app/(app)/speaking");
+  it("has one only above the history, which does neither", () => {
+    const loading = readdirSync(speaking, { recursive: true })
+      .map((file) => String(file).replaceAll("\\", "/"))
+      .filter((file) => /(^|\/)loading\.(tsx|ts|jsx|js)$/.test(file));
+    expect(loading).toEqual(["history/loading.tsx"]);
+    for (const file of ["attempts/[id]/page.tsx", "questions/[id]/page.tsx"]) {
+      expect(existsSync(path.join(speaking, file)), file).toBe(true);
+    }
+    expect(readFileSync(path.join(speaking, "history/page.tsx"), "utf8")).not.toMatch(
+      /from "next\/navigation"/,
+    );
+  });
+});

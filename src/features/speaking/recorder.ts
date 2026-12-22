@@ -25,7 +25,13 @@ export type Recorder = {
   discard(): void;
 };
 
-export type RecordedAudio = { blob: Blob; url: string; seconds: number };
+export type RecordedAudio = {
+  /** Random: what the recording is stored under, once saved (P11.6a). */
+  key: string;
+  blob: Blob;
+  url: string;
+  seconds: number;
+};
 
 export type RecorderSnapshot = {
   readonly state: RecordingState;
@@ -162,7 +168,12 @@ function createRecorder() {
       if (chunks.length === 0) return dispatch({ type: "problem", problem: "failed" });
       const blob = new Blob(chunks, { type: recorder.mimeType || chunks[0]!.type });
       if (state.phase !== "stopping") return;
-      audio = { blob, url: URL.createObjectURL(blob), seconds: state.seconds };
+      audio = {
+        key: crypto.randomUUID(),
+        blob,
+        url: URL.createObjectURL(blob),
+        seconds: state.seconds,
+      };
       dispatch({ type: "captured" });
     };
     recorder.start();
