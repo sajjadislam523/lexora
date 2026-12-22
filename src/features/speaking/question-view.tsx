@@ -20,6 +20,7 @@ import {
   questionHref,
   questionLength,
 } from "./question-library";
+import { SpeakingTimers } from "./speaking-timers";
 
 /** What the learner answers: the card's points, how long to speak, and what may come next. */
 function QuestionBrief({ question }: { question: SpeakingQuestion }) {
@@ -88,6 +89,12 @@ export function SpeakingQuestionView({
       </div>
       <div className="max-w-reading min-w-0 space-y-8">
         <QuestionBrief question={question} />
+        {/* Keyed: Next keeps this page's components when a link opens another question. */}
+        <SpeakingTimers
+          key={question.id}
+          preparationSeconds={question.preparationSeconds}
+          speakingSeconds={question.speakingSeconds}
+        />
         <UsefulExpressionsPanel topic={question.topic} expressions={expressions} />
       </div>
     </PageContainer>
