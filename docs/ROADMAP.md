@@ -2,9 +2,9 @@
 
 > Incremental phases. **Each phase ends with a review and explicit approval from the product owner before the next begins.** Claude Code must not start a later phase on its own.
 
-**Current release: `v0.8.0` — Phase 8, Foundation and Content Preparation** · In progress: Phase 9 — Writing Lab Core Workspace (→ `v0.9.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1`
+**Current release: `v0.8.0` — Phase 8, Foundation and Content Preparation** · Awaiting release: Phase 9 — Writing Lab Core Workspace (→ `v0.9.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1`
 
-_Status as of 15 December 2026._
+_Status as of 22 December 2026._
 
 Legend: ✅ done · 🔜 next · ⬜ not started
 
@@ -24,7 +24,7 @@ Delivered in Phase 8: content schemas, original draft content, tables, the impor
 
 Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the first release made through the label since decision #97. It had no migrations and no content import, and carried the fixes `main` received after `v0.7.0`. Phase 6 (PR #61, `v0.6.0`) and Phase 7 (PR #64, `v0.7.0`) were released to `main` on 5 December 2026, in that order. Both were merged with GitHub's Merge button rather than the `owner-approved` label, so CI created no tags; the owner tagged both on 8 December 2026. Production also deployed Phase 7 before its migration 0008 (decision #97; the [release runbook](specs/phase-7-release-runbook.md) gives the safe order). Phase 7.1 closed that gap.
 
-**Next release.** Phase 9 → `v0.9.0` ([Phase 9](#phase-9--writing-lab-core-workspace-) below). It gives learners the first Writing Lab screens: prompt libraries, the writing workspace with autosave and a timer, and attempt history.
+**Next release.** Phase 9 → `v0.9.0` ([Phase 9](#phase-9--writing-lab-core-workspace--awaiting-owner-approval) below), complete and waiting for the owner's approval. It gives learners the first Writing Lab screens: prompt libraries, the writing workspace with autosave and a timer, and attempt history. Its [release runbook](specs/phase-9-release-runbook.md) imports the reviewed content before the label.
 
 ---
 
@@ -448,7 +448,7 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 - a draft preview that works only locally (PR #87);
 - attempt repositories in which each learner reaches only their own attempts (PRs #88 and #89).
 
-**Content review:** all 63 Writing and Speaking files are `status: draft`, and no page shows them. The owner reviews them during Phase 9, before its release (P9.2b), using the [content review worksheet](specs/phase-8-content-review.md).
+**Content review:** all 63 Writing and Speaking files were released as `status: draft`. The review happened in Phase 9 (P9.2b, 22 December 2026): the owner delegated it to Claude Code, which published 61 and left two Speaking questions as drafts for the owner ([content review worksheet](specs/phase-8-content-review.md)).
 
 **Not in Phase 8:** any learner-facing Writing or Speaking screen or endpoint (Phase 9 onward); grammar checking (LanguageTool) and map visuals for Task 1, which are out of the MVP.
 
@@ -464,9 +464,9 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 ---
 
-## Phase 9 — Writing Lab Core Workspace 🔜
+## Phase 9 — Writing Lab Core Workspace ✅ (awaiting owner approval)
 
-**Status:** in progress. The second of Phases 8–13. The specification is [.devloop/SPEC.md](../.devloop/SPEC.md); the steps (P9.0–P9.13), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/9-writing-lab`, cut from `main` at the `v0.8.0` merge (`cc31884`).
+**Status:** complete on 22 December 2026, waiting for the owner's approval of the phase PR. The second of Phases 8–13. The specification is [.devloop/SPEC.md](../.devloop/SPEC.md); the steps (P9.0–P9.13), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/9-writing-lab`, cut from `main` at the `v0.8.0` merge (`cc31884`).
 
 **Goal:** a learner can choose an IELTS Academic Writing task, open a prompt, write an answer, autosave it, use a timer and return to the saved attempt.
 
@@ -479,11 +479,24 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 - attempt history, with reopening and deleting one's own attempts;
 - loading, empty and error states, HTTP tests, and browser tests with Playwright.
 
-**Content review before the release:** the owner reviews the Phase 8 drafts with the [content review worksheet](specs/phase-8-content-review.md) once the prompt page exists (P9.3b), so local draft preview can show each prompt as learners will see it. What the owner approves is published in P9.2b, before the phase closes. Only published prompts appear outside local draft preview; until then the libraries say there are no prompts yet.
+**Delivered** (PRs #92–#120, apart from the hotfix merge #107):
+
+- the Writing dashboard at `/writing`, with the two tasks and the learner's recent attempts (P9.1);
+- prompt libraries for Task 1 and Task 2 with a topic filter, and a prompt page with the question, instructions and suggested time (P9.2a, P9.3b);
+- Task 1 visuals drawn from the prompt's data: line and bar charts, pie charts, tables and process diagrams, each with a text alternative (P9.3a, P9.3c);
+- starting and reopening attempts, _Continue your attempt_ on a prompt with an unfinished one (P9.4b), and an editor beside the prompt with a word count against the task's minimum and an optional spell check (P9.4, P9.5, P9.7);
+- autosave with a revision check, so newer text is never overwritten, and drafts kept in the tab until they are saved (P9.6a–c);
+- a countdown timer that never submits or clears the answer, and the writing time saved with it (P9.8a–c);
+- the attempt history, and deleting one's own attempts from it (P9.9a–c);
+- page-not-found, error and loading states (P9.10a, P9.10b);
+- the Writing journey over HTTP for both tasks, and Playwright browser tests for autosave, saving conflicts, the timer, starting and the word count (P9.11, P9.12a, P9.12b);
+- the reviewed Phase 8 content: 61 of 63 files published, with two Speaking questions left for the owner (P9.2b).
+
+**Content review:** the owner delegated the review of the Phase 8 drafts to Claude Code (P9.2b, 22 December 2026). The [content review worksheet](specs/phase-8-content-review.md) records it: all 20 prompts and 8 model answers are published, and 33 of 35 Speaking questions. The import that publishes them in production is a step of the [release runbook](specs/phase-9-release-runbook.md).
 
 **Not in Phase 9:** Writing analysis, self-assessment and model answers (Phase 10); the Speaking Lab (Phase 11); grammar checking and map visuals for Task 1, which are out of the MVP.
 
-**Release:** the phase's release runbook, written when it closes. Tag `v0.9.0`.
+**Release:** the [release runbook](specs/phase-9-release-runbook.md): no migration, and one content import before the owner adds `owner-approved`. Tag `v0.9.0`.
 
 **Exit criteria:** a signed-in learner can browse published prompts, write an answer, see it autosave, reload without losing it, and reopen or delete it later; nobody can read, change or delete another learner's attempt; CI passes on the phase head.
 
@@ -502,7 +515,7 @@ Each is detailed in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md) and ends with 
 
 ## Planned, not yet scheduled
 
-These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace-) and [After Phase 9](#after-phase-9-planned)); their outlines below are kept for history.
+These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--awaiting-owner-approval) and [After Phase 9](#after-phase-9-planned)); their outlines below are kept for history.
 
 ### Practice: more exercise types ⬜
 
