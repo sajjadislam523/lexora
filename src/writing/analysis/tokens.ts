@@ -30,17 +30,7 @@ const LINE_BREAK = /[\n\r\u2028\u2029]/;
 const SENTENCE_END = /[.!?…]/;
 const CLAUSE_END = /[,;:()[\]—–]|\s-+\s|--/;
 /** Words whose full stop doesn't end a sentence. */
-const ABBREVIATIONS = new Set([
-  "e.g",
-  "i.e",
-  "mr",
-  "mrs",
-  "ms",
-  "dr",
-  "prof",
-  "vs",
-  "approx",
-]);
+const ABBREVIATIONS = new Set(["e.g", "i.e", "mr", "mrs", "ms", "dr", "prof", "vs", "approx"]);
 /** Usually in the middle of a sentence too, so what follows decides. */
 const MAYBE_LAST = new Set(["etc", "a.m", "p.m", "u.s", "u.k"]);
 const DIGIT = /^\p{N}/u;
