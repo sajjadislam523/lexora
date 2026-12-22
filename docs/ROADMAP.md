@@ -2,7 +2,7 @@
 
 > Incremental phases. **Each phase ends with a review and explicit approval from the product owner before the next begins.** Claude Code must not start a later phase on its own.
 
-**Current release: `v0.9.0` — Phase 9, Writing Lab Core Workspace** · Awaiting release: Phase 10 — Writing Intelligence and Assessment (→ `v0.10.0`), then Phase 11 — Speaking Lab (→ `v0.11.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0`
+**Current release: `v0.9.0` — Phase 9, Writing Lab Core Workspace** · Awaiting release: Phase 10 — Writing Intelligence and Assessment (→ `v0.10.0`), then Phase 11 — Speaking Lab (→ `v0.11.0`) and Phase 12 — Unified Progress (→ `v0.12.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0`
 
 _Status as of 22 December 2026._
 
@@ -29,6 +29,8 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 **Next release.** Phase 10 → `v0.10.0` ([Phase 10](#phase-10--writing-intelligence-and-assessment--awaiting-owner-approval) below), complete and waiting for the owner's approval. Learners can check their writing, read model answers, assess themselves and finish an attempt. No migration and no content import ([release runbook](specs/phase-10-release-runbook.md)).
 
 **After it.** Phase 11 → `v0.11.0` ([Phase 11](#phase-11--speaking-lab--awaiting-owner-approval) below), complete and waiting for the owner's approval. Learners can practise Speaking Parts 1–3 with timers, a recorder, transcription where the browser has it, and self-assessment. No migration and no content import ([release runbook](specs/phase-11-release-runbook.md)).
+
+**Then** Phase 12 → `v0.12.0` ([Phase 12](#phase-12--unified-progress-and-learning-integration--awaiting-owner-approval) below), also complete and waiting. Learners see their vocabulary, Writing and Speaking on one Progress page, and Home offers their unfinished attempt. No migration and no content import ([release runbook](specs/phase-12-release-runbook.md)).
 
 ---
 
@@ -556,12 +558,32 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 **Exit criteria:** a learner can answer a question from each part, record and replay it after a reload, rate it, change it and delete it; everything but the recorder and transcription works without a microphone; nobody can read or change another learner's attempts; no audio reaches the server; nothing calls a rating an official band; CI passes on the phase head.
 
-### After Phase 11 (planned)
+## Phase 12 — Unified Progress and Learning Integration ✅ (awaiting owner approval)
 
-| Phase | Focus                                                                           |
-| ----- | ------------------------------------------------------------------------------- |
-| 12    | Progress across vocabulary, Writing and Speaking; "Continue your draft" on Home |
-| 13    | Production QA and portfolio polish                                              |
+**Status:** complete on 22 December 2026, waiting for the owner's approval of the phase PR, which comes after Phase 11's. The fifth of Phases 8–13. The steps (P12.1–P12.9), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/12-progress`, cut from `phase/11-speaking-lab` before its release, at the owner's request.
+
+**Goal:** one picture of vocabulary, Writing and Speaking, with no second learning or scoring engine.
+
+**Delivered:**
+
+- the definition and source of every number ([ARCHITECTURE.md §9.2](ARCHITECTURE.md#92-progress-phase-12)), and the queries for them (P12.1–P12.3);
+- the Progress page in the navigation, with first-use guidance (P12.4);
+- recent activity, with a review session as one event (P12.5);
+- one small trend, recall in reviews, hidden until there is enough to show (P12.6);
+- _Continue your draft_ on Home (P12.7);
+- tests that no learner's numbers include another's (P12.8).
+
+**Not in Phase 12:** streaks, points, percentages, combined or predicted band scores, goals, and an API for Progress.
+
+**Release:** the [release runbook](specs/phase-12-release-runbook.md): no migration and no content import. Tag `v0.12.0`.
+
+**Exit criteria:** every number on Progress is counted from the learner's own records and agrees with Home and the bank; a new learner sees how to start; self-ratings are never shown as an official band; Home's p95 stays within 50 ms; CI passes on the phase head.
+
+### After Phase 12 (planned)
+
+| Phase | Focus                              |
+| ----- | ---------------------------------- |
+| 13    | Production QA and portfolio polish |
 
 Each is detailed in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md) and ends with a phase PR the owner approves. Phases 9–13 replace the Writing Lab, Speaking Lab and Production QA outlines below.
 
@@ -569,7 +591,7 @@ Each is detailed in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md) and ends with 
 
 ## Planned, not yet scheduled
 
-These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [After Phase 11](#after-phase-11-planned)); their outlines below are kept for history.
+These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [After Phase 12](#after-phase-12-planned)); their outlines below are kept for history.
 
 ### Practice: more exercise types ⬜
 

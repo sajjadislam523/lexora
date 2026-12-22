@@ -10,6 +10,7 @@ import { HighlightedText } from "@/components/lexora/highlighted-text";
 import { LanguageRow } from "@/components/lexora/language-row";
 import { MistakeRow } from "@/components/lexora/mistake-row";
 import { ProgressTrack } from "@/components/lexora/progress-track";
+import { RecallTrend } from "@/components/lexora/recall-trend";
 import { SkillComparison } from "@/components/lexora/skill-comparison";
 import { StrengthMeter } from "@/components/lexora/strength-meter";
 
@@ -179,6 +180,21 @@ export function LearningSection() {
           />
         </Specimen>
       </div>
+
+      <Specimen
+        title="Recall trend"
+        note="Progress’s one chart, hidden below three weeks of five answers (§10.3k). Sample data"
+        bare
+        className="max-w-reading"
+      >
+        <RecallTrend
+          points={[
+            { weeksAgo: 6, answers: 9, correct: 4 },
+            { weeksAgo: 3, answers: 12, correct: 8 },
+            { weeksAgo: 0, answers: 10, correct: 9 },
+          ]}
+        />
+      </Specimen>
     </Section>
   );
 }
