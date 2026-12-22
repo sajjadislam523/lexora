@@ -1,0 +1,218 @@
+import postgres from "postgres";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+
+import { main } from "./streamed-html";
+import { TEST_PROMPTS, addTestPrompts, removeTestPrompts } from "./test-prompts";
+import { WRITING_404_TITLE, editorText, saveStatus, wordCount } from "./writing-html";
+
+/**
+ * One Writing attempt from start to reopening, over HTTP only, against a production build (P9.11): a
+ * learner starts it on a published prompt, saves, reloads, saves again, then finds it in the history
+ * and follows that link back to the latest text; the dashboard and the prompt's page offer it too.
+ * Nobody else can open or save it. It runs once on a Task 1 prompt, whose page draws the chart, and
+ * once on a Task 2 prompt. P10.10 extends it with analysis, completing and self-assessment.
+ *
+ * Runs as the second E2E learner, because writing-attempts.e2e.ts uses 17 of the first learner's 20
+ * starts and deletes a minute, and files may share a minute. Requests counted against the limits:
+ * the learner makes 2 starts (one per task) and 4 saves of their 60 a minute, the first learner 2
+ * saves (one refused for each task); refusals for another site or no session come first and count
+ * for nobody. No SQL touches an attempt, apart from the cleanup that removes the test prompts.
+ */
+const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+const ORIGIN = new URL(BASE_URL).origin;
+const [other, learner] = inject("learners");
+
+let sql: ReturnType<typeof postgres>;
+
+function get(path: string, cookie = learner.cookie) {
+  return fetch(`${BASE_URL}${path}`, { headers: { cookie }, redirect: "manual" });
+}
+async function page(path: string, cookie = learner.cookie) {
+  const response = await get(path, cookie);
+  expect(response.status, path).toBe(200);
+  return (await response.text()).replaceAll("<!-- -->", "");
+}
+
+/** What the start button sends: the prompt only, no title. */
+function start(promptId: string) {
+  return fetch(`${BASE_URL}/api/writing/attempts`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: ORIGIN, cookie: learner.cookie },
+    body: JSON.stringify({ promptId }),
+  });
+}
+
+function save(
+  id: string,
+  body: { draft: string; revision: number; elapsedSeconds?: number },
+  { cookie = learner.cookie, origin = ORIGIN } = {},
+) {
+  return fetch(`${BASE_URL}/api/writing/attempts/${id}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json", origin, cookie },
+    body: JSON.stringify(body),
+  });
+}
+
+/** The list row that links to the attempt, read as the browser shows it. */
+function rowOf(html: string, id: string) {
+  const rows = [...main(html).matchAll(/<li\b[\s\S]*?<\/li>/g)].map(([li]) => li);
+  return rows.find((li) => li.includes(`href="/writing/attempts/${id}"`)) ?? "";
+}
+/** A row's text as `|text|text|`. */
+const textOf = (row: string) => row.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
+
+const CONTINUE = /<a [^>]*href="\/writing\/attempts\/([^"]+)"[^>]*>Continue your attempt</;
+
+beforeAll(async () => {
+  sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false });
+  await removeTestPrompts(sql);
+  await addTestPrompts(sql);
+});
+
+afterAll(async () => {
+  await removeTestPrompts(sql);
+  await sql.end();
+});
+
+const JOURNEYS = [
+  {
+    ...TEST_PROMPTS.task1,
+    task: "Task 1",
+    first: "The chart shows waiting times.",
+    second: "The chart shows waiting times.\n\nThey fell from 30 to 12 minutes.",
+    words: 12,
+  },
+  {
+    ...TEST_PROMPTS.task2,
+    task: "Task 2",
+    first: "Some people work from home.",
+    // A spaced dash isn't a word.
+    second: "Some people work from home.\n\nOthers prefer an office – for now.",
+    words: 11,
+  },
+];
+
+describe("a learner's Writing attempt over HTTP", () => {
+  it.each(JOURNEYS)(
+    "is started, saved, reloaded and reopened on the $task prompt",
+    async (journey) => {
+      const { id: promptId, title, question, minimumWords, suggestedMinutes } = journey;
+      const promptPage = await page(`/writing/prompts/${promptId}`);
+      expect(promptPage).toMatch(/<button[^>]*>Start an attempt<\/button>/);
+      expect(promptPage).not.toContain("Continue your attempt");
+
+      // Started as the button does.
+      const started = await start(promptId);
+      expect(started.status).toBe(201);
+      const attempt = (await started.json()) as { id: string };
+      expect(attempt).toStrictEqual({
+        id: expect.any(String),
+        promptId,
+        title: null,
+        status: "draft",
+        revision: 0,
+        startedAt: expect.any(String),
+      });
+      const path = `/writing/attempts/${attempt.id}`;
+
+      const opened = await page(path);
+      expect(opened).toContain(`<title>Your attempt: ${title} · Lexora</title>`);
+      expect(opened).toContain(question);
+      expect(opened).toContain(
+        `At least ${minimumWords} words · about ${suggestedMinutes} minutes`,
+      );
+      expect(editorText(opened)).toBe("");
+      expect(saveStatus(opened)).toBe("Saves as you write");
+      expect(opened).toMatch(/initialRevision\\?":0\b/);
+      if ("chartTitle" in journey) {
+        // The chart is drawn in the page, not only sent in its data.
+        const figure = opened.match(/<figure\b[\s\S]*?<\/figure>/)?.[0] ?? "";
+        expect(figure).toContain(journey.chartTitle);
+        expect(opened).toContain('aria-label="Line graph: ');
+      } else {
+        expect(opened).not.toContain("<figure");
+      }
+
+      // Saved with the time the timer ran, then reloaded.
+      const saved = await save(attempt.id, {
+        draft: journey.first,
+        revision: 0,
+        elapsedSeconds: 65,
+      });
+      expect(saved.status).toBe(200);
+      expect(await saved.json()).toEqual({ revision: 1, updatedAt: expect.any(String) });
+      const reloaded = await get(path);
+      expect(reloaded.headers.get("cache-control")).toContain("no-store");
+      const html = (await reloaded.text()).replaceAll("<!-- -->", "");
+      expect(editorText(html)).toBe(journey.first);
+      expect(saveStatus(html)).toBe("Saved");
+      expect(html).toMatch(/initialRevision\\?":1\b/);
+      expect(html).toMatch(/initialElapsedSeconds\\?":65\b/);
+      expect(wordCount(html)).toBe(
+        `5 words · ${minimumWords - 5} below the minimum of ${minimumWords}`,
+      );
+
+      const again = await save(attempt.id, {
+        draft: journey.second,
+        revision: 1,
+        elapsedSeconds: 190,
+      });
+      expect(again.status).toBe(200);
+      expect(await again.json()).toEqual({ revision: 2, updatedAt: expect.any(String) });
+
+      // Reopened through the history's own link.
+      const history = await page("/writing/history");
+      expect(main(history)).not.toContain('data-slot="skeleton"');
+      const row = rowOf(history, attempt.id);
+      expect(textOf(row)).toBe(
+        `|${title}|${journey.task} · ${journey.words} words · Timed for 3 minutes|Started less than a day ago · Edited less than a day ago|In progress|`,
+      );
+      const link = row.match(/<a [^>]*href="([^"]+)"/)?.[1];
+      expect(link).toBe(path);
+      const reopened = await page(link!);
+      // The page data escapes line breaks, so a match in the field is the field's.
+      expect(editorText(reopened)).toBe(journey.second);
+      expect(reopened).toMatch(/initialRevision\\?":2\b/);
+      expect(reopened).toMatch(/initialElapsedSeconds\\?":190\b/);
+      expect(wordCount(reopened)).toBe(
+        `${journey.words} words · ${minimumWords - journey.words} below the minimum of ${minimumWords}`,
+      );
+
+      // Offered again from the dashboard and the prompt's page.
+      expect(textOf(rowOf(await page("/writing"), attempt.id))).toBe(
+        `|${title}|${journey.task} · ${journey.words} words · Edited less than a day ago|In progress|`,
+      );
+      expect((await page(`/writing/prompts/${promptId}`)).match(CONTINUE)?.[1]).toBe(attempt.id);
+
+      // Nobody else can open or save it.
+      const theirs = await get(path, other.cookie);
+      expect(theirs.status).toBe(404);
+      const theirHtml = await theirs.text();
+      expect(theirHtml).toContain(WRITING_404_TITLE);
+      for (const line of journey.second.split("\n\n")) expect(theirHtml).not.toContain(line);
+      const theirSave = await save(
+        attempt.id,
+        { draft: "Not mine.", revision: 2 },
+        { cookie: other.cookie },
+      );
+      expect(theirSave.status).toBe(404);
+      expect(await theirSave.json()).toEqual({ error: "not_found" });
+      const crossSite = await save(
+        attempt.id,
+        { draft: "From another site.", revision: 2 },
+        { origin: "https://evil.example" },
+      );
+      expect(crossSite.status).toBe(403);
+      expect(await crossSite.json()).toEqual({ error: "forbidden" });
+      const visitor = await save(attempt.id, { draft: "No session.", revision: 2 }, { cookie: "" });
+      expect(visitor.status).toBe(401);
+      expect(await visitor.json()).toEqual({ error: "unauthenticated" });
+
+      const unchanged = await page(path);
+      expect(editorText(unchanged)).toBe(journey.second);
+      expect(unchanged).toMatch(/initialRevision\\?":2\b/);
+      expect(await page("/writing/history", other.cookie)).not.toContain(attempt.id);
+    },
+  );
+});

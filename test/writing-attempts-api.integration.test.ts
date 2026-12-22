@@ -7,7 +7,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
  * POST /api/writing/attempts, and PATCH and DELETE /api/writing/attempts/[id], against PostgreSQL:
  * each request must authenticate itself, refuse cross-site requests and take the learner only from
  * the session. Attempts start only on published prompts, a save changes only the learner's own
- * unfinished attempt, and a delete removes only the learner's own; a refusal changes nothing.
+ * unfinished attempt with a body the schema accepts, and a delete removes only the learner's own; a
+ * refusal changes nothing.
  * Uses throwaway rows and removes them. Skipped when no database is configured.
  */
 const hasDatabase = Boolean(process.env.DATABASE_URL && process.env.BETTER_AUTH_SECRET);
@@ -135,7 +136,7 @@ describe.skipIf(!hasDatabase)("Writing attempts over the API", () => {
       new Request(`${APP_ORIGIN}/api/writing/attempts/${id}`, {
         method: "PATCH",
         headers,
-        body: JSON.stringify(body),
+        body: typeof body === "string" ? body : JSON.stringify(body),
       }),
       { params: Promise.resolve({ id }) },
     );
@@ -320,11 +321,37 @@ describe.skipIf(!hasDatabase)("Writing attempts over the API", () => {
       ["a request from another site", { origin: "https://evil.example" }, 403, "forbidden"],
       ["a request without an origin", { origin: null }, 403, "forbidden"],
       ["a visitor", { cookie: null }, 401, "unauthenticated"],
+      [
+        "a made-up session",
+        { cookie: "lexora.session_token=made-up.value" },
+        401,
+        "unauthenticated",
+      ],
     ] as const)("refuses %s and changes nothing", async (_, from, status, error) => {
       const attempt = await attemptOf(alice);
       const response = await patch(attempt.id, { draft: "Text", revision: 0 }, from);
       expect(response.status).toBe(status);
       expect(await response.json()).toEqual({ error });
+      expect(await stored()).toEqual([attempt]);
+    });
+
+    it.each([
+      ["a body that isn't JSON", "draft=x"],
+      // Valid apart from its size, so only the size check can refuse it.
+      [
+        "a body over the limit",
+        JSON.stringify({ draft: "Text", revision: 0 }) + " ".repeat(121_024),
+      ],
+      ["a draft over 20,000 characters", { draft: "a".repeat(20_001), revision: 0 }],
+      ["a save without a revision", { draft: "Text" }],
+      ["a revision below zero", { draft: "Text", revision: -1 }],
+      ["a word count in the body", { draft: "Text", revision: 0, wordCount: 1 }],
+      ["a user ID in the body", { draft: "Text", revision: 0, userId: "someone-else" }],
+    ])("refuses %s and changes nothing", async (_, body) => {
+      const attempt = await attemptOf(alice);
+      const response = await patch(attempt.id, body);
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: "invalid_request" });
       expect(await stored()).toEqual([attempt]);
     });
 
