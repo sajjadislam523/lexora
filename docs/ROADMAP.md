@@ -2,7 +2,7 @@
 
 > Incremental phases. **Each phase ends with a review and explicit approval from the product owner before the next begins.** Claude Code must not start a later phase on its own.
 
-**Current release: `v0.9.0` — Phase 9, Writing Lab Core Workspace** · Awaiting release: Phase 10 — Writing Intelligence and Assessment (→ `v0.10.0`), then Phase 11 — Speaking Lab (→ `v0.11.0`) and Phase 12 — Unified Progress (→ `v0.12.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0`
+**Current release: `v0.9.0` — Phase 9, Writing Lab Core Workspace** · Awaiting release: Phase 10 — Writing Intelligence and Assessment (→ `v0.10.0`), then Phase 11 — Speaking Lab (→ `v0.11.0`), Phase 12 — Unified Progress (→ `v0.12.0`) and Phase 13 — Production QA (→ `v0.13.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0`
 
 _Status as of 22 December 2026._
 
@@ -31,6 +31,8 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 **After it.** Phase 11 → `v0.11.0` ([Phase 11](#phase-11--speaking-lab--awaiting-owner-approval) below), complete and waiting for the owner's approval. Learners can practise Speaking Parts 1–3 with timers, a recorder, transcription where the browser has it, and self-assessment. No migration and no content import ([release runbook](specs/phase-11-release-runbook.md)).
 
 **Then** Phase 12 → `v0.12.0` ([Phase 12](#phase-12--unified-progress-and-learning-integration--awaiting-owner-approval) below), also complete and waiting. Learners see their vocabulary, Writing and Speaking on one Progress page, and Home offers their unfinished attempt. No migration and no content import ([release runbook](specs/phase-12-release-runbook.md)).
+
+**Last** Phase 13 → `v0.13.0` ([Phase 13](#phase-13--production-qa-polish-and-portfolio-release--awaiting-owner-approval) below), also complete and waiting. It checks and hardens what is there, and adds no learner feature. No migration and no content import ([release runbook](specs/phase-13-release-runbook.md)).
 
 ---
 
@@ -579,19 +581,32 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 **Exit criteria:** every number on Progress is counted from the learner's own records and agrees with Home and the bank; a new learner sees how to start; self-ratings are never shown as an official band; Home's p95 stays within 50 ms; CI passes on the phase head.
 
-### After Phase 12 (planned)
+## Phase 13 — Production QA, Polish and Portfolio Release ✅ (awaiting owner approval)
 
-| Phase | Focus                              |
-| ----- | ---------------------------------- |
-| 13    | Production QA and portfolio polish |
+**Status:** complete on 22 December 2026, waiting for the owner's approval of the phase PR, which comes after Phase 12's. The last of Phases 8–13. The steps (P13.1–P13.12), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/13-release`, cut from `phase/12-progress` before its release, at the owner's request.
 
-Each is detailed in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md) and ends with a phase PR the owner approves. Phases 9–13 replace the Writing Lab, Speaking Lab and Production QA outlines below.
+**Goal:** a stable, polished product that can be shown to others, with reliable core flows and clear documentation.
+
+**Delivered:**
+
+- a browser check of every page: errors, broken links, six widths and visible keyboard focus (P13.1–P13.3);
+- honest pages and answers when the database can't be reached (P13.4);
+- a Content-Security-Policy, and a check that every endpoint refuses what it must (P13.5);
+- attempt histories in pages of 20, with every learner query on an index (P13.6);
+- a review of dependency advisories (P13.7), and all suites in CI (P13.8);
+- a landing page that shows the whole product (P13.9), updated documentation (P13.10) and [portfolio material](PORTFOLIO.md) (P13.11).
+
+**Not in Phase 13:** dark mode, error monitoring by an outside service, a manual screen-reader audit, and tests in Safari or Firefox.
+
+**Release:** the [release runbook](specs/phase-13-release-runbook.md): no migration and no content import. Tag `v0.13.0`.
+
+**Exit criteria:** CI passes on the phase head, the documents match the product, and the owner's production smoke test passes with learners' data unchanged.
 
 ---
 
 ## Planned, not yet scheduled
 
-These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [After Phase 12](#after-phase-12-planned)); their outlines below are kept for history.
+These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [Phase 13](#phase-13--production-qa-polish-and-portfolio-release--awaiting-owner-approval)); their outlines below are kept for history.
 
 ### Practice: more exercise types ⬜
 

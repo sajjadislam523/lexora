@@ -353,6 +353,8 @@ One line per change: `- YYYY-MM-DD <step id or "import"/"replan">: <what changed
 - 2026-12-22 P13.4: tested with the database stopped. Signed-in pages told the learner that their session had ended; now they say Lexora isn't available, and endpoints answer 503. `src/app/error.tsx` and `global-error.tsx` cover failures outside the shell
 - 2026-12-22 P13.5: a nonce policy on signed-in pages and a static one, with inline scripts allowed, on public and account pages. The stricter alternative for those is experimental in Next.js and doesn't cover their inline scripts
 - 2026-12-22 P13.5: an oversized body is read to its end but not kept: stopping early dropped the connection, so the client never got its 400
-- 2026-12-22 P13.7: only the lockfile changed (`vite` 8.3.2 → 8.4.5, through Vitest). The three remaining moderate advisories are in build tools and are documented in ARCHITECTURE §4
 - 2026-12-22 P13.5 (review): an unknown address in a signed-in area had scripts the new policy blocked, because its 404 page is made at build time. Each area now has an `[...unknown]` route that answers 404 per request; making the global 404 dynamic instead made every public page dynamic. `/writing/task-3` therefore shows the Writing Lab's own 404
 - 2026-12-22 P13.7: only the lockfile changed (`vite` 8.3.2 → 8.4.5, through Vitest). The three remaining moderate advisories are in build tools and are documented in ARCHITECTURE §4.7
+- 2026-12-22 P13.8: every suite runs in CI on Linux. Windows wasn't available here, so its one known local problem, slow Docker disks timing out PostgreSQL tests, is documented in the README and nothing else was checked there
+- 2026-12-22 P13.11: the screenshots show a sample learner on a local copy; the case study is a draft for the owner to edit
+- 2026-12-22 P13.12: tag `v0.13.0`, following the phase numbers. Whether this is `v1.0.0` is the owner's call

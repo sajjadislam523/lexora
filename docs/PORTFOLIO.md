@@ -14,15 +14,15 @@ Learners often know what they mean but not the word that fits. Lexora starts the
 
 **Search by meaning, not only by word**
 
-![Search results for "better word for important", with a guide to which alternative fits](portfolio/explore.png)
+![Alternatives to "important", each with when to use it, beside a guide to which one fits](portfolio/explore.png)
 
 **Write, then check your own draft**
 
-![The Writing Lab: a Task 2 question beside a draft, with its linking words and repeated words listed](portfolio/writing.png)
+![The Writing Lab: a Task 2 draft beside the check of its linking words and repeated words](portfolio/writing.png)
 
 **Speak, record and listen back**
 
-![A Speaking Part 2 cue card with the preparation timer and useful expressions](portfolio/speaking.png)
+![A Speaking Part 2 cue card with its timers and the recorder](portfolio/speaking.png)
 
 **See how it's going**
 
