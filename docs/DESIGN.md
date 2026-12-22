@@ -748,10 +748,20 @@ The start page of the Speaking Lab (P11.1), laid out like the Writing Lab's (§1
 
 One screen for the three parts (P11.2), laid out like the Writing libraries (§10.3b): the standard `PageHeader` ("Speaking Part 2", then what the part is), the topic filter with counts, and `Card`s in one column, two from `sm`, easiest first. The top bar shows _Speaking Lab / Part 2_.
 
-- **Question cards:** the question (`type-subheading`), "Health · Beginner" and "About 30 seconds" in muted `type-caption`, and a `DraftBadge` on drafts, which only local draft preview shows.
+- **Question cards:** the question (`type-subheading`), "Health · Beginner" and "About 30 seconds" in muted `type-caption`, and a `DraftBadge` on drafts, which only local draft preview shows. The whole card is one link to the question (§10.3i).
 - **Cue cards (Part 2):** also every point of the card, as a bulleted list under "Talk about:", and "1 minute to prepare · speak for up to 2 minutes".
 - **Part 3:** questions sit under the Part 2 card they follow: "After the Part 2 card" as an overline, then the card's question as an `h2` in `type-heading`. Questions whose card isn't published come last, under _Other questions_.
 - **States:** as in Writing: an `EmptyState` with _Browse language for Part 1_, one line with _Show all_ for an empty topic, and a danger `Callout` with _Try again_.
+
+### 10.3i Speaking question page (`/speaking/questions/[id]`)
+
+One question, as the learner practises it (P11.3).
+
+- **Layout:** a back link to its library, the standard `PageHeader` ("Speaking Part 2" as the eyebrow, with a `DraftBadge` on a draft; the question as the title; "Technology and media · Intermediate"), then one `max-w-reading` column. The top bar shows _Speaking Lab / Question_.
+- **Question card:** a cue card's points under "Talk about:", the times in `type-label`, the follow-up questions as a bulleted list, and, in Part 3, a link to the Part 2 card it follows.
+- **Useful expressions:** a section headed "Useful expressions", with "Choose two or three to try in your answer. You don’t need them all." Groups are native `<details>` cards with their number of expressions: the question's topic first, open, then up to six functions ("Giving examples"), closed. Each expression has its term (`type-term-sm`), which opens its language page in a new tab because this page may hold an unsaved recording, its meaning in muted `type-caption`, and the bank's save button as an icon (44px below `sm`).
+- **Loading:** the question comes at once; the expressions stream in after it, in place of three skeleton bars with "Loading useful expressions…" for screen readers.
+- **States:** if only the expressions can't be read, an info `Callout` says so and the question still works. An unknown, draft or retired question is the Speaking Lab's own 404, inside the shell; it and the error boundary look like Writing's (§10.3f).
 
 ### 10.4 Language detail (`/language/[slug]`)
 

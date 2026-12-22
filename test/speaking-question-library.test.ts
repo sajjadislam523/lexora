@@ -129,7 +129,9 @@ describe("what a Speaking library shows", () => {
   it("shows a cue card with every point", () => {
     const html = render({ part: "part_2", topic: null, questions: [card] });
     expect(html).toMatch(/<h1[^>]*>Speaking Part 2<\/h1>/);
-    expect(html).toMatch(/<h2[^>]*>Describe a trip\.<\/h2>/);
+    expect(html).toMatch(
+      /<h2[^>]*><a [^>]*href="\/speaking\/questions\/part-2-trip"[^>]*>Describe a trip\.<\/a><\/h2>/,
+    );
     for (const point of card.cueCardPoints!) expect(html).toContain(`>${point}</li>`);
   });
 
@@ -137,7 +139,9 @@ describe("what a Speaking library shows", () => {
     const relatedCard = { id: card.id, question: card.question };
     const follower = question({ part: "part_3", question: "Why travel?", relatedCard });
     const html = render({ part: "part_3", topic: null, questions: [follower] });
-    expect(html).toMatch(/<h2[^>]*>Describe a trip\.<\/h2>[\s\S]*<h3[^>]*>Why travel\?<\/h3>/);
+    expect(html).toMatch(
+      /<h2[^>]*>Describe a trip\.<\/h2>[\s\S]*<h3[^>]*><a [^>]*>Why travel\?<\/a><\/h3>/,
+    );
     expect(html).toContain("After the Part 2 card");
   });
 
