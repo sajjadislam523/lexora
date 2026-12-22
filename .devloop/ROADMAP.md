@@ -120,7 +120,7 @@ Goal: A learner can practise all three Speaking parts, prepare with cue cards, r
 - [x] P11.6b Storage failures: missing audio, quota errors and cleared browser data. Done when: each shows a recovery path, and the attempt stays usable without its audio
 - [x] P11.9 Optional transcription: Web Speech API transcription where supported, editable, with a note that the browser may process speech externally. Done when: unsupported browsers keep every other feature
 - [x] P11.10 Speaking tests: integration tests, an HTTP e2e test (with its own published test questions, as in P9.11), and one Playwright test that records with Chrome's fake media stream (`--use-fake-device-for-media-stream`, `--use-fake-ui-for-media-stream`), saves, reloads and replays the attempt. Done when: all pass in CI
-- [ ] P11.11 Close the phase: update docs (including DESIGN.md for timers and the recorder), sync `/design-system`, complete the content review checklist (Speaking questions), and open the phase PR with its runbook. Done when: CI passes and the PR is open for the owner
+- [x] P11.11 Close the phase: update docs (including DESIGN.md for timers and the recorder), sync `/design-system`, complete the content review checklist (Speaking questions), and open the phase PR with its runbook. Done when: CI passes and the PR is open for the owner
 
 ## Phase 12: Unified Progress and Learning Integration
 

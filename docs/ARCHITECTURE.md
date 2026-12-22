@@ -1,6 +1,6 @@
 # Lexora Architecture
 
-> Technical architecture, boundaries, and decisions. Status: **Phases 0–9 are built and released; the latest release is `v0.9.0` (Phase 9, the Writing Lab core workspace). Phase 10, Writing Intelligence and Assessment (specification: `.devloop/SPEC.md`), is complete and awaits release (`v0.10.0`).** Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine, sense-level saving, the language bank, review sessions with a Leitner scheduler, and learning intelligence derived from them exist. The Writing and Speaking Labs have their content, tables and data access; the Writing Lab has its start page (`/writing`), prompt libraries (`/writing/task-1`, `/writing/task-2`), prompt pages (`/writing/prompts/[id]`), attempt pages (`/writing/attempts/[id]`) and the attempt history (`/writing/history`), and endpoints that start an attempt, save, assess, complete and delete it, and check a text for linking words and repetition. The Speaking Lab’s pages and endpoints aren’t built yet. Anything marked _Target_ or _Planned_ is agreed direction, not built code.
+> Technical architecture, boundaries, and decisions. Status: **Phases 0–9 are built and released; the latest release is `v0.9.0` (Phase 9, the Writing Lab core workspace). Phase 10, Writing Intelligence and Assessment (specification: `.devloop/SPEC.md`), is complete and awaits release (`v0.10.0`), and after it Phase 11, the Speaking Lab (`v0.11.0`).** Real accounts and sessions, curated language content in PostgreSQL, a deterministic search engine, sense-level saving, the language bank, review sessions with a Leitner scheduler, and learning intelligence derived from them exist. The Writing and Speaking Labs have their content, tables and data access; the Writing Lab has its start page (`/writing`), prompt libraries (`/writing/task-1`, `/writing/task-2`), prompt pages (`/writing/prompts/[id]`), attempt pages (`/writing/attempts/[id]`) and the attempt history (`/writing/history`), and endpoints that start an attempt, save, assess, complete and delete it, and check a text for linking words and repetition. The Speaking Lab has question libraries, a page for each question with timers, a recorder and optional transcription, saved attempts with self-assessment, and a history (§10). Anything marked _Target_ or _Planned_ is agreed direction, not built code.
 
 ---
 
@@ -77,6 +77,9 @@ lexora/
     │   │   ├── writing/attempts/[id]/page.tsx   # One of the learner's attempts, with its prompt
     │   │   ├── writing/history/page.tsx         # Every attempt of the learner's, newest first, each deletable
     │   │   ├── writing/history/loading.tsx      # Its skeleton: the only loading file under writing/
+    │   │   ├── speaking/part-1|part-2|part-3/page.tsx # Question libraries
+    │   │   ├── speaking/questions|attempts/[id]/page.tsx # One question, where an answer is recorded; one saved answer
+    │   │   ├── speaking/history/page.tsx · loading.tsx   # Every Speaking attempt; the only loading file under speaking/
     │   │   ├── writing/not-found.tsx · error.tsx # The Writing 404 and error boundary, inside the shell
     │   │   └── error.tsx
     │   ├── api/auth/[...all]/route.ts   # Better Auth endpoints
@@ -84,6 +87,7 @@ lexora/
     │   ├── api/review/answers/route.ts   # Review answers: POST one answer (authenticated per request)
     │   ├── api/writing/attempts/route.ts # Writing attempts: POST starts one (authenticated per request)
     │   ├── api/writing/attempts/[id]/route.ts # One attempt: PATCH saves its draft, DELETE deletes it
+    │   ├── api/speaking/attempts/route.ts · [id]/route.ts # Speaking attempts: POST saves one, PATCH changes it, DELETE deletes it
     │   └── design-system/        # Visual review surface (public, static sample data)
     ├── components/
     │   ├── ui/                   # shadcn primitives + NativeSelect, restyled to tokens
@@ -91,7 +95,7 @@ lexora/
     │   ├── language/             # Shared save flow: SavedLanguageProvider, save gate, saveable cards
     │   ├── site/                 # Public header, footer, logo, analytics
     │   └── shell/                # AppShell, sidebar, user menu, top bar, command palette
-    ├── features/                 # Screen composition: auth, bank, dashboard, discovery, finder, language, practice, settings, writing
+    ├── features/                 # Screen composition: auth, bank, dashboard, discovery, finder, language, practice, settings, speaking, writing
     ├── language/                 # Shared language engine (§7)
     │   ├── model.ts · engine.ts  #   Domain types and the content repository interface
     │   ├── schema/               #   Authored content format (Zod) and the closed vocabularies shared with the DB enums
@@ -108,6 +112,8 @@ lexora/
     │   ├── analysis/             #   Words with their offsets, linking words and repetition in a draft (Phase 10)
     │   └── schema/               #   Writing prompt and model-answer formats (Zod), their closed vocabularies and limits
     ├── speaking/                 # Speaking engine, pure and lint-isolated (Phase 8 onward)
+    │   ├── recording.ts          #   What a recorder may do next (a state machine), and the 10-minute limit
+    │   ├── self-assessment.ts    #   The four criteria, and what the form may save
     │   └── schema/               #   Speaking question format (Zod), its closed vocabularies and limits
     ├── server/                   # Server-only (import "server-only")
     │   ├── env.ts · site-url.ts · app-url.ts  # Zod-validated environment; public origin; app URL per environment
@@ -117,6 +123,7 @@ lexora/
     │   ├── http/                 #   Same-origin guard, JSON bodies and responses, and per-learner rate limits for route handlers
     │   ├── learning/             #   Review sessions, learning state, practice selection, Home and bank reads
     │   ├── writing/              #   What the Writing endpoints accept (Zod)
+    │   ├── speaking/             #   What the Speaking endpoints accept (Zod), and useful expressions for a question
     │   ├── db/                   #   Drizzle client + schema (auth tables generated, product tables hand-written)
     │   └── repositories/         #   Data access: language (published content, read-only), saved senses, learner profiles, review cards, request limits, Writing and Speaking attempts
     ├── lib/                      # Shared, client-safe utilities (cn, auth client, safe redirect, analytics privacy, constants)
@@ -181,7 +188,7 @@ Authenticated Personal Learning   /home · /finder · /bank · /practice · /wri
 | `/speaking`                              | Authenticated | Dynamic                          | Speaking Lab: the three parts, and the five latest attempts streamed into a Suspense boundary (P11.1)                                                                                                                                                                                 |
 | `/speaking/part-1`, `/part-2`, `/part-3` | Authenticated | Dynamic                          | Question libraries (`topic`, P11.2); non-canonical URLs 307; only published questions outside local draft preview, and never the words of an unpublished cue card                                                                                                                     |
 | `/speaking/questions/[id]`               | Authenticated | Dynamic                          | One question with published expressions for its topic and part (`src/server/speaking/useful-expressions.ts`, P11.3); 404 for a question the learner may not see                                                                                                                       |
-| `/speaking/attempts/[id]`                | Authenticated | Dynamic                          | One of the learner's saved answers: its recording where this browser has it, ratings and notes (P11.8); 404 for anyone else's                                                                                                                                                         |
+| `/speaking/attempts/[id]`                | Authenticated | Dynamic                          | One of the learner's saved answers: its recording where this browser has it, transcript, ratings and notes (P11.8); 404 for anyone else's                                                                                                                                             |
 | `/speaking/history`                      | Authenticated | Dynamic                          | All the learner's Speaking attempts, each of which can be deleted (P11.8)                                                                                                                                                                                                             |
 | `/api/auth/*`                            | Public        | —                                | Better Auth (origin-checked, rate-limited)                                                                                                                                                                                                                                            |
 | `/api/bank/saved?senses=…`               | Authenticated | —                                | Which of the listed senses (max 60) the learner saved; 401 without a session, 400 malformed                                                                                                                                                                                           |
@@ -386,7 +393,7 @@ app → features → domain
 
 - `learning/` (the scheduler and review status) is pure TypeScript: no UI, server, app or prototype imports.
 - `writing/` (the Writing content format, the word count, and the draft analysis in `writing/analysis/`) is pure in the same way, except `timer-store.ts`, which reads the clocks for a timer on a page. It may import the language engine's schema helpers (`language/schema`) and its text normaliser (`language/normalise`), so a learner's word and an authored form compare on equal terms.
-- `speaking/` (the Speaking question format now, timer and recording state from Phase 11) is pure in the same way, may import `language/schema`, and may reuse `writing/` logic such as the timer.
+- `speaking/` (the Speaking question format, recording state and self-assessment) is pure in the same way, may import `language/schema`, and may reuse `writing/` logic such as the timer.
 - `language/` (the shared engine) imports no UI, server or app code. `language/index.ts` is server-only; client components import only the client-safe `language/examples` and types.
 - Public routes (`app/(public)`) and public features (`discovery`, `finder`, `language`) never import `server`; public routes never import `demo`.
 
@@ -713,11 +720,7 @@ Finishing saves first (P10.9b). `DraftKeeper.whenSaved()` saves at once and answ
 
 The writing check runs only when the learner asks (`AnalysisPanel`, P10.5a), on the text the draft keeper holds, saved or not, or on a finished attempt's stored text. It never writes to the keeper, so it can't start a save. _Show in draft_ (P10.5b) selects a place only while the text is the one that was checked. The analysis is deterministic and doesn't rewrite anything; grammar checking, and preposition, collocation and register checks, aren't in the MVP.
 
-_Planned:_
-
-- **Speaking** (Phase 11): record with `MediaRecorder`, and rate the answer yourself. Transcription with the browser's Web Speech API is optional, and recording and saving never depend on it.
-  - Browser support varies, and some browsers (notably Chrome) process recognition on the vendor's servers rather than on the device. The UI must say so before the first use.
-  - Audio is never uploaded. A recording stays in the learner's browser (IndexedDB), and the server stores only an opaque key to find it there.
+**Speaking (Phase 11).** The recorder (`src/features/speaking/recorder.ts`) wraps `MediaRecorder` around the pure `src/speaking/recording.ts`, and keeps an unsaved recording in the tab's memory for its learner and question, so moving to another page and back loses nothing. Leaving while it records stops and keeps it, and the microphone is let go at once. Transcription (`transcriber.ts`) uses the browser's Web Speech API, which may process speech on the vendor's servers, as Chrome does; the page says so beside the button, before the first use. Recording and saving never depend on it. Audio is never uploaded: the server stores only an opaque key.
 
 ---
 
