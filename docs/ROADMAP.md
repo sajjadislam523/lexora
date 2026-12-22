@@ -2,7 +2,7 @@
 
 > Incremental phases. **Each phase ends with a review and explicit approval from the product owner before the next begins.** Claude Code must not start a later phase on its own.
 
-**Current release: `v0.9.0` — Phase 9, Writing Lab Core Workspace** · Awaiting release: Phase 10 — Writing Intelligence and Assessment (→ `v0.10.0`), then Phase 11 — Speaking Lab (→ `v0.11.0`), Phase 12 — Unified Progress (→ `v0.12.0`) and Phase 13 — Production QA (→ `v0.13.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0`
+**Current release: `v0.12.0` — Phase 12, Unified Progress** · Awaiting release: Phase 13 — Production QA (→ `v0.13.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0` · Phase 9 `v0.9.0` · Phase 10 `v0.10.0` · Phase 11 `v0.11.0`
 
 _Status as of 22 December 2026._
 
@@ -12,9 +12,11 @@ Legend: ✅ done · 🔜 next · ⬜ not started
 
 ## Current release
 
-**v0.9.0 — Phase 9: Writing Lab Core Workspace**
+**v0.12.0 — Phase 12: Unified Progress and Learning Integration**
 
-Phase 9 was released on 22 December 2026 through PR #122 (head `9e92258`): the owner added `owner-approved`, and CI verified the PR, merged it (`61d2df0`) and tagged `v0.9.0`. It gives learners the first Writing Lab screens: prompt libraries, the writing workspace with autosave and a timer, and attempt history. It has no migration; its [release runbook](specs/phase-9-release-runbook.md) has the owner import the reviewed content first.
+Phases 10, 11 and 12 were released together on 22 December 2026, through PRs #142 (head `217875b`, merge `50b0b7e`, `v0.10.0`), #152 (head `fc72669`, merge `2cef923`, `v0.11.0`) and #157 (head `098e5c8`, merge `6e615ce`, `v0.12.0`). The owner added `owner-approved` to all three, and CI verified, merged and tagged each in order. None has a migration or a content import. They give learners the writing check, model answers and self-assessment ([Phase 10](#phase-10--writing-intelligence-and-assessment--approved-pr-142-v0100)), the Speaking Lab ([Phase 11](#phase-11--speaking-lab--approved-pr-152-v0110)) and the Progress page ([Phase 12](#phase-12--unified-progress-and-learning-integration--approved-pr-157-v0120)).
+
+Before them, Phase 9 was released on 22 December 2026 through PR #122 (head `9e92258`): the owner added `owner-approved`, and CI verified the PR, merged it (`61d2df0`) and tagged `v0.9.0`. It gives learners the first Writing Lab screens: prompt libraries, the writing workspace with autosave and a timer, and attempt history. It has no migration; its [release runbook](specs/phase-9-release-runbook.md) has the owner import the reviewed content first.
 
 Before it, Phase 8 was released on 15 December 2026 through PR #91 (head `b5c019a`): the owner added `owner-approved`, and CI verified the PR, merged it (`cc31884`) and tagged `v0.8.0`. That release left production with 11 migrations (0009 and 0010 added the Writing and Speaking tables) and content release 6, imported from `cc31884`: 20 Writing prompts, 8 model answers and 35 Speaking questions, all `status: draft`. Learners saw no difference.
 
@@ -26,13 +28,7 @@ Delivered in Phase 8: content schemas, original draft content, tables, the impor
 
 Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the first release made through the label since decision #97. It had no migrations and no content import, and carried the fixes `main` received after `v0.7.0`. Phase 6 (PR #61, `v0.6.0`) and Phase 7 (PR #64, `v0.7.0`) were released to `main` on 5 December 2026, in that order. Both were merged with GitHub's Merge button rather than the `owner-approved` label, so CI created no tags; the owner tagged both on 8 December 2026. Production also deployed Phase 7 before its migration 0008 (decision #97; the [release runbook](specs/phase-7-release-runbook.md) gives the safe order). Phase 7.1 closed that gap.
 
-**Next release.** Phase 10 → `v0.10.0` ([Phase 10](#phase-10--writing-intelligence-and-assessment--awaiting-owner-approval) below), complete and waiting for the owner's approval. Learners can check their writing, read model answers, assess themselves and finish an attempt. No migration and no content import ([release runbook](specs/phase-10-release-runbook.md)).
-
-**After it.** Phase 11 → `v0.11.0` ([Phase 11](#phase-11--speaking-lab--awaiting-owner-approval) below), complete and waiting for the owner's approval. Learners can practise Speaking Parts 1–3 with timers, a recorder, transcription where the browser has it, and self-assessment. No migration and no content import ([release runbook](specs/phase-11-release-runbook.md)).
-
-**Then** Phase 12 → `v0.12.0` ([Phase 12](#phase-12--unified-progress-and-learning-integration--awaiting-owner-approval) below), also complete and waiting. Learners see their vocabulary, Writing and Speaking on one Progress page, and Home offers their unfinished attempt. No migration and no content import ([release runbook](specs/phase-12-release-runbook.md)).
-
-**Last** Phase 13 → `v0.13.0` ([Phase 13](#phase-13--production-qa-polish-and-portfolio-release--awaiting-owner-approval) below), also complete and waiting. It checks and hardens what is there, and adds no learner feature. No migration and no content import ([release runbook](specs/phase-13-release-runbook.md)).
+**Next release.** Phase 13 → `v0.13.0` ([Phase 13](#phase-13--production-qa-polish-and-portfolio-release--awaiting-owner-approval) below), complete and waiting for the owner's approval. It checks and hardens what is there, and adds no learner feature. No migration and no content import ([release runbook](specs/phase-13-release-runbook.md)).
 
 ---
 
@@ -508,9 +504,9 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 **Exit criteria:** a signed-in learner can browse published prompts, write an answer, see it autosave, reload without losing it, and reopen or delete it later; nobody can read, change or delete another learner's attempt; CI passes on the phase head.
 
-## Phase 10 — Writing Intelligence and Assessment ✅ (awaiting owner approval)
+## Phase 10 — Writing Intelligence and Assessment ✅ (approved, PR #142, `v0.10.0`)
 
-**Status:** complete on 22 December 2026, waiting for the owner's approval of the phase PR. The third of Phases 8–13. The steps (P10.0–P10.12), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/10-writing-assessment`, cut from `phase/9-writing-lab` at the P9.13 merge (`9e92258`) before Phase 9's release, at the owner's request.
+**Status:** complete on 22 December 2026, and released the same day. The third of Phases 8–13. The steps (P10.0–P10.12), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/10-writing-assessment`, cut from `phase/9-writing-lab` at the P9.13 merge (`9e92258`) before Phase 9's release, at the owner's request.
 
 **Goal:** Writing becomes a genuinely useful IELTS practice workspace with deterministic analysis, self-assessment and model answers.
 
@@ -534,13 +530,13 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 **Not in Phase 10:** any AI or external service, automatic band scores, grammar checking, storing dismissed findings, and filters in the history (P13.6).
 
-**Release:** the [release runbook](specs/phase-10-release-runbook.md): no migration and no content import. Tag `v0.10.0`.
+**Release:** `v0.10.0` (22 December 2026, PR #142, merge `50b0b7e`). No migration and no content import ([release runbook](specs/phase-10-release-runbook.md)).
 
 **Exit criteria:** a learner can open a model answer without losing their draft, rate their attempt and see earlier ratings, finish it, and check their writing for linkers and repetition with links to alternatives; nobody can read or change another learner's assessments; nothing calls a rating an official band; CI passes on the phase head.
 
-## Phase 11 — Speaking Lab ✅ (awaiting owner approval)
+## Phase 11 — Speaking Lab ✅ (approved, PR #152, `v0.11.0`)
 
-**Status:** complete on 22 December 2026, waiting for the owner's approval of the phase PR, which comes after Phase 10's. The fourth of Phases 8–13. The steps (P11.1–P11.11), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/11-speaking-lab`, cut from `phase/10-writing-assessment` before Phase 10's release, at the owner's request.
+**Status:** complete on 22 December 2026, and released the same day. The fourth of Phases 8–13. The steps (P11.1–P11.11), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/11-speaking-lab`, cut from `phase/10-writing-assessment` before Phase 10's release, at the owner's request.
 
 **Goal:** a learner can practise every part of the Speaking test, keep their answers and judge them, with nothing recorded leaving their browser.
 
@@ -556,13 +552,13 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 **Not in Phase 11:** uploading or sharing audio, automatic scores or pronunciation feedback, any AI service of ours, and a simulated examiner.
 
-**Release:** the [release runbook](specs/phase-11-release-runbook.md): no migration and no content import. Tag `v0.11.0`.
+**Release:** `v0.11.0` (22 December 2026, PR #152, merge `2cef923`). No migration and no content import ([release runbook](specs/phase-11-release-runbook.md)).
 
 **Exit criteria:** a learner can answer a question from each part, record and replay it after a reload, rate it, change it and delete it; everything but the recorder and transcription works without a microphone; nobody can read or change another learner's attempts; no audio reaches the server; nothing calls a rating an official band; CI passes on the phase head.
 
-## Phase 12 — Unified Progress and Learning Integration ✅ (awaiting owner approval)
+## Phase 12 — Unified Progress and Learning Integration ✅ (approved, PR #157, `v0.12.0`)
 
-**Status:** complete on 22 December 2026, waiting for the owner's approval of the phase PR, which comes after Phase 11's. The fifth of Phases 8–13. The steps (P12.1–P12.9), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/12-progress`, cut from `phase/11-speaking-lab` before its release, at the owner's request.
+**Status:** complete on 22 December 2026, and released the same day. The fifth of Phases 8–13. The steps (P12.1–P12.9), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/12-progress`, cut from `phase/11-speaking-lab` before its release, at the owner's request.
 
 **Goal:** one picture of vocabulary, Writing and Speaking, with no second learning or scoring engine.
 
@@ -577,13 +573,13 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 **Not in Phase 12:** streaks, points, percentages, combined or predicted band scores, goals, and an API for Progress.
 
-**Release:** the [release runbook](specs/phase-12-release-runbook.md): no migration and no content import. Tag `v0.12.0`.
+**Release:** `v0.12.0` (22 December 2026, PR #157, merge `6e615ce`). No migration and no content import ([release runbook](specs/phase-12-release-runbook.md)).
 
 **Exit criteria:** every number on Progress is counted from the learner's own records and agrees with Home and the bank; a new learner sees how to start; self-ratings are never shown as an official band; Home's p95 stays within 50 ms; CI passes on the phase head.
 
 ## Phase 13 — Production QA, Polish and Portfolio Release ✅ (awaiting owner approval)
 
-**Status:** complete on 22 December 2026, waiting for the owner's approval of the phase PR, which comes after Phase 12's. The last of Phases 8–13. The steps (P13.1–P13.12), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/13-release`, cut from `phase/12-progress` before its release, at the owner's request.
+**Status:** complete on 22 December 2026, waiting for the owner's approval of the phase PR. The last of Phases 8–13. The steps (P13.1–P13.12), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/13-release`, cut from `phase/12-progress` before its release, at the owner's request.
 
 **Goal:** a stable, polished product that can be shown to others, with reliable core flows and clear documentation.
 

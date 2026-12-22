@@ -4,7 +4,7 @@ Written: 22 December 2026 · For: the owner, releasing `phase/13-release` to `ma
 
 **This runbook is authoritative for the Phase 13 release.** Every command in it is owner-run. Claude Code never runs them against production, never connects to Neon and never labels the phase PR.
 
-**Release Phases 10, 11 and 12 first.** This branch was cut from Phase 12, so its PR also shows their commits until `v0.12.0` is on `main`.
+**Phases 10, 11 and 12 were released first,** on 22 December 2026, and `main` was then brought into this branch.
 
 **No migration and no content import.** Phase 13 checks and hardens what is there.
 
@@ -28,7 +28,7 @@ git rev-parse origin/phase/13-release                       # must equal the hea
 git diff --stat v0.12.0 origin/phase/13-release -- drizzle/ content/   # must print nothing
 ```
 
-The first command prints Phase 12's merge commit after `v0.12.0` is released: bring `main` into the phase branch through a `chore/` PR first (docs/WORKFLOW.md).
+If the first command prints anything, `main` has commits the phase lacks: bring them into the phase branch through a `chore/` PR first (docs/WORKFLOW.md).
 
 ## 3. Count learners' data before the deploy (read-only)
 
