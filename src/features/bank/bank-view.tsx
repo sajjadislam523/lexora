@@ -1,4 +1,4 @@
-import { BookMarked, ChevronLeft, ChevronRight } from "lucide-react";
+import { BookMarked } from "lucide-react";
 import Link from "next/link";
 
 import { CATEGORY_BY_KIND } from "@/components/language/card-props";
@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/lexora/empty-state";
 import { FilterChipLink } from "@/components/lexora/filter-chip";
 import { HighlightedText } from "@/components/lexora/highlighted-text";
 import { MistakeRow } from "@/components/lexora/mistake-row";
+import { Pagination } from "@/components/lexora/pagination";
 import { StatusBadge } from "@/components/lexora/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -179,53 +180,6 @@ function Row({ row }: { row: BankRow }) {
   );
 }
 
-function Pagination({ filter, page, pages }: { filter: BankFilter; page: number; pages: number }) {
-  if (pages <= 1) return null;
-  const href = (n: number) => bankPath(filter, n);
-  const shape =
-    "inline-flex h-control-md items-center gap-1.5 rounded-md border px-3 type-label max-sm:h-11";
-  const link = (n: number, label: string, children: React.ReactNode) =>
-    n >= 1 && n <= pages ? (
-      <Link
-        href={href(n)}
-        aria-label={label}
-        className={cn(
-          shape,
-          "border-border bg-card text-foreground transition-colors duration-120 ease-standard outline-none hover:border-border-strong focus-visible:ring-2 focus-visible:ring-ring",
-        )}
-      >
-        {children}
-      </Link>
-    ) : (
-      <span aria-hidden className={cn(shape, "border-border text-disabled-foreground")}>
-        {children}
-      </span>
-    );
-  return (
-    <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
-      {link(
-        page - 1,
-        `Previous page, page ${page - 1} of ${pages}`,
-        <>
-          <ChevronLeft aria-hidden className="size-4" />
-          Previous
-        </>,
-      )}
-      <p className="type-caption text-muted-foreground">
-        Page {page} of {pages}
-      </p>
-      {link(
-        page + 1,
-        `Next page, page ${page + 1} of ${pages}`,
-        <>
-          Next
-          <ChevronRight aria-hidden className="size-4" />
-        </>,
-      )}
-    </nav>
-  );
-}
-
 /** The bank's saved language, in sections (specification §17), filtered by learning state. */
 export function BankView({ bank }: { bank: BankPage }) {
   if (bank.counts.total === 0) {
@@ -284,7 +238,11 @@ export function BankView({ bank }: { bank: BankPage }) {
           </Link>
         </p>
       ) : null}
-      <Pagination filter={bank.filter} page={bank.page} pages={bank.pages} />
+      <Pagination
+        page={bank.page}
+        pages={bank.pages}
+        hrefOf={(page) => bankPath(bank.filter, page)}
+      />
     </div>
   );
 }

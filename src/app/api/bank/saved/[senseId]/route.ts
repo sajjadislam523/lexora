@@ -24,7 +24,7 @@ type Authorised = { userId: string; senseId: string } | { response: Response };
 async function authorise(request: Request, { params }: Context): Promise<Authorised> {
   if (!isSameOrigin(request)) return { response: json({ error: "forbidden" }, 403) };
   const session = await getRequestSession(request);
-  if (!session) return { response: await unauthenticated() };
+  if (!session) return { response: unauthenticated() };
   const parsed = senseIdSchema.safeParse((await params).senseId);
   if (!parsed.success) return { response: json({ error: "invalid_sense" }, 400) };
   const limited = await enforceRateLimit(session.user.id, "bank_write");

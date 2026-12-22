@@ -15,6 +15,10 @@ export const attemptHref = (id: string) => `/writing/attempts/${id}`;
 /** Every attempt the learner has started (P9.9a). */
 export const HISTORY_HREF = "/writing/history";
 
+/** One page of the history. The first has no `?page=`. */
+export const historyHref = (page: number) =>
+  page > 1 ? `${HISTORY_HREF}?page=${page}` : HISTORY_HREF;
+
 const TASK_LABELS: Record<WritingAttemptSummary["taskType"], string> = {
   task_1: "Task 1",
   task_2: "Task 2",

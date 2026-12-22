@@ -140,13 +140,13 @@ Goal: Lexora presents a unified picture of vocabulary, Writing and Speaking deve
 
 Goal: Lexora becomes a stable, polished and demonstrable portfolio project with reliable core flows and clear documentation.
 
-- [ ] P13.1 Routes and placeholders: check every public, authentication and signed-in route for broken links and leftover placeholder content, and fix what is found. Done when: no route shows a placeholder or a broken link
-- [ ] P13.2 Responsive pass: check critical routes at 390, 430, 768, 1024, 1280 and 1440px and fix overflow. Done when: no unintended horizontal overflow remains
-- [ ] P13.3 Keyboard and accessibility pass: navigation, forms, dialogs, editor, timers and recorder with a keyboard, contrast and reduced motion. Done when: every control is reachable and labelled, and found issues are fixed
-- [ ] P13.4 Failure handling: loading, error and empty states, interrupted saves and unavailable recordings. Done when: each failure is handled without silent data loss
-- [ ] P13.5 Security pass: session, ownership, same-origin, Zod validation and rate limits on every learner-owned operation, including oversized and repeated requests, plus a Content-Security-Policy. Done when: integration tests cover each endpoint's refusals, and every page works under the policy with the public pages still static
-- [ ] P13.6 Indexes and performance: indexes and pagination for the common Writing, Speaking and Progress queries. Done when: query plans use the indexes and page loads meet the project's budgets
-- [ ] P13.7 Dependency review: review production dependency advisories. Done when: actionable findings are fixed or documented
+- [x] P13.1 Routes and placeholders: check every public, authentication and signed-in route for broken links and leftover placeholder content, and fix what is found. Done when: no route shows a placeholder or a broken link
+- [x] P13.2 Responsive pass: check critical routes at 390, 430, 768, 1024, 1280 and 1440px and fix overflow. Done when: no unintended horizontal overflow remains
+- [x] P13.3 Keyboard and accessibility pass: navigation, forms, dialogs, editor, timers and recorder with a keyboard, contrast and reduced motion. Done when: every control is reachable and labelled, and found issues are fixed
+- [x] P13.4 Failure handling: loading, error and empty states, interrupted saves and unavailable recordings. Done when: each failure is handled without silent data loss
+- [x] P13.5 Security pass: session, ownership, same-origin, Zod validation and rate limits on every learner-owned operation, including oversized and repeated requests, plus a Content-Security-Policy. Done when: integration tests cover each endpoint's refusals, and every page works under the policy with the public pages still static
+- [x] P13.6 Indexes and performance: indexes and pagination for the common Writing, Speaking and Progress queries. Done when: query plans use the indexes and page loads meet the project's budgets
+- [x] P13.7 Dependency review: review production dependency advisories. Done when: actionable findings are fixed or documented
 - [ ] P13.8 Full suite: unit, integration, database, HTTP e2e and Playwright checks in CI. Done when: CI passes, with any local-only Windows failures explained
 - [ ] P13.9 Landing page: present the complete product, not only the original vocabulary features. Done when: the landing page shows Writing, Speaking and Progress accurately
 - [ ] P13.10 Documentation: README, ARCHITECTURE.md, setup, environment variables, testing and release procedures. Done when: a new developer can set up and run everything from the docs

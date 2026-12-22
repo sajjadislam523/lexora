@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 const databaseUp = { value: true };
 
-vi.mock("@/server/auth/session", () => ({ getRequestSession: async () => null }));
+vi.mock("@/server/auth/auth", () => ({ auth: { api: { getSession: async () => null } } }));
 vi.mock("@/server/db/client", () => ({
   db: {
     execute: async () => {
@@ -23,13 +23,14 @@ vi.mock("@/server/repositories/saved-senses", () => ({
 }));
 
 const ORIGIN = "http://localhost:3000";
+const COOKIE = "lexora.session_token=token.signature";
 
 async function put() {
   const { PUT } = await import("@/app/api/bank/saved/[senseId]/route");
   return PUT(
     new Request(`${ORIGIN}/api/bank/saved/significant.notable`, {
       method: "PUT",
-      headers: { origin: ORIGIN },
+      headers: { origin: ORIGIN, cookie: COOKIE },
     }),
     { params: Promise.resolve({ senseId: "significant.notable" }) },
   );
@@ -37,7 +38,11 @@ async function put() {
 
 async function get() {
   const { GET } = await import("@/app/api/bank/saved/route");
-  return GET(new Request(`${ORIGIN}/api/bank/saved?senses=significant.notable`));
+  return GET(
+    new Request(`${ORIGIN}/api/bank/saved?senses=significant.notable`, {
+      headers: { cookie: COOKIE },
+    }),
+  );
 }
 
 describe("saved language during a database outage", () => {

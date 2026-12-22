@@ -1,15 +1,15 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
+import { SearchX } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import { CATEGORY_BY_KIND } from "@/components/language/card-props";
 import { LanguageRow } from "@/components/lexora/language-row";
+import { Pagination } from "@/components/lexora/pagination";
 import { finderHref, type FinderState } from "@/language/filters";
 import { languageHref } from "@/language/links";
 import type { BrowseResponse } from "@/language/search/types";
-import { cn } from "@/lib/utils";
 
 type BasePath = "/finder" | "/explore";
 
@@ -89,60 +89,7 @@ export function BrowseList({
           </li>
         ))}
       </ul>
-      {response.pages > 1 ? (
-        <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
-          <PageLink
-            href={response.page > 1 ? pageHref(response.page - 1) : undefined}
-            label={`Previous page, page ${response.page - 1} of ${response.pages}`}
-          >
-            <ChevronLeft aria-hidden className="size-4" />
-            Previous
-          </PageLink>
-          <p className="type-caption text-muted-foreground">
-            Page {response.page} of {response.pages}
-          </p>
-          <PageLink
-            href={response.page < response.pages ? pageHref(response.page + 1) : undefined}
-            label={`Next page, page ${response.page + 1} of ${response.pages}`}
-          >
-            Next
-            <ChevronRight aria-hidden className="size-4" />
-          </PageLink>
-        </nav>
-      ) : null}
+      <Pagination page={response.page} pages={response.pages} hrefOf={pageHref} />
     </section>
-  );
-}
-
-/** A page link, or a dimmed placeholder at either end so the controls don't move. */
-function PageLink({
-  href,
-  label,
-  children,
-}: {
-  href?: string;
-  label: string;
-  children: React.ReactNode;
-}) {
-  const shape =
-    "inline-flex h-control-md items-center gap-1.5 rounded-md border px-3 type-label max-sm:h-11";
-  if (!href) {
-    return (
-      <span aria-hidden className={cn(shape, "border-border text-disabled-foreground")}>
-        {children}
-      </span>
-    );
-  }
-  return (
-    <Link
-      href={href}
-      aria-label={label}
-      className={cn(
-        shape,
-        "border-border bg-card text-foreground transition-colors duration-120 ease-standard outline-none hover:border-border-strong focus-visible:ring-2 focus-visible:ring-ring",
-      )}
-    >
-      {children}
-    </Link>
   );
 }

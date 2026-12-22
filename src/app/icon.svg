@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The sidebar's mark. An icon file can't read tokens: --primary and --primary-foreground. -->
+  <rect width="32" height="32" rx="8" fill="#1f1e1b" />
+  <path d="M12 9v14h9" fill="none" stroke="#ffffff" stroke-width="3.5" />
+</svg>

@@ -13,6 +13,10 @@ import { durationText, partLabel } from "./question-library";
 
 export const HISTORY_HREF = "/speaking/history";
 
+/** One page of the history. The first has no `?page=`. */
+export const historyHref = (page: number) =>
+  page > 1 ? `${HISTORY_HREF}?page=${page}` : HISTORY_HREF;
+
 export const attemptHref = (id: string) => `/speaking/attempts/${id}`;
 
 /** "1 minute 20 seconds recorded", or "No recording". */

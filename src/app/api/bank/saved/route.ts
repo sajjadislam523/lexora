@@ -18,7 +18,7 @@ const querySchema = z.array(senseIdSchema).min(1).max(MAX_SENSES);
 export function GET(request: Request) {
   return guarded(async () => {
     const session = await getRequestSession(request);
-    if (!session) return await unauthenticated();
+    if (!session) return unauthenticated();
 
     const raw = new URL(request.url).searchParams.get("senses") ?? "";
     const parsed = querySchema.safeParse([...new Set(raw.split(",").filter(Boolean))]);

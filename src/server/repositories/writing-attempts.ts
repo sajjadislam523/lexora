@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 
 import { visibleContentStatuses } from "@/server/content/draft-preview";
 import { db } from "@/server/db/client";
@@ -174,11 +174,11 @@ export async function getWritingAttempt(
 
 /**
  * The learner's attempts, newest activity first, without draft text (P9.1 recent, P9.9 history).
- * Archived attempts are hidden; attempts on prompts retired since stay listed. Pagination is P13.6.
+ * Archived attempts are hidden; attempts on prompts retired since stay listed. The history reads a page at a time (P13.6).
  */
 export async function listWritingAttempts(
   userId: string,
-  options: { limit?: number } = {},
+  options: { limit?: number; offset?: number } = {},
 ): Promise<WritingAttemptSummary[]> {
   const query = db
     .select(summaryColumns)
@@ -187,7 +187,17 @@ export async function listWritingAttempts(
     .where(and(eq(writingAttempts.userId, userId), ne(writingAttempts.status, "archived")))
     .orderBy(desc(writingAttempts.updatedAt), desc(writingAttempts.id))
     .$dynamic();
-  return options.limit === undefined ? query : query.limit(options.limit);
+  if (options.limit === undefined) return query;
+  return query.limit(options.limit).offset(options.offset ?? 0);
+}
+
+/** How many attempts `listWritingAttempts` lists for the learner, for the history's pages (P13.6). */
+export async function countWritingAttempts(userId: string): Promise<number> {
+  const [row] = await db
+    .select({ total: count() })
+    .from(writingAttempts)
+    .where(and(eq(writingAttempts.userId, userId), ne(writingAttempts.status, "archived")));
+  return row?.total ?? 0;
 }
 
 /**
@@ -365,7 +375,9 @@ export type LatestWritingAssessment = Pick<
  */
 export async function listLatestWritingAssessments(
   userId: string,
+  attemptIds: string[],
 ): Promise<LatestWritingAssessment[]> {
+  if (attemptIds.length === 0) return [];
   return db
     .selectDistinctOn([writingAssessments.attemptId], {
       attemptId: writingAssessments.attemptId,
@@ -376,7 +388,9 @@ export async function listLatestWritingAssessments(
       createdAt: writingAssessments.createdAt,
     })
     .from(writingAssessments)
-    .where(eq(writingAssessments.userId, userId))
+    .where(
+      and(eq(writingAssessments.userId, userId), inArray(writingAssessments.attemptId, attemptIds)),
+    )
     .orderBy(
       writingAssessments.attemptId,
       desc(writingAssessments.createdAt),
