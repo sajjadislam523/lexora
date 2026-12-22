@@ -32,7 +32,7 @@ describe("databaseTarget", () => {
     "postgres://LOCALHOST/lexora",
     "postgres:///lexora?host=/var/run/postgresql",
   ])("treats %s as local", (url) => {
-    expect(databaseTarget(url).local).toBe(true);
+    expect(databaseTarget(url, "").local).toBe(true);
   });
 
   it.each([
@@ -42,9 +42,16 @@ describe("databaseTarget", () => {
     "postgres://lexora@127.0.0.1.nip.io/lexora",
     "postgres://lexora@10.0.0.5/lexora",
     "postgres://lexora@localhost/lexora?host=db.example.com",
+    // postgres.js connects to the URL's host; `?host=` doesn't replace it.
+    "postgres://lexora@remote-db.invalid/lexora?host=localhost",
+    "postgres://lexora@remote-db.invalid/lexora?host=/var/run/postgresql",
+    // postgres.js reads several hosts after the first `@`; the WHATWG parser, after the last.
+    "postgres://x:pw@remote-db.invalid,@localhost/lexora",
+    "postgres://lexora@localhost%2Cremote-db.invalid/lexora",
     "not a url",
+    "postgres://lexora@localhost/%",
   ])("treats %s as remote", (url) => {
-    expect(databaseTarget(url).local).toBe(false);
+    expect(databaseTarget(url, "").local).toBe(false);
   });
 
   it("names the host and database without credentials", () => {
@@ -60,6 +67,45 @@ describe("databaseTarget", () => {
     const url = /DATABASE_URL:\s*(\S+)/.exec(workflow)?.[1];
     expect(url).toBeDefined();
     expect(databaseTarget(url!).local).toBe(true);
+  });
+});
+
+describe("databaseTarget with PGHOST (P14.2)", () => {
+  it("uses PGHOST when the URL names no host, as postgres.js does", () => {
+    expect(databaseTarget("postgres:///lexora", "remote-db.invalid")).toEqual({
+      host: "remote-db.invalid",
+      database: "lexora",
+      local: false,
+    });
+    expect(databaseTarget("postgres:///lexora", "localhost")).toMatchObject({ local: true });
+    expect(databaseTarget("postgres:///lexora", "/var/run/postgresql")).toMatchObject({
+      local: true,
+    });
+    expect(databaseTarget("postgres:///lexora", "")).toMatchObject({ local: true });
+  });
+
+  it("doesn't let `?host=` stand in for a remote PGHOST", () => {
+    expect(
+      databaseTarget("postgres:///lexora?host=/var/run/postgresql", "remote-db.invalid"),
+    ).toMatchObject({ host: "remote-db.invalid", local: false });
+    expect(databaseTarget("postgres:///lexora?host=localhost", "remote-db.invalid")).toMatchObject({
+      local: false,
+    });
+  });
+
+  it("ignores PGHOST when the URL names a host", () => {
+    expect(databaseTarget("postgres://lexora@localhost/lexora", "remote-db.invalid")).toMatchObject(
+      { host: "localhost", local: true },
+    );
+  });
+
+  it("is local only if every one of several hosts is", () => {
+    expect(databaseTarget("postgres:///lexora", "localhost,127.0.0.1")).toMatchObject({
+      local: true,
+    });
+    expect(databaseTarget("postgres:///lexora", "localhost,remote-db.invalid")).toMatchObject({
+      local: false,
+    });
   });
 });
 

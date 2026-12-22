@@ -1,7 +1,8 @@
 /**
  * The local-database guard for developer tooling: migrations (drizzle.config.ts), the content
  * import (scripts/content.mts), the integration tests (test/setup.ts) and the E2E setups
- * (e2e/global-setup.ts and e2e/browser/global-setup.ts, through e2e/learners.ts). They read
+ * (e2e/global-setup.ts and e2e/browser/global-setup.ts, through e2e/learners.ts), and the
+ * temporary test databases and their sweep (test/temp-database.ts, test/global-setup.ts). They read
  * `.env.local`, which can hold a remote connection string, so each one calls one of the guards
  * below before it touches the database:
  *
@@ -31,19 +32,59 @@ export type DatabaseTarget = {
   local: boolean;
 };
 
-/** Where a connection string points, without its credentials. Unreadable URLs are not local. */
-export function databaseTarget(url: string): DatabaseTarget {
+/**
+ * Where a connection string points, without its credentials. Unreadable URLs are not local.
+ *
+ * The host is found the way postgres.js finds it: several comma-separated hosts after the first
+ * `@` (decoded, which the WHATWG parser reads differently), else the URL's own host, else
+ * `PGHOST` when the URL names none (P14.2); none at all means a Unix socket or localhost. A
+ * `?host=` value never replaces that host (postgres.js only passes it to the server as a
+ * setting), but it must be local too, so it can't make a remote URL look local. Several hosts,
+ * comma-separated, are local only if every one is; an absolute path is a Unix socket.
+ */
+export function databaseTarget(
+  url: string,
+  pgHost: string | undefined = process.env.PGHOST,
+): DatabaseTarget {
   let parsed: URL;
   try {
     parsed = new URL(url);
   } catch {
     return { host: "(unreadable)", database: "", local: false };
   }
-  const database = decodeURIComponent(parsed.pathname.replace(/^\//, ""));
-  // postgres.js also takes the host from `?host=` (an absolute path is a Unix socket).
-  const host = (parsed.searchParams.get("host") ?? parsed.hostname).replace(/^\[|\]$/g, "");
+  let database: string;
+  try {
+    database = decodeURIComponent(parsed.pathname.replace(/^\//, ""));
+  } catch {
+    return { host: "(unreadable)", database: "", local: false };
+  }
+  // postgres.js takes the text after the first `@`, decoded; with a comma, those are the hosts
+  // (each without its port), whatever the WHATWG parser makes of the URL.
+  const authority = url.slice(url.indexOf("://") + 3).split(/[?/]/)[0] ?? "";
+  let afterAt: string;
+  try {
+    afterAt = decodeURIComponent(authority.slice(authority.indexOf("@") + 1));
+  } catch {
+    return { host: "(unreadable)", database, local: false };
+  }
+  const multihost = afterAt.includes(",")
+    ? afterAt
+        .split(",")
+        .map((each) => each.split(":")[0] ?? "")
+        .join(",")
+    : "";
+  const connected = multihost || parsed.hostname || pgHost || "";
+  const hosts = [connected, parsed.searchParams.get("host") ?? ""]
+    .flatMap((value) => value.split(","))
+    .map((each) => each.trim().replace(/^\[|\]$/g, ""))
+    .filter(Boolean);
+  const remote = hosts.find(
+    (each) => !each.startsWith("/") && !LOCAL_HOSTS.has(each.toLowerCase()),
+  );
+  if (remote) return { host: remote, database, local: false };
+  const host = connected.replace(/^\[|\]$/g, "");
   if (!host || host.startsWith("/")) return { host: "(unix socket)", database, local: true };
-  return { host, database, local: LOCAL_HOSTS.has(host.toLowerCase()) };
+  return { host, database, local: true };
 }
 
 export class RemoteDatabaseError extends Error {

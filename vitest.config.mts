@@ -14,6 +14,8 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.ts", "test/**/*.test.ts"],
     setupFiles: ["test/setup.ts"],
+    // Drops temporary databases left by earlier runs, once per run (P14.2).
+    globalSetup: ["test/global-setup.ts"],
     // Integration tests share one database; run files sequentially.
     fileParallelism: false,
     testTimeout: 20_000,
