@@ -1,0 +1,204 @@
+import "server-only";
+
+import { languageHref } from "@/language/links";
+import { normaliseTerm } from "@/language/normalise";
+import type {
+  FormMatch,
+  LanguageSearchRepository,
+  LinkerHit,
+  RelationHit,
+  SenseRef,
+} from "@/language/search/repository";
+import { findLinkers } from "@/writing/analysis/linkers";
+import { findRepetition, STOP_WORDS } from "@/writing/analysis/repetition";
+import {
+  SUGGESTION_RELATIONS,
+  SUGGESTIONS_PER_FINDING,
+  type Suggestion,
+  type WritingAnalysis,
+} from "@/writing/analysis/results";
+import { tokenise } from "@/writing/analysis/tokens";
+
+/** The reads the analysis makes of published language. */
+export type AnalysisLanguage = Pick<
+  LanguageSearchRepository,
+  | "listLinkers"
+  | "formsOfSenses"
+  | "findFormsIn"
+  | "sensesOfItems"
+  | "relationsFrom"
+  | "getSenseSummaries"
+>;
+
+/** A sense worth suggesting, before its page is known. */
+type Candidate = Pick<Suggestion, "senseId" | "relation" | "note" | "meaning">;
+
+/**
+ * Ordering words are authored under "addition", the closest function there is, but "furthermore"
+ * can't stand in for "firstly", or the other way round.
+ */
+const ORDERING: ReadonlySet<string> = new Set(["firstly.sequence"]);
+
+/**
+ * Whether a form is the item's own word. Items also list related words so that search finds them
+ * ("unlikely" under "likely"), and those can mean the opposite: they are never counted or answered
+ * as the same word.
+ */
+const isOwnForm = ({ form, formType, headword }: FormMatch) =>
+  formType !== "lemma" || form === normaliseTerm(headword);
+
+/**
+ * Checks a draft for linking words and repeated vocabulary, with alternatives from Lexora's
+ * published language (P10.4a, .devloop/SPEC.md → W4, W5). Deterministic: the same text and content
+ * always give the same answer. It stores and logs nothing, and never rewrites the text.
+ *
+ * The language is read in a fixed number of batches, however long the draft is.
+ */
+export async function analyzeWriting(
+  text: string,
+  language: AnalysisLanguage,
+): Promise<WritingAnalysis> {
+  const tokens = tokenise(text);
+  const words = [...new Set(tokens.map((token) => token.normalised))].filter(
+    (word) => word && !STOP_WORDS.has(word),
+  );
+  const [linkerHits, wordForms] = await Promise.all([
+    language.listLinkers(),
+    language.findFormsIn(words),
+  ]);
+  const wordHits = wordForms.filter(isOwnForm);
+  const linkerForms = await language.formsOfSenses(linkerHits.map((hit) => hit.senseId));
+
+  const linkers = findLinkers(
+    text,
+    tokens,
+    linkerHits.map((hit) => ({
+      ...hit,
+      forms: linkerForms.flatMap(({ senseId, form }) => (senseId === hit.senseId ? [form] : [])),
+    })),
+  );
+  const baseForms = new Map<string, string>();
+  for (const { form, headword } of wordHits) {
+    if (!baseForms.has(form)) baseForms.set(form, normaliseTerm(headword));
+  }
+  const repeated = findRepetition(
+    text,
+    tokens,
+    baseForms,
+    linkers.flatMap((finding) => finding.occurrences),
+  );
+
+  // A repeated phrase can be an item of its own ("climate change").
+  const phraseForms = await language.findFormsIn(
+    repeated.flatMap((finding) => (finding.kind === "phrase" ? finding.forms : [])),
+  );
+  const phraseHits = phraseForms.filter(isOwnForm);
+  const itemsByForm = new Map<string, string[]>();
+  for (const { form, itemId } of [...wordHits, ...phraseHits]) {
+    const items = itemsByForm.get(form) ?? [];
+    if (!items.includes(itemId)) itemsByForm.set(form, [...items, itemId]);
+  }
+  const itemsOf = (forms: readonly string[]) => [
+    ...new Set(forms.flatMap((form) => itemsByForm.get(form) ?? [])),
+  ];
+  const senses = await language.sensesOfItems(itemsOf(repeated.flatMap(({ forms }) => forms)));
+  const sensesOf = (forms: readonly string[]) =>
+    itemsOf(forms).flatMap((itemId) => senses.filter((sense) => sense.itemId === itemId));
+
+  const relations = await language.relationsFrom(
+    [...linkers.map((finding) => finding.senseId), ...senses.map((sense) => sense.id)],
+    SUGGESTION_RELATIONS,
+  );
+  // Never offered instead of something else: the learner already uses them too often.
+  const overused = new Set(linkers.flatMap((found) => (found.overused ? [found.senseId] : [])));
+  const usable = (candidates: Candidate[], own: readonly string[]) => {
+    const seen = new Set<string>([...own, ...overused]);
+    return candidates.filter(({ senseId }) => !seen.has(senseId) && seen.add(senseId));
+  };
+
+  const linkerCandidates = linkers.map(({ senseId }) => {
+    const related = usable(fromRelations(relations, { id: senseId }), [senseId]);
+    return related.length > 0 ? related : usable(sameFunction(senseId, linkerHits), [senseId]);
+  });
+  const repeatedCandidates = repeated.map(({ forms }) => {
+    const own = sensesOf(forms);
+    return usable(
+      own.flatMap((sense) => fromRelations(relations, sense)),
+      own.map((sense) => sense.id),
+    );
+  });
+
+  const summaries = new Map(
+    (
+      await language.getSenseSummaries([
+        ...new Set(
+          [...linkerCandidates, ...repeatedCandidates].flat().map((candidate) => candidate.senseId),
+        ),
+      ])
+    ).map((summary) => [summary.senseId, summary]),
+  );
+  const suggestions = (candidates: Candidate[]): Suggestion[] =>
+    candidates
+      .flatMap((candidate) => {
+        const summary = summaries.get(candidate.senseId);
+        // An essay is no place for language published only for speaking.
+        if (!summary?.skills.includes("writing")) return [];
+        return [
+          {
+            ...candidate,
+            term: summary.headword,
+            href: languageHref(summary.slug, { id: summary.senseId, label: summary.senseLabel }),
+          },
+        ];
+      })
+      // Two meanings of one word are one thing to try.
+      .filter(({ term }, at, all) => all.findIndex((other) => other.term === term) === at)
+      .slice(0, SUGGESTIONS_PER_FINDING);
+
+  return {
+    linkers: linkers.map((finding, at) => ({
+      ...finding,
+      suggestions: suggestions(linkerCandidates[at]!),
+    })),
+    repeated: repeated.map((finding, at) => ({
+      ...finding,
+      suggestions: suggestions(repeatedCandidates[at]!),
+    })),
+  };
+}
+
+/** One sense's alternatives, strongest relation first, as the repository orders them. */
+function fromRelations(
+  relations: readonly RelationHit[],
+  sense: Pick<SenseRef, "id" | "label">,
+): Candidate[] {
+  return relations
+    .filter((relation) => relation.fromSenseId === sense.id)
+    .map(({ toSenseId, type, note, contextNote }) => {
+      const explained = note ?? contextNote;
+      return {
+        senseId: toSenseId,
+        relation: type as Suggestion["relation"],
+        ...(explained && { note: explained }),
+        ...(sense.label && { meaning: sense.label }),
+      };
+    });
+}
+
+/**
+ * Linkers that share the first function and join the same things, so "because" is never offered
+ * another part of speech. None for a linker without a function: those that sum up or restate.
+ */
+function sameFunction(senseId: string, linkers: readonly LinkerHit[]): Candidate[] {
+  const own = linkers.find((linker) => linker.senseId === senseId);
+  const group = own?.functions[0];
+  if (!own || !group || ORDERING.has(senseId)) return [];
+  return linkers
+    .filter(
+      (linker) =>
+        linker.functions[0] === group &&
+        linker.connects === own.connects &&
+        !ORDERING.has(linker.senseId),
+    )
+    .map((linker) => ({ senseId: linker.senseId, relation: "same_function" as const }));
+}
