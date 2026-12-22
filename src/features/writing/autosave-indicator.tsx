@@ -186,7 +186,7 @@ function StoppedActions({
   );
 }
 
-function NewTabLink({ href, children }: { href: string; children: string }) {
+export function NewTabLink({ href, children }: { href: string; children: string }) {
   return (
     <Button asChild variant="outline" size="sm">
       <a href={href} target="_blank">

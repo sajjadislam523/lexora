@@ -175,6 +175,20 @@ function createKeeper(
 }
 
 /**
+ * Something else was saved for an attempt (a self-assessment, P10.7b), so the pages Next remembers
+ * are out of date. With no editor on the page and nothing unsaved, refreshes them now: the page
+ * keeps what the learner sees, and Back shows the new list. With an editor open, the refresh waits
+ * until the learner leaves it, as after a draft's save, because a refresh that fails reloads the
+ * page and would lose unsaved text.
+ */
+export function refreshAfterChange(refresh: () => void) {
+  landed = true;
+  if (editors > 0 || anyUnsaved() || navigator.onLine === false) return;
+  landed = false;
+  refresh();
+}
+
+/**
  * Refreshes the other pages after the learner leaves the editor, or Back would show their old word
  * count. Next turns a failed refresh into a full page load, which would lose unsaved text, so it
  * never happens while an editor is open, text is unsaved or the browser is offline. And it restarts

@@ -422,6 +422,46 @@ describe("refreshing the other pages", () => {
   });
 });
 
+describe("refreshing after a self-assessment is saved (P10.7b)", () => {
+  it("happens at once when no editor is on the page", () => {
+    const refresh = vi.fn();
+    keeper.refreshAfterChange(refresh);
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it("waits until the learner leaves the editor, then happens once", async () => {
+    const refresh = vi.fn();
+    const later = vi.fn();
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
+    const leave = draft.visit(refresh);
+    keeper.refreshAfterChange(later);
+    await wait(10_000);
+    expect(refresh).not.toHaveBeenCalled();
+    expect(later).not.toHaveBeenCalled();
+    leave();
+    await wait(0);
+    // The editor's own refresh: the same router's.
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(later).not.toHaveBeenCalled();
+  });
+
+  it("doesn't happen while any draft is unsaved, or offline", async () => {
+    const refresh = vi.fn();
+    const failing = keeper.openDraft(B, { draft: "", revision: 0 }, time);
+    respond = () => status(404);
+    failing.type("Can't be saved");
+    await wait(2_000);
+    keeper.refreshAfterChange(refresh);
+    expect(refresh).not.toHaveBeenCalled();
+
+    vi.resetModules();
+    keeper = await import("@/features/writing/draft-keeper");
+    online(false);
+    keeper.refreshAfterChange(refresh);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+});
+
 describe("forgetting a deleted attempt (P9.9b)", () => {
   it("sends nothing more, tells nobody and lets the tab close", async () => {
     const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);

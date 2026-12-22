@@ -1,9 +1,16 @@
 import { TaskOneVisual } from "@/components/lexora/task-one-visual";
 import { AttemptStatus } from "@/features/writing/attempt-status";
 import { ModelAnswers } from "@/features/writing/model-answers";
+import { SelfAssessment } from "@/features/writing/self-assessment";
 import { WordCountIndicator } from "@/features/writing/word-count-indicator";
 
-import { SAMPLE_CHARTS, SAMPLE_MODEL_ANSWER, SAMPLE_VISUALS } from "../_fixtures";
+import {
+  SAMPLE_ASSESSMENTS,
+  SAMPLE_ASSESSMENTS_NOW,
+  SAMPLE_CHARTS,
+  SAMPLE_MODEL_ANSWER,
+  SAMPLE_VISUALS,
+} from "../_fixtures";
 import { Section, Specimen } from "./section";
 
 export function WritingSection() {
@@ -32,6 +39,29 @@ export function WritingSection() {
           <WordCountIndicator count={180} minimum={250} />
           <WordCountIndicator count={262} minimum={250} />
         </div>
+      </Specimen>
+      <Specimen
+        title="Self-assessment"
+        note="Four of the learner’s own estimates, then earlier ones, newest first (§10.3d). Sample data: there is no attempt behind it, so saving here answers as for a missing attempt"
+        bare
+        className="max-w-reading space-y-8"
+      >
+        <SelfAssessment
+          attemptId="00000000-0000-4000-8000-000000000000"
+          taskType="task_1"
+          assessments={SAMPLE_ASSESSMENTS}
+          now={SAMPLE_ASSESSMENTS_NOW}
+          canAssess
+          headingId="sample-self-assessment"
+        />
+        <SelfAssessment
+          attemptId="00000000-0000-4000-8000-000000000000"
+          taskType="task_2"
+          assessments={null}
+          now={SAMPLE_ASSESSMENTS_NOW}
+          canAssess={false}
+          headingId="sample-self-assessment-archived"
+        />
       </Specimen>
       <Specimen
         title="Model answers"
