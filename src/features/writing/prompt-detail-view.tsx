@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BackLink } from "@/components/lexora/back-link";
 import { Callout } from "@/components/lexora/callout";
 import { DraftBadge } from "@/components/lexora/draft-badge";
 import { PageHeader } from "@/components/lexora/page-header";
@@ -15,7 +16,7 @@ import {
   wordsText,
 } from "./attempt-presentation";
 import type { UnfinishedAttempt } from "./load-prompt-detail";
-import { BackLink, PromptBrief } from "./prompt-brief";
+import { PromptBrief } from "./prompt-brief";
 import { libraryHref, promptFacts, promptHref } from "./prompt-library";
 import { StartAttemptButton } from "./start-attempt-button";
 

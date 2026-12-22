@@ -46,6 +46,10 @@ const PERSONAL = [
   "/writing/task-2",
   "/writing/history",
   "/speaking",
+  "/speaking/part-1",
+  "/speaking/part-2",
+  "/speaking/part-3",
+  "/speaking/part-3?topic=health",
   "/progress",
   "/settings",
 ];

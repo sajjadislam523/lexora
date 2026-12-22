@@ -1,16 +1,11 @@
-import { z } from "zod";
-
-import { TOPIC_LABEL } from "@/language/filter-labels";
-import { TOPICS, type Topic } from "@/language/schema/vocabulary";
+import { DIFFICULTY_LABEL, TOPIC_LABEL } from "@/language/filter-labels";
+import type { Topic } from "@/language/schema/vocabulary";
+import { readTopicUrl, type SearchParams } from "@/language/topic-library";
 import type { WritingPromptSummary } from "@/server/repositories/writing-prompts";
 import { TASK_ONE_VISUAL_LABEL } from "@/writing/labels";
-import {
-  WRITING_TASK_DEFAULTS,
-  type WritingDifficulty,
-  type WritingTaskType,
-} from "@/writing/schema/vocabulary";
+import { WRITING_TASK_DEFAULTS, type WritingTaskType } from "@/writing/schema/vocabulary";
 
-/** The prompt pages' URLs, the libraries' topic filter, and their words. Pure. */
+/** The prompt pages' URLs, the libraries' addresses, and their words. Pure. */
 
 const LIBRARY_PATHS = {
   task_1: "/writing/task-1",
@@ -23,42 +18,9 @@ export function libraryHref(taskType: WritingTaskType, topic: Topic | null = nul
 
 export const promptHref = (id: string) => `/writing/prompts/${id}`;
 
-export type SearchParams = Record<string, string | string[] | undefined>;
-
-/**
- * Reads `?topic=`. Each view has one URL, so an unknown topic, a repeated parameter or any other
- * parameter isn't canonical, and the page redirects to `canonical`. A repeated topic keeps its
- * first value when that is a topic.
- */
-export function readLibraryUrl(taskType: WritingTaskType, params: SearchParams) {
-  const first = Array.isArray(params.topic) ? params.topic[0] : params.topic;
-  const topic = z.enum(TOPICS).safeParse(first).data ?? null;
-  const given = Object.entries(params).filter(([, value]) => value !== undefined);
-  const isCanonical =
-    given.length === 0 || (given.length === 1 && topic !== null && params.topic === topic);
-  return { topic, canonical: libraryHref(taskType, topic), isCanonical };
-}
-
-export type TopicFilter = { topic: Topic | null; label: string; count: number };
-
-/**
- * The filter row: All, then each topic that has a prompt, so no filter leads nowhere. The current
- * topic stays in the row even with no prompts, because its URL can still be opened.
- */
-export function topicFilters(
-  prompts: Pick<WritingPromptSummary, "topic">[],
-  current: Topic | null,
-): TopicFilter[] {
-  const topics = TOPICS.map((topic) => ({
-    topic,
-    label: TOPIC_LABEL[topic],
-    count: prompts.filter((prompt) => prompt.topic === topic).length,
-  }));
-  return [
-    { topic: null, label: "All", count: prompts.length },
-    ...topics.filter(({ topic, count }) => count > 0 || topic === current),
-  ];
-}
+/** Reads a library's `?topic=`, and the one URL of that view. */
+export const readLibraryUrl = (taskType: WritingTaskType, params: SearchParams) =>
+  readTopicUrl(params, (topic) => libraryHref(taskType, topic));
 
 const TASK_SUMMARIES: Record<WritingTaskType, string> = {
   task_1: "Describe a chart, table or process",
@@ -71,12 +33,6 @@ export function taskDescription(taskType: WritingTaskType) {
   return `${TASK_SUMMARIES[taskType]} in at least ${minimumWords} words. About ${suggestedMinutes} minutes.`;
 }
 
-const DIFFICULTY_LABELS: Record<WritingDifficulty, string> = {
-  beginner: "Beginner",
-  intermediate: "Intermediate",
-  advanced: "Advanced",
-};
-
 /** "Line graph · Health · Advanced", or "Health · Advanced" for Task 2. */
 export function promptFacts(
   prompt: Pick<WritingPromptSummary, "visualKind" | "topic" | "difficulty">,
@@ -84,7 +40,7 @@ export function promptFacts(
   return [
     prompt.visualKind ? TASK_ONE_VISUAL_LABEL[prompt.visualKind] : null,
     TOPIC_LABEL[prompt.topic],
-    DIFFICULTY_LABELS[prompt.difficulty],
+    DIFFICULTY_LABEL[prompt.difficulty],
   ]
     .filter(Boolean)
     .join(" · ");

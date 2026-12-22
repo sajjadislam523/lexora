@@ -148,6 +148,9 @@ const SUB_PAGES: Record<string, { parentId: string; label: string }> = {
   "/writing/task-1": { parentId: "writing", label: "Task 1" },
   "/writing/task-2": { parentId: "writing", label: "Task 2" },
   "/writing/history": { parentId: "writing", label: "History" },
+  "/speaking/part-1": { parentId: "speaking", label: "Part 1" },
+  "/speaking/part-2": { parentId: "speaking", label: "Part 2" },
+  "/speaking/part-3": { parentId: "speaking", label: "Part 3" },
 };
 
 /** The same, for pages with an ID in their address. The page itself shows the full title. */

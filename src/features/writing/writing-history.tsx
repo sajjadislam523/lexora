@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/lexora/back-link";
 import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
 import type {
@@ -8,7 +9,6 @@ import type {
 import { AttemptListSkeleton, AttemptsUnavailable } from "./attempt-list";
 import { HISTORY_HREF } from "./attempt-presentation";
 import { HistoryAttempts } from "./history-attempts";
-import { BackLink } from "./prompt-brief";
 
 /** The history's back link, header and column, the same while it loads (P9.10b). */
 function HistoryFrame({ children }: { children: React.ReactNode }) {
