@@ -52,9 +52,8 @@ vi.mock("@/features/writing/load-model-answers", () => ({
 }));
 
 const ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
-/** The page up to the Phase 10 sections: the prompt and the answer, without the assessment form. */
-const answerPart = (html: string) =>
-  html.split('<section aria-labelledby="self-assessment-title"')[0]!;
+/** The page up to the Phase 10 sections: the prompt and the answer, without the writing check. */
+const answerPart = (html: string) => html.split('<section aria-labelledby="analysis-title"')[0]!;
 const at = new Date("2026-12-16T10:00:00Z");
 
 function found(

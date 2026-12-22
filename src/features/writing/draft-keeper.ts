@@ -85,6 +85,11 @@ export function openDraft(
   return created.keeper;
 }
 
+/** The draft this tab keeps for an attempt, if any: what the learner sees, saved or not (P10.5a). */
+export function keptDraft(id: string): DraftKeeper | undefined {
+  return keepers.get(id)?.keeper;
+}
+
 /**
  * Forgets the draft of an attempt that was deleted (P9.9b) or finished (P10.9b). Nothing more is sent for it, the answer
  * of a save already on its way changes nothing, and the browser stops asking about its text. Opening

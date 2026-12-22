@@ -58,6 +58,7 @@ describe.skipIf(!process.env.DATABASE_URL)("analysing a draft (PostgreSQL)", () 
     const alone = hits.find(
       (hit) =>
         hit.functions.length > 0 &&
+        hit.senseId !== "firstly.sequence" &&
         hit.positions.includes("start") &&
         !related.some((relation) => relation.fromSenseId === hit.senseId) &&
         hits.some(
