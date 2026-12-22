@@ -346,3 +346,4 @@ One line per change: `- YYYY-MM-DD <step id or "import"/"replan">: <what changed
 - 2026-12-22 P12.4: Progress shows the recurring mistakes Home shows (SPEC P2), from the same function, with Home's bank line and mistake list moved to `components/lexora`
 - 2026-12-22 P12.7: the entry also shows when the bank is empty, because a learner may write before saving any language. Home reads two more statements, which the statement-count test now expects
 - 2026-12-22 P12.8: isolation is proved in `test/progress.integration.test.ts`, with two learners doing the same things on the same content at the same times
+- 2026-12-22 P12.9: no migration, content import or content review for Phase 12. The phase PR opens before Phases 10 and 11 are released, so until then it also shows their commits; the runbook gives the order
