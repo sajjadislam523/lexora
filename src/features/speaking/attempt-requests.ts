@@ -5,7 +5,7 @@ import { removeAudio, storeAudio, type StoreResult } from "./audio-store";
 import type { RecordedAudio } from "./recorder";
 
 /** What the learner can write about an answer, when saving it and later. */
-export type AttemptFields = { ratings: SpeakingRatings | null; notes: string };
+export type AttemptFields = { ratings: SpeakingRatings | null; notes: string; transcript: string };
 
 export type RequestFailure = { ok: false; error: string; signedOut?: boolean };
 export type SaveFailure =

@@ -7,7 +7,8 @@ import { expect, test } from "./fresh-learner";
 /**
  * The Speaking journeys only a browser can prove (P11.10), with Chrome's fake microphone, which
  * needs no permission and plays beeps: recording, playing back and saving an answer, which survives
- * a reload; and what the learner sees when the recording can't be kept or is gone.
+ * a reload; what the learner sees when the recording can't be kept or is gone; and transcription,
+ * with a stand-in for the browser's speech recognition, because the real one needs an outside service.
  */
 test.use({
   launchOptions: {
@@ -154,4 +155,54 @@ test("says what to do when the microphone is refused", async ({ page }) => {
   await page.getByRole("button", { name: "Start recording" }).click();
   await expect(page.getByText("Lexora can’t use your microphone")).toBeVisible();
   await expect(page.getByRole("button", { name: "Try again" })).toBeFocused();
+});
+
+test("transcribes into the transcript, which can be edited and is saved", async ({ page }) => {
+  await page.addInitScript(() => {
+    class Recognition extends EventTarget {
+      onstart?: () => void;
+      onresult?: (event: unknown) => void;
+      onend?: () => void;
+      start() {
+        setTimeout(() => {
+          this.onstart?.();
+          this.onresult?.({
+            results: [{ isFinal: true, 0: { transcript: "I go there on Sundays" } }],
+          });
+        });
+      }
+      stop() {
+        setTimeout(() => this.onend?.());
+      }
+      abort() {}
+    }
+    Object.assign(window, { SpeechRecognition: Recognition, webkitSpeechRecognition: Recognition });
+  });
+  await page.goto(QUESTION);
+  await expect(page.getByText("may send your voice to its maker’s servers")).toBeVisible();
+  await page.getByRole("button", { name: "Start transcription" }).click();
+  await expect(page.getByText("Listening")).toBeVisible();
+  const transcript = page.getByLabel("Transcript (optional)");
+  await expect(transcript).toHaveValue("I go there on Sundays");
+  // Saving waits until it is stopped.
+  await page.getByRole("button", { name: "Save attempt" }).click();
+  await expect(page.getByText("Stop the transcription first, then save.")).toBeVisible();
+  await page.getByRole("button", { name: "Stop transcription" }).click();
+  await expect(page.getByRole("button", { name: "Start transcription" })).toBeFocused();
+  await transcript.fill("I go there on Sundays, usually alone.");
+  await page.getByRole("button", { name: "Save attempt" }).click();
+  await page.waitForURL("**/speaking/attempts/*");
+  await expect(transcript).toHaveValue("I go there on Sundays, usually alone.");
+});
+
+test("keeps everything else in a browser without transcription", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.assign(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined });
+  });
+  await page.goto(QUESTION);
+  await expect(page.getByText("This browser can’t turn speech into text.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start transcription" })).toHaveCount(0);
+  await record(page);
+  await page.getByRole("button", { name: "Save attempt" }).click();
+  await page.waitForURL("**/speaking/attempts/*");
 });
