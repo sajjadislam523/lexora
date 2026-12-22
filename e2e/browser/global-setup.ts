@@ -3,7 +3,14 @@ import path from "node:path";
 
 import type { FullConfig } from "@playwright/test";
 
-import { deleteLearners, prepareLocalDatabase, signUp, someIp, withDatabase } from "../learners";
+import {
+  deleteLearners,
+  prepareLocalDatabase,
+  signUp,
+  someIp,
+  storageStateFor,
+  withDatabase,
+} from "../learners";
 import { addTestPrompts, removeTestPrompts } from "../test-prompts";
 
 /**
@@ -43,22 +50,8 @@ export default async function globalSetup(config: FullConfig) {
 
   try {
     await withDatabase(addTestPrompts);
-    const url = new URL(baseURL);
-    const cookies = learner.cookie.split("; ").map((pair) => {
-      const at = pair.indexOf("=");
-      return {
-        name: pair.slice(0, at),
-        value: pair.slice(at + 1),
-        domain: url.hostname,
-        path: "/",
-        expires: -1,
-        httpOnly: true,
-        secure: url.protocol === "https:",
-        sameSite: "Lax" as const,
-      };
-    });
     await mkdir(path.dirname(statePath), { recursive: true });
-    await writeFile(statePath, JSON.stringify({ cookies, origins: [] }));
+    await writeFile(statePath, JSON.stringify(storageStateFor(learner, baseURL)));
   } catch (error) {
     // A failed setup leaves no learner and, above all, no published test prompt behind.
     await cleanUp();

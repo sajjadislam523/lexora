@@ -56,6 +56,28 @@ export async function signUp(
   return { email, cookie };
 }
 
+/**
+ * The learner's session as a Playwright storage state, for the browser global setup and the
+ * journeys' fixture. Plain data, so this file needs no Playwright import (Vitest's setup loads it).
+ */
+export function storageStateFor(learner: Learner, baseUrl: string) {
+  const url = new URL(baseUrl);
+  const cookies = learner.cookie.split("; ").map((pair) => {
+    const at = pair.indexOf("=");
+    return {
+      name: pair.slice(0, at),
+      value: pair.slice(at + 1),
+      domain: url.hostname,
+      path: "/",
+      expires: -1,
+      httpOnly: true,
+      secure: url.protocol === "https:",
+      sameSite: "Lax" as const,
+    };
+  });
+  return { cookies, origins: [] };
+}
+
 /** Runs `task` on the database the server under test uses, when there is one. */
 export async function withDatabase(task: (sql: ReturnType<typeof postgres>) => Promise<unknown>) {
   if (!process.env.DATABASE_URL) return;
