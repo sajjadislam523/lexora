@@ -736,6 +736,15 @@ What a Writing page shows when it can't show itself (P9.10a). Both stay inside t
 - **Something went wrong:** an unexpected error on a Writing page (a read that fails has its own callout on the page). `PageHeader` ("Writing Lab", "Something went wrong"), then a danger `Callout` (`role="alert"`): "This page couldn’t be shown", "It wasn’t something you did, and your saved writing is safe. Please try again." Then _Try again_ (outline), which fetches the page again (`retry`), and _Go to the Writing Lab_ (ghost), which isn't shown on the Writing Lab itself. It never shows the error's message or code.
 - **Loading (P9.10b):** skeletons go only where a Suspense boundary can't change a status code: the Writing Lab's attempts (inside the page, after the session check) and the history (`loading.tsx`, below the layout's session check). None goes above the prompt and attempt pages, where a 404 would be sent as a 200, or above the libraries, where a 307 would become a redirect inside a 200; `test/writing-route-states.test.ts` enforces it. Skeletons mirror the rows they stand for, and their pulse stops under reduced motion.
 
+### 10.3g Speaking question libraries (`/speaking/part-1`, `/speaking/part-2`, `/speaking/part-3`)
+
+One screen for the three parts (P11.2), laid out like the Writing libraries (§10.3b): the standard `PageHeader` ("Speaking Part 2", then what the part is), the topic filter with counts, and `Card`s in one column, two from `sm`, easiest first. The top bar shows _Speaking Lab / Part 2_.
+
+- **Question cards:** the question (`type-subheading`), "Health · Beginner" and "About 30 seconds" in muted `type-caption`, and a `DraftBadge` on drafts, which only local draft preview shows.
+- **Cue cards (Part 2):** also every point of the card, as a bulleted list under "Talk about:", and "1 minute to prepare · speak for up to 2 minutes".
+- **Part 3:** questions sit under the Part 2 card they follow: "After the Part 2 card" as an overline, then the card's question as an `h2` in `type-heading`. Questions whose card isn't published come last, under _Other questions_.
+- **States:** as in Writing: an `EmptyState` with _Browse language for Part 1_, one line with _Show all_ for an empty topic, and a danger `Callout` with _Try again_.
+
 ### 10.4 Language detail (`/language/[slug]`)
 
 - **Public page**, rendered from the published content in PostgreSQL for everyone; nothing learner-specific is rendered on the server. Only sections with authored content appear.

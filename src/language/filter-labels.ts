@@ -70,6 +70,13 @@ export const TOPIC_LABEL: Record<Topic, string> = {
   society: "Society and culture",
 };
 
+/** The Writing and Speaking Labs share these names, though each has its own enum. */
+export const DIFFICULTY_LABEL = {
+  beginner: "Beginner",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+} as const;
+
 /** The label of any filter value. */
 export function filterValueLabel(dimension: FilterDimension, value: string) {
   const labels: Record<FilterDimension, Record<string, string>> = {

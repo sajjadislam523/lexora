@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BackLink } from "@/components/lexora/back-link";
 import { Callout } from "@/components/lexora/callout";
 import { DraftBadge } from "@/components/lexora/draft-badge";
 import { PageHeader } from "@/components/lexora/page-header";
@@ -14,7 +15,7 @@ import { AnalysisPanel } from "./analysis-panel";
 import { activityText, attemptHref, taskLabel, writingTimeText } from "./attempt-presentation";
 import { AttemptStatus } from "./attempt-status";
 import { FinishedAnswerHeading } from "./finished-notice";
-import { BackLink, PromptBrief } from "./prompt-brief";
+import { PromptBrief } from "./prompt-brief";
 import type { ModelAnswerView } from "./load-model-answers";
 import { ModelAnswers } from "./model-answers";
 import { promptFacts, promptHref } from "./prompt-library";

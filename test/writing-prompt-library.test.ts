@@ -10,8 +10,8 @@ import {
   promptLength,
   readLibraryUrl,
   taskDescription,
-  topicFilters,
 } from "@/features/writing/prompt-library";
+import { topicFilters } from "@/language/topic-library";
 import { PromptLibraryView } from "@/features/writing/prompt-library-view";
 import {
   listWritingPrompts,

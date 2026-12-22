@@ -29,6 +29,13 @@ describe("the top bar's breadcrumb", () => {
     ).toMatchObject({ parent: { href: "/writing" }, label: "Attempt" });
   });
 
+  it("shows a question library inside the Speaking Lab", () => {
+    expect(resolveBreadcrumb("/speaking/part-2")).toMatchObject({
+      parent: { href: "/speaking", label: "Speaking Lab" },
+      label: "Part 2",
+    });
+  });
+
   it("shows a destination on its own", () => {
     expect(resolveBreadcrumb("/writing")).toEqual({ label: "Writing Lab" });
     expect(resolveBreadcrumb("/bank")).toEqual({ label: "Language bank" });
