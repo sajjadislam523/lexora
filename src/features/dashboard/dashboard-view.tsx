@@ -2,6 +2,7 @@ import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 
 import { CATEGORY_BY_KIND } from "@/components/language/card-props";
+import { AttemptList, AttemptRow } from "@/components/lexora/attempt-list";
 import { BankLine } from "@/components/lexora/bank-line";
 import { Callout } from "@/components/lexora/callout";
 import { LanguageRow } from "@/components/lexora/language-row";
@@ -9,8 +10,10 @@ import { MistakeList } from "@/components/lexora/mistake-list";
 import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
+import { daysAgo } from "@/learning/days-ago";
 import type { NextReview } from "@/learning/status";
 import type { Home, HomeReady } from "@/server/learning/home";
+import type { UnfinishedAttempt } from "@/server/repositories/progress";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -32,6 +35,28 @@ function readySentence(ready: HomeReady) {
     return `Nothing is due right now. ${nextReviewSentence(ready.nextReview)}`;
   }
   return `${readyCount(ready)} ${ready.count === 1 && !ready.atLeast ? "is" : "are"} ready to review.`;
+}
+
+/** The one unfinished attempt worth going back to, as one line (P12.7). Never a list or a button. */
+function ContinueDraft({ attempt, now }: { attempt: UnfinishedAttempt; now: Date }) {
+  const writing = attempt.lab === "writing";
+  return (
+    <section aria-labelledby="continue-title">
+      <SectionHeading id="continue-title" title="Continue your draft" />
+      <AttemptList>
+        <AttemptRow
+          id="unfinished"
+          href={`/${attempt.lab}/attempts/${attempt.attemptId}`}
+          name={attempt.title}
+          details={[
+            writing
+              ? `Writing · Edited ${daysAgo(attempt.updatedAt, now)}`
+              : `Speaking · Saved ${daysAgo(attempt.updatedAt, now)}, not rated yet`,
+          ]}
+        />
+      </AttemptList>
+    </section>
+  );
 }
 
 /**
@@ -126,11 +151,14 @@ function StartReview() {
 export function DashboardView({
   firstName,
   home,
+  now,
   unverifiedEmail,
 }: {
   firstName?: string;
   /** Null when the learner's data couldn't be read. */
   home: Home | null;
+  /** When `home` was read. */
+  now: Date;
   /** The account email, while it is unverified. A reminder only — nothing is locked. */
   unverifiedEmail?: string;
 }) {
@@ -172,11 +200,16 @@ export function DashboardView({
             Each one goes into your language bank and comes back for a short review when it’s due.
           </p>
         </section>
+        {home.unfinished ? (
+          <div className="max-w-reading">
+            <ContinueDraft attempt={home.unfinished} now={now} />
+          </div>
+        ) : null}
       </PageContainer>
     );
   }
 
-  const { ready, bank, recent, mistakes } = home;
+  const { ready, bank, recent, mistakes, unfinished } = home;
   const session = ready.kind === "session" ? ready : null;
   return (
     <PageContainer className="space-y-10">
@@ -217,6 +250,8 @@ export function DashboardView({
             </Button>
           )}
         </section>
+
+        {unfinished ? <ContinueDraft attempt={unfinished} now={now} /> : null}
 
         <section aria-labelledby="bank-title">
           <SectionHeading

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, desc, eq, gte, isNotNull, lte, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, isNotNull, isNull, lte, sql } from "drizzle-orm";
 
 import { db } from "@/server/db/client";
 import {
@@ -352,4 +352,67 @@ export async function recentActivity(userId: string, limit: number): Promise<Act
     ...speaking.map((row) => ({ ...row, kind: "speaking_saved" as const })),
   ];
   return events.sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, limit);
+}
+
+/** An unfinished attempt older than this isn't offered on Home. */
+export const UNFINISHED_DAYS = 14;
+
+export type UnfinishedAttempt = {
+  lab: "writing" | "speaking";
+  attemptId: string;
+  /** The learner's title or the prompt's; or the Speaking question. */
+  title: string;
+  updatedAt: Date;
+};
+
+/**
+ * The learner's latest unfinished attempt, or null (P12.7): a Writing draft, or a Speaking answer
+ * saved without its self-assessment, last changed in the past `UNFINISHED_DAYS`. Two reads of one
+ * row, each on its `(user_id, updated_at)` index.
+ */
+export async function latestUnfinishedAttempt(
+  userId: string,
+  now: Date,
+): Promise<UnfinishedAttempt | null> {
+  const since = new Date(now.getTime() - UNFINISHED_DAYS * DAY_MS);
+  const [[writing], [speaking]] = await Promise.all([
+    db
+      .select({
+        attemptId: writingAttempts.id,
+        title: sql<string>`coalesce(${writingAttempts.title}, ${writingPrompts.title})`,
+        updatedAt: writingAttempts.updatedAt,
+      })
+      .from(writingAttempts)
+      .innerJoin(writingPrompts, eq(writingPrompts.id, writingAttempts.promptId))
+      .where(
+        and(
+          eq(writingAttempts.userId, userId),
+          eq(writingAttempts.status, "draft"),
+          gt(writingAttempts.updatedAt, since),
+        ),
+      )
+      .orderBy(desc(writingAttempts.updatedAt), desc(writingAttempts.id))
+      .limit(1),
+    db
+      .select({
+        attemptId: speakingAttempts.id,
+        title: speakingQuestions.question,
+        updatedAt: speakingAttempts.updatedAt,
+      })
+      .from(speakingAttempts)
+      .innerJoin(speakingQuestions, eq(speakingQuestions.id, speakingAttempts.questionId))
+      .where(
+        and(
+          eq(speakingAttempts.userId, userId),
+          isNull(speakingAttempts.fluencyRating),
+          gt(speakingAttempts.updatedAt, since),
+        ),
+      )
+      .orderBy(desc(speakingAttempts.updatedAt), desc(speakingAttempts.id))
+      .limit(1),
+  ]);
+  if (writing && !(speaking && speaking.updatedAt > writing.updatedAt)) {
+    return { lab: "writing", ...writing };
+  }
+  return speaking ? { lab: "speaking", ...speaking } : null;
 }

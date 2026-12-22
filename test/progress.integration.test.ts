@@ -21,6 +21,7 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
     repo: typeof import("@/server/repositories/progress");
     progress: typeof import("@/server/learning/progress");
     bank: typeof import("@/server/learning/bank");
+    home: typeof import("@/server/learning/home");
   };
   const run = randomUUID().slice(0, 8);
   const sourceId = `it-source-${run}`;
@@ -117,6 +118,7 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
       repo: await import("@/server/repositories/progress"),
       progress: await import("@/server/learning/progress"),
       bank: await import("@/server/learning/bank"),
+      home: await import("@/server/learning/home"),
     };
     const { db, schema } = mod;
     await db.insert(schema.users).values(
@@ -344,6 +346,43 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
 
   it("has nothing for a learner who has done nothing", async () => {
     expect(await mod.progress.loadProgress(fresh, NOW)).toBeNull();
+  });
+
+  it("offers the latest unfinished attempt of the last 14 days, and only that", async () => {
+    const latest = (userId: string, days = 0) => mod.repo.latestUnfinishedAttempt(userId, at(days));
+    // The unrated Speaking answer (day -3) is later than the unfinished essay (day -8).
+    expect(await latest(learner)).toMatchObject({
+      lab: "speaking",
+      title: "Question part_1",
+      updatedAt: at(-3, 1),
+    });
+    // Everything the other learner did is finished or rated.
+    expect(await latest(other)).toBeNull();
+    expect(await latest(fresh)).toBeNull();
+
+    // A newer draft comes first; a finished one never does.
+    const user = fresh;
+    const old = await write(user, "task_1", at(-20));
+    expect(await latest(user)).toBeNull();
+    expect(await latest(user, -7)).toMatchObject({ lab: "writing", attemptId: old });
+    const draft = await write(user, "task_2", at(-2), { title: "Mine" });
+    await write(user, "task_2", at(-1), { completedAt: at(-1, 5) });
+    expect(await latest(user)).toEqual({
+      lab: "writing",
+      attemptId: draft,
+      title: "Mine",
+      updatedAt: at(-2),
+    });
+    const { home } = mod;
+    expect(await home.loadHome(user, NOW)).toMatchObject({
+      kind: "empty",
+      unfinished: { attemptId: draft },
+    });
+    expect(await home.loadHome(learner, NOW)).toMatchObject({
+      kind: "learner",
+      unfinished: { lab: "speaking" },
+    });
+    expect(await home.loadHome(other, NOW)).toMatchObject({ kind: "learner", unfinished: null });
   });
 
   it("never shows one learner's work to another", async () => {

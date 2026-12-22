@@ -10,6 +10,7 @@ import { bankPath, type BankFilter } from "@/server/learning/bank";
 import { describeEvidence, type MistakeEvidence } from "@/server/learning/evidence";
 import { loadSessionPlan, type SessionPlan } from "@/server/learning/review";
 import { loadMistakeNotes, loadPracticeMaterial } from "@/server/repositories/language/practice";
+import { latestUnfinishedAttempt, type UnfinishedAttempt } from "@/server/repositories/progress";
 import {
   bankCounts,
   recentlySaved,
@@ -64,9 +65,11 @@ export type HomeReady =
 export type HomeBankLink = { filter: BankFilter; count: number; label: string; href: string };
 
 export type Home =
-  | { kind: "empty" }
+  | { kind: "empty"; unfinished: UnfinishedAttempt | null }
   | {
       kind: "learner";
+      /** The latest unfinished Writing or Speaking attempt of the last 14 days (P12.7). */
+      unfinished: UnfinishedAttempt | null;
       ready: HomeReady;
       /** Saved, then learning, known and due when there are any: the bank's chip counts. */
       bank: HomeBankLink[];
@@ -162,16 +165,18 @@ async function loadOwnReads(userId: string, now: Date, allRecurring: Promise<Rec
  */
 export async function loadHome(userId: string, now: Date): Promise<Home> {
   const recurring = recurringMistakes(db, userId, null, now);
-  const [plan, { counts, recent, mistakes, materials }] = await Promise.all([
+  const [plan, { counts, recent, mistakes, materials }, unfinished] = await Promise.all([
     loadSessionPlan(userId, now, { countAvailable: true, recurring }),
     loadOwnReads(userId, now, recurring),
+    latestUnfinishedAttempt(userId, now),
   ]);
-  if (counts.total === 0) return { kind: "empty" };
+  if (counts.total === 0) return { kind: "empty", unfinished };
 
   const material = new Map(materials.map((m) => [m.senseId, m]));
 
   return {
     kind: "learner",
+    unfinished,
     ready: readyFrom(plan),
     bank: bankLinks(counts),
     recent: recent.map((entry) => {
