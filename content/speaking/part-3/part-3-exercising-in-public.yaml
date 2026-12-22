@@ -2,9 +2,9 @@ id: part-3-exercising-in-public
 part: part_3
 topic: health
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 related_question: part-2-place-to-keep-fit
 question: Why do some people feel uncomfortable exercising in front of others, and how does that affect where they choose to keep fit?
 follow_ups:

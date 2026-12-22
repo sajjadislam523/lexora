@@ -1,8 +1,8 @@
 id: task-2-offices-into-homes-benefits-outweigh
 prompt: task-2-offices-into-homes
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 estimated_band: 7
 intro: >-
   This answer covers the benefits and the drawbacks in separate paragraphs, then weighs them against

@@ -2,9 +2,9 @@ id: part-3-time-spent-travelling
 part: part_3
 topic: transport
 difficulty: beginner
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 related_question: part-2-journey-to-speed-up
 question: Do you think most people mind a long journey to work or school if they can use the time well? Why?
 follow_ups:

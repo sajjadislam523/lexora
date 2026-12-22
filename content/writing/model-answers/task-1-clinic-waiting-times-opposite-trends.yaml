@@ -1,8 +1,8 @@
 id: task-1-clinic-waiting-times-opposite-trends
 prompt: task-1-clinic-waiting-times
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 estimated_band: 8
 intro: >-
   This answer groups the clinics by how their waiting times changed, with an overview free of

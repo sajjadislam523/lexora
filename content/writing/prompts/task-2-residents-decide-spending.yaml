@@ -3,9 +3,9 @@ task_type: task_2
 title: Letting residents decide local spending
 topic: government
 difficulty: advanced
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 prompt: >-
   Some believe that residents should be able to vote directly on how part of their local council's
   budget is spent, for instance choosing between a new playground and longer library opening

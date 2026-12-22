@@ -2,9 +2,9 @@ id: part-1-staying-active
 part: part_1
 topic: health
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 question: How do you fit some exercise into a busy week?
 follow_ups:
   - Do you prefer exercising alone or with other people?

@@ -2,9 +2,9 @@ id: part-2-journey-to-speed-up
 part: part_2
 topic: transport
 difficulty: beginner
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 question: Describe a regular journey you make that you wish were quicker.
 cue_card_points:
   - where you travel from and to

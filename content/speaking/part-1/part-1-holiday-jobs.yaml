@@ -2,9 +2,9 @@ id: part-1-holiday-jobs
 part: part_1
 topic: work
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 question: Have you ever had a part-time or holiday job? What was it like?
 follow_ups:
   - What did it teach you about working with other people?
