@@ -324,3 +324,41 @@ export async function listWritingAssessments(
     .where(and(eq(writingAssessments.attemptId, attemptId), eq(writingAssessments.userId, userId)))
     .orderBy(desc(writingAssessments.createdAt), desc(writingAssessments.id));
 }
+
+/** The latest self-assessment of one attempt, as the history shows it: ratings and date, no notes. */
+export type LatestWritingAssessment = Pick<
+  WritingAssessment,
+  | "attemptId"
+  | "taskAchievementResponse"
+  | "coherenceCohesion"
+  | "lexicalResource"
+  | "grammarAccuracy"
+  | "createdAt"
+>;
+
+/**
+ * The latest self-assessment of each of the learner's attempts that has one (P10.7c), in no
+ * particular order. Ratings and date only: notes stay on the attempt's page. One query, with
+ * `distinct on (attempt_id)` and the same newest-first order as `listWritingAssessments`, so both
+ * agree on which is the latest.
+ */
+export async function listLatestWritingAssessments(
+  userId: string,
+): Promise<LatestWritingAssessment[]> {
+  return db
+    .selectDistinctOn([writingAssessments.attemptId], {
+      attemptId: writingAssessments.attemptId,
+      taskAchievementResponse: writingAssessments.taskAchievementResponse,
+      coherenceCohesion: writingAssessments.coherenceCohesion,
+      lexicalResource: writingAssessments.lexicalResource,
+      grammarAccuracy: writingAssessments.grammarAccuracy,
+      createdAt: writingAssessments.createdAt,
+    })
+    .from(writingAssessments)
+    .where(eq(writingAssessments.userId, userId))
+    .orderBy(
+      writingAssessments.attemptId,
+      desc(writingAssessments.createdAt),
+      desc(writingAssessments.id),
+    );
+}
