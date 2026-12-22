@@ -2,7 +2,7 @@
 
 > Incremental phases. **Each phase ends with a review and explicit approval from the product owner before the next begins.** Claude Code must not start a later phase on its own.
 
-**Current release: `v0.8.0` — Phase 8, Foundation and Content Preparation** · Awaiting release: Phase 9 — Writing Lab Core Workspace (→ `v0.9.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1`
+**Current release: `v0.8.0` — Phase 8, Foundation and Content Preparation** · Awaiting release: Phase 9 — Writing Lab Core Workspace (→ `v0.9.0`) · In progress: Phase 10 — Writing Intelligence and Assessment (→ `v0.10.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1`
 
 _Status as of 22 December 2026._
 
@@ -499,6 +499,27 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 **Release:** the [release runbook](specs/phase-9-release-runbook.md): no migration, and one content import before the owner adds `owner-approved`. Tag `v0.9.0`.
 
 **Exit criteria:** a signed-in learner can browse published prompts, write an answer, see it autosave, reload without losing it, and reopen or delete it later; nobody can read, change or delete another learner's attempt; CI passes on the phase head.
+
+## Phase 10 — Writing Intelligence and Assessment 🔜
+
+**Status:** in progress since 22 December 2026. The third of Phases 8–13. The steps (P10.0–P10.12), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/10-writing-assessment`, cut from `phase/9-writing-lab` at the P9.13 merge (`9e92258`) before Phase 9's release, at the owner's request; it reaches `main` after Phase 9 does.
+
+**Goal:** Writing becomes a genuinely useful IELTS practice workspace with deterministic analysis, self-assessment and model answers.
+
+**Scope:**
+
+- the four assessment criteria for each task, explained in Lexora's own words;
+- published model answers on the attempt page, with their annotations and links to the language they use;
+- self-assessment: four whole-band ratings and notes, kept as a history, and the latest estimate in the attempt history, always labelled the learner's own estimate;
+- finishing an attempt, after which it can't be edited;
+- analysis on request: linking words grouped by function, repeated words and phrases, and alternatives from Lexora's published language, all deterministic and stored nowhere;
+- an HTTP journey test for the whole flow.
+
+**Not in Phase 10:** any AI or external service, automatic band scores, grammar checking, storing dismissed findings, and filters in the history (P13.6).
+
+**Release:** no migration expected (the tables and limits exist since Phase 8). Tag `v0.10.0`, after `v0.9.0`.
+
+**Exit criteria:** a learner can open a model answer without losing their draft, rate their attempt and see earlier ratings, finish it, and check their writing for linkers and repetition with links to alternatives; nobody can read or change another learner's assessments; nothing calls a rating an official band; CI passes on the phase head.
 
 ### After Phase 9 (planned)
 
