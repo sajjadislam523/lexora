@@ -22,7 +22,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:retrieval": "vitest run test/retrieval-benchmark",
-    "test:e2e": "vitest run --config vitest.e2e.config.mts"
+    "test:e2e": "vitest run --config vitest.e2e.config.mts",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.7",
@@ -44,6 +45,7 @@
   },
   "devDependencies": {
     "@next/env": "16.4.6",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
