@@ -5,6 +5,7 @@ import { loadAssessments } from "@/features/writing/load-assessments";
 import { loadAttempt } from "@/features/writing/load-attempt";
 import { loadModelAnswers } from "@/features/writing/load-model-answers";
 import { requireSession } from "@/server/auth/session";
+import { showDrafts, visibleContentStatuses } from "@/server/content/draft-preview";
 
 type Props = PageProps<"/writing/attempts/[id]">;
 
@@ -37,6 +38,7 @@ export default async function WritingAttemptPage(props: Props) {
       {...found}
       modelAnswers={modelAnswers}
       assessments={assessments}
+      canStartAgain={visibleContentStatuses(showDrafts()).includes(found.prompt.status)}
       now={new Date()}
     />
   );

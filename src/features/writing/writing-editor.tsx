@@ -12,6 +12,7 @@ import { countWords } from "@/writing/word-count";
 
 import { WritingAutosaveIndicator } from "./autosave-indicator";
 import { openDraft } from "./draft-keeper";
+import { FinishAttempt } from "./finish-attempt";
 import { setSpellingHelp, useSpellingHelp } from "./spelling-help";
 import { openAttemptTimer } from "./timer-keeper";
 import { WordCountIndicator } from "./word-count-indicator";
@@ -28,7 +29,7 @@ const noSubscription = () => () => {};
  * editor opens. A later refresh of the page never changes the text. A timer sits above it (P9.8a),
  * at the prompt's suggested time; it never touches the text. The editor opens the attempt's timer
  * with the stored writing time, which the timer adds its runs to (P9.8b). Each save carries that
- * time (P9.8c); time alone never saves.
+ * time (P9.8c); time alone never saves. Finishing (P10.9c) saves the text first.
  */
 export function WritingEditor({
   attemptId,
@@ -152,6 +153,14 @@ export function WritingEditor({
           words anyway.
         </p>
       </div>
+      <FinishAttempt
+        attemptId={attemptId}
+        keeper={keeper}
+        elapsedSeconds={timer.elapsedSeconds}
+        words={words}
+        minimumWords={minimumWords}
+        ready={hydrated}
+      />
     </section>
   );
 }
