@@ -105,11 +105,7 @@ test(srs): cover lapse scheduling
 
 ## Before opening a PR
 
-```bash
-pnpm format:check && pnpm lint && pnpm typecheck && pnpm build
-```
-
-CI (`.github/workflows/ci.yml`) runs the same checks on every push and PR. Also confirm:
+Run the checks in [README → Before opening a pull request](../README.md#scripts). CI (`.github/workflows/ci.yml`) runs the same ones on every push and PR. Also confirm:
 
 - Visual changes are reflected in `/design-system` and `docs/DESIGN.md`.
 - Architectural changes are recorded in `docs/ARCHITECTURE.md` → Decision log.

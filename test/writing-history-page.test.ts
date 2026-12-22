@@ -5,6 +5,7 @@ import WritingHistoryPage, { metadata } from "@/app/(app)/writing/history/page";
 import { DAY_MS } from "@/learning/scheduler";
 import { requireSession } from "@/server/auth/session";
 import {
+  countWritingAttempts,
   listLatestWritingAssessments,
   listWritingAttempts,
   type WritingAttemptSummary,
@@ -17,6 +18,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
 }));
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
 vi.mock("@/server/repositories/writing-attempts", () => ({
+  countWritingAttempts: vi.fn(),
   listWritingAttempts: vi.fn(),
   listLatestWritingAssessments: vi.fn(async () => []),
 }));
@@ -49,7 +51,8 @@ function summary(change: Partial<WritingAttemptSummary> = {}): WritingAttemptSum
   };
 }
 
-const render = async () => renderToStaticMarkup(await WritingHistoryPage());
+const render = async (query = {}) =>
+  renderToStaticMarkup(await WritingHistoryPage({ searchParams: Promise.resolve(query) } as never));
 const link = (html: string, id: string) =>
   html.match(new RegExp(`<a [^>]*href="/writing/attempts/${id}"[^>]*>([\\s\\S]*?)</a>`));
 
@@ -58,6 +61,7 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({ user: { id: "learner" } } as never);
   vi.mocked(listWritingAttempts).mockReset();
+  vi.mocked(countWritingAttempts).mockReset().mockResolvedValue(2);
   vi.mocked(listLatestWritingAssessments).mockReset().mockResolvedValue([]);
 });
 afterEach(() => vi.restoreAllMocks());
@@ -67,10 +71,24 @@ describe("the attempt history", () => {
     expect(metadata.title).toBe("Writing attempt history");
   });
 
-  it("reads every attempt of the session's learner, with no limit", async () => {
+  it("reads the session learner's first page", async () => {
     vi.mocked(listWritingAttempts).mockResolvedValue([]);
     await render();
-    expect(listWritingAttempts).toHaveBeenCalledExactlyOnceWith("learner");
+    expect(listWritingAttempts).toHaveBeenCalledExactlyOnceWith("learner", {
+      limit: 20,
+      offset: 0,
+    });
+  });
+
+  it("links the other pages, and shows the last one for a page past the end (P13.6)", async () => {
+    vi.mocked(countWritingAttempts).mockResolvedValue(41);
+    vi.mocked(listWritingAttempts).mockResolvedValue([summary()]);
+    const html = await render({ page: "2" });
+    expect(listWritingAttempts).toHaveBeenLastCalledWith("learner", { limit: 20, offset: 20 });
+    expect(html).toContain("Page 2 of 3");
+    expect(html).toMatch(/aria-label="Previous page, page 1 of 3"[^>]*href="\/writing\/history"/);
+    expect(html).toContain('href="/writing/history?page=3"');
+    expect(await render({ page: "9" })).toContain("Page 3 of 3");
   });
 
   it("reads nothing for someone signed out", async () => {
@@ -218,10 +236,13 @@ describe("the latest estimate on each row (P10.7c)", () => {
     return ids.map((each) => html.match(new RegExp(`<p id="${each}"[^>]*>([^<]*)</p>`))![1]);
   };
 
-  it("reads the session learner's latest estimates", async () => {
-    vi.mocked(listWritingAttempts).mockResolvedValue([]);
+  it("reads the session learner's latest estimates, for the page's attempts", async () => {
+    vi.mocked(listWritingAttempts).mockResolvedValue([summary(), summary({ id: SECOND })]);
     await render();
-    expect(listLatestWritingAssessments).toHaveBeenCalledExactlyOnceWith("learner");
+    expect(listLatestWritingAssessments).toHaveBeenCalledExactlyOnceWith("learner", [
+      FIRST,
+      SECOND,
+    ]);
   });
 
   it("adds a third line to an assessed attempt only, with the task's own names", async () => {

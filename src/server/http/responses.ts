@@ -1,11 +1,9 @@
 import "server-only";
 
-import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { SENSE_ID_PATTERN } from "@/language/schema/content";
-import { db } from "@/server/db/client";
 
 /** A sense ID as authored: `significant.notable`. Anything else is rejected before any query. */
 export const senseIdSchema = z.string().max(160).regex(SENSE_ID_PATTERN);
@@ -14,14 +12,8 @@ export function json(body: Record<string, unknown>, status: number) {
   return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-/**
- * The answer when there's no session. Better Auth reports a database outage as "no session", and
- * a 401 sends the browser to the save gate ("create an account") — wrong for a signed-in learner
- * during an outage. So confirm the database is reachable first; if it isn't, this throws and
- * `guarded` answers 503.
- */
-export async function unauthenticated() {
-  await db.execute(sql`select 1`);
+/** The answer when there's no session. An outage never gets here: `getRequestSession` throws. */
+export function unauthenticated() {
   return json({ error: "unauthenticated" }, 401);
 }
 

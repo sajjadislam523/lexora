@@ -15,6 +15,7 @@ import {
 import { requireSession } from "@/server/auth/session";
 import {
   getSpeakingAttemptWithQuestion,
+  countSpeakingAttempts,
   listSpeakingAttempts,
   type AttemptedQuestion,
   type SpeakingAttempt,
@@ -28,6 +29,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
 vi.mock("@/server/repositories/speaking-attempts", () => ({
   getSpeakingAttemptWithQuestion: vi.fn(),
+  countSpeakingAttempts: vi.fn(),
   listSpeakingAttempts: vi.fn(),
 }));
 
@@ -62,7 +64,10 @@ const question: AttemptedQuestion = {
 const summary = { ...attempt, part: question.part, question: question.question };
 const props = { params: Promise.resolve({ id: ID }) } as never;
 const attemptPage = async () => renderToStaticMarkup(await SpeakingAttemptPage(props));
-const historyPage = async () => renderToStaticMarkup(await SpeakingHistoryPage());
+const historyPage = async (query = {}) =>
+  renderToStaticMarkup(
+    await SpeakingHistoryPage({ searchParams: Promise.resolve(query) } as never),
+  );
 
 beforeEach(() => {
   vi.mocked(requireSession)
@@ -70,6 +75,7 @@ beforeEach(() => {
     .mockResolvedValue({ user: { id: "learner" } } as never);
   vi.mocked(getSpeakingAttemptWithQuestion).mockReset().mockResolvedValue({ attempt, question });
   vi.mocked(listSpeakingAttempts).mockReset().mockResolvedValue([summary]);
+  vi.mocked(countSpeakingAttempts).mockReset().mockResolvedValue(1);
 });
 
 describe("an attempt's page", () => {
@@ -125,7 +131,11 @@ describe("an attempt's page", () => {
 describe("the history", () => {
   it("lists each attempt with its estimates and a delete button", async () => {
     const html = await historyPage();
-    expect(listSpeakingAttempts).toHaveBeenCalledExactlyOnceWith("learner");
+    expect(listSpeakingAttempts).toHaveBeenCalledExactlyOnceWith("learner", {
+      limit: 20,
+      offset: 0,
+    });
+    expect(html).not.toContain("Pagination");
     expect(html).toMatch(new RegExp(`href="/speaking/attempts/${ID}"[^>]*>Describe a trip\\.`));
     expect(html).toContain("Your estimates: fluency 6, vocabulary 7, grammar 6, pronunciation 5");
     expect(html).toContain(
@@ -140,6 +150,25 @@ describe("the history", () => {
     vi.mocked(listSpeakingAttempts).mockRejectedValue(new Error("down"));
     expect(await historyPage()).toMatch(/href="\/speaking\/history"[^>]*>Try again</);
     log.mockRestore();
+  });
+
+  it("shows a page at a time, and the last page for one past the end (P13.6)", async () => {
+    vi.mocked(countSpeakingAttempts).mockResolvedValue(41);
+    const html = await historyPage({ page: "2" });
+    expect(listSpeakingAttempts).toHaveBeenCalledWith("learner", { limit: 20, offset: 20 });
+    expect(html).toContain("Page 2 of 3");
+    expect(html).toMatch(/aria-label="Previous page, page 1 of 3"[^>]*href="\/speaking\/history"/);
+    expect(html).toContain('href="/speaking/history?page=3"');
+    expect(await historyPage({ page: "9" })).toContain("Page 3 of 3");
+    expect(listSpeakingAttempts).toHaveBeenLastCalledWith("learner", { limit: 20, offset: 40 });
+  });
+
+  it("doesn't say there are no attempts while other pages have some", async () => {
+    vi.mocked(countSpeakingAttempts).mockResolvedValue(21);
+    vi.mocked(listSpeakingAttempts).mockResolvedValue([]);
+    const html = await historyPage({ page: "2" });
+    expect(html).toContain("You’ve deleted every attempt on this page.");
+    expect(html).not.toContain("No attempts yet");
   });
 
   it("shows its header while it loads", () => {

@@ -225,6 +225,10 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
         promptTitle: `Prompt ${published}`,
       });
       expect(await mod.repo.listWritingAttempts(learner, { limit: 1 })).toHaveLength(1);
+      expect(await mod.repo.listWritingAttempts(learner, { limit: 2, offset: 1 })).toEqual(
+        list.slice(1, 3),
+      );
+      expect(await mod.repo.countWritingAttempts(learner)).toBe(list.length);
     });
 
     it("lists attempts whose prompt is a draft or has been retired since", async () => {
@@ -555,9 +559,14 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
         notes: "Stays on the attempt's page.",
       });
       const onlyOne = await mod.repo.addWritingAssessment(learner, once.id, ratings);
-      const mine = (await mod.repo.listLatestWritingAssessments(learner)).filter(({ attemptId }) =>
-        [twice.id, once.id, never.id].includes(attemptId),
-      );
+      const mine = await mod.repo.listLatestWritingAssessments(learner, [
+        twice.id,
+        once.id,
+        never.id,
+      ]);
+      // Only the attempts asked for, as the history's page has.
+      expect(await mod.repo.listLatestWritingAssessments(learner, [once.id])).toHaveLength(1);
+      expect(await mod.repo.listLatestWritingAssessments(learner, [])).toEqual([]);
       expect(
         mine.sort((a, b) => (a.attemptId === twice.id ? -1 : b.attemptId === twice.id ? 1 : 0)),
       ).toEqual([
@@ -575,12 +584,8 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
     it("never lists another learner's latest assessments", async () => {
       const theirs = (await start(other))!;
       await mod.repo.addWritingAssessment(other, theirs.id, ratings);
-      const mine = await mod.repo.listLatestWritingAssessments(learner);
-      expect(mine.map(({ attemptId }) => attemptId)).not.toContain(theirs.id);
-      expect(
-        (await mod.repo.listLatestWritingAssessments(other)).map(({ attemptId }) => attemptId),
-      ).toContain(theirs.id);
-      expect(await mod.repo.listLatestWritingAssessments(`it-nobody-${run}`)).toEqual([]);
+      expect(await mod.repo.listLatestWritingAssessments(learner, [theirs.id])).toEqual([]);
+      expect(await mod.repo.listLatestWritingAssessments(other, [theirs.id])).toHaveLength(1);
     });
   });
 

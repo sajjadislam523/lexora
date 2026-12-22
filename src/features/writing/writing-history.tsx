@@ -1,14 +1,16 @@
 import { AttemptListSkeleton } from "@/components/lexora/attempt-list";
 import { BackLink } from "@/components/lexora/back-link";
+import { Pagination } from "@/components/lexora/pagination";
 import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
+import type { Paged } from "@/lib/paging";
 import type {
   LatestWritingAssessment,
   WritingAttemptSummary,
 } from "@/server/repositories/writing-attempts";
 
 import { AttemptsUnavailable } from "./attempt-list";
-import { HISTORY_HREF } from "./attempt-presentation";
+import { HISTORY_HREF, historyHref } from "./attempt-presentation";
 import { HistoryAttempts } from "./history-attempts";
 
 /** The history's back link, header and column, the same while it loads (P9.10b). */
@@ -28,9 +30,8 @@ function HistoryFrame({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Every Writing attempt the learner has started (P9.9a), the most recently changed first, each
- * opening its page, and each can be deleted from here (P9.9c). All of them: a limit would leave
- * older ones out of reach until pagination (P13.6). No draft text is read for it. Each row assessed
+ * The Writing attempts the learner has started (P9.9a), the most recently changed first, a page at a
+ * time (P13.6), each opening its page and deletable from here (P9.9c). No draft text is read for it. Each row assessed
  * by the learner shows their latest estimate (P10.7c).
  */
 export function WritingHistory({
@@ -39,7 +40,7 @@ export function WritingHistory({
   now,
 }: {
   /** Null when they couldn't be read. */
-  attempts: WritingAttemptSummary[] | null;
+  attempts: Paged<WritingAttemptSummary> | null;
   /** By attempt ID; null when they couldn't be read, and the rows show without them. */
   estimates: Record<string, LatestWritingAssessment> | null;
   now: Date;
@@ -50,13 +51,19 @@ export function WritingHistory({
         <AttemptsUnavailable retryHref={HISTORY_HREF} />
       ) : (
         <div className="space-y-3">
-          {estimates === null && attempts.length > 0 ? (
+          {estimates === null && attempts.rows.length > 0 ? (
             <p className="type-caption text-muted-foreground">
               Your latest estimates aren’t available right now. Reload the page later to see them.
             </p>
           ) : null}
           {/* Also when there are none: the list draws the empty state, which a delete can bring. */}
-          <HistoryAttempts attempts={attempts} estimates={estimates ?? {}} now={now} />
+          <HistoryAttempts
+            attempts={attempts.rows}
+            estimates={estimates ?? {}}
+            morePages={attempts.pages > 1}
+            now={now}
+          />
+          <Pagination page={attempts.page} pages={attempts.pages} hrefOf={historyHref} />
         </div>
       )}
     </HistoryFrame>

@@ -4,9 +4,21 @@
 
 Lexora is a language-retrieval workspace for IELTS Academic candidates. It helps them find the right word, synonym, preposition, linker, collocation, or sentence pattern for what they want to say, then practise it until it comes naturally.
 
-> Status: **Phases 0–9 are built and released; the latest release is `v0.9.0` (Phase 9, the Writing Lab core workspace). Phase 10, Writing analysis, model answers and self-assessment (`v0.10.0`), Phase 11, the Speaking Lab (`v0.11.0`), and Phase 12, Progress (`v0.12.0`), are complete and await release in that order.** Anyone can search and read 420 published language items from PostgreSQL. Learners save meanings to a language bank, review and practise them, and see what is due and why. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: **Phases 0–12 are built and released; the latest release is `v0.12.0` (Phase 12, Progress). Phase 13, production QA (`v0.13.0`), is complete and awaits release.** Anyone can search and read 420 published language items from PostgreSQL. Learners save meanings to a language bank, review and practise them, and see what is due and why. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Lexora runs fully without any AI provider.
+
+## What it does
+
+- **Language Finder** (`/explore`, no account needed): describe what you want to say, and see which words fit, how they're used and which mistakes to avoid.
+- **Language bank and Practice:** save a meaning, and it comes back for review when it's due.
+- **Writing Lab:** Academic Task 1 and Task 2 questions, drafts that save as you type, a timer, a check for linking and repeated words, model answers and self-assessment.
+- **Speaking Lab:** Part 1, 2 and 3 questions, timers, and recordings that stay in your browser.
+- **Progress:** vocabulary, writing and speaking in one place, from your own records.
+
+![A Task 2 draft in the Writing Lab, beside the check of its linking words](docs/portfolio/writing.png)
+
+More screenshots, an architecture diagram and a case study are in [docs/PORTFOLIO.md](docs/PORTFOLIO.md).
 
 ## Local development
 
@@ -53,6 +65,16 @@ To start again from an empty database: `pnpm db:reset && pnpm db:migrate`.
 | `pnpm content:import`                 | Validate and import `content/` into the database           |
 
 Run `pnpm test:browser` after `pnpm test:e2e`, never at the same time: both add and remove the `e2e-` test prompts. Locally it uses the installed Google Chrome; CI installs the Chromium that Playwright pins.
+
+**Before opening a pull request**, run what CI runs:
+
+```bash
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm content:check && pnpm content:import && pnpm test
+pnpm build && pnpm start    # then, in another terminal:
+pnpm test:e2e && pnpm test:browser
+```
+
+CI runs on Linux, and its result is the one that counts. On Windows, a slow Docker disk can time out the PostgreSQL tests: run the named file alone before treating it as a fault.
 
 ## Production (Vercel + Neon)
 
@@ -159,6 +181,7 @@ Lexora doesn't use Better Auth Infrastructure. If Better Auth's website asks for
 ## Documentation
 
 - [docs/ROADMAP.md](docs/ROADMAP.md): phases and current status
+- [docs/PORTFOLIO.md](docs/PORTFOLIO.md): screenshots, features, architecture diagram and case study
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): stack, auth, database, environment, security, boundaries
 - [docs/DESIGN.md](docs/DESIGN.md): the design system (visual source of truth)
 - [docs/UX_PRINCIPLES.md](docs/UX_PRINCIPLES.md): product and interaction principles

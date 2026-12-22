@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray } from "drizzle-orm";
 
 import { visibleContentStatuses } from "@/server/content/draft-preview";
 import { db } from "@/server/db/client";
@@ -206,11 +206,11 @@ export async function getSpeakingAttemptWithQuestion(
 
 /**
  * The learner's attempts, newest activity first, without transcripts or notes (P11.1 recent, P11.8
- * history). Attempts on questions retired since stay listed. Pagination is P13.6.
+ * history). Attempts on questions retired since stay listed. The history reads a page at a time (P13.6).
  */
 export async function listSpeakingAttempts(
   userId: string,
-  options: { limit?: number } = {},
+  options: { limit?: number; offset?: number } = {},
 ): Promise<SpeakingAttemptSummary[]> {
   const query = db
     .select(summaryColumns)
@@ -219,7 +219,17 @@ export async function listSpeakingAttempts(
     .where(eq(speakingAttempts.userId, userId))
     .orderBy(desc(speakingAttempts.updatedAt), desc(speakingAttempts.id))
     .$dynamic();
-  return options.limit === undefined ? query : query.limit(options.limit);
+  if (options.limit === undefined) return query;
+  return query.limit(options.limit).offset(options.offset ?? 0);
+}
+
+/** How many attempts `listSpeakingAttempts` lists for the learner, for the history's pages (P13.6). */
+export async function countSpeakingAttempts(userId: string): Promise<number> {
+  const [row] = await db
+    .select({ total: count() })
+    .from(speakingAttempts)
+    .where(eq(speakingAttempts.userId, userId));
+  return row?.total ?? 0;
 }
 
 /**

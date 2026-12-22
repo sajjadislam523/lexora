@@ -7,14 +7,12 @@ import { type ConsoleMessage, expect, test } from "@playwright/test";
  */
 
 /**
- * Errors a production build logs only off Vercel, or that no page causes: Vercel Analytics loads its
- * script from a path only Vercel serves, so `next start` answers 404 and Chrome then refuses to run
- * the reply; and the app has no favicon yet, so Chrome's own request for one gets a 404.
+ * Errors a production build logs only off Vercel: Vercel Analytics loads its script from a path only
+ * Vercel serves, so `next start` answers 404 and Chrome then refuses to run the reply.
  */
 function notOurs(message: ConsoleMessage) {
   const analytics = "/_vercel/insights/script.js";
-  if (message.location().url.endsWith(analytics) || message.text().includes(analytics)) return true;
-  return message.location().url.endsWith("/favicon.ico");
+  return message.location().url.endsWith(analytics) || message.text().includes(analytics);
 }
 
 test.describe("a signed-in learner", () => {
