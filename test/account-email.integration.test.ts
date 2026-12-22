@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 
-import { count, eq } from "drizzle-orm";
+import { count, eq, inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { clearEmailsTo, emailsTo, linkIn, tokenIn, waitForEmail } from "./outbox";
@@ -51,13 +51,17 @@ describe.skipIf(!hasDatabase)("account email against PostgreSQL", () => {
     vi.restoreAllMocks();
   });
 
+  // One delete and one pass over the outbox, not one of each per learner (P14.3).
   afterAll(async () => {
     if (!mod) return;
-    for (const email of created) {
-      await mod.db.delete(mod.schema.users).where(eq(mod.schema.users.email, email));
-      await clearEmailsTo(email);
+    try {
+      if (created.length > 0) {
+        await mod.db.delete(mod.schema.users).where(inArray(mod.schema.users.email, created));
+      }
+      await clearEmailsTo(...created);
+    } finally {
+      await mod.db.$client.end();
     }
-    await mod.db.$client.end();
   });
 
   async function signUp() {
