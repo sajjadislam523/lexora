@@ -20,6 +20,7 @@ import {
   questionHref,
   questionLength,
 } from "./question-library";
+import { RecorderPanel } from "./recorder-panel";
 import { SpeakingTimers } from "./speaking-timers";
 
 /** What the learner answers: the card's points, how long to speak, and what may come next. */
@@ -62,9 +63,11 @@ function QuestionBrief({ question }: { question: SpeakingQuestion }) {
 
 /** One Speaking question to practise (P11.3), with published language that helps to answer it. */
 export function SpeakingQuestionView({
+  learnerId,
   question,
   expressions,
 }: {
+  learnerId: string;
   question: SpeakingQuestion;
   /** Null when they couldn't be read. A promise: the panel streams after the question. */
   expressions: Promise<UsefulExpressions | null>;
@@ -94,6 +97,11 @@ export function SpeakingQuestionView({
           key={question.id}
           preparationSeconds={question.preparationSeconds}
           speakingSeconds={question.speakingSeconds}
+        />
+        <RecorderPanel
+          key={`recorder-${question.id}`}
+          learnerId={learnerId}
+          questionId={question.id}
         />
         <UsefulExpressionsPanel topic={question.topic} expressions={expressions} />
       </div>
