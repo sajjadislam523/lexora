@@ -16,6 +16,8 @@ export function libraryHref(part: SpeakingPart, topic: Topic | null = null) {
   return topic ? `${LIBRARY_PATHS[part]}?topic=${topic}` : LIBRARY_PATHS[part];
 }
 
+export const questionHref = (id: string) => `/speaking/questions/${id}`;
+
 /** Reads a library's `?topic=`, and the one URL of that view. */
 export const readLibraryUrl = (part: SpeakingPart, params: SearchParams) =>
   readTopicUrl(params, (topic) => libraryHref(part, topic));

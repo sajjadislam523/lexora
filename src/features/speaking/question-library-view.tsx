@@ -23,10 +23,11 @@ import {
   partDescription,
   partLabel,
   questionFacts,
+  questionHref,
   questionLength,
 } from "./question-library";
 
-/** One question, or one cue card with its points. */
+/** One question, or one cue card with its points. The whole card is one link to its page. */
 function QuestionCard({
   question,
   heading: Heading,
@@ -36,10 +37,16 @@ function QuestionCard({
   heading: "h2" | "h3";
 }) {
   return (
-    <Card className="h-full">
+    <Card className="relative h-full transition-[border-color,box-shadow] duration-120 ease-standard hover:border-border-strong hover:shadow-sm has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-ring">
       <CardContent className="space-y-3">
         <Heading className="type-subheading wrap-break-word text-foreground">
-          {question.question}
+          <Link
+            href={questionHref(question.id)}
+            data-card-link
+            className="outline-none after:absolute after:inset-0 after:rounded-lg"
+          >
+            {question.question}
+          </Link>
         </Heading>
         {question.cueCardPoints ? <CueCardPoints points={question.cueCardPoints} /> : null}
         <div className="space-y-1">

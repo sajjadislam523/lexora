@@ -146,6 +146,7 @@ const SUB_PAGES: Record<string, { parentId: string; label: string }> = {
 const SUB_PAGE_PREFIXES = [
   { prefix: "/writing/prompts/", parentId: "writing", label: "Prompt" },
   { prefix: "/writing/attempts/", parentId: "writing", label: "Attempt" },
+  { prefix: "/speaking/questions/", parentId: "speaking", label: "Question" },
 ];
 
 /** Breadcrumb for the top bar. Language pages are public and render outside the app shell. */
