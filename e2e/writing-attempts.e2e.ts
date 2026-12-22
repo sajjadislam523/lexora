@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
 import { main } from "./streamed-html";
 import { removeTestPrompts } from "./test-prompts";
+import { WRITING_404_TITLE, editorText, saveStatus, wordCount } from "./writing-html";
 
 /**
  * Starting, saving and opening Writing attempts over HTTP against a production build (P9.4): a
@@ -17,11 +18,6 @@ import { removeTestPrompts } from "./test-prompts";
  * The suite adds its own prompts and removes them with their attempts (e2e/test-prompts.ts). Starting
  * and deleting share a limit of 20 a minute: these tests make 17 such requests as the learner.
  */
-
-// The Writing 404 (P9.10a) renders in the browser from Next's error shell, and its text goes out with
-// every Writing page, so the HTML proves only which not-found answered: the Writing one sets the
-// title, the global one doesn't. Chrome checks that it shows inside the shell.
-const WRITING_404_TITLE = "<title>Page not found · Lexora</title>";
 
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const ORIGIN = new URL(BASE_URL).origin;
@@ -74,21 +70,6 @@ function remove(id: string, { cookie = learner.cookie, origin = ORIGIN } = {}) {
 async function store(id: string, draft: string) {
   await sql`update writing_attempts set draft = ${draft} where id = ${id}`;
 }
-/** What the editor holds. The text is in Next's page data too, so this reads only the field. */
-function editorText(html: string) {
-  return html.match(/<textarea\b[^>]*>([\s\S]*?)<\/textarea>/)?.[1];
-}
-
-/** The line under the field that says whether the text is saved. */
-function saveStatus(html: string) {
-  return html.match(/<p data-slot="save-status"[\s\S]*?<\/p>/)?.[0].replace(/<[^>]+>/g, "");
-}
-
-/** The word count beside the answer, as it reads. */
-function wordCount(html: string) {
-  return html.match(/<p data-slot="word-count"[\s\S]*?<\/p>/)?.[0].replace(/<[^>]+>/g, "");
-}
-
 beforeAll(async () => {
   sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false });
   await removeTestPrompts(sql);

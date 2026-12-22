@@ -5,6 +5,7 @@ import { TOPIC_LABEL } from "../src/language/filter-labels";
 import { TOPICS, type Topic } from "../src/language/schema/vocabulary";
 
 import { removeTestPrompts } from "./test-prompts";
+import { WRITING_404_TITLE } from "./writing-html";
 
 /**
  * The prompt libraries and the prompt page over HTTP against a production build (P9.2a, P9.3b). Each
@@ -13,11 +14,6 @@ import { removeTestPrompts } from "./test-prompts";
  * any other ID is a 404. The suite adds its own prompts and removes them (e2e/test-prompts.ts);
  * counts are compared with the database, so real published prompts don't break it.
  */
-
-// The Writing 404 (P9.10a) renders in the browser from Next's error shell, and its text goes out with
-// every Writing page, so the HTML proves only which not-found answered: the Writing one sets the
-// title, the global one doesn't. Chrome checks that it shows inside the shell.
-const WRITING_404_TITLE = "<title>Page not found · Lexora</title>";
 
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const [learner] = inject("learners");
