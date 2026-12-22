@@ -2,14 +2,15 @@ import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 
 import { CATEGORY_BY_KIND } from "@/components/language/card-props";
+import { BankLine } from "@/components/lexora/bank-line";
 import { Callout } from "@/components/lexora/callout";
 import { LanguageRow } from "@/components/lexora/language-row";
-import { MistakeRow } from "@/components/lexora/mistake-row";
+import { MistakeList } from "@/components/lexora/mistake-list";
 import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
-import { evidenceText, type NextReview } from "@/learning/status";
-import type { Home, HomeBankLink, HomeReady } from "@/server/learning/home";
+import type { NextReview } from "@/learning/status";
+import type { Home, HomeReady } from "@/server/learning/home";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -31,32 +32,6 @@ function readySentence(ready: HomeReady) {
     return `Nothing is due right now. ${nextReviewSentence(ready.nextReview)}`;
   }
   return `${readyCount(ready)} ${ready.count === 1 && !ready.atLeast ? "is" : "are"} ready to review.`;
-}
-
-/**
- * "12 saved · 8 learning · 2 known · 5 due": the bank's own filter counts, as text links into
- * those filters. No tiles and no zeros; a due sense is also counted under its stage, as in the
- * bank.
- */
-function BankLine({ links }: { links: HomeBankLink[] }) {
-  return (
-    <p className="type-body text-muted-foreground">
-      {links.map((link, index) => (
-        <span key={link.filter}>
-          {index > 0 ? <span aria-hidden> · </span> : null}
-          <Link
-            href={link.href}
-            className="-my-1 rounded-sm py-1 text-ink underline-offset-4 hover:underline"
-          >
-            {link.count} {link.label}
-            <span className="sr-only">
-              {link.filter === "all" ? ": open your language bank" : ": show in your language bank"}
-            </span>
-          </Link>
-        </span>
-      ))}
-    </p>
-  );
 }
 
 /**
@@ -255,18 +230,7 @@ export function DashboardView({
         {mistakes.length > 0 ? (
           <section aria-labelledby="mistakes-title">
             <SectionHeading id="mistakes-title" title="Recurring mistakes" />
-            <ul className="divide-y divide-border-subtle rounded-lg border border-border bg-card">
-              {mistakes.map((mistake) => (
-                <li key={`${mistake.term}:${mistake.kind}:${mistake.wrong}`}>
-                  <MistakeRow
-                    wrong={mistake.wrong}
-                    right={mistake.right}
-                    why={[mistake.why, evidenceText(mistake)].filter(Boolean).join(" ")}
-                    action={{ label: `Open “${mistake.term}”`, href: mistake.href }}
-                  />
-                </li>
-              ))}
-            </ul>
+            <MistakeList mistakes={mistakes} />
           </section>
         ) : null}
 

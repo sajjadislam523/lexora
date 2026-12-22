@@ -446,7 +446,6 @@ The generic container: white, flat, `rounded-lg`, 20px padding, with an optional
   - Right: a "Prototype" badge only on screens that still show sample data (Home, Practice), set per route in `shell/navigation.ts` with what is sample and what is real, plus a search button below `lg`.
 - **Command palette** (`shell/command-palette`): global ⌘K / Ctrl+K. "Go to" lists every destination and navigates for real. "Example searches" open the Finder, "Sample language" opens detail pages, and "Actions" toggles the sidebar. Real language search arrives in Phase 4.
 - **Page frame** (`shell/page-container`): `max-w-page`, gutters 16 / 24 / 40px, vertical padding 32 → 48px.
-- **Placeholders** (`shell/route-placeholder`): pages not built yet show the page header with a "Not built yet" badge, a dashed "What this screen will do" panel (status plus three planned capabilities), and a "Meanwhile" list linking to built screens.
 - **Breadcrumb:** sub-routes show their parent, e.g. "Language Finder / significant" on a detail page.
 - **Skip link:** the first focusable element on every app page. It jumps to `#main`.
 - **User menu** (`shell/user-menu`): at the foot of the sidebar, below a hairline. It shows a 28px round avatar with initials on `bg-muted`, the name (`type-label`), the email (`type-caption`, subtle) and an up/down chevron. It opens upwards: name and email, _Settings_, then _Sign out_ (spinner and "Signing out…" while pending). In the collapsed rail it's the avatar alone with a tooltip, and the menu opens to the right. This is the only always-visible trace of authentication in the app.
@@ -772,6 +771,19 @@ One question, as the learner practises it (P11.3).
 - **Attempt page (P11.8):** a back link to the history, a `PageHeader` ("Your attempt · Speaking Part 2"; the question; its topic, difficulty and when it was saved), then a cue card's points, _Recording_, _Transcript and self-assessment_ (the same fields as when saving, with _Save changes_ and "Changes saved.") and _Practise this question again_, unless the question is no longer published.
 - **Recording states:** a skeleton while it is read; the player; "You saved this attempt without a recording."; an info `Callout`, "This recording isn’t in this browser", when it was made elsewhere or the browser's data was cleared; a warning `Callout` with _Try again_ when the browser can't open it. The rest of the page works in every state.
 - **History:** built like Writing's (§10.3g): rows without a status pill, with "Part 2 · 1 minute 20 seconds recorded", when it was saved and changed, and "Your estimates: fluency 6, …" when rated. Each has the delete button and dialog, which are shared (`DeletableAttempts`); the dialog says that the recording in this browser goes too. The Speaking Lab's _View all_ opens it.
+
+### 10.3k Progress (`/progress`)
+
+What the learner has done and how it's going (P12.4–P12.6): numbers and lists from their own records. What each number means is in ARCHITECTURE §9.2.
+
+- **Layout:** one column at `max-w-reading`, no tiles. Sections, each an `h2` with an optional `text-ink` link at the right: _Last 28 days_, _Vocabulary_, _Writing_, _Speaking_, _Recent activity_.
+- **Last 28 days:** one line without zeros, "18 review answers · 2 Writing attempts · 1 Speaking attempt", or "No practice in this time. Your earlier work is below." Never days in a row.
+- **Vocabulary:** Home's bank line (`BankLine`), the trend, and Home's recurring mistakes (`MistakeList`).
+- **Trend (`lexora/recall-trend`):** the page's only chart: right answers in reviews, week by week. A bordered figure with a caption that gives the first and last week in words, a 96px SVG line in `stroke-ink` with a dot for each week between two `border` lines ("All right", "None right"), and _Show the data as a table_. The drawing is hidden from screen readers. Hidden below three weeks of five answers. Counts, never percentages.
+- **Writing and Speaking:** a line for each task or part tried ("Task 2: 2 attempts, 1 finished"; "Part 1: 3 attempts, 2 recorded"), then _Your latest estimates_: up to five rows (`AttemptRow`) opening their attempts, each rating beside the one before it when it changed ("Fluency 6 (was 5)"), under "Your own ratings from 1 to 9, not official scores." No average and no combined score. Before the first attempt, one line links to the lab.
+- **Recent activity:** the twelve latest events as `AttemptRow`s, each opening its attempt, Practice or the bank: "Answered 5 review questions", "Saved 3 meanings", "Started “…”", "Finished “…”", "Assessed “…”", "Answered “…”".
+- **New learner:** one highlighter panel, "Nothing to show yet", with three ways to start. No zeros.
+- **Unavailable:** a danger `Callout` with _Try again_.
 
 ### 10.4 Language detail (`/language/[slug]`)
 

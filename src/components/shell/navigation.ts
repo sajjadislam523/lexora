@@ -16,16 +16,12 @@ export type NavEntry = {
   href: string;
   label: string;
   icon: LucideIcon;
-  /** One line describing the page, used by the header and placeholders. */
+  /** One line describing the page, used by the header. */
   description: string;
-  /** Honest build status shown on placeholder screens. */
+  /** Honest build status. */
   status: string;
   /** Set while the screen shows sample data: the top bar marks it "Prototype" and says why. */
   prototype?: string;
-  /** What the finished screen will do — shown on placeholders. */
-  plans?: string[];
-  /** Built screens worth visiting from a placeholder. */
-  seeAlso?: { label: string; href: string }[];
 };
 
 /** Primary destinations, in sidebar order. */
@@ -79,26 +75,13 @@ export const PRIMARY_NAV: NavEntry[] = [
       "Practise Speaking Parts 1 to 3: record an answer, play it back and rate it yourself.",
     status: "Available.",
   },
-];
-
-/**
- * Planned screens with an honest placeholder route but no place in the sidebar or the command
- * palette (Phase 5 D20): reachable by URL, with their own title and status.
- */
-export const HIDDEN_NAV: NavEntry[] = [
   {
     id: "progress",
     href: "/progress",
     label: "Progress",
     icon: BarChart3,
-    description: "Mastery by category and how your recall is developing.",
-    status: "Planned for a later phase, once there is enough review history to show.",
-    plans: [
-      "Mastery by kind of language, based on what you actually recall",
-      "Weak areas and recurring mistakes over time",
-      "No streaks or points — just an honest picture of your progress",
-    ],
-    seeAlso: [{ label: "Go to Home", href: "/home" }],
+    description: "What you’ve learned and practised, and how it’s going.",
+    status: "Available.",
   },
 ];
 
@@ -122,7 +105,7 @@ export const SECONDARY_NAV: NavEntry[] = [
   },
 ];
 
-export const ALL_NAV = [...PRIMARY_NAV, ...SECONDARY_NAV, ...HIDDEN_NAV];
+export const ALL_NAV = [...PRIMARY_NAV, ...SECONDARY_NAV];
 
 export function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);

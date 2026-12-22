@@ -67,10 +67,9 @@ describe("home", () => {
     expect(page).not.toContain("Recurring mistakes");
   });
 
-  it("lists Progress nowhere in the navigation, though its page stays", async () => {
+  it("lists every area in the navigation, Progress with them (P12.4)", async () => {
     const page = await home();
-    expect(page).not.toContain('href="/progress"');
-    for (const href of ["/home", "/finder", "/bank", "/practice"]) {
+    for (const href of ["/home", "/finder", "/bank", "/practice", "/progress"]) {
       expect(page, href).toContain(`href="${href}"`);
     }
     const progress = await fetch(`${BASE_URL}/progress`, { headers: { cookie: learner.cookie } });

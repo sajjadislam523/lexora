@@ -342,3 +342,5 @@ One line per change: `- YYYY-MM-DD <step id or "import"/"replan">: <what changed
 - 2026-12-22 P12.1: "recent" is the last 28 elapsed days, and practice is counted, not turned into days in a row: SPEC P2 asks for consistency without streaks, and elapsed days need no time zone
 - 2026-12-22 P12.5: reviews and saves less than 30 minutes apart are one event, so a five-answer session isn't five rows
 - 2026-12-22 P12.6: the one trend is recall in reviews (right answers out of all, by week), not self-assessment, so it can't read as a band score. It is given as counts, not percentages
+- 2026-12-22 P12.4–P12.6: the page, its activity list and its trend are one PR. With `/progress` built, no route is a placeholder, so `HIDDEN_NAV` and `RoutePlaceholder` are removed
+- 2026-12-22 P12.4: Progress shows the recurring mistakes Home shows (SPEC P2), from the same function, with Home's bank line and mistake list moved to `components/lexora`
