@@ -115,7 +115,7 @@ export function readyFrom(plan: SessionPlan): HomeReady {
  * a few senses at a time (a mistake whose content is gone can't be shown), so a long list costs
  * no more than a short one.
  */
-async function loadMistakes(recurring: RecurringMistake[]) {
+export async function loadMistakes(recurring: RecurringMistake[]) {
   const mistakes: HomeMistake[] = [];
   for (let start = 0; start < recurring.length; start += MISTAKE_BATCH) {
     const batch = recurring.slice(start, start + MISTAKE_BATCH);

@@ -690,6 +690,24 @@ _As built._ A learner's state for one saved sense: its stage, whether it's due, 
     - quoting the mistake in the reason: it would give the answer away;
     - re-asking after a single wrong answer: it would disagree with Home, the bank and resolution, which all start at two.
 
+### 9.2 Progress (Phase 12)
+
+Progress reads the records each feature already keeps. It stores no counts, schedules nothing and scores nothing. `loadProgress(userId, now)` (`src/server/learning/progress.ts`) runs the queries in `src/server/repositories/progress.ts` in parallel, and answers null for a learner who has done nothing yet.
+
+| Metric                      | Source                                                                                  | Definition                                                                                                                                                 |
+| --------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Saved, learning, known, due | `bankCounts` (`saved_senses`, `review_cards`)                                           | The bank's own filter counts, which agree with the Phase 7 learning state (§9.1), as on Home                                                               |
+| Recurring mistakes          | `recurringMistakes` (`review_log`)                                                      | The same three as Home: the same wrong answer at least twice in 30 days, not put right since                                                               |
+| Recent practice             | `review_log.reviewed_at`, `writing_attempts.started_at`, `speaking_attempts.created_at` | Answers reviewed and attempts begun in the last 28 days. Elapsed days, so no time zone and no streak                                                       |
+| Recall trend                | `review_log`                                                                            | Right answers out of all answers, in each of the last eight seven-day periods. A period needs 5 answers, and the trend 3 periods (`src/learning/trend.ts`) |
+| Writing by task             | `writing_attempts`                                                                      | Attempts on each task, and how many are finished (`completed_at` is set)                                                                                   |
+| Writing estimates           | `writing_assessments`                                                                   | The latest self-assessments, each with the one before it on the same task                                                                                  |
+| Speaking by part            | `speaking_attempts`                                                                     | Attempts on each part, and how many have a recording                                                                                                       |
+| Speaking estimates          | `speaking_attempts` ratings                                                             | The latest rated attempts, each with the rated one before it, in any part                                                                                  |
+| Activity                    | all of the above                                                                        | Saves and reviews, with those less than 30 minutes apart as one event; a Writing attempt started, finished or assessed; a Speaking answer saved            |
+
+Estimates are always the learner's own and are never averaged into a band. Notes, drafts and transcripts are never read here. A removed save or a deleted attempt leaves Progress too; review answers stay, as everywhere.
+
 ## 10. Writing & Speaking labs (foundation built in Phase 8; screens in Phases 9–11)
 
 The specification is [.devloop/SPEC.md](../.devloop/SPEC.md).
