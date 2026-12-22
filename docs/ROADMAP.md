@@ -4,7 +4,7 @@
 
 **Current release: `v0.13.0` — Phase 13, Production QA, Polish and Portfolio Release** · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0` · Phase 9 `v0.9.0` · Phase 10 `v0.10.0` · Phase 11 `v0.11.0` · Phase 12 `v0.12.0`
 
-_Status as of 22 December 2026._
+_Status as of 23 December 2026._
 
 Legend: ✅ done · 🔜 next · ⬜ not started
 
@@ -30,9 +30,9 @@ Delivered in Phase 8: content schemas, original draft content, tables, the impor
 
 Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the first release made through the label since decision #97. It had no migrations and no content import, and carried the fixes `main` received after `v0.7.0`. Phase 6 (PR #61, `v0.6.0`) and Phase 7 (PR #64, `v0.7.0`) were released to `main` on 5 December 2026, in that order. Both were merged with GitHub's Merge button rather than the `owner-approved` label, so CI created no tags; the owner tagged both on 8 December 2026. Production also deployed Phase 7 before its migration 0008 (decision #97; the [release runbook](specs/phase-7-release-runbook.md) gives the safe order). Phase 7.1 closed that gap.
 
-**Open after the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. The owner runs it from the commit that publishes the last two Speaking questions ([Phase 13 runbook, section 8](specs/phase-13-release-runbook.md#8-release-record)).
+**After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Next release.** None is planned.
+**Next release.** `v0.14.0`, Phase 14 (Test-Database Safety): tests only, no migration and no content import. Its phase PR waits for the owner ([release runbook](specs/phase-14-release-runbook.md)).
 
 ---
 
@@ -604,15 +604,24 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 ---
 
-## Phase 14 — Test-Database Safety 🔄
+## Phase 14 — Test-Database Safety 🔜 (built, waiting for the owner)
 
-**Status:** in progress since 23 December 2026 on `phase/14-test-db-safety`. The steps (P14.0–P14.4) are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md).
+**Status:** built on `phase/14-test-db-safety` (23 December 2026); the phase PR into `main` waits for the owner's `owner-approved` label. The steps (P14.0–P14.4, PRs #165–#169) are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md).
 
 **Why:** 27 temporary test databases were found on the production Neon server on 22 December and dropped. They held no learner data, but they show the test suite ran against production at least once: the override that lets `content:import` reach production also unlocks the tests, and a test run leaves its temporary databases behind when cleanup times out.
 
 **Goal:** the test suite refuses every remote database, the temporary-database helper does too, a run cleans up what an interrupted run left, and the cleanup hooks that time out on a slow local database finish.
 
-**Not in Phase 14:** product features, and the version decision (`v0.13.0` or `v1.0.0`), which is the owner's.
+**What it does:**
+
+- `pnpm test`, `pnpm test:e2e` and `pnpm test:browser` refuse every remote database, with no override (P14.1).
+- The guard reads the host the way postgres.js does, so `PGHOST`, `?host=` and multi-host URLs can't slip a remote server past it (P14.2).
+- Temporary test databases are made only on a local server and carry their creation time; each run first drops those an interrupted run left behind (P14.2).
+- Setup and teardown hooks get 60 s, a database whose migrations fail is dropped, and old test-learner mail is pruned from the outbox, which made the account-email teardown time out (P14.3).
+
+**Release:** `v0.14.0` once approved. No migration and no content import ([release runbook](specs/phase-14-release-runbook.md)).
+
+**Not in Phase 14:** product features, and whether a later release is `v1.0.0`, which is the owner's decision.
 
 ---
 
