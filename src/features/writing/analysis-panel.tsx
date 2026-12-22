@@ -1,10 +1,11 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Callout } from "@/components/lexora/callout";
 import { Button } from "@/components/ui/button";
+import type { Occurrence } from "@/writing/analysis/linkers";
 import type { WritingAnalysis } from "@/writing/analysis/results";
 import { countWords } from "@/writing/word-count";
 
@@ -12,12 +13,24 @@ import { AnalysisResults, foundText } from "./analysis-results";
 import { analyzeDraft, type AnalyzeFailure } from "./analyze-draft";
 import { NewTabLink } from "./autosave-indicator";
 import { keptDraft } from "./draft-keeper";
+import {
+  FINISHED_ANSWER_ID,
+  fieldText,
+  isOutOfDate,
+  scrollFieldTo,
+  selectInField,
+  selectInParagraph,
+} from "./show-place";
 
 const NOTHING_WRITTEN = "There’s nothing to check yet. Write something first.";
 
 /**
  * Checks the answer for linking words and repeated vocabulary (P10.5a), only when the learner asks,
  * never while they type. It reads the text this tab holds, saved or not, and never changes it.
+ *
+ * Each place found can be selected in the answer, until the answer changes: the places would then
+ * point at other words, so the panel says so and offers another check (P10.5b). A dismissed finding
+ * stays away until the learner leaves the page, finishes the attempt or asks for it back.
  */
 export function AnalysisPanel({
   attemptId,
@@ -34,6 +47,7 @@ export function AnalysisPanel({
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<AnalyzeFailure | null>(null);
   const [message, setMessage] = useState("");
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
   // Two presses can arrive before React disables the button.
   const busy = useRef(false);
   const mounted = useRef(false);
@@ -43,12 +57,28 @@ export function AnalysisPanel({
     return () => void (mounted.current = false);
   }, []);
 
+  const subscribe = useCallback(
+    (listener: () => void) => keptDraft(attemptId)?.subscribe(listener) ?? (() => {}),
+    [attemptId],
+  );
+  const readText = () => fieldText(finishedText ?? keptDraft(attemptId)?.read().text ?? "");
+  const current = useSyncExternalStore(subscribe, readText, () => null);
+  const outOfDate = checked !== null && isOutOfDate(checked.text, current);
+
+  function show(place: Occurrence) {
+    const field = document.getElementById(finishedText === null ? "answer" : FINISHED_ANSWER_ID);
+    if (field instanceof HTMLTextAreaElement) {
+      if (selectInField(field, place)) scrollFieldTo(field, place.start);
+    } else {
+      selectInParagraph(field, place);
+    }
+  }
+
   async function check() {
     if (busy.current) return;
     setFailure(null);
     setMessage("");
-    // Line breaks as a text field gives them, so that the places found fit the field.
-    const text = (finishedText ?? keptDraft(attemptId)?.read().text ?? "").replace(/\r\n?/g, "\n");
+    const text = readText();
     if (countWords(text) === 0) {
       setChecked(null);
       setMessage(NOTHING_WRITTEN);
@@ -89,8 +119,14 @@ export function AnalysisPanel({
         </Button>
         {/* Always there, so a screen reader hears the message when it appears. */}
         <p role="status" className="type-label text-foreground empty:sr-only">
-          {message}
+          {outOfDate ? null : message}
         </p>
+        {/* Not announced: it comes while the learner is typing. */}
+        {outOfDate ? (
+          <p className="type-label text-foreground">
+            Your answer has changed since this check. Check again to see where things are now.
+          </p>
+        ) : null}
       </div>
       {failure ? (
         <Callout tone="danger" title="Not checked" role="alert">
@@ -103,7 +139,17 @@ export function AnalysisPanel({
           ) : null}
         </Callout>
       ) : null}
-      {checked ? <AnalysisResults text={checked.text} analysis={checked.analysis} /> : null}
+      {checked ? (
+        <AnalysisResults
+          text={checked.text}
+          analysis={checked.analysis}
+          dismissed={dismissed}
+          onShow={outOfDate ? undefined : show}
+          showLabel={finishedText === null ? "Show in draft" : "Show in answer"}
+          onDismiss={(keys) => setDismissed((earlier) => new Set([...earlier, ...keys]))}
+          onRestore={() => setDismissed(new Set())}
+        />
+      ) : null}
     </section>
   );
 }

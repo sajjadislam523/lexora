@@ -19,6 +19,7 @@ import type { ModelAnswerView } from "./load-model-answers";
 import { ModelAnswers } from "./model-answers";
 import { promptFacts, promptHref } from "./prompt-library";
 import { SelfAssessment } from "./self-assessment";
+import { FINISHED_ANSWER_ID, fieldText } from "./show-place";
 import { WordCountIndicator } from "./word-count-indicator";
 import { WritingEditor } from "./writing-editor";
 
@@ -139,8 +140,13 @@ function FinishedAnswer({
         </p>
         <p className="type-caption text-muted-foreground">This attempt can’t be changed.</p>
         {draft ? (
-          <p className="type-reading wrap-break-word whitespace-pre-wrap text-foreground">
-            {draft}
+          // Focusable from code only: the writing check selects words in it (P10.5b).
+          <p
+            id={FINISHED_ANSWER_ID}
+            tabIndex={-1}
+            className="rounded-xs type-reading wrap-break-word whitespace-pre-wrap text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {fieldText(draft)}
           </p>
         ) : (
           <p className="type-body text-foreground">You didn’t write anything in this attempt.</p>

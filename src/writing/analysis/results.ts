@@ -48,3 +48,25 @@ const isFindings = (list: unknown) =>
     (finding: Partial<WithSuggestions<LinkerFinding>> | null) =>
       Array.isArray(finding?.occurrences) && Array.isArray(finding.suggestions),
   );
+
+/**
+ * Names a finding across checks, so that a dismissed one stays dismissed (P10.5b). Repeated words
+ * have a name for each form used, because the form that labels them can change from check to check.
+ */
+export function findingKeys(finding: LinkerFinding | RepetitionFinding): string[] {
+  if ("senseId" in finding) return [`linker:${finding.senseId}`];
+  return finding.forms.map((form) => `${finding.kind}:${form}`);
+}
+
+/** The findings the learner hasn't dismissed, and how many they have. */
+export function withoutDismissed(analysis: WritingAnalysis, dismissed: ReadonlySet<string>) {
+  const kept = (finding: LinkerFinding | RepetitionFinding) =>
+    !findingKeys(finding).some((key) => dismissed.has(key));
+  const linkers = analysis.linkers.filter(kept);
+  const repeated = analysis.repeated.filter(kept);
+  return {
+    linkers,
+    repeated,
+    hidden: analysis.linkers.length + analysis.repeated.length - linkers.length - repeated.length,
+  };
+}
