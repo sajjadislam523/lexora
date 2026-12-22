@@ -9,7 +9,7 @@ import { openDraft } from "@/features/writing/draft-keeper";
 import { loadAttempt } from "@/features/writing/load-attempt";
 import { openAttemptTimer, type TimerKeeper } from "@/features/writing/timer-keeper";
 import { WordCountIndicator } from "@/features/writing/word-count-indicator";
-import { WritingDashboard } from "@/features/writing/writing-dashboard";
+import { RecentAttempts } from "@/features/writing/writing-dashboard";
 import { requireSession } from "@/server/auth/session";
 import {
   getWritingAttemptWithPrompt,
@@ -422,7 +422,7 @@ describe("the dashboard's attempts", () => {
   it("open their own pages, each link described by its details", () => {
     const { attempt, prompt } = found();
     const html = renderToStaticMarkup(
-      createElement(WritingDashboard, {
+      createElement(RecentAttempts, {
         attempts: [{ ...attempt, taskType: prompt.taskType, promptTitle: prompt.title }],
         now: at,
       }),
@@ -434,8 +434,8 @@ describe("the dashboard's attempts", () => {
 
   it("link to the history with View all, only when there are some", () => {
     const { attempt, prompt } = found();
-    const dashboard = (attempts: Parameters<typeof WritingDashboard>[0]["attempts"]) =>
-      renderToStaticMarkup(createElement(WritingDashboard, { attempts, now: at }));
+    const dashboard = (attempts: Parameters<typeof RecentAttempts>[0]["attempts"]) =>
+      renderToStaticMarkup(createElement(RecentAttempts, { attempts, now: at }));
     const html = dashboard([{ ...attempt, taskType: prompt.taskType, promptTitle: prompt.title }]);
     const viewAll = html.match(/<a [^>]*href="\/writing\/history"[^>]*>([\s\S]*?)<\/a>/);
     expect(viewAll?.[1]).toBe('View all<span class="sr-only"> attempts</span>');
@@ -449,7 +449,7 @@ describe("the dashboard's attempts", () => {
   it("have no delete button: deleting is on the history (P9.9c)", () => {
     const { attempt, prompt } = found();
     const html = renderToStaticMarkup(
-      createElement(WritingDashboard, {
+      createElement(RecentAttempts, {
         attempts: [{ ...attempt, taskType: prompt.taskType, promptTitle: prompt.title }],
         now: at,
       }),

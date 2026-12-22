@@ -1,11 +1,12 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { isValidElement, type ReactNode } from "react";
+import { createElement, isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import WritingError from "@/app/(app)/writing/error";
+import WritingHistoryLoading from "@/app/(app)/writing/history/loading";
 import WritingNotFound, { metadata } from "@/app/(app)/writing/not-found";
 import { usePathname } from "next/navigation";
 
@@ -15,8 +16,9 @@ vi.mock("next/navigation", async (importOriginal) => ({
 }));
 
 /**
- * The Writing Lab's own 404 and error boundary (P9.10a), both inside the shell, and the guard that
- * keeps every 404 a 404: no loading file above a page that calls `notFound()`.
+ * The Writing Lab's own 404 and error boundary (P9.10a), both inside the shell; the history's loading
+ * state (P9.10b); and the guard that keeps every 404 a 404 and every redirect a 307: no loading file
+ * above a page that calls `notFound()` or `redirect()`.
  */
 describe("the Writing 404", () => {
   const html = renderToStaticMarkup(WritingNotFound());
@@ -87,11 +89,35 @@ describe("the Writing error boundary", () => {
   });
 });
 
-describe("no loading file above the pages that answer 404", () => {
+describe("the history's loading state", () => {
+  const html = renderToStaticMarkup(createElement(WritingHistoryLoading));
+
+  it("shows the real header and back link at once", () => {
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect(html).toMatch(/<h1[^>]*>Attempt history<\/h1>/);
+    expect(html.match(/<a /g)).toHaveLength(1);
+    expect(html).toMatch(/<a [^>]*href="\/writing"[^>]*>[\s\S]*?Writing Lab<\/a>/);
+  });
+
+  it("says it is loading, to screen readers, over three placeholder rows", () => {
+    expect(html).toMatch(/role="status"/);
+    expect(html).toMatch(/<span class="sr-only">Loading your attempt history…<\/span>/);
+    // Each row: a title, two caption lines, the pill and the delete button's place.
+    expect(html.match(/data-slot="skeleton"/g)).toHaveLength(15);
+  });
+
+  it("isn't a list, a spinner or a failure", () => {
+    for (const absent of ["<ul", "<li", "<button", "animate-spin", 'role="alert"']) {
+      expect(html, absent).not.toContain(absent);
+    }
+  });
+});
+
+describe("no loading file above a page that answers 404 or redirects", () => {
   const app = path.join(process.cwd(), "src/app");
   const writing = path.join(app, "(app)/writing");
-  // A loading file streams the page, so its status is sent as 200 before notFound() can run
-  // (ARCHITECTURE.md §11).
+  // A loading file streams the page, so its status is sent as 200 before notFound() or redirect()
+  // can run (ARCHITECTURE.md §11).
   const above = [
     app,
     path.join(app, "(app)"),
@@ -100,10 +126,22 @@ describe("no loading file above the pages that answer 404", () => {
     path.join(writing, "prompts/[id]"),
     path.join(writing, "attempts"),
     path.join(writing, "attempts/[id]"),
+    // Their non-canonical URLs answer 307 (loadPromptLibrary); under a loading file that would
+    // become a redirect in the browser, inside a 200.
+    path.join(writing, "task-1"),
+    path.join(writing, "task-2"),
   ];
 
   it("finds the pages where it expects them", () => {
-    for (const file of ["prompts/[id]/page.tsx", "attempts/[id]/page.tsx", "not-found.tsx"]) {
+    for (const file of [
+      "prompts/[id]/page.tsx",
+      "attempts/[id]/page.tsx",
+      "task-1/page.tsx",
+      "task-2/page.tsx",
+      "history/page.tsx",
+      "history/loading.tsx",
+      "not-found.tsx",
+    ]) {
       expect(existsSync(path.join(writing, file)), file).toBe(true);
     }
   });
@@ -116,6 +154,18 @@ describe("no loading file above the pages that answer 404", () => {
       }
     },
   );
+
+  it("allows one only above the history", () => {
+    const loading = readdirSync(writing, { recursive: true })
+      .map((file) => String(file).replaceAll("\\", "/"))
+      .filter((file) => /(^|\/)loading\.(tsx|ts|jsx|js)$/.test(file));
+    expect(loading).toEqual(["history/loading.tsx"]);
+  });
+
+  it("keeps the history free of 404s and redirects, which its loading file would send as a 200", () => {
+    const page = readFileSync(path.join(writing, "history/page.tsx"), "utf8");
+    expect(page).not.toMatch(/from "next\/navigation"/);
+  });
 });
 
 /** The element in a tree whose own text is `text`. */

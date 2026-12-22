@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Callout } from "@/components/lexora/callout";
 import { EmptyState } from "@/components/lexora/empty-state";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { WritingAttemptSummary } from "@/server/repositories/writing-attempts";
 
 import { attemptHref, attemptName } from "./attempt-presentation";
@@ -106,5 +107,53 @@ export function AttemptsUnavailable({ retryHref }: { retryHref: string }) {
         <Link href={retryHref}>Try again</Link>
       </Button>
     </Callout>
+  );
+}
+
+/**
+ * While the attempts load (P9.10b): placeholders that mirror `AttemptRow` in the list's frame, so
+ * nothing moves when the rows arrive. Always three rows, because the count isn't known before the
+ * read. On purpose not a list: it holds nothing yet, and the rows are the list. The pulse stops
+ * under reduced motion (globals.css).
+ */
+export function AttemptListSkeleton({
+  label,
+  captionLines,
+  withAction = false,
+}: {
+  /** What screen readers hear while it loads. */
+  label: string;
+  captionLines: 1 | 2;
+  /** Keep the place of the row's action (the history's delete button). */
+  withAction?: boolean;
+}) {
+  const pill = <Skeleton className="h-5 w-20 rounded-full" />;
+  return (
+    <div role="status">
+      <span className="sr-only">{label}</span>
+      <div
+        aria-hidden
+        className="divide-y divide-border-subtle rounded-lg border border-border bg-card"
+      >
+        {[0, 1, 2].map((row) => (
+          <div key={row} className="flex items-start justify-between gap-4 px-4 py-3.5">
+            <div className="min-w-0 flex-1 space-y-1">
+              <Skeleton className="h-5 w-48 max-w-full" />
+              {Array.from({ length: captionLines }, (_, line) => (
+                <Skeleton key={line} className="h-4 w-64 max-w-full" />
+              ))}
+            </div>
+            {withAction ? (
+              <div className="flex shrink-0 flex-col items-end gap-2">
+                {pill}
+                <Skeleton className="size-control-sm rounded-sm max-sm:size-11" />
+              </div>
+            ) : (
+              pill
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
