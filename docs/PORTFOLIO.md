@@ -35,7 +35,7 @@ Learners often know what they mean but not the word that fits. Lexora starts the
 | **Language Finder** | Searches 420 published items by word, idea, function or gap in a sentence, and explains which alternative fits. Works without an account. |
 | **Language bank**   | Keeps saved meanings and brings each back on a spaced-repetition schedule, with exercises made from the content.                          |
 | **Writing Lab**     | 20 original Task 1 and Task 2 questions, autosave, a timer, a check for linking and repeated words, 8 model answers and self-assessment.  |
-| **Speaking Lab**    | 33 original Part 1, 2 and 3 questions, timers, recording that stays in the browser, optional transcription and self-assessment.           |
+| **Speaking Lab**    | 35 original Part 1, 2 and 3 questions, timers, recording that stays in the browser, optional transcription and self-assessment.           |
 | **Progress**        | Counts, recurring mistakes, recent activity and one recall trend, all from the learner's own records.                                     |
 
 ## Architecture

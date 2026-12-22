@@ -358,3 +358,4 @@ One line per change: `- YYYY-MM-DD <step id or "import"/"replan">: <what changed
 - 2026-12-22 P13.8: every suite runs in CI on Linux. Windows wasn't available here, so its one known local problem, slow Docker disks timing out PostgreSQL tests, is documented in the README and nothing else was checked there
 - 2026-12-22 P13.11: the screenshots show a sample learner on a local copy; the case study is a draft for the owner to edit
 - 2026-12-22 P13.12: tag `v0.13.0`, following the phase numbers. Whether this is `v1.0.0` is the owner's call
+- 2026-12-22 after P13.12: the owner approved publishing the two held Speaking questions, with the Part 2 card rewritten (an everyday task now done differently) because the first wording was close to a widely circulated card. IDs are unchanged. Published before the first production import, so it runs once
