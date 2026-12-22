@@ -1,7 +1,7 @@
 "use client";
 
 import { AttemptRow } from "@/components/lexora/attempt-list";
-import { DeletableAttempts } from "@/components/lexora/deletable-attempts";
+import { DeletableAttempts, PageEmptied } from "@/components/lexora/deletable-attempts";
 import type { SpeakingAttemptSummary } from "@/server/repositories/speaking-attempts";
 
 import {
@@ -17,9 +17,12 @@ import { NoAttempts } from "./attempts-states";
 /** The Speaking history's rows (P11.8). Deleting one also removes its recording from this browser. */
 export function HistoryAttempts({
   attempts,
+  morePages = false,
   now,
 }: {
   attempts: SpeakingAttemptSummary[];
+  /** Other pages have attempts, so deleting this one's last row doesn't mean there are none. */
+  morePages?: boolean;
   now: Date;
 }) {
   return (
@@ -38,7 +41,7 @@ export function HistoryAttempts({
       deleteLabel={(attempt) => deleteAttemptLabel(attempt, now)}
       deleteWarning={(attempt) => deleteAttemptWarning(attempt, now)}
       onDelete={deleteAttempt}
-      empty={<NoAttempts />}
+      empty={morePages ? <PageEmptied historyHref={HISTORY_HREF} /> : <NoAttempts />}
       historyHref={HISTORY_HREF}
     />
   );

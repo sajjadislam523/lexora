@@ -347,3 +347,5 @@ One line per change: `- YYYY-MM-DD <step id or "import"/"replan">: <what changed
 - 2026-12-22 P12.7: the entry also shows when the bank is empty, because a learner may write before saving any language. Home reads two more statements, which the statement-count test now expects
 - 2026-12-22 P12.8: isolation is proved in `test/progress.integration.test.ts`, with two learners doing the same things on the same content at the same times
 - 2026-12-22 P12.9: no migration, content import or content review for Phase 12. The phase PR opens before Phases 10 and 11 are released, so until then it also shows their commits; the runbook gives the order
+- 2026-12-22 P13.6: a history page has 20 rows, and `?page=` past the end shows the last page, because the page streams and can't redirect. `Pagination` is now one component for the bank, the Finder and the histories. No filters: the owner deferred them, and pages make every attempt reachable
+- 2026-12-22 P13.6: no new index and no migration. `explain` on 40,000 attempts of each kind showed one scan of every learner's attempts, in Progress's estimates; naming the learner on both tables fixed it

@@ -142,7 +142,7 @@ export async function writingAssessmentHistory(
     .from(writingAssessments)
     .innerJoin(writingAttempts, eq(writingAttempts.id, writingAssessments.attemptId))
     .innerJoin(writingPrompts, eq(writingPrompts.id, writingAttempts.promptId))
-    .where(eq(writingAssessments.userId, userId))
+    .where(and(eq(writingAssessments.userId, userId), eq(writingAttempts.userId, userId)))
     .orderBy(desc(writingAssessments.createdAt), desc(writingAssessments.id))
     .limit(limit);
   return rows.map(
@@ -327,7 +327,7 @@ export async function recentActivity(userId: string, limit: number): Promise<Act
       .from(writingAssessments)
       .innerJoin(writingAttempts, eq(writingAttempts.id, writingAssessments.attemptId))
       .innerJoin(writingPrompts, eq(writingPrompts.id, writingAttempts.promptId))
-      .where(eq(writingAssessments.userId, userId))
+      .where(and(eq(writingAssessments.userId, userId), eq(writingAttempts.userId, userId)))
       .orderBy(desc(writingAssessments.createdAt))
       .limit(limit),
     db

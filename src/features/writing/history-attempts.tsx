@@ -1,6 +1,6 @@
 "use client";
 
-import { DeletableAttempts } from "@/components/lexora/deletable-attempts";
+import { DeletableAttempts, PageEmptied } from "@/components/lexora/deletable-attempts";
 import type {
   LatestWritingAssessment,
   WritingAttemptSummary,
@@ -26,11 +26,14 @@ import { deleteAttempt } from "./delete-attempt";
 export function HistoryAttempts({
   attempts,
   estimates = {},
+  morePages = false,
   now,
 }: {
   attempts: WritingAttemptSummary[];
   /** The latest self-assessment of each attempt that has one, by attempt ID (P10.7c). */
   estimates?: Record<string, LatestWritingAssessment>;
+  /** Other pages have attempts, so deleting this one's last row doesn't mean there are none. */
+  morePages?: boolean;
   now: Date;
 }) {
   return (
@@ -47,7 +50,7 @@ export function HistoryAttempts({
       deleteLabel={(attempt) => deleteAttemptLabel(attempt, now)}
       deleteWarning={(attempt) => deleteAttemptWarning(attempt, now)}
       onDelete={(attempt) => deleteAttempt(attempt.id)}
-      empty={<NoAttempts />}
+      empty={morePages ? <PageEmptied historyHref={HISTORY_HREF} /> : <NoAttempts />}
       historyHref={HISTORY_HREF}
     />
   );

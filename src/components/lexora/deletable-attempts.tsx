@@ -249,3 +249,18 @@ export function DeletableAttempts<T extends { id: string }>({
     </>
   );
 }
+
+/** When every row of one page is deleted but others have more, until the list is read again. */
+export function PageEmptied({ historyHref }: { historyHref: string }) {
+  return (
+    <p className="type-body text-muted-foreground">
+      You’ve deleted every attempt on this page.{" "}
+      <Link
+        href={historyHref}
+        className="rounded-xs text-ink underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        See the others
+      </Link>
+    </p>
+  );
+}

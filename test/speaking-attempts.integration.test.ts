@@ -245,6 +245,10 @@ describe.skipIf(!hasDatabase)("Speaking attempts", () => {
         ...ratings,
       });
       expect(await mod.repo.listSpeakingAttempts(learner, { limit: 2 })).toEqual(list.slice(0, 2));
+      expect(await mod.repo.listSpeakingAttempts(learner, { limit: 2, offset: 1 })).toEqual(
+        list.slice(1, 3),
+      );
+      expect(await mod.repo.countSpeakingAttempts(learner)).toBe(list.length);
     });
 
     it("keeps each learner's list separate", async () => {
