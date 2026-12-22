@@ -4,8 +4,9 @@ import { defineConfig, devices } from "@playwright/test";
  * Browser tests (`pnpm test:browser`, ARCHITECTURE.md #107): Chromium against a production build
  * that is already running (`pnpm build && pnpm start`), as for `pnpm test:e2e`. Locally they use the
  * installed Google Chrome, so nothing is downloaded; CI installs the Chromium this Playwright version
- * pins. One worker and no retries: the tests share one learner and its per-minute limits, and a
- * retry would repeat counted writes and hide a flaky test.
+ * pins. One worker and no retries: the smoke test uses the global setup's learner and each journey
+ * test signs up its own (e2e/browser/fresh-learner.ts), but they all share the test prompts and one
+ * server, and a retry would repeat counted writes and hide a flaky test.
  *
  * Run this suite after `pnpm test:e2e`, never at the same time on one database: both add and
  * remove every `e2e-` test prompt.
