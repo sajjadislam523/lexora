@@ -78,4 +78,7 @@ Run section 3's query again. `users`, `profiles` and `migrations` are unchanged,
 
 ## 8. Release record
 
-Filled in after the release: what actually happened.
+- **Released** on 22 December 2026: PR #162 (head `550e885`), merge `2914b0a`, tag `v0.13.0`. Vercel's production deployment was Ready at 13:47 UTC.
+- **Checked from outside, signed out:** the landing page, a search and the sign-in page load in Chromium with no console errors, the Content-Security-Policy is sent, `/writing` sends a visitor to sign in, and the Vercel Analytics script loads. Whether page views are counted, and the signed-in checks in sections 5 and 6, are still to be done.
+- **The labs were empty.** Phases 9 to 13 were released before Phase 9's content import had been run, so the live Writing and Speaking Labs listed no questions. Nothing broke: the pages say that there are none yet.
+- **Import to run (owner):** after the PR that publishes the last two Speaking questions is merged, follow [section 3 of the Phase 9 runbook](phase-9-release-runbook.md#3-import-the-content-owner-run) with `origin/main` in place of `origin/phase/9-writing-lab`. The counts to expect are now 20 prompts, 8 model answers and 35 Speaking questions, all `published`, and no drafts.

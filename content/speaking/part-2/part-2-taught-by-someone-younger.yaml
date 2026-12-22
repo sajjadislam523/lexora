@@ -2,14 +2,14 @@ id: part-2-taught-by-someone-younger
 part: part_2
 topic: education
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
-question: Describe a time when someone younger than you taught you something useful.
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
+question: Describe an everyday task you now do differently because a younger person showed you another way.
 cue_card_points:
-  - who the person is and how you know them
-  - what they taught you
-  - how they explained or showed it
-  - how you felt about learning from them
+  - what the task is and how you used to do it
+  - who showed you the other way
+  - what you found hard to change
+  - whether the new way is really better
 follow_ups:
-  - Have you ever passed that on to anyone else?
+  - Have you ever shown an older person a different way to do something?

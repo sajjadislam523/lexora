@@ -2,7 +2,7 @@
 
 > Incremental phases. **Each phase ends with a review and explicit approval from the product owner before the next begins.** Claude Code must not start a later phase on its own.
 
-**Current release: `v0.12.0` — Phase 12, Unified Progress** · Awaiting release: Phase 13 — Production QA (→ `v0.13.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0` · Phase 9 `v0.9.0` · Phase 10 `v0.10.0` · Phase 11 `v0.11.0`
+**Current release: `v0.13.0` — Phase 13, Production QA, Polish and Portfolio Release** · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0` · Phase 9 `v0.9.0` · Phase 10 `v0.10.0` · Phase 11 `v0.11.0` · Phase 12 `v0.12.0`
 
 _Status as of 22 December 2026._
 
@@ -12,9 +12,11 @@ Legend: ✅ done · 🔜 next · ⬜ not started
 
 ## Current release
 
-**v0.12.0 — Phase 12: Unified Progress and Learning Integration**
+**v0.13.0 — Phase 13: Production QA, Polish and Portfolio Release**
 
-Phases 10, 11 and 12 were released together on 22 December 2026, through PRs #142 (head `217875b`, merge `50b0b7e`, `v0.10.0`), #152 (head `fc72669`, merge `2cef923`, `v0.11.0`) and #157 (head `098e5c8`, merge `6e615ce`, `v0.12.0`). The owner added `owner-approved` to all three, and CI verified, merged and tagged each in order. None has a migration or a content import. They give learners the writing check, model answers and self-assessment ([Phase 10](#phase-10--writing-intelligence-and-assessment--approved-pr-142-v0100)), the Speaking Lab ([Phase 11](#phase-11--speaking-lab--approved-pr-152-v0110)) and the Progress page ([Phase 12](#phase-12--unified-progress-and-learning-integration--approved-pr-157-v0120)).
+Phase 13 was released on 22 December 2026 through PR #162 (head `550e885`): the owner added `owner-approved`, and CI verified the PR, merged it (`2914b0a`) and tagged `v0.13.0`. It checks and hardens what is there ([Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)).
+
+Before it, Phases 10, 11 and 12 were released together on 22 December 2026, through PRs #142 (head `217875b`, merge `50b0b7e`, `v0.10.0`), #152 (head `fc72669`, merge `2cef923`, `v0.11.0`) and #157 (head `098e5c8`, merge `6e615ce`, `v0.12.0`). The owner added `owner-approved` to all three, and CI verified, merged and tagged each in order. None has a migration or a content import. They give learners the writing check, model answers and self-assessment ([Phase 10](#phase-10--writing-intelligence-and-assessment--approved-pr-142-v0100)), the Speaking Lab ([Phase 11](#phase-11--speaking-lab--approved-pr-152-v0110)) and the Progress page ([Phase 12](#phase-12--unified-progress-and-learning-integration--approved-pr-157-v0120)).
 
 Before them, Phase 9 was released on 22 December 2026 through PR #122 (head `9e92258`): the owner added `owner-approved`, and CI verified the PR, merged it (`61d2df0`) and tagged `v0.9.0`. It gives learners the first Writing Lab screens: prompt libraries, the writing workspace with autosave and a timer, and attempt history. It has no migration; its [release runbook](specs/phase-9-release-runbook.md) has the owner import the reviewed content first.
 
@@ -28,7 +30,9 @@ Delivered in Phase 8: content schemas, original draft content, tables, the impor
 
 Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the first release made through the label since decision #97. It had no migrations and no content import, and carried the fixes `main` received after `v0.7.0`. Phase 6 (PR #61, `v0.6.0`) and Phase 7 (PR #64, `v0.7.0`) were released to `main` on 5 December 2026, in that order. Both were merged with GitHub's Merge button rather than the `owner-approved` label, so CI created no tags; the owner tagged both on 8 December 2026. Production also deployed Phase 7 before its migration 0008 (decision #97; the [release runbook](specs/phase-7-release-runbook.md) gives the safe order). Phase 7.1 closed that gap.
 
-**Next release.** Phase 13 → `v0.13.0` ([Phase 13](#phase-13--production-qa-polish-and-portfolio-release--awaiting-owner-approval) below), complete and waiting for the owner's approval. It checks and hardens what is there, and adds no learner feature. No migration and no content import ([release runbook](specs/phase-13-release-runbook.md)).
+**Open after the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. The owner runs it from the commit that publishes the last two Speaking questions ([Phase 13 runbook, section 8](specs/phase-13-release-runbook.md#8-release-record)).
+
+**Next release.** None is planned.
 
 ---
 
@@ -577,9 +581,9 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 **Exit criteria:** every number on Progress is counted from the learner's own records and agrees with Home and the bank; a new learner sees how to start; self-ratings are never shown as an official band; Home's p95 stays within 50 ms; CI passes on the phase head.
 
-## Phase 13 — Production QA, Polish and Portfolio Release ✅ (awaiting owner approval)
+## Phase 13 — Production QA, Polish and Portfolio Release ✅ (approved, PR #162, `v0.13.0`)
 
-**Status:** complete on 22 December 2026, waiting for the owner's approval of the phase PR. The last of Phases 8–13. The steps (P13.1–P13.12), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/13-release`, cut from `phase/12-progress` before its release, at the owner's request.
+**Status:** complete on 22 December 2026, and released the same day. The last of Phases 8–13. The steps (P13.1–P13.12), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/13-release`, cut from `phase/12-progress` before its release, at the owner's request.
 
 **Goal:** a stable, polished product that can be shown to others, with reliable core flows and clear documentation.
 
@@ -594,7 +598,7 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 **Not in Phase 13:** dark mode, error monitoring by an outside service, a manual screen-reader audit, and tests in Safari or Firefox.
 
-**Release:** the [release runbook](specs/phase-13-release-runbook.md): no migration and no content import. Tag `v0.13.0`.
+**Release:** `v0.13.0` (22 December 2026, PR #162, merge `2914b0a`). No migration and no content import ([release runbook](specs/phase-13-release-runbook.md)).
 
 **Exit criteria:** CI passes on the phase head, the documents match the product, and the owner's production smoke test passes with learners' data unchanged.
 
@@ -602,7 +606,7 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 ## Planned, not yet scheduled
 
-These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [Phase 13](#phase-13--production-qa-polish-and-portfolio-release--awaiting-owner-approval)); their outlines below are kept for history.
+These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)); their outlines below are kept for history.
 
 ### Practice: more exercise types ⬜
 
