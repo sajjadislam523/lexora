@@ -1,12 +1,41 @@
 import { ExternalLink } from "lucide-react";
+import type { MouseEvent } from "react";
 
 import { HighlightedText } from "@/components/lexora/highlighted-text";
+import { Button } from "@/components/ui/button";
 import { FUNCTION_LABEL } from "@/language/filter-labels";
 import { RELATION_PHRASE } from "@/language/relations";
 import { excerptAt } from "@/writing/analysis/excerpt";
-import { LINKER_OVERUSE_FROM, type LinkerFinding } from "@/writing/analysis/linkers";
+import {
+  LINKER_OVERUSE_FROM,
+  type LinkerFinding,
+  type Occurrence,
+} from "@/writing/analysis/linkers";
 import { REPEATED_PHRASE_FROM, REPEATED_WORD_FROM } from "@/writing/analysis/repetition";
-import type { Suggestion, WithSuggestions, WritingAnalysis } from "@/writing/analysis/results";
+import {
+  findingKeys,
+  withoutDismissed,
+  type Suggestion,
+  type WithSuggestions,
+  type WritingAnalysis,
+} from "@/writing/analysis/results";
+
+/** What the learner can do with a finding (P10.5b). The design system shows them without. */
+type Actions = {
+  /** Selects a place in the answer; left out while the answer has changed since the check. */
+  onShow?: (place: Occurrence) => void;
+  showLabel?: string;
+  onDismiss?: (keys: string[]) => void;
+};
+
+const NONE: ReadonlySet<string> = new Set();
+const HEADING =
+  "w-fit rounded-xs type-label text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+/** The control pressed is about to go, so its list's heading (or the first one) takes the focus. */
+function focusHeading({ currentTarget }: MouseEvent, within: string) {
+  currentTarget.closest(within)?.querySelector("h3")?.focus();
+}
 
 /** "once", "twice", "3 times". */
 export function timesText(count: number) {
@@ -25,17 +54,34 @@ export function foundText({ linkers, repeated }: WritingAnalysis) {
  * finding opens to show where it is and what Lexora suggests; a linker used often is open at first.
  * It states counts, never mistakes: whether to change anything is the learner's choice.
  */
-export function AnalysisResults({ text, analysis }: { text: string; analysis: WritingAnalysis }) {
+export function AnalysisResults({
+  text,
+  analysis,
+  dismissed = NONE,
+  onRestore,
+  ...actions
+}: {
+  text: string;
+  analysis: WritingAnalysis;
+  /** Keys (`findingKeys`) of the findings not to show. */
+  dismissed?: ReadonlySet<string>;
+  onRestore?: () => void;
+} & Actions) {
+  const { linkers, repeated, hidden } = withoutDismissed(analysis, dismissed);
   return (
-    <div className="space-y-6">
-      <div className="space-y-3">
-        <h3 className="type-label text-foreground">Linking words</h3>
+    <div data-results className="space-y-6">
+      <div data-findings className="space-y-3">
+        <h3 tabIndex={-1} className={HEADING}>
+          Linking words
+        </h3>
         {analysis.linkers.length === 0 ? (
           <p className="type-body text-muted-foreground">
             Lexora found no linking words in your answer.
           </p>
+        ) : linkers.length === 0 ? (
+          <AllDismissed />
         ) : (
-          byFunction(analysis.linkers).map(({ label, linkers }) => (
+          byFunction(linkers).map(({ label, linkers }) => (
             <div key={label} className="space-y-2">
               <h4 className="type-caption text-muted-foreground">{label}</h4>
               <ul className="space-y-2">
@@ -46,6 +92,7 @@ export function AnalysisResults({ text, analysis }: { text: string; analysis: Wr
                       term={finding.headword}
                       finding={finding}
                       open={finding.overused}
+                      {...actions}
                       note={
                         finding.overused
                           ? `Used ${LINKER_OVERUSE_FROM} times or more: another linking word may read better in places.`
@@ -59,13 +106,17 @@ export function AnalysisResults({ text, analysis }: { text: string; analysis: Wr
           ))
         )}
       </div>
-      <div className="space-y-3">
-        <h3 className="type-label text-foreground">Repeated words and phrases</h3>
+      <div data-findings className="space-y-3">
+        <h3 tabIndex={-1} className={HEADING}>
+          Repeated words and phrases
+        </h3>
         {analysis.repeated.length === 0 ? (
           <p className="type-body text-muted-foreground">
             Apart from linking words and everyday words like “the”, no word is used{" "}
             {REPEATED_WORD_FROM} times or more, and no phrase {REPEATED_PHRASE_FROM} times or more.
           </p>
+        ) : repeated.length === 0 ? (
+          <AllDismissed />
         ) : (
           <>
             <p className="type-caption text-muted-foreground">
@@ -73,18 +124,38 @@ export function AnalysisResults({ text, analysis }: { text: string; analysis: Wr
               meaning.
             </p>
             <ul className="space-y-2">
-              {analysis.repeated.map((finding) => (
-                <li key={`${finding.kind}-${finding.label}`}>
-                  <Finding text={text} term={finding.label} finding={finding} />
+              {repeated.map((finding) => (
+                <li key={`${finding.kind}:${finding.label}`}>
+                  <Finding text={text} term={finding.label} finding={finding} {...actions} />
                 </li>
               ))}
             </ul>
           </>
         )}
       </div>
+      {hidden > 0 ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="type-caption text-muted-foreground">{hidden} dismissed for this visit</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={(event) => {
+              focusHeading(event, "[data-results]");
+              onRestore?.();
+            }}
+          >
+            Show dismissed
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }
+
+const AllDismissed = () => (
+  <p className="type-body text-muted-foreground">You’ve dismissed everything found here.</p>
+);
 
 /** The groups in the order their first linker appears; those without a function come last. */
 function byFunction(linkers: WithSuggestions<LinkerFinding>[]) {
@@ -102,13 +173,16 @@ function Finding({
   finding,
   note = null,
   open = false,
+  onShow,
+  showLabel = "Show in draft",
+  onDismiss,
 }: {
   text: string;
   term: string;
-  finding: Pick<WithSuggestions<LinkerFinding>, "occurrences" | "suggestions">;
+  finding: WritingAnalysis["linkers"][number] | WritingAnalysis["repeated"][number];
   note?: string | null;
   open?: boolean;
-}) {
+} & Actions) {
   const { occurrences, suggestions } = finding;
   return (
     <details open={open} className="rounded-lg border border-border bg-card px-4 py-3">
@@ -120,16 +194,25 @@ function Finding({
       </summary>
       <div className="mt-3 space-y-3">
         {note ? <p className="type-body text-foreground">{note}</p> : null}
-        <ul aria-label={`Where “${term}” is`} className="space-y-1">
-          {occurrences.map((place) => {
+        <ul aria-label={`Where “${term}” is`} className="space-y-2">
+          {occurrences.map((place, index) => {
             const excerpt = excerptAt(text, place);
             return (
-              <li key={place.start}>
+              <li key={place.start} className="flex items-start justify-between gap-3">
                 <HighlightedText
                   text={excerpt.text}
                   spans={[excerpt]}
-                  className="type-body wrap-break-word text-muted-foreground"
+                  className="min-w-0 type-body wrap-break-word text-muted-foreground"
                 />
+                {onShow ? (
+                  <Button type="button" variant="ghost" size="xs" onClick={() => onShow(place)}>
+                    {showLabel}
+                    <span className="sr-only">
+                      {" "}
+                      “{term}”, {index + 1} of {occurrences.length}
+                    </span>
+                  </Button>
+                ) : null}
               </li>
             );
           })}
@@ -148,6 +231,19 @@ function Finding({
             </ul>
           </div>
         )}
+        {onDismiss ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            onClick={(event) => {
+              focusHeading(event, "[data-findings]");
+              onDismiss(findingKeys(finding));
+            }}
+          >
+            Dismiss<span className="sr-only"> “{term}”</span>
+          </Button>
+        ) : null}
       </div>
     </details>
   );
