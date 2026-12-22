@@ -12,16 +12,24 @@ import { countWords } from "@/writing/word-count";
 import { attemptHref, taskLabel } from "./attempt-presentation";
 import { AttemptStatus } from "./attempt-status";
 import { BackLink, PromptBrief } from "./prompt-brief";
+import type { ModelAnswerView } from "./load-model-answers";
+import { ModelAnswers } from "./model-answers";
 import { promptFacts } from "./prompt-library";
 import { WordCountIndicator } from "./word-count-indicator";
 import { WritingEditor } from "./writing-editor";
 
 /**
  * One of the learner's attempts (P9.4): what it answers, then their answer, side by side from xl
- * (P9.5). Only an attempt in progress can be edited, whatever has become of its prompt. The page
- * doesn't link to the prompt's, which is a 404 once the prompt is retired.
+ * (P9.5), then the Phase 10 sections (P10.8b). In one column they follow the answer; from xl they
+ * sit under the prompt while the answer stays in view on the right. Only an attempt in progress can
+ * be edited, whatever has become of its prompt. The page doesn't link to the prompt's, which is a
+ * 404 once the prompt is retired.
  */
-export function WritingAttemptView({ attempt, prompt }: WritingAttemptWithPrompt) {
+export function WritingAttemptView({
+  attempt,
+  prompt,
+  modelAnswers,
+}: WritingAttemptWithPrompt & { modelAnswers: ModelAnswerView[] | null }) {
   const facts = promptFacts({ ...prompt, visualKind: prompt.visual?.kind ?? null });
   return (
     <PageContainer className="space-y-8">
@@ -41,7 +49,9 @@ export function WritingAttemptView({ attempt, prompt }: WritingAttemptWithPrompt
           description={attempt.title ? `${prompt.title} · ${facts}` : facts}
         />
       </div>
-      <div className="grid max-w-reading gap-6 xl:max-w-none xl:grid-cols-2">
+      {/* From xl the answer spans both rows; the flexible second row takes its extra height, so the
+          prompt's row never grows and the sections sit right under the prompt. */}
+      <div className="grid max-w-reading gap-6 xl:max-w-none xl:grid-cols-2 xl:grid-rows-[auto_1fr]">
         <div className="min-w-0">
           <PromptBrief prompt={prompt} />
         </div>
@@ -59,6 +69,9 @@ export function WritingAttemptView({ attempt, prompt }: WritingAttemptWithPrompt
         ) : (
           <FinishedAnswer draft={attempt.draft} minimumWords={prompt.minimumWords} />
         )}
+        <div className="min-w-0 space-y-8 xl:col-start-1">
+          <ModelAnswers answers={modelAnswers} />
+        </div>
       </div>
     </PageContainer>
   );
@@ -70,7 +83,7 @@ export function WritingAttemptView({ attempt, prompt }: WritingAttemptWithPrompt
  */
 function FinishedAnswer({ draft, minimumWords }: { draft: string; minimumWords: number }) {
   return (
-    <Card className="min-w-0 self-start">
+    <Card className="min-w-0 self-start xl:col-start-2 xl:row-span-2 xl:row-start-1">
       <CardContent className="space-y-2">
         <h2 className="type-subheading text-foreground">Your answer</h2>
         {draft ? <WordCountIndicator count={countWords(draft)} minimum={minimumWords} /> : null}

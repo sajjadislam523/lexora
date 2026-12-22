@@ -5,6 +5,7 @@
  */
 import type { LanguageResultCardProps } from "@/components/lexora/language-result-card";
 import type { BarChartData, LineChartData, TaskOneVisualData } from "@/writing/schema/content";
+import type { ModelAnswerView } from "@/features/writing/load-model-answers";
 
 type SampleResult = Omit<LanguageResultCardProps, "saved" | "onSaveToggle" | "className"> & {
   id: string;
@@ -424,3 +425,33 @@ export const SAMPLE_VISUALS: SampleVisual[] = [
     },
   },
 ];
+
+/** A model answer for the viewer's sample (P10.8b). Invented, like every sample here. */
+export const SAMPLE_MODEL_ANSWER: ModelAnswerView = {
+  id: "sample-model-answer",
+  intro: "This answer groups the clubs by how they changed, with an overview before any figures.",
+  estimatedBand: 7.5,
+  status: "published",
+  paragraphs: [
+    "The bar chart compares how many students joined five clubs at one school in two years.",
+    "Overall, most clubs grew, and coding changed the most. Music, in contrast, lost members.",
+  ],
+  notes: [
+    {
+      id: "overall",
+      phrase: "Overall,",
+      kind: "linking",
+      note: "Signals the overview: the main trends before any figures.",
+      span: { paragraph: 1, start: 0, end: 8 },
+      link: { href: "/language/overall", label: "overall" },
+    },
+    {
+      id: "in-contrast",
+      phrase: "in contrast",
+      kind: "linking",
+      note: "Moves to the club that behaved differently.",
+      span: { paragraph: 1, start: 62, end: 73 },
+      link: null,
+    },
+  ],
+};
