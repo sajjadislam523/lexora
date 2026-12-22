@@ -604,6 +604,18 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 ---
 
+## Phase 14 — Test-Database Safety 🔄
+
+**Status:** in progress since 23 December 2026 on `phase/14-test-db-safety`. The steps (P14.0–P14.4) are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md).
+
+**Why:** 27 temporary test databases were found on the production Neon server on 22 December and dropped. They held no learner data, but they show the test suite ran against production at least once: the override that lets `content:import` reach production also unlocks the tests, and a test run leaves its temporary databases behind when cleanup times out.
+
+**Goal:** the test suite refuses every remote database, the temporary-database helper does too, a run cleans up what an interrupted run left, and the cleanup hooks that time out on a slow local database finish.
+
+**Not in Phase 14:** product features, and the version decision (`v0.13.0` or `v1.0.0`), which is the owner's.
+
+---
+
 ## Planned, not yet scheduled
 
 These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)); their outlines below are kept for history.

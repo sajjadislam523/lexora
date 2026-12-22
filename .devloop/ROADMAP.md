@@ -2,6 +2,8 @@
 
 Imported from `.devloop/chatgpt-plan.md` on 2026-12-14. The plan's Phases 1–6 continue the project's history as Phases 8–13 (Phase 7 is the last released phase, `v0.7.0`). Every change to the plan is logged in `.devloop/DECISIONS.md`.
 
+**Status (23 December 2026):** Phases 8–13 are complete and released (`v0.13.0`). Phase 14, a short safety phase for the test databases, is in progress on `phase/14-test-db-safety`.
+
 **Target:** 4–6 weeks, with one releasable result at the end of every phase.
 
 | Phase | Focus                              | Estimated time |
@@ -152,3 +154,13 @@ Goal: Lexora becomes a stable, polished and demonstrable portfolio project with 
 - [x] P13.10 Documentation: README, ARCHITECTURE.md, setup, environment variables, testing and release procedures. Done when: a new developer can set up and run everything from the docs
 - [x] P13.11 Portfolio material: screenshots, feature descriptions, an architecture diagram and a short case study. Done when: the material is ready to share
 - [x] P13.12 Release: complete the content review checklist and open the phase PR with a release runbook that includes the production smoke test (discovery, saving, practice, Writing, Speaking) and a learner-data integrity check. Done when: CI passes and the PR is open; the owner merges, tags and runs the smoke test
+
+## Phase 14: Test-Database Safety
+
+Goal: the test suite can never write to a production database, and test runs leave no temporary databases behind. Added by the owner on 23 December 2026, after 27 leftover test databases were found on the production Neon server.
+
+- [x] P14.0 Plan: the replan after Phase 13, the stale draft and handoff note removed, and this phase added. Done when: the plan files describe Phase 14
+- [ ] P14.1 No remote override for tests: `test/setup.ts` refuses any non-local `DATABASE_URL`, even when `LEXORA_ALLOW_REMOTE_DB` is set; migrations and `content:import` keep their override. Done when: a test shows the suite refuses a remote URL with the override set, and the README and ARCHITECTURE say so
+- [ ] P14.2 Temporary databases: `createTempDatabase` refuses a non-local server itself, and a test run first drops `lexora_it_` databases older than the run, on the local database only. Done when: tests cover both, and a run that is interrupted leaves nothing behind for the next
+- [ ] P14.3 Cleanup that finishes: the `afterAll` hooks that time out on a slow local database (`account-email.integration`, `language-page.integration`) get the time they need or do less. Done when: both suites pass locally three runs in a row, and CI passes
+- [ ] P14.4 Close the phase: release runbook (no migration, no content import), the phase PR into `main` for the owner. Done when: CI passes on the phase PR
