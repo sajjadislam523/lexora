@@ -338,3 +338,11 @@ One line per change: `- YYYY-MM-DD <step id or "import"/"replan">: <what changed
 - 2026-12-22 P11.9: the browser stops listening after a silence or about a minute, so transcription starts again until the learner stops it, or three runs in a row hear nothing. It is asked for British English (`en-GB`). It has a button of its own, apart from recording, because it can send speech outside the device and recording never does
 - 2026-12-22 P11.11: no migration, content import or content review for Phase 11: it adds none, and the Speaking questions were reviewed in P9.2b. The two questions still in draft are listed in the runbook for the owner
 - 2026-12-22 P11.11: the phase PR opens before Phase 10 is released, so until then it also shows Phase 10's commits. The runbook says to release Phase 10 first and then bring `main` into this branch
+- 2026-12-22 P12.1–P12.3, P12.5, P12.8: the Progress queries, the activity query and their isolation tests are one PR, because they share one repository and one set of test rows
+- 2026-12-22 P12.1: "recent" is the last 28 elapsed days, and practice is counted, not turned into days in a row: SPEC P2 asks for consistency without streaks, and elapsed days need no time zone
+- 2026-12-22 P12.5: reviews and saves less than 30 minutes apart are one event, so a five-answer session isn't five rows
+- 2026-12-22 P12.6: the one trend is recall in reviews (right answers out of all, by week), not self-assessment, so it can't read as a band score. It is given as counts, not percentages
+- 2026-12-22 P12.4–P12.6: the page, its activity list and its trend are one PR. With `/progress` built, no route is a placeholder, so `HIDDEN_NAV` and `RoutePlaceholder` are removed
+- 2026-12-22 P12.4: Progress shows the recurring mistakes Home shows (SPEC P2), from the same function, with Home's bank line and mistake list moved to `components/lexora`
+- 2026-12-22 P12.7: the entry also shows when the bank is empty, because a learner may write before saving any language. Home reads two more statements, which the statement-count test now expects
+- 2026-12-22 P12.8: isolation is proved in `test/progress.integration.test.ts`, with two learners doing the same things on the same content at the same times

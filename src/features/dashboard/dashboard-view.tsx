@@ -2,14 +2,18 @@ import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 
 import { CATEGORY_BY_KIND } from "@/components/language/card-props";
+import { AttemptList, AttemptRow } from "@/components/lexora/attempt-list";
+import { BankLine } from "@/components/lexora/bank-line";
 import { Callout } from "@/components/lexora/callout";
 import { LanguageRow } from "@/components/lexora/language-row";
-import { MistakeRow } from "@/components/lexora/mistake-row";
+import { MistakeList } from "@/components/lexora/mistake-list";
 import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
-import { evidenceText, type NextReview } from "@/learning/status";
-import type { Home, HomeBankLink, HomeReady } from "@/server/learning/home";
+import { daysAgo } from "@/learning/days-ago";
+import type { NextReview } from "@/learning/status";
+import type { Home, HomeReady } from "@/server/learning/home";
+import type { UnfinishedAttempt } from "@/server/repositories/progress";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -33,29 +37,25 @@ function readySentence(ready: HomeReady) {
   return `${readyCount(ready)} ${ready.count === 1 && !ready.atLeast ? "is" : "are"} ready to review.`;
 }
 
-/**
- * "12 saved · 8 learning · 2 known · 5 due": the bank's own filter counts, as text links into
- * those filters. No tiles and no zeros; a due sense is also counted under its stage, as in the
- * bank.
- */
-function BankLine({ links }: { links: HomeBankLink[] }) {
+/** The one unfinished attempt worth going back to, as one line (P12.7). Never a list or a button. */
+function ContinueDraft({ attempt, now }: { attempt: UnfinishedAttempt; now: Date }) {
+  const writing = attempt.lab === "writing";
   return (
-    <p className="type-body text-muted-foreground">
-      {links.map((link, index) => (
-        <span key={link.filter}>
-          {index > 0 ? <span aria-hidden> · </span> : null}
-          <Link
-            href={link.href}
-            className="-my-1 rounded-sm py-1 text-ink underline-offset-4 hover:underline"
-          >
-            {link.count} {link.label}
-            <span className="sr-only">
-              {link.filter === "all" ? ": open your language bank" : ": show in your language bank"}
-            </span>
-          </Link>
-        </span>
-      ))}
-    </p>
+    <section aria-labelledby="continue-title">
+      <SectionHeading id="continue-title" title="Continue your draft" />
+      <AttemptList>
+        <AttemptRow
+          id="unfinished"
+          href={`/${attempt.lab}/attempts/${attempt.attemptId}`}
+          name={attempt.title}
+          details={[
+            writing
+              ? `Writing · Edited ${daysAgo(attempt.updatedAt, now)}`
+              : `Speaking · Saved ${daysAgo(attempt.updatedAt, now)}, not rated yet`,
+          ]}
+        />
+      </AttemptList>
+    </section>
   );
 }
 
@@ -151,11 +151,14 @@ function StartReview() {
 export function DashboardView({
   firstName,
   home,
+  now,
   unverifiedEmail,
 }: {
   firstName?: string;
   /** Null when the learner's data couldn't be read. */
   home: Home | null;
+  /** When `home` was read. */
+  now: Date;
   /** The account email, while it is unverified. A reminder only — nothing is locked. */
   unverifiedEmail?: string;
 }) {
@@ -197,11 +200,16 @@ export function DashboardView({
             Each one goes into your language bank and comes back for a short review when it’s due.
           </p>
         </section>
+        {home.unfinished ? (
+          <div className="max-w-reading">
+            <ContinueDraft attempt={home.unfinished} now={now} />
+          </div>
+        ) : null}
       </PageContainer>
     );
   }
 
-  const { ready, bank, recent, mistakes } = home;
+  const { ready, bank, recent, mistakes, unfinished } = home;
   const session = ready.kind === "session" ? ready : null;
   return (
     <PageContainer className="space-y-10">
@@ -243,6 +251,8 @@ export function DashboardView({
           )}
         </section>
 
+        {unfinished ? <ContinueDraft attempt={unfinished} now={now} /> : null}
+
         <section aria-labelledby="bank-title">
           <SectionHeading
             id="bank-title"
@@ -255,18 +265,7 @@ export function DashboardView({
         {mistakes.length > 0 ? (
           <section aria-labelledby="mistakes-title">
             <SectionHeading id="mistakes-title" title="Recurring mistakes" />
-            <ul className="divide-y divide-border-subtle rounded-lg border border-border bg-card">
-              {mistakes.map((mistake) => (
-                <li key={`${mistake.term}:${mistake.kind}:${mistake.wrong}`}>
-                  <MistakeRow
-                    wrong={mistake.wrong}
-                    right={mistake.right}
-                    why={[mistake.why, evidenceText(mistake)].filter(Boolean).join(" ")}
-                    action={{ label: `Open “${mistake.term}”`, href: mistake.href }}
-                  />
-                </li>
-              ))}
-            </ul>
+            <MistakeList mistakes={mistakes} />
           </section>
         ) : null}
 

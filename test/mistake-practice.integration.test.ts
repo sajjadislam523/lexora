@@ -775,7 +775,7 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
       // Home: counts, saves and mistakes (3), the plan without an evidence read of its own (2 + 4),
       // then what names the mistakes (1): Phase 7.4's count. One evidence read in all.
       const home = await counted(() => mod.home.loadHome(alice, NOW));
-      expect([home.length, evidenceReads(home)]).toEqual([10, 1]);
+      expect([home.length, evidenceReads(home)]).toEqual([12, 1]);
     });
   });
 

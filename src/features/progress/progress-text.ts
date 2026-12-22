@@ -1,0 +1,110 @@
+import { daysAgo } from "@/learning/days-ago";
+import type {
+  ActivityEvent,
+  RecentPractice,
+  SpeakingAssessmentEntry,
+  SpeakingPartProgress,
+  WritingAssessmentEntry,
+  WritingTaskProgress,
+} from "@/server/repositories/progress";
+import type { SpeakingPart } from "@/speaking/schema/vocabulary";
+import { SPEAKING_CRITERIA, SPEAKING_CRITERION_GUIDE } from "@/speaking/self-assessment";
+import { CRITERIA, criterionGuide } from "@/writing/criteria";
+import type { WritingTaskType } from "@/writing/schema/vocabulary";
+
+/** The words Progress uses. Pure: the caller passes the time. */
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const taskLabel = (task: WritingTaskType) => (task === "task_1" ? "Task 1" : "Task 2");
+const partLabel = (part: SpeakingPart) => `Part ${part.slice(-1)}`;
+
+export const writingAttemptHref = (id: string) => `/writing/attempts/${id}`;
+export const speakingAttemptHref = (id: string) => `/speaking/attempts/${id}`;
+
+/** "12 review answers · 2 Writing attempts · 1 Speaking attempt", without zeros. Null for none. */
+export function recentPracticeText({ reviews, writing, speaking }: RecentPractice) {
+  const parts = [
+    reviews && plural(reviews, "review answer"),
+    writing && plural(writing, "Writing attempt"),
+    speaking && plural(speaking, "Speaking attempt"),
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
+/** "Task 1: 3 attempts, 1 finished". */
+export const writingTaskText = ({ taskType, attempts, completed }: WritingTaskProgress) =>
+  `${taskLabel(taskType)}: ${plural(attempts, "attempt")}, ${completed} finished`;
+
+/** "Part 2: 3 attempts, 2 recorded". */
+export const speakingPartText = ({ part, attempts, recorded }: SpeakingPartProgress) =>
+  `${partLabel(part)}: ${plural(attempts, "attempt")}, ${recorded} recorded`;
+
+/** "Fluency 6 (was 5)": the earlier rating only when it differs. The number stays with its name. */
+function ratingText(name: string, rating: number, previous: number | undefined) {
+  return previous === undefined || previous === rating
+    ? `${name}\u00a0${rating}`
+    : `${name}\u00a0${rating} (was\u00a0${previous})`;
+}
+
+export function writingEstimate(entry: WritingAssessmentEntry, now: Date) {
+  return [
+    `${taskLabel(entry.taskType)} · Assessed ${daysAgo(entry.createdAt, now)}`,
+    CRITERIA.map((criterion) =>
+      ratingText(
+        criterionGuide(criterion, entry.taskType).name,
+        entry.ratings[criterion],
+        entry.previous?.[criterion],
+      ),
+    ).join(" · "),
+  ];
+}
+
+export function speakingEstimate(entry: SpeakingAssessmentEntry, now: Date) {
+  return [
+    `${partLabel(entry.part)} · Saved ${daysAgo(entry.createdAt, now)}`,
+    SPEAKING_CRITERIA.map((criterion) =>
+      ratingText(
+        SPEAKING_CRITERION_GUIDE[criterion].name,
+        entry.ratings[criterion],
+        entry.previous?.[criterion],
+      ),
+    ).join(" · "),
+  ];
+}
+
+const WRITING_EVENT = {
+  writing_started: "Started",
+  writing_finished: "Finished",
+  writing_assessed: "Assessed",
+} as const;
+
+/** One event of the activity list: what happened, more about it, and where it leads. */
+export function activityRow(event: ActivityEvent, now: Date) {
+  const when = daysAgo(event.at, now);
+  switch (event.kind) {
+    case "reviewed":
+      return {
+        name: `Answered ${plural(event.answers, "review question")}`,
+        details: `${event.correct} right · ${when}`,
+        href: "/practice",
+      };
+    case "saved":
+      return {
+        name: `Saved ${plural(event.meanings, "meaning")}`,
+        details: `“${event.latest}”${event.meanings > 1 ? ` and ${plural(event.meanings - 1, "other")}` : ""} · ${when}`,
+        href: "/bank",
+      };
+    case "speaking_saved":
+      return {
+        name: `Answered “${event.question}”`,
+        details: `Speaking ${partLabel(event.part)} · ${when}`,
+        href: speakingAttemptHref(event.attemptId),
+      };
+    default:
+      return {
+        name: `${WRITING_EVENT[event.kind]} “${event.title}”`,
+        details: `Writing ${taskLabel(event.taskType)} · ${when}`,
+        href: writingAttemptHref(event.attemptId),
+      };
+  }
+}
