@@ -131,6 +131,8 @@ To target a remote database on purpose (the production steps above), set `LEXORA
 
 `pnpm test`, `pnpm test:e2e` and `pnpm test:browser` accept no override at all: they create and drop databases and write test learners, and never need production. Even with `LEXORA_ALLOW_REMOTE_DB` still set in the shell after a production step, they refuse a remote database (Phase 14).
 
+The integration tests each work in a temporary database named `lexora_it_<time>_<random>` and drop it when they finish. One that a run leaves behind, because it was stopped or crashed, is dropped by the next `pnpm test` before any test starts (`test/global-setup.ts`): it removes those over an hour old, and any named the old way, on the local server only, and leaves alone one that something is still connected to. It prints how many it removed.
+
 ### Search rate limit (Vercel Firewall)
 
 Public search is limited at the edge to **120 requests per minute per IP** (Phase 5 decision D17). Search is server-rendered on `GET /explore?q=…` and `GET /finder?q=…`, so one Vercel Firewall rate-limit rule covers it. `vercel.json` can't express rate limits (its `mitigate` supports only `deny` and `challenge`), so the rule lives in the Vercel project. WAF rate limiting is available on every plan; Hobby allows one rate-limit rule per project with a fixed window keyed by IP.
