@@ -73,12 +73,16 @@ export function SpeakingAttemptView({
         </section>
         <section aria-labelledby="assessment-title" className="space-y-3">
           <h2 id="assessment-title" className="type-heading text-foreground">
-            Your self-assessment
+            Transcript and self-assessment
           </h2>
           <EditAssessment
             key={attempt.id}
             attemptId={attempt.id}
-            saved={{ ratings: ratingsOf(attempt), notes: attempt.notes }}
+            saved={{
+              ratings: ratingsOf(attempt),
+              notes: attempt.notes,
+              transcript: attempt.transcript,
+            }}
           />
         </section>
         {canPractiseAgain ? (

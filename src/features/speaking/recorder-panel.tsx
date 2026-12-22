@@ -97,9 +97,12 @@ export function RecorderPlaceholder() {
  */
 export function RecorderControls({
   recorder,
+  locked,
   onLeave,
 }: {
   recorder: Recorder;
+  /** While the recording is being saved. */
+  locked: boolean;
   onLeave: () => void;
 }) {
   const { state, elapsedSeconds, audio } = useSyncExternalStore(
@@ -148,6 +151,7 @@ export function RecorderControls({
             type="button"
             variant="outline"
             size="sm"
+            disabled={locked}
             onClick={() => {
               // This button goes with the recording; the start button takes the focus.
               flushSync(() => {

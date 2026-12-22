@@ -16,8 +16,10 @@ import {
 
 const NOTES_MAX = SPEAKING_ATTEMPT_LIMITS.notesChars;
 const NOTES_MAX_TEXT = NOTES_MAX.toLocaleString("en-GB");
+const TRANSCRIPT_MAX = SPEAKING_ATTEMPT_LIMITS.transcriptChars;
+const TRANSCRIPT_MAX_TEXT = TRANSCRIPT_MAX.toLocaleString("en-GB");
 
-/** The learner's own ratings and notes (P11.7b), when saving an answer and when changing one. */
+/** The transcript, and the learner's own ratings and notes, for a new answer and a saved one (P11.7b). */
 export function AssessmentFields({
   choices,
   onChange,
@@ -33,8 +35,28 @@ export function AssessmentFields({
   const notesError = problems?.notesTooLong
     ? `Shorten your notes to ${NOTES_MAX_TEXT} characters.`
     : undefined;
+  const transcriptId = `${idBase}-transcript`;
+  const transcriptError = problems?.transcriptTooLong
+    ? `Shorten your transcript to ${TRANSCRIPT_MAX_TEXT} characters.`
+    : undefined;
   return (
     <div className="space-y-5">
+      <FormField
+        id={transcriptId}
+        label="Transcript (optional)"
+        hint={`What you said. You can edit it. Up to ${TRANSCRIPT_MAX_TEXT} characters.`}
+        error={transcriptError}
+      >
+        <Textarea
+          id={transcriptId}
+          name="transcript"
+          rows={4}
+          maxLength={TRANSCRIPT_MAX}
+          value={choices.transcript}
+          onChange={(event) => onChange({ ...choices, transcript: event.target.value })}
+          {...fieldAria(transcriptId, transcriptError, true)}
+        />
+      </FormField>
       <fieldset className="space-y-4">
         <legend className="type-label text-foreground">Rate yourself (optional)</legend>
         <p className="type-caption text-muted-foreground">

@@ -10,7 +10,7 @@ import { readAudio, removeAudio, storeAudio } from "@/features/speaking/audio-st
  */
 const KEY = "0f8fad5b-d9cb-469f-a165-70867728950e";
 const recording = { key: KEY, blob: new Blob(["abc"], { type: "audio/mp4" }), seconds: 12 };
-const fields = { ratings: null, notes: "Slower." };
+const fields = { ratings: null, notes: "Slower.", transcript: "I went." };
 let order: string[];
 let respond: () => Promise<Response>;
 

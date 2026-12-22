@@ -12,13 +12,13 @@ import { AssessmentFields } from "./assessment-fields";
 import { updateAttempt, type RequestFailure } from "./attempt-requests";
 import { SaveProblem } from "./save-problem";
 
-/** The learner's ratings and notes on a saved attempt, which they can change (P11.7b, P11.8). */
+/** The transcript, ratings and notes of a saved attempt, which they can change (P11.7b, P11.8). */
 export function EditAssessment({
   attemptId,
   saved,
 }: {
   attemptId: string;
-  saved: { ratings: SpeakingRatings | null; notes: string | null };
+  saved: { ratings: SpeakingRatings | null; notes: string | null; transcript: string | null };
 }) {
   const router = useRouter();
   const [choices, setChoices] = useState(() => choicesOf(saved));

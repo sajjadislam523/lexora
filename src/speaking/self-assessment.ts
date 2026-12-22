@@ -42,18 +42,24 @@ export const SPEAKING_BANDS: readonly number[] = Array.from(
   (_, index) => SPEAKING_RATING_RANGE[1] - index,
 );
 
-/** What the form holds: each select's value, "" for not rated, and the notes as typed. */
-export type SpeakingChoices = { ratings: Record<SpeakingCriterion, string>; notes: string };
+/** What the form holds: each select's value, "" for not rated, and the texts as typed. */
+export type SpeakingChoices = {
+  ratings: Record<SpeakingCriterion, string>;
+  notes: string;
+  transcript: string;
+};
 
 export const NO_SPEAKING_CHOICES: SpeakingChoices = {
   ratings: { fluencyRating: "", vocabularyRating: "", grammarRating: "", pronunciationRating: "" },
   notes: "",
+  transcript: "",
 };
 
 /** The form filled with what an attempt holds. */
 export function choicesOf(attempt: {
   ratings: SpeakingRatings | null;
   notes: string | null;
+  transcript: string | null;
 }): SpeakingChoices {
   const { ratings } = attempt;
   return {
@@ -66,23 +72,25 @@ export function choicesOf(attempt: {
         }
       : NO_SPEAKING_CHOICES.ratings,
     notes: attempt.notes ?? "",
+    transcript: attempt.transcript ?? "",
   };
 }
 
 /**
  * What to send, or the criteria still without a rating, in form order. All four ratings or none:
- * once one is chosen, the rest are needed. The server trims the notes.
+ * once one is chosen, the rest are needed. The server trims the texts.
  */
 export function checkSpeakingChoices(
   choices: SpeakingChoices,
 ):
-  | { ok: true; body: { ratings: SpeakingRatings | null; notes: string } }
-  | { ok: false; missing: SpeakingCriterion[]; notesTooLong: boolean } {
+  | { ok: true; body: { ratings: SpeakingRatings | null; notes: string; transcript: string } }
+  | { ok: false; missing: SpeakingCriterion[]; notesTooLong: boolean; transcriptTooLong: boolean } {
   const missing = SPEAKING_CRITERIA.filter((criterion) => choices.ratings[criterion] === "");
   const none = missing.length === SPEAKING_CRITERIA.length;
   const notesTooLong = choices.notes.length > SPEAKING_ATTEMPT_LIMITS.notesChars;
-  if ((missing.length > 0 && !none) || notesTooLong) {
-    return { ok: false, missing: none ? [] : missing, notesTooLong };
+  const transcriptTooLong = choices.transcript.length > SPEAKING_ATTEMPT_LIMITS.transcriptChars;
+  if ((missing.length > 0 && !none) || notesTooLong || transcriptTooLong) {
+    return { ok: false, missing: none ? [] : missing, notesTooLong, transcriptTooLong };
   }
   const rating = (criterion: SpeakingCriterion) => Number(choices.ratings[criterion]);
   return {
@@ -97,6 +105,13 @@ export function checkSpeakingChoices(
             pronunciationRating: rating("pronunciationRating"),
           },
       notes: choices.notes,
+      transcript: choices.transcript,
     },
   };
+}
+
+/** The transcript with a phrase added at its end, or null when there is no room for it. */
+export function addToTranscript(transcript: string, phrase: string) {
+  const next = transcript.trimEnd() === "" ? phrase : `${transcript.trimEnd()} ${phrase}`;
+  return next.length > SPEAKING_ATTEMPT_LIMITS.transcriptChars ? null : next;
 }
