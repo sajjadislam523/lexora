@@ -1,6 +1,7 @@
+import type { DeleteResult } from "@/components/lexora/deletable-attempts";
 import type { SpeakingRatings } from "@/speaking/self-assessment";
 
-import { storeAudio, type StoreResult } from "./audio-store";
+import { removeAudio, storeAudio, type StoreResult } from "./audio-store";
 import type { RecordedAudio } from "./recorder";
 
 /** What the learner can write about an answer, when saving it and later. */
@@ -16,16 +17,19 @@ export type SaveFailure =
 const TIMEOUT_MS = 15_000;
 
 /** Sends a request to our own API. Null when no answer came. Never throws. */
-async function send(path: string, method: "POST" | "PATCH", body: object) {
+async function send(path: string, method: "POST" | "PATCH" | "DELETE", body?: object) {
   try {
     const response = await fetch(`/api/speaking/attempts${path}`, {
       method,
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
+      ...(body && {
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const answer = (await response.json().catch(() => null)) as {
       id?: unknown;
+      deleted?: unknown;
       error?: unknown;
     } | null;
     return { status: response.status, answer };
@@ -34,8 +38,14 @@ async function send(path: string, method: "POST" | "PATCH", body: object) {
   }
 }
 
+const KEPT = "Nothing you entered is lost. Check your connection and try again.";
+
 /** What to tell the learner, when the answer isn't the one hoped for. */
-function failure(sent: Awaited<ReturnType<typeof send>>, notFound: string): RequestFailure {
+function failure(
+  sent: Awaited<ReturnType<typeof send>>,
+  notFound: string,
+  otherwise = KEPT,
+): RequestFailure {
   if (sent?.status === 401) {
     return { ok: false, signedOut: true, error: "Your session ended. Sign in to continue." };
   }
@@ -45,7 +55,7 @@ function failure(sent: Awaited<ReturnType<typeof send>>, notFound: string): Requ
   if (sent?.status === 404 && sent.answer?.error === "not_found") {
     return { ok: false, error: notFound };
   }
-  return { ok: false, error: "Nothing you entered is lost. Check your connection and try again." };
+  return { ok: false, error: otherwise };
 }
 
 /**
@@ -72,4 +82,31 @@ export async function saveAttempt(
   const id = sent?.answer?.id;
   if (sent?.status === 201 && typeof id === "string") return { ok: true, id };
   return failure(sent, "This question is no longer available, so the attempt can’t be saved.");
+}
+
+/** Changes an attempt's ratings and notes (P11.8). The last save wins. */
+export async function updateAttempt(
+  id: string,
+  fields: AttemptFields,
+): Promise<{ ok: true } | RequestFailure> {
+  const sent = await send(`/${id}`, "PATCH", fields);
+  if (sent?.status === 200 && sent.answer?.id === id) return { ok: true };
+  return failure(sent, "This attempt may have been deleted. Reload the page to check.");
+}
+
+/**
+ * Deletes an attempt, then its recording in this browser (P11.8). Only the server's own answer that
+ * the attempt is gone removes the recording: deleted now, or not found because it was gone already.
+ */
+export async function deleteAttempt(attempt: {
+  id: string;
+  audioStorageKey: string | null;
+}): Promise<DeleteResult> {
+  const sent = await send(`/${attempt.id}`, "DELETE");
+  const gone =
+    (sent?.status === 200 && sent.answer?.deleted === true) ||
+    (sent?.status === 404 && sent.answer?.error === "not_found");
+  if (!gone) return failure(sent, "", "Couldn’t delete this attempt. Try again.");
+  if (attempt.audioStorageKey) await removeAudio(attempt.audioStorageKey);
+  return { ok: true };
 }

@@ -17,6 +17,7 @@ import type { RecordingProblem, RecordingState } from "@/speaking/recording";
 import { formatRemaining, spokenRemaining } from "@/writing/timer";
 
 import { AudioPlayback } from "./audio-playback";
+import { removeAudio } from "./audio-store";
 import { canRecord, NOT_RECORDING, type Recorder } from "./recorder";
 
 const PROBLEMS: Record<RecordingProblem, { title: string; text: string }> = {
@@ -51,8 +52,8 @@ function announcement(state: RecordingState) {
       return "Recording.";
     case "recorded":
       return `Recording finished: ${spokenRemaining(state.seconds * 1000)}. You can play it back.`;
+    // Discarding says so itself: a recording also goes when it has been saved.
     case "idle":
-      return "Recording discarded.";
     // The callout is an alert of its own.
     case "stopping":
     case "problem":
@@ -69,7 +70,8 @@ export function RecorderSection({ children }: { children: React.ReactNode }) {
           Record your answer
         </h2>
         <p className="type-caption text-muted-foreground">
-          Optional. The recording stays in this browser: Lexora never uploads it.
+          Optional. The recording stays in this browser: Lexora never uploads it. Clearing the
+          browser’s data deletes it.
         </p>
       </div>
       {children}
@@ -148,7 +150,12 @@ export function RecorderControls({
             size="sm"
             onClick={() => {
               // This button goes with the recording; the start button takes the focus.
-              flushSync(() => recorder.discard());
+              flushSync(() => {
+                setTold({ phase: "idle", message: "Recording discarded." });
+                recorder.discard();
+              });
+              // A save that failed may have kept it already.
+              void removeAudio(audio.key);
               toggle.current?.focus();
             }}
           >

@@ -1,0 +1,157 @@
+import type { Page } from "@playwright/test";
+
+import { TEST_CARD } from "../test-questions";
+
+import { expect, test } from "./fresh-learner";
+
+/**
+ * The Speaking journeys only a browser can prove (P11.10), with Chrome's fake microphone, which
+ * needs no permission and plays beeps: recording, playing back and saving an answer, which survives
+ * a reload; and what the learner sees when the recording can't be kept or is gone.
+ */
+test.use({
+  launchOptions: {
+    args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+  },
+});
+
+const QUESTION = `/speaking/questions/${TEST_CARD.id}`;
+
+/** Records about a second. */
+async function record(page: Page) {
+  await page.getByRole("button", { name: "Start recording" }).click();
+  const stop = page.getByRole("button", { name: "Stop recording" });
+  await expect(stop).toBeFocused();
+  await expect(page.getByText(/^0:0[1-9]$/)).toBeVisible();
+  await stop.click();
+  // The button has gone, so the focus goes to the recording.
+  await expect(page.getByRole("group", { name: "Your recording" })).toBeFocused();
+}
+
+/** Plays the recording on the page, and answers whether it moved. */
+async function plays(page: Page) {
+  const audio = page.locator("audio");
+  await expect(audio).toBeVisible();
+  // Its real length, once the player has read it, and back at the start.
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.duration)).toBeLessThan(10);
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBe(0);
+  return audio.evaluate(async (a: HTMLAudioElement) => {
+    a.muted = true;
+    const moved = new Promise((resolve) =>
+      a.addEventListener("timeupdate", () => a.currentTime > 0 && resolve(true)),
+    );
+    await a.play();
+    return moved;
+  });
+}
+
+const recordingsKept = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const request = indexedDB.open("lexora-speaking", 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("recordings");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const count = request.result.transaction("recordings").objectStore("recordings").count();
+          count.onsuccess = () => {
+            request.result.close();
+            resolve(count.result);
+          };
+        };
+      }),
+  );
+
+test("records, saves, replays after a reload, changes and deletes an answer", async ({ page }) => {
+  await page.goto(QUESTION);
+  await record(page);
+  expect(await plays(page)).toBe(true);
+  await page.getByRole("button", { name: "Discard recording" }).click();
+  await expect(page.getByRole("button", { name: "Start recording" })).toBeFocused();
+  await record(page);
+
+  // One rating asks for the rest, on the first one missing.
+  await page.getByLabel("Fluency").selectOption("6");
+  await page.getByRole("button", { name: "Save attempt" }).click();
+  await expect(page.getByLabel("Vocabulary")).toBeFocused();
+  for (const name of ["Vocabulary", "Grammar", "Pronunciation"]) {
+    await page.getByLabel(name).selectOption("7");
+  }
+  await page.getByLabel("Notes (optional)").fill("Browser notes.");
+  await page.getByRole("button", { name: "Save attempt" }).click();
+
+  await page.waitForURL("**/speaking/attempts/*");
+  expect(await plays(page)).toBe(true);
+  await page.reload();
+  expect(await plays(page)).toBe(true);
+  await expect(page.getByLabel("Fluency")).toHaveValue("6");
+  await page.getByLabel("Fluency").selectOption("8");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Changes saved.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Attempt history" }).click();
+  await expect(page.getByText("Your estimates: fluency 8")).toBeVisible();
+  expect(await recordingsKept(page)).toBe(1);
+  await page.getByRole("button", { name: /^Delete/ }).click();
+  await page.getByRole("button", { name: "Delete attempt" }).click();
+  await expect(page.getByText("No attempts yet")).toBeVisible();
+  expect(await recordingsKept(page)).toBe(0);
+});
+
+test("saves without the recording when the browser is full, and says when one is gone", async ({
+  page,
+}) => {
+  await page.goto(QUESTION);
+  await record(page);
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException("full", "QuotaExceededError");
+    };
+    Object.assign(window, { restorePut: () => (IDBObjectStore.prototype.put = put) });
+  });
+  await page.getByRole("button", { name: "Save attempt" }).click();
+  await expect(page.getByText("This browser has no room left for the recording.")).toBeVisible();
+  await page.getByRole("button", { name: "Save without the recording" }).click();
+  await page.waitForURL("**/speaking/attempts/*");
+  await expect(page.getByText("You saved this attempt without a recording.")).toBeVisible();
+
+  await page.evaluate(() => (window as unknown as { restorePut: () => void }).restorePut());
+  await page.getByRole("link", { name: "Practise this question again" }).click();
+  await record(page);
+  // A recording kept by a save that fails goes when it is discarded.
+  await page.route("**/api/speaking/attempts", (route) => route.abort(), { times: 1 });
+  await page.getByRole("button", { name: "Save attempt" }).click();
+  await expect(page.getByText("Nothing you entered is lost.")).toBeVisible();
+  expect(await recordingsKept(page)).toBe(1);
+  await page.getByRole("button", { name: "Discard recording" }).click();
+  await expect(page.getByText("Recording discarded.")).toBeAttached();
+  await expect.poll(() => recordingsKept(page)).toBe(0);
+  await record(page);
+  await page.getByRole("button", { name: "Save attempt" }).click();
+  await page.waitForURL("**/speaking/attempts/*");
+  expect(await plays(page)).toBe(true);
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        indexedDB.deleteDatabase("lexora-speaking").onsuccess = resolve;
+      }),
+  );
+  await page.reload();
+  await expect(page.getByText("This recording isn’t in this browser")).toBeVisible();
+  // The rest of the attempt still works.
+  await page.getByLabel("Notes (optional)").fill("Still here.");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Changes saved.")).toBeVisible();
+});
+
+test("says what to do when the microphone is refused", async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () =>
+      Promise.reject(new DOMException("no", "NotAllowedError"));
+  });
+  await page.goto(QUESTION);
+  await page.getByRole("button", { name: "Start recording" }).click();
+  await expect(page.getByText("Lexora can’t use your microphone")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try again" })).toBeFocused();
+});

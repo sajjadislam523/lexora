@@ -129,13 +129,3 @@ export const deleteAttemptLabel = (attempt: Named, now: Date) =>
 /** What the confirmation says goes, and that it can't come back. */
 export const deleteAttemptWarning = (attempt: Named, now: Date) =>
   `“${attemptName(attempt)}”, started ${daysAgo(attempt.startedAt, now)}, and everything saved with it will be deleted. You can’t undo this.`;
-
-/**
- * Where the keyboard goes after a row is deleted: the next row, else the one before it. Null when
- * it was the only one, or isn't listed.
- */
-export function rowToFocusAfterDelete(ids: readonly string[], id: string): string | null {
-  const at = ids.indexOf(id);
-  if (at === -1) return null;
-  return ids[at + 1] ?? ids[at - 1] ?? null;
-}

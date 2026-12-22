@@ -1,8 +1,7 @@
+import type { DeleteFailure, DeleteResult } from "@/components/lexora/deletable-attempts";
+
 import { forgetDraft } from "./draft-keeper";
 import { forgetAttemptTimer } from "./timer-keeper";
-
-export type DeleteFailure = { ok: false; error: string; signedOut?: boolean };
-export type DeleteResult = { ok: true } | DeleteFailure;
 
 /** How long to wait for an answer before saying it failed. */
 const TIMEOUT_MS = 15_000;

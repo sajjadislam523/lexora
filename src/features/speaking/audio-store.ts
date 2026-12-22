@@ -6,6 +6,8 @@
  */
 const DATABASE = "lexora-speaking";
 const STORE = "recordings";
+/** Opening can stall, for example while the browser clears data. */
+const OPEN_TIMEOUT_MS = 10_000;
 
 type StoredRecording = { data: ArrayBuffer; type: string };
 
@@ -20,8 +22,18 @@ function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DATABASE, 1);
     request.onupgradeneeded = () => request.result.createObjectStore(STORE);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    const timeout = setTimeout(() => {
+      request.onsuccess = () => request.result.close();
+      reject(new DOMException("The database didn't open", "TimeoutError"));
+    }, OPEN_TIMEOUT_MS);
+    request.onsuccess = () => {
+      clearTimeout(timeout);
+      resolve(request.result);
+    };
+    request.onerror = () => {
+      clearTimeout(timeout);
+      reject(request.error);
+    };
   });
 }
 

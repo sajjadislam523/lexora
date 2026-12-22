@@ -94,7 +94,7 @@ function SaveForm({ recorder, questionId }: { recorder: Recorder | null; questio
     setFailure(null);
     const result = await saveAttempt(questionId, withRecording ? audio : null, checked.body);
     // Saved, so this tab needs no copy, wherever the learner is now. One made meanwhile stays.
-    if (result.ok && recorder.read().audio === audio) recorder.discard();
+    if (result.ok && audio && recorder.read().audio === audio) recorder.discard();
     if (!mounted.current) return;
     if (result.ok) {
       router.push(attemptHref(result.id));
@@ -128,11 +128,14 @@ function SaveForm({ recorder, questionId }: { recorder: Recorder | null; questio
         onSubmit={submit}
         className="space-y-5 rounded-lg border border-border bg-card p-5"
       >
-        <AssessmentFields
-          choices={choices}
-          onChange={setChoices}
-          problems={showErrors && !checked.ok ? checked : null}
-        />
+        {/* What is being saved can't change until the answer comes. */}
+        <fieldset disabled={pending} className="min-w-0">
+          <AssessmentFields
+            choices={choices}
+            onChange={setChoices}
+            problems={showErrors && !checked.ok ? checked : null}
+          />
+        </fieldset>
         {failure?.storage ? (
           <Callout tone="warning" role="alert" title="The recording couldn’t be kept">
             <p>{STORAGE_PROBLEM[failure.storage]}</p>

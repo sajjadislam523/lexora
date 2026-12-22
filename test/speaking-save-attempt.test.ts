@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { saveAttempt } from "@/features/speaking/attempt-requests";
+import { deleteAttempt, saveAttempt, updateAttempt } from "@/features/speaking/attempt-requests";
 import { readAudio, removeAudio, storeAudio } from "@/features/speaking/audio-store";
 
 /**
@@ -131,5 +131,29 @@ describe("saving an answer", () => {
     await storeAudio(KEY, recording.blob);
     await removeAudio(KEY);
     expect(await readAudio(KEY)).toEqual({ status: "missing" });
+  });
+});
+
+describe("changing and deleting an attempt", () => {
+  const attempt = { id: "a", audioStorageKey: KEY };
+
+  it("counts a change as saved only on the server's own answer", async () => {
+    respond = async () => Response.json({ id: "a" });
+    expect(await updateAttempt("a", fields)).toEqual({ ok: true });
+    respond = async () => Response.json({ hello: "Wi-Fi" });
+    expect(await updateAttempt("a", fields)).toMatchObject({ ok: false });
+  });
+
+  it.each([
+    [200, { deleted: true }, "missing"],
+    [404, { error: "not_found" }, "missing"],
+    [404, {}, "found"],
+    [401, { error: "unauthenticated" }, "found"],
+    [503, { error: "unavailable" }, "found"],
+  ])("after a %i %j, the recording is %s", async (status, body, kept) => {
+    await storeAudio(KEY, recording.blob);
+    respond = async () => Response.json(body, { status });
+    expect(await deleteAttempt(attempt)).toMatchObject({ ok: kept === "missing" });
+    expect(await readAudio(KEY)).toMatchObject({ status: kept });
   });
 });

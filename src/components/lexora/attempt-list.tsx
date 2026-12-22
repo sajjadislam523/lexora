@@ -75,6 +75,33 @@ export function AttemptRow({
   );
 }
 
+/** "Recent attempts" on a lab's start page, with the way to all of them once there are any. */
+export function RecentAttemptsHeading({
+  id,
+  historyHref,
+  viewAll,
+}: {
+  id?: string;
+  historyHref: string;
+  viewAll: boolean;
+}) {
+  return (
+    <div className="mb-3 flex items-baseline justify-between gap-4">
+      <h2 id={id} className="type-heading text-foreground">
+        Recent attempts
+      </h2>
+      {viewAll ? (
+        <Link
+          href={historyHref}
+          className="-my-1 rounded-sm py-1 type-label text-ink hover:underline"
+        >
+          View all<span className="sr-only"> attempts</span>
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * While the attempts load (P9.10b): placeholders that mirror `AttemptRow` in the list's frame, so
  * nothing moves when the rows arrive. Always three rows, because the count isn't known before the
