@@ -7,6 +7,7 @@ import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { WritingAttemptWithPrompt } from "@/server/repositories/writing-attempts";
+import type { SavedAssessment } from "@/writing/self-assessment";
 import { countWords } from "@/writing/word-count";
 
 import { attemptHref, taskLabel } from "./attempt-presentation";
@@ -15,21 +16,29 @@ import { BackLink, PromptBrief } from "./prompt-brief";
 import type { ModelAnswerView } from "./load-model-answers";
 import { ModelAnswers } from "./model-answers";
 import { promptFacts } from "./prompt-library";
+import { SelfAssessment } from "./self-assessment";
 import { WordCountIndicator } from "./word-count-indicator";
 import { WritingEditor } from "./writing-editor";
 
 /**
  * One of the learner's attempts (P9.4): what it answers, then their answer, side by side from xl
- * (P9.5), then the Phase 10 sections (P10.8b). In one column they follow the answer; from xl they
- * sit under the prompt while the answer stays in view on the right. Only an attempt in progress can
- * be edited, whatever has become of its prompt. The page doesn't link to the prompt's, which is a
- * 404 once the prompt is retired.
+ * (P9.5), then the Phase 10 sections: the learner's self-assessment (P10.7b) and the model answers
+ * (P10.8b). In one column they follow the answer; from xl they sit under the prompt while the
+ * answer stays in view on the right. Only an attempt in progress can be edited, whatever has become
+ * of its prompt. The page doesn't link to the prompt's, which is a 404 once the prompt is retired.
  */
 export function WritingAttemptView({
   attempt,
   prompt,
   modelAnswers,
-}: WritingAttemptWithPrompt & { modelAnswers: ModelAnswerView[] | null }) {
+  assessments,
+  now,
+}: WritingAttemptWithPrompt & {
+  modelAnswers: ModelAnswerView[] | null;
+  /** Newest first; null when they couldn't be read. */
+  assessments: SavedAssessment[] | null;
+  now: Date;
+}) {
   const facts = promptFacts({ ...prompt, visualKind: prompt.visual?.kind ?? null });
   return (
     <PageContainer className="space-y-8">
@@ -70,6 +79,15 @@ export function WritingAttemptView({
           <FinishedAnswer draft={attempt.draft} minimumWords={prompt.minimumWords} />
         )}
         <div className="min-w-0 space-y-8 xl:col-start-1">
+          <SelfAssessment
+            // A new attempt starts with an empty form.
+            key={attempt.id}
+            attemptId={attempt.id}
+            taskType={prompt.taskType}
+            assessments={assessments}
+            now={now.toISOString()}
+            canAssess={attempt.status !== "archived"}
+          />
           <ModelAnswers answers={modelAnswers} />
         </div>
       </div>

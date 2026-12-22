@@ -7,6 +7,7 @@ import {
   deleteAttemptLabel,
   deleteAttemptWarning,
   historyAttemptDetails,
+  latestEstimateText,
   recentAttemptDetails,
   rowToFocusAfterDelete,
   taskLabel,
@@ -166,4 +167,44 @@ describe("deleting an attempt (P9.9c)", () => {
       expect(rowToFocusAfterDelete(ids, id)).toBe(next);
     },
   );
+});
+
+describe("the latest estimate line (P10.7c)", () => {
+  const latest = {
+    taskAchievementResponse: 7,
+    coherenceCohesion: 6,
+    lexicalResource: 6,
+    grammarAccuracy: 5,
+    createdAt: ago(3 * DAY_MS),
+  };
+
+  it("names Task 1's first criterion Task Achievement", () => {
+    expect(latestEstimateText(latest, "task_1", NOW)).toBe(
+      "Your latest estimate, 3 days ago: Task Achievement 7 · Coherence and Cohesion 6 · Lexical Resource 6 · Grammatical Range and Accuracy 5",
+    );
+  });
+
+  it("names Task 2's first criterion Task Response, and never averages", () => {
+    const line = latestEstimateText({ ...latest, createdAt: NOW }, "task_2", NOW);
+    expect(line).toBe(
+      "Your latest estimate, less than a day ago: Task Response 7 · Coherence and Cohesion 6 · Lexical Resource 6 · Grammatical Range and Accuracy 5",
+    );
+    expect(line).not.toMatch(/6\.0|average|overall/i);
+  });
+
+  it("is the history's third line only when there is one", () => {
+    const attempt = {
+      taskType: "task_1" as const,
+      wordCount: 180,
+      status: "draft" as const,
+      completedAt: null,
+      updatedAt: ago(DAY_MS),
+      startedAt: ago(DAY_MS),
+      elapsedSeconds: 0,
+    };
+    expect(historyAttemptDetails(attempt, NOW)).toHaveLength(2);
+    expect(historyAttemptDetails(attempt, NOW, latest)[2]).toBe(
+      latestEstimateText(latest, "task_1", NOW),
+    );
+  });
 });

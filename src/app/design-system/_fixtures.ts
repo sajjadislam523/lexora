@@ -6,6 +6,7 @@
 import type { LanguageResultCardProps } from "@/components/lexora/language-result-card";
 import type { BarChartData, LineChartData, TaskOneVisualData } from "@/writing/schema/content";
 import type { ModelAnswerView } from "@/features/writing/load-model-answers";
+import type { SavedAssessment } from "@/writing/self-assessment";
 
 type SampleResult = Omit<LanguageResultCardProps, "saved" | "onSaveToggle" | "className"> & {
   id: string;
@@ -455,3 +456,30 @@ export const SAMPLE_MODEL_ANSWER: ModelAnswerView = {
     },
   ],
 };
+
+/** Two self-assessments of one attempt, newest first (P10.7b). Sample data. */
+export const SAMPLE_ASSESSMENTS_NOW = "2026-12-20T10:00:00.000Z";
+export const SAMPLE_ASSESSMENTS: SavedAssessment[] = [
+  {
+    id: "sample-assessment-2",
+    ratings: {
+      taskAchievementResponse: 7,
+      coherenceCohesion: 6,
+      lexicalResource: 6,
+      grammarAccuracy: 6,
+    },
+    notes: "The overview is clearer now. Still too few linking words between the paragraphs.",
+    createdAt: "2026-12-20T09:00:00.000Z",
+  },
+  {
+    id: "sample-assessment-1",
+    ratings: {
+      taskAchievementResponse: 5,
+      coherenceCohesion: 6,
+      lexicalResource: 6,
+      grammarAccuracy: 5,
+    },
+    notes: null,
+    createdAt: "2026-12-17T09:00:00.000Z",
+  },
+];

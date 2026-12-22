@@ -6,20 +6,25 @@ import WritingAttemptPage, { generateMetadata } from "@/app/(app)/writing/attemp
 import { WritingAttemptUnavailable, WritingAttemptView } from "@/features/writing/attempt-view";
 import { WritingAutosaveIndicator } from "@/features/writing/autosave-indicator";
 import { openDraft } from "@/features/writing/draft-keeper";
+import { loadAssessments } from "@/features/writing/load-assessments";
 import { loadAttempt } from "@/features/writing/load-attempt";
 import { loadModelAnswers, type ModelAnswerView } from "@/features/writing/load-model-answers";
 import { estimateText, ModelAnswers } from "@/features/writing/model-answers";
+import { SelfAssessment } from "@/features/writing/self-assessment";
 import { openAttemptTimer, type TimerKeeper } from "@/features/writing/timer-keeper";
 import { WordCountIndicator } from "@/features/writing/word-count-indicator";
 import { RecentAttempts } from "@/features/writing/writing-dashboard";
 import { requireSession } from "@/server/auth/session";
 import {
   getWritingAttemptWithPrompt,
+  listWritingAssessments,
+  type WritingAssessment,
   type WritingAttemptWithPrompt,
 } from "@/server/repositories/writing-attempts";
 
 import type { SaveStatus } from "@/writing/autosave";
 import { WRITING_ATTEMPT_LIMITS } from "@/writing/schema/vocabulary";
+import type { SavedAssessment } from "@/writing/self-assessment";
 
 import { promptRow } from "./writing-prompt-fixture";
 
@@ -38,12 +43,18 @@ vi.mock("@/features/writing/draft-keeper", async (importOriginal) => {
   return { ...real, openDraft: vi.fn(real.openDraft) };
 });
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
-vi.mock("@/server/repositories/writing-attempts", () => ({ getWritingAttemptWithPrompt: vi.fn() }));
+vi.mock("@/server/repositories/writing-attempts", () => ({
+  getWritingAttemptWithPrompt: vi.fn(),
+  listWritingAssessments: vi.fn(async () => []),
+}));
 vi.mock("@/features/writing/load-model-answers", () => ({
   loadModelAnswers: vi.fn(async () => []),
 }));
 
 const ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
+/** The page up to the Phase 10 sections: the prompt and the answer, without the assessment form. */
+const answerPart = (html: string) =>
+  html.split('<section aria-labelledby="self-assessment-title"')[0]!;
 const at = new Date("2026-12-16T10:00:00Z");
 
 function found(
@@ -133,7 +144,9 @@ describe("the route", () => {
 
 describe("the attempt page", () => {
   const render = (props: WritingAttemptWithPrompt) =>
-    renderToStaticMarkup(createElement(WritingAttemptView, { ...props, modelAnswers: [] }));
+    renderToStaticMarkup(
+      createElement(WritingAttemptView, { ...props, modelAnswers: [], assessments: [], now: at }),
+    );
 
   it("shows the question, its chart and where the attempt stands", () => {
     const attempt = found();
@@ -179,14 +192,19 @@ describe("the answer", () => {
   const ESCAPED = DRAFT.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
   const render = (attempt: Partial<WritingAttemptWithPrompt["attempt"]>) =>
     renderToStaticMarkup(
-      createElement(WritingAttemptView, { ...found(attempt), modelAnswers: [] }),
+      createElement(WritingAttemptView, {
+        ...found(attempt),
+        modelAnswers: [],
+        assessments: [],
+        now: at,
+      }),
     );
   /** React keeps some attribute names in camel case in HTML, where case doesn't matter. */
   const textarea = (html: string) => html.match(/<textarea\b[^>]*>/)![0].toLowerCase();
 
   it("is written in one labelled field, which holds the stored draft", () => {
     const html = render({ draft: DRAFT });
-    expect(html.match(/<textarea\b/g)).toHaveLength(1);
+    expect(answerPart(html).match(/<textarea\b/g)).toHaveLength(1);
     expect(html).toContain('<label for="answer">Your answer</label>');
     expect(textarea(html)).toContain('id="answer"');
     expect(html.match(/<textarea\b[^>]*>([\s\S]*?)<\/textarea>/)![1]).toBe(ESCAPED);
@@ -229,7 +247,7 @@ describe("the answer", () => {
     const html = render({ status, draft: DRAFT, completedAt: at });
     expect(html).toContain(ESCAPED);
     expect(html).toContain("This attempt can’t be changed.");
-    expect(html).not.toMatch(/<(textarea|button|input|select)\b|save-status|[Tt]imer/);
+    expect(answerPart(html)).not.toMatch(/<(textarea|button|input|select)\b|save-status|[Tt]imer/);
   });
 
   it("says when a completed attempt has no text", () => {
@@ -323,7 +341,12 @@ describe("whether the text is saved", () => {
 describe("the timer", () => {
   const render = (prompt = promptRow("task-1-commuting-linton")) =>
     renderToStaticMarkup(
-      createElement(WritingAttemptView, { ...found({}, prompt), modelAnswers: [] }),
+      createElement(WritingAttemptView, {
+        ...found({}, prompt),
+        modelAnswers: [],
+        assessments: [],
+        now: at,
+      }),
     );
   const timer = (html: string) =>
     html.match(/<div role="group" aria-label="Writing timer">[\s\S]*?<p role="status"/)![0];
@@ -362,7 +385,12 @@ describe("the timer", () => {
 
   it("is opened with the attempt's stored writing time", () => {
     renderToStaticMarkup(
-      createElement(WritingAttemptView, { ...found({ elapsedSeconds: 754 }), modelAnswers: [] }),
+      createElement(WritingAttemptView, {
+        ...found({ elapsedSeconds: 754 }),
+        modelAnswers: [],
+        assessments: [],
+        now: at,
+      }),
     );
     expect(openAttemptTimer).toHaveBeenLastCalledWith(ID, 20, 754);
   });
@@ -372,6 +400,8 @@ describe("the timer", () => {
       createElement(WritingAttemptView, {
         ...found({ draft: "Text", revision: 3, elapsedSeconds: 754 }),
         modelAnswers: [],
+        assessments: [],
+        now: at,
       }),
     );
     const timer = vi.mocked(openAttemptTimer).mock.results.at(-1)!.value as TimerKeeper;
@@ -393,6 +423,8 @@ describe("the word count", () => {
       createElement(WritingAttemptView, {
         ...found(attempt, essay(minimumWords)),
         modelAnswers: [],
+        assessments: [],
+        now: at,
       }),
     );
   const indicators = (html: string) => html.match(/<p data-slot="word-count"[\s\S]*?<\/p>/g) ?? [];
@@ -423,7 +455,7 @@ describe("the word count", () => {
     const html = render({ draft: words(300) });
     expect(html.match(/<textarea\b[^>]*>/)![0]).not.toContain("aria-describedby");
     // The timer, saving, the length limit and the minimum.
-    const statuses = [...html.matchAll(/<p role="status"[^>]*>([\s\S]*?)<\/p>/g)];
+    const statuses = [...answerPart(html).matchAll(/<p role="status"[^>]*>([\s\S]*?)<\/p>/g)];
     expect(statuses.map(([, message]) => message)).toEqual(["", "", "", ""]);
     expect(indicators(html)[0]).not.toMatch(/role=|aria-live/);
   });
@@ -521,7 +553,12 @@ describe("model answers on the attempt page (P10.8b)", () => {
 
   it("comes after the answer in the page, so one column reads prompt, answer, model answers", () => {
     const html = renderToStaticMarkup(
-      createElement(WritingAttemptView, { ...found(), modelAnswers: [view()] }),
+      createElement(WritingAttemptView, {
+        ...found(),
+        modelAnswers: [view()],
+        assessments: [],
+        now: at,
+      }),
     );
     expect(html.indexOf('id="answer"')).toBeGreaterThan(-1);
     expect(html.indexOf('id="model-answers-title"')).toBeGreaterThan(html.indexOf('id="answer"'));
@@ -561,5 +598,194 @@ describe("model answers on the attempt page (P10.8b)", () => {
     const unavailable = render(null);
     expect(unavailable).toContain("Model answers aren’t available right now");
     expect(unavailable).toContain("Your answer isn’t affected.");
+  });
+});
+
+describe("self-assessment on the attempt page (P10.7b)", () => {
+  const props = { params: Promise.resolve({ id: ID }), searchParams: Promise.resolve({}) };
+  const now = new Date("2026-12-20T10:00:00Z");
+  const saved = (id: string, createdAt: string, notes: string | null = null): SavedAssessment => ({
+    id,
+    ratings: {
+      taskAchievementResponse: 6,
+      coherenceCohesion: 7,
+      lexicalResource: 5,
+      grammarAccuracy: 6,
+    },
+    notes,
+    createdAt,
+  });
+  const renderSection = (overrides: Partial<Parameters<typeof SelfAssessment>[0]> = {}): string =>
+    renderToStaticMarkup(
+      createElement(SelfAssessment, {
+        attemptId: ID,
+        taskType: "task_1",
+        assessments: [],
+        now: now.toISOString(),
+        canAssess: true,
+        ...overrides,
+      }),
+    );
+  const page = (
+    attempt: Partial<WritingAttemptWithPrompt["attempt"]> = {},
+    prompt = promptRow("task-1-commuting-linton"),
+  ) =>
+    renderToStaticMarkup(
+      createElement(WritingAttemptView, {
+        ...found(attempt, prompt),
+        modelAnswers: [],
+        assessments: [],
+        now,
+      }),
+    );
+
+  it("reads the learner's assessments only once the attempt is theirs", async () => {
+    vi.mocked(listWritingAssessments).mockClear();
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValue(found());
+    await WritingAttemptPage(props);
+    expect(listWritingAssessments).toHaveBeenCalledWith("learner", ID);
+    vi.mocked(listWritingAssessments).mockClear();
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValue(null);
+    await expect(WritingAttemptPage(props)).rejects.toMatchObject({
+      digest: "NEXT_HTTP_ERROR_FALLBACK;404",
+    });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(getWritingAttemptWithPrompt).mockRejectedValue(new Error("down"));
+    await WritingAttemptPage(props);
+    expect(listWritingAssessments).not.toHaveBeenCalled();
+  });
+
+  it("passes on ratings, notes and the date, never the user or attempt ID", async () => {
+    const row: WritingAssessment = {
+      id: "a1",
+      attemptId: ID,
+      userId: "learner",
+      taskAchievementResponse: 6,
+      coherenceCohesion: 7,
+      lexicalResource: 5,
+      grammarAccuracy: 6,
+      notes: "Linking was thin.",
+      createdAt: at,
+    };
+    vi.mocked(listWritingAssessments).mockResolvedValueOnce([row]);
+    expect(await loadAssessments("learner", ID)).toEqual([
+      saved("a1", at.toISOString(), "Linking was thin."),
+    ]);
+  });
+
+  it("reports a failed read as null, and logs only the error's name", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(listWritingAssessments).mockRejectedValueOnce(new TypeError("secret detail"));
+    expect(await loadAssessments("learner", ID)).toBeNull();
+    expect(log.mock.calls).toEqual([["Writing assessments failed to load", "TypeError"]]);
+  });
+
+  it("sits after the answer and before the model answers", () => {
+    const html = page();
+    const section = html.indexOf('id="self-assessment-title"');
+    expect(section).toBeGreaterThan(html.indexOf('id="answer"'));
+    expect(html.indexOf('id="model-answers-title"')).toBeGreaterThan(section);
+  });
+
+  it.each([
+    ["task_1", "Task Achievement", "Task Response"],
+    ["task_2", "Task Response", "Task Achievement"],
+  ] as const)(
+    "names the %s criteria, explains each, and offers whole bands 9 to 1",
+    (taskType, name, other) => {
+      const html = renderSection({ taskType });
+      const labels = [...html.matchAll(/<label for="[^"]*"[^>]*>([^<]*)<\/label>/g)].map(
+        ([, l]) => l,
+      );
+      expect(labels).toEqual([
+        name,
+        "Coherence and Cohesion",
+        "Lexical Resource",
+        "Grammatical Range and Accuracy",
+        "Notes (optional)",
+      ]);
+      expect(html).not.toContain(other);
+      const selects = html.match(/<select\b[\s\S]*?<\/select>/g)!;
+      expect(selects).toHaveLength(4);
+      for (const select of selects) {
+        expect([...select.matchAll(/<option value="([^"]*)"/g)].map(([, v]) => v)).toEqual([
+          "",
+          "9",
+          "8",
+          "7",
+          "6",
+          "5",
+          "4",
+          "3",
+          "2",
+          "1",
+        ]);
+        expect(select).toMatch(/aria-describedby="[^"]*-hint"/);
+      }
+      // The band groups wait behind a disclosure, closed at first.
+      expect(html.match(/<details/g)).toHaveLength(4);
+      expect(html).not.toMatch(/<details[^>]* open/);
+      expect(html).toContain("Bands 8–9");
+      expect(html).toContain("Bands 1–3");
+      expect(html).toMatch(/<textarea[^>]*maxLength="2000"/);
+      expect(html).toContain(">Save assessment</button>");
+    },
+  );
+
+  it("calls every rating the learner's own estimate, with no average and no overall band", () => {
+    const html = renderSection({ assessments: [saved("a1", now.toISOString())] });
+    expect(html).toContain("your own estimate");
+    expect(html).not.toMatch(/band score|average|overall band/i);
+    expect(page({ status: "completed", completedAt: at })).not.toMatch(/band score/i);
+  });
+
+  it.each(["draft", "completed"] as const)(
+    "can be filled in for an attempt that is %s",
+    (status) => {
+      expect(page({ status, completedAt: status === "completed" ? at : null })).toContain(
+        ">Save assessment</button>",
+      );
+    },
+  );
+
+  it("lists an archived attempt's ratings, but offers no form", () => {
+    const html = renderSection({ canAssess: false, assessments: [saved("a1", now.toISOString())] });
+    expect(html).not.toMatch(/<(form|select|textarea|button)\b/);
+    expect(html).toContain("This attempt is archived");
+    expect(html).toContain("Assessment 1 (latest)");
+    expect(page({ status: "archived", completedAt: at })).not.toContain("Save assessment");
+  });
+
+  it("lists earlier assessments newest first, numbered from the first, with their notes", () => {
+    const html = renderSection({
+      assessments: [
+        saved("new", "2026-12-20T09:00:00Z", "Better paragraphs."),
+        saved("old", "2026-12-17T09:00:00Z"),
+      ],
+    });
+    expect(html).toContain("Your assessments");
+    const items = html.match(/<li>[\s\S]*?<\/li>/g)!;
+    expect(items).toHaveLength(2);
+    expect(items[0]).toContain("Assessment 2 (latest)");
+    expect(items[0]).toContain("Saved less than a day ago");
+    expect(items[0]).toContain("Better paragraphs.");
+    expect(items[1]).toContain("Assessment 1<");
+    expect(items[1]).toContain("Saved 3 days ago");
+    expect(items[0]).toMatch(/Task Achievement<\/dt><dd[^>]*>6</);
+    expect(items[0]).toMatch(/Lexical Resource<\/dt><dd[^>]*>5</);
+  });
+
+  it("says when there are none yet, or when they couldn't be read", () => {
+    expect(renderSection()).toContain("You haven’t assessed this attempt yet.");
+    const failed = renderSection({ assessments: null });
+    expect(failed).toContain("Your earlier assessments aren’t available right now");
+    expect(failed).toContain("You can still save a new one.");
+    expect(failed).toContain(">Save assessment</button>");
+    expect(failed).not.toContain("You haven’t assessed");
+  });
+
+  it("has nothing to announce in the first HTML", () => {
+    const statuses = [...renderSection().matchAll(/<p role="status"[^>]*>([\s\S]*?)<\/p>/g)];
+    expect(statuses.map(([, message]) => message)).toEqual([""]);
   });
 });

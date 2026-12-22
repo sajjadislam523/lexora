@@ -15,7 +15,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { WritingAttemptSummary } from "@/server/repositories/writing-attempts";
+import type {
+  LatestWritingAssessment,
+  WritingAttemptSummary,
+} from "@/server/repositories/writing-attempts";
 
 import { AttemptList, AttemptRow, NoAttempts } from "./attempt-list";
 import {
@@ -38,9 +41,12 @@ import { deleteAttempt, type DeleteFailure } from "./delete-attempt";
  */
 export function HistoryAttempts({
   attempts,
+  estimates = {},
   now,
 }: {
   attempts: WritingAttemptSummary[];
+  /** The latest self-assessment of each attempt that has one, by attempt ID (P10.7c). */
+  estimates?: Record<string, LatestWritingAssessment>;
   now: Date;
 }) {
   const router = useRouter();
@@ -150,7 +156,7 @@ export function HistoryAttempts({
               <AttemptRow
                 key={attempt.id}
                 attempt={attempt}
-                details={historyAttemptDetails(attempt, now)}
+                details={historyAttemptDetails(attempt, now, estimates[attempt.id])}
                 action={
                   <Button
                     type="button"

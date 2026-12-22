@@ -1,5 +1,9 @@
 import { DAY_MS } from "@/learning/scheduler";
-import type { WritingAttemptSummary } from "@/server/repositories/writing-attempts";
+import type {
+  LatestWritingAssessment,
+  WritingAttemptSummary,
+} from "@/server/repositories/writing-attempts";
+import { CRITERIA, criterionGuide } from "@/writing/criteria";
 
 /**
  * An attempt's address, and the words its row and its delete button (P9.9c) use. Pure: the caller
@@ -83,12 +87,30 @@ export function recentAttemptDetails(attempt: AttemptDates, now: Date) {
 }
 
 /**
- * The history's two lines: "Task 2 · 270 words · Timed for 38 minutes", then "Started 12 days ago ·
- * Edited 3 days ago".
+ * The learner's latest self-assessment of an attempt, in one line (P10.7c): "Your latest estimate,
+ * 2 days ago: Task Response 6 · Coherence and Cohesion 7 · Lexical Resource 6 · Grammatical Range and
+ * Accuracy 7". The task's own criterion names, in form order, and no average: each rating is the
+ * learner's own estimate on one criterion.
+ */
+export function latestEstimateText(
+  latest: Omit<LatestWritingAssessment, "attemptId">,
+  taskType: WritingAttemptSummary["taskType"],
+  now: Date,
+) {
+  const ratings = CRITERIA.map(
+    (criterion) => `${criterionGuide(criterion, taskType).name} ${latest[criterion]}`,
+  );
+  return `Your latest estimate, ${daysAgo(latest.createdAt, now)}: ${ratings.join(" · ")}`;
+}
+
+/**
+ * The history's lines: "Task 2 · 270 words · Timed for 38 minutes", then "Started 12 days ago ·
+ * Edited 3 days ago", then the latest estimate when the learner has assessed the attempt (P10.7c).
  */
 export function historyAttemptDetails(
   attempt: AttemptDates & Pick<WritingAttemptSummary, "elapsedSeconds" | "startedAt">,
   now: Date,
+  latest?: Omit<LatestWritingAssessment, "attemptId">,
 ) {
   return [
     [
@@ -97,6 +119,7 @@ export function historyAttemptDetails(
       writingTimeText(attempt.elapsedSeconds),
     ].join(" · "),
     `Started ${daysAgo(attempt.startedAt, now)} · ${activityText(attempt, now)}`,
+    ...(latest ? [latestEstimateText(latest, attempt.taskType, now)] : []),
   ];
 }
 
