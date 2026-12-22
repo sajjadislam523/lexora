@@ -13,6 +13,12 @@ import { removeTestPrompts } from "./test-prompts";
  * any other ID is a 404. The suite adds its own prompts and removes them (e2e/test-prompts.ts);
  * counts are compared with the database, so real published prompts don't break it.
  */
+
+// The Writing 404 (P9.10a) renders in the browser from Next's error shell, and its text goes out with
+// every Writing page, so the HTML proves only which not-found answered: the Writing one sets the
+// title, the global one doesn't. Chrome checks that it shows inside the shell.
+const WRITING_404_TITLE = "<title>Page not found · Lexora</title>";
+
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const [learner] = inject("learners");
 
@@ -160,7 +166,10 @@ describe("writing prompt libraries", () => {
     const html = await page("/writing/task-1");
     expect(html).toMatch(/<a [^>]*href="\/writing\/prompts\/e2e-t1-health"[^>]*>E2E clinics<\/a>/);
     expect(html).not.toContain("built yet");
-    expect((await get("/writing/task-3")).status).toBe(404);
+    // No Writing route matches it, so the global 404 answers, outside the shell.
+    const third = await get("/writing/task-3");
+    expect(third.status).toBe(404);
+    expect(await third.text()).not.toContain(WRITING_404_TITLE);
   });
 });
 
@@ -192,6 +201,7 @@ describe("a writing prompt's page", () => {
       const response = await get(`/writing/prompts/${id}`);
       expect(response.status).toBe(404);
       const html = await response.text();
+      expect(html).toContain(WRITING_404_TITLE);
       for (const hidden of ["E2E unreviewed", "E2E withdrawn", CHART_DATA, QUESTION]) {
         expect(html, hidden).not.toContain(hidden);
       }

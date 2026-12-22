@@ -16,6 +16,12 @@ import { removeTestPrompts } from "./test-prompts";
  * The suite adds its own prompts and removes them with their attempts (e2e/test-prompts.ts). Starting
  * and deleting share a limit of 20 a minute: these tests make 17 such requests as the learner.
  */
+
+// The Writing 404 (P9.10a) renders in the browser from Next's error shell, and its text goes out with
+// every Writing page, so the HTML proves only which not-found answered: the Writing one sets the
+// title, the global one doesn't. Chrome checks that it shows inside the shell.
+const WRITING_404_TITLE = "<title>Page not found · Lexora</title>";
+
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const ORIGIN = new URL(BASE_URL).origin;
 const [learner, other] = inject("learners");
@@ -194,6 +200,7 @@ describe("writing attempts", () => {
       const response = await get(path, cookie);
       expect(response.status, path).toBe(404);
       const html = await response.text();
+      expect(html, path).toContain(WRITING_404_TITLE);
       expect(html, path).not.toContain(TITLE);
       expect(html, path).not.toContain(QUESTION);
       expect(html, path).not.toContain("Only its learner may read this.");
@@ -269,7 +276,9 @@ describe("writing attempts", () => {
     expect(deleted.status).toBe(200);
     expect(await deleted.json()).toEqual({ deleted: true });
 
-    expect((await get(`/writing/attempts/${id}`)).status).toBe(404);
+    const gone = await get(`/writing/attempts/${id}`);
+    expect(gone.status).toBe(404);
+    expect(await gone.text()).toContain(WRITING_404_TITLE);
     expect(await page("/writing/history")).not.toContain(id);
     expect(await sql`select id from writing_assessments where attempt_id = ${id}`).toHaveLength(0);
     expect((await remove(id)).status).toBe(404);
