@@ -36,7 +36,7 @@ main                         ← approved phases only (always releasable)
 Nothing reaches `main` without the owner's explicit approval, recorded on the PR as the `owner-approved` label. The `merge` job in `.github/workflows/ci.yml` does the rest:
 
 1. The owner adds `owner-approved` to a `phase/*` → `main` PR.
-2. CI runs the complete `verify` job (format, lint, typecheck, migrations, drift check, tests, build, end-to-end) on that commit.
+2. CI runs the complete `verify` job (format, lint, typecheck, migrations, drift check, tests, build, end-to-end over HTTP and in the browser) on that commit.
 3. If it passes, CI merges with a merge commit and creates the release tag.
 
 **Use the label, not the Merge button.** Merging deploys production, so finish the phase's database steps (its release runbook) before adding the label. The Merge button on its own adds no label, so nothing creates the tag.

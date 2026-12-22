@@ -43,6 +43,7 @@ To start again from an empty database: `pnpm db:reset && pnpm db:migrate`.
 | `pnpm format` / `pnpm format:check`   | Prettier (with Tailwind class sorting)                     |
 | `pnpm test`                           | Vitest unit tests + integration tests against the local DB |
 | `pnpm test:e2e`                       | HTTP route checks against a running server (`pnpm start`)  |
+| `pnpm test:browser`                   | Playwright browser tests against a running server          |
 | `pnpm db:up` / `db:down` / `db:reset` | Start / stop / wipe the local Postgres container           |
 | `pnpm db:generate`                    | Create a SQL migration from schema changes (`drizzle/`)    |
 | `pnpm db:migrate`                     | Apply migrations                                           |
@@ -50,6 +51,8 @@ To start again from an empty database: `pnpm db:reset && pnpm db:migrate`.
 | `pnpm auth:generate`                  | Regenerate Better Auth tables after changing auth config   |
 | `pnpm content:check`                  | Validate `content/` (no database needed)                   |
 | `pnpm content:import`                 | Validate and import `content/` into the database           |
+
+Run `pnpm test:browser` after `pnpm test:e2e`, never at the same time: both add and remove the `e2e-` test prompts. Locally it uses the installed Google Chrome; CI installs the Chromium that Playwright pins.
 
 ## Production (Vercel + Neon)
 
@@ -100,7 +103,7 @@ For a phase release, follow that phase's runbook, which is authoritative for the
 
 ### Local-database guard
 
-`pnpm db:migrate` (and the other drizzle-kit commands), `pnpm content:import`, `pnpm test` and `pnpm test:e2e` refuse to run unless the database they would use is local: `localhost`, `127.0.0.1`, `::1` or a Unix socket, such as the Docker database (`postgres://lexora@localhost:5432/lexora`) or CI's service container (`scripts/database-target.ts`). They check before opening any connection, and the message names only the host and the database, never the rest of the URL.
+`pnpm db:migrate` (and the other drizzle-kit commands), `pnpm content:import`, `pnpm test`, `pnpm test:e2e` and `pnpm test:browser` refuse to run unless the database they would use is local: `localhost`, `127.0.0.1`, `::1` or a Unix socket, such as the Docker database (`postgres://lexora@localhost:5432/lexora`) or CI's service container (`scripts/database-target.ts`). They check before opening any connection, and the message names only the host and the database, never the rest of the URL.
 
 To target a remote database on purpose (the production steps above), set `LEXORA_ALLOW_REMOTE_DB` to that database's exact hostname in the shell, for that one command. The commands print a warning naming the host and the database. The override is read before `.env.local` is loaded, so it can't be left in an env file, and `CI` doesn't bypass the guard. Keep `DATABASE_URL` in `.env.local` pointing at Docker.
 

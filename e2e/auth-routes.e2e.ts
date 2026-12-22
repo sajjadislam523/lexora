@@ -1,6 +1,6 @@
-import { randomInt } from "node:crypto";
-
 import { describe, expect, inject, it } from "vitest";
+
+import { someIp } from "./learners";
 
 /**
  * The unused social and linked-account auth routes, over HTTP against a real server: refused with
@@ -9,9 +9,6 @@ import { describe, expect, inject, it } from "vitest";
  */
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const ORIGIN = new URL(BASE_URL).origin;
-
-/** A random address in the benchmarking range (RFC 2544), so rate limits don't collide. */
-const someIp = () => `198.${18 + randomInt(2)}.${randomInt(256)}.${randomInt(1, 255)}`;
 
 const SCOPES_BODY = JSON.stringify({
   provider: "google",

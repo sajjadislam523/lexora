@@ -1,9 +1,11 @@
-import { randomBytes, randomInt, randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { clearEmailsTo, emailsTo, linkIn, tokenIn, waitForEmail } from "../test/outbox";
+
+import { someIp } from "./learners";
 
 /**
  * Email verification and password reset over HTTP against a production build, with account
@@ -22,9 +24,6 @@ type Client = { ip: string; email: string; password: string; cookie: string };
 
 const clients: Client[] = [];
 let sql: ReturnType<typeof postgres>;
-
-/** A random address in the benchmarking range (RFC 2544, 198.18.0.0/15): 2^17 to choose from. */
-const someIp = () => `198.${18 + randomInt(2)}.${randomInt(256)}.${randomInt(1, 255)}`;
 
 function post(path: string, body: unknown, init: { ip: string; cookie?: string; origin?: string }) {
   return fetch(`${BASE_URL}/api/auth${path}`, {

@@ -12,6 +12,10 @@
 
 # testing
 /coverage
+# Playwright output, and the browser learner's sign-in (deleted after each run)
+/test-results/
+/playwright-report/
+/e2e/browser/.auth/
 
 # local account email (EMAIL_TRANSPORT=outbox) — contains working links
 /.email-outbox

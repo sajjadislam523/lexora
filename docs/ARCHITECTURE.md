@@ -37,7 +37,7 @@
 | Semantic search (optional) | `pgvector` + embeddings (local model or AI provider)                                       | Optional AI  |
 | Spaced repetition          | Leitner, five boxes (pure, `src/learning/scheduler.ts`); FSRS and SM-2 not chosen          | ✅ Phase 5   |
 | Unit / integration tests   | **Vitest** — unit tests plus integration tests against Postgres                            | ✅           |
-| E2E / a11y tests           | HTTP checks (Vitest + `fetch`, production build) ✅; browser: Playwright + axe             | Later        |
+| E2E / a11y tests           | HTTP checks (Vitest + `fetch`); browser: Playwright + Chromium (`e2e/browser/`); axe later | ✅ Phase 9   |
 | Speech                     | Browser `MediaRecorder` + Web Speech API (no paid STT)                                     | Speaking Lab |
 | Hosting                    | **Vercel** (app) + **Neon** (PostgreSQL)                                                   | Configured   |
 
@@ -54,11 +54,13 @@ lexora/
 ├── content/                      # Authored content: one YAML file per item, intents, sources, Writing prompts and model answers, Speaking questions (see content/README.md)
 ├── docker-compose.yml            # Local PostgreSQL 17 (development only)
 ├── drizzle.config.ts             # drizzle-kit: schema path, migrations dir, direct DB URL
+├── playwright.config.ts          # Playwright: Chromium browser tests against a production build (pnpm test:browser)
 ├── drizzle/                      # Generated SQL migrations (committed; never edited by hand)
 ├── .env.example                  # Documented environment template (real .env files are ignored)
 ├── scripts/                      # auth-generate.mjs (Better Auth tables), content.mts (content:check, content:import)
 ├── test/                         # Vitest setup, fixtures, Postgres integration tests, the golden search suite
 ├── e2e/                          # HTTP end-to-end checks against a production build (pnpm test:e2e)
+│   └── browser/                  # Playwright browser tests (pnpm test:browser), run after the HTTP checks
 └── src/
     ├── proxy.ts                  # Optimistic protection of personal areas (cookie presence only)
     ├── app/
@@ -208,7 +210,7 @@ The attempt repositories (`writing-attempts.ts`, `speaking-attempts.ts`) scope e
 - **Schema:** `src/server/db/schema/` — `auth.ts` is **generated** by the Better Auth CLI (`pnpm auth:generate`) and owned by the library; product tables (`profile.ts`, and future tables) are hand-written and reference `users.id`. Casing: `snake_case` columns.
 - **Migrations:** `pnpm db:generate` writes SQL to `drizzle/` (committed, reviewed in PRs); `pnpm db:migrate` applies it. Migrations use `DATABASE_URL_UNPOOLED` when set (Neon requires a direct connection for DDL). CI applies all migrations to a fresh database and fails if the schema changed without a migration.
 - **Production rollout:** run `pnpm db:migrate` against Neon's direct URL before (or as part of) deploying code that needs the new schema. Migrations must be backwards-compatible with the running version (expand → migrate → contract).
-- **Local-database guard (Phase 5 Step 0):** drizzle-kit (`drizzle.config.ts`), `pnpm content:import`, the test suite (`test/setup.ts`) and the E2E teardown (`e2e/global-setup.ts`) all call `guardDatabaseTarget` (`scripts/database-target.ts`) before touching the database. It allows only `localhost`, `127.0.0.1`, `::1` and Unix sockets (the Docker database and CI's service container) and refuses anything else before connecting, naming only the host. A deliberate remote run sets `LEXORA_ALLOW_REMOTE_DB` to the exact hostname in the shell; it's read before `.env.local` is loaded, warns loudly, and `CI` grants nothing (README → Local-database guard).
+- **Local-database guard (Phase 5 Step 0):** drizzle-kit (`drizzle.config.ts`), `pnpm content:import`, the test suite (`test/setup.ts`) and the E2E setups (`e2e/global-setup.ts` and `e2e/browser/global-setup.ts`, through `e2e/learners.ts`) all call `guardDatabaseTarget` (`scripts/database-target.ts`) before touching the database. It allows only `localhost`, `127.0.0.1`, `::1` and Unix sockets (the Docker database and CI's service container) and refuses anything else before connecting, naming only the host. A deliberate remote run sets `LEXORA_ALLOW_REMOTE_DB` to the exact hostname in the shell; it's read before `.env.local` is loaded, warns loudly, and `CI` grants nothing (README → Local-database guard).
 - **Seeding:** none for users — sign-up creates real users. Language, Writing and Speaking content are imported, not seeded: `pnpm content:import` validates `content/` and writes it in one transaction, recording a release (see content/README.md → Importing).
 
 ### 4.5 Data model
@@ -816,3 +818,4 @@ _Planned:_
 | 104 | 2026-12-15 | The owner's content review moves again, from before P9.2 to after P9.3b, and what is approved is published in P9.2b, before Phase 9 closes. Prompt libraries read a task's visible prompts in one query and filter by topic in memory                                                                                       | Phase 9. Supersedes the review timing in #103. Local draft preview then shows prompts as learners will see them. With 20 prompts one read gives the list and every count; a much larger library would filter in SQL, as the bank does                                                         |
 | 105 | 2026-12-16 | An attempt opens with its prompt whatever the prompt's status, through one read scoped to the attempt's owner (`getWritingAttemptWithPrompt`). Every read that starts from a prompt's own ID still filters by status. Analytics sends the ID of a learner's own record as `[id]`                                            | Phase 9. Work on a prompt retired since must stay readable, and the only way to such a prompt is an attempt the learner already has. An attempt's address is the first to carry a learner's own ID, and analytics holds no user identifiers (#58)                                             |
 | 106 | 2026-12-17 | Each opened Writing draft lives in the tab's memory, outside React, until the page is loaded again (`draft-keeper.ts`); a pure state machine decides its saves. The router is never refreshed while an editor is open. Signing out loads a page from the server                                                             | Phase 9. Links inside Lexora can't ask before leaving, and Back shows a page as first read, with an old revision. Rejected: a copy in browser storage (it stays on shared computers), and a refresh after each save (a failed one reloads the page)                                           |
+| 107 | 2026-12-22 | Playwright (`@playwright/test` 1.66.1, dev dependency) runs browser tests from `e2e/browser/` against the production build: Chromium only (Playwright's in CI, the installed Chrome locally), one worker, no retries, a learner of its own, the shared `e2e-` test prompts. CI runs it in `verify`, after the HTTP suite    | Phase 9. Some Writing behaviour only a browser can prove: drafts across reload and Back, focus, the leave prompt. Narrows #37 and #57 to the HTTP suites. Rejected: a CI job of its own (another database and build; both merge jobs and the ruleset need it), more browsers                  |
