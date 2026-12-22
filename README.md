@@ -127,7 +127,9 @@ For a phase release, follow that phase's runbook, which is authoritative for the
 
 `pnpm db:migrate` (and the other drizzle-kit commands), `pnpm content:import`, `pnpm test`, `pnpm test:e2e` and `pnpm test:browser` refuse to run unless the database they would use is local: `localhost`, `127.0.0.1`, `::1` or a Unix socket, such as the Docker database (`postgres://lexora@localhost:5432/lexora`) or CI's service container (`scripts/database-target.ts`). They check before opening any connection, and the message names only the host and the database, never the rest of the URL.
 
-To target a remote database on purpose (the production steps above), set `LEXORA_ALLOW_REMOTE_DB` to that database's exact hostname in the shell, for that one command. The commands print a warning naming the host and the database. The override is read before `.env.local` is loaded, so it can't be left in an env file, and `CI` doesn't bypass the guard. Keep `DATABASE_URL` in `.env.local` pointing at Docker.
+To target a remote database on purpose (the production steps above), set `LEXORA_ALLOW_REMOTE_DB` to that database's exact hostname in the shell, for that one command. Only migrations and `pnpm content:import` accept it. The commands print a warning naming the host and the database. The override is read before `.env.local` is loaded, so it can't be left in an env file, and `CI` doesn't bypass the guard. Keep `DATABASE_URL` in `.env.local` pointing at Docker.
+
+`pnpm test`, `pnpm test:e2e` and `pnpm test:browser` accept no override at all: they create and drop databases and write test learners, and never need production. Even with `LEXORA_ALLOW_REMOTE_DB` still set in the shell after a production step, they refuse a remote database (Phase 14).
 
 ### Search rate limit (Vercel Firewall)
 
