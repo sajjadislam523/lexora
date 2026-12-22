@@ -1,6 +1,8 @@
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
+import { main, shown } from "./streamed-html";
+
 /**
  * The Writing Lab's start page over HTTP against a production build (P9.1): both tasks, an honest
  * empty state, then the learner's latest attempts, and the history of all of them (P9.9a), shown to
@@ -9,6 +11,10 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
  * prompts are drafts: if a run dies before removing them, a content import can still delete them
  * once their attempts are gone (the next run removes both), while a leftover published prompt would
  * make every import refuse.
+ *
+ * Both pages stream their rows after a skeleton (P9.10b), and timing decides whether a row arrives
+ * in place or after the shell, so `main()` reads the page as the browser shows it. Checks that
+ * something is absent read the whole response, which also holds the page data.
  */
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const [other, learner] = inject("learners");
@@ -22,7 +28,6 @@ async function page(path = "/writing", cookie = learner.cookie) {
   expect(response.status).toBe(200);
   return (await response.text()).replaceAll("<!-- -->", "");
 }
-const main = (html: string) => html.match(/<main[\s\S]*?<\/main>/)![0];
 
 let sql: ReturnType<typeof postgres>;
 let userId = "";
@@ -81,6 +86,7 @@ describe("writing lab", () => {
     const html = await page();
     expect(html).toContain("<title>Writing Lab · Lexora</title>");
     const content = main(html);
+    expect(content).not.toContain('data-slot="skeleton"');
     expect(content).toContain("at least 150 words. About 20 minutes.");
     expect(content).toContain("at least 250 words. About 40 minutes.");
     expect(content).not.toContain("aren’t built yet");
@@ -116,6 +122,7 @@ describe("writing lab", () => {
     await addAttempt({ prompt: TASK_2, hoursAgo: 0, title: "Put away", status: "archived" });
 
     const html = await page();
+    expect(main(html)).not.toContain('data-slot="skeleton"');
     expect(rowsOf(html)).toEqual([
       "|E2E chart prompt|Task 1 · Nothing written yet · Edited less than a day ago|In progress|",
       "|Second attempt|E2E essay prompt|Task 2 · 180 words · Edited 1 day ago|In progress|",
@@ -133,7 +140,7 @@ describe("writing lab", () => {
   it("links each attempt to its own page, and nothing else but the libraries", async () => {
     const latest = await sql`select id from writing_attempts
       where user_id = ${userId} and status <> 'archived' order by updated_at desc limit 5`;
-    const links = [...(await page()).matchAll(/href="(\/writing\/[^"]*)"/g)].map(
+    const links = [...shown(await page()).matchAll(/href="(\/writing\/[^"]*)"/g)].map(
       ([, href]) => href,
     );
     expect([...new Set(links)]).toEqual([
@@ -146,6 +153,7 @@ describe("writing lab", () => {
 
   it("lists every attempt in the history, newest first, with its writing time and dates", async () => {
     const html = await page("/writing/history");
+    expect(main(html)).not.toContain('data-slot="skeleton"');
     expect(html).toContain("<title>Writing attempt history · Lexora</title>");
     expect(rowsOf(html)).toEqual([
       "|E2E chart prompt|Task 1 · Nothing written yet · Not timed|Started less than a day ago · Edited less than a day ago|In progress|",
@@ -190,6 +198,22 @@ describe("writing lab", () => {
       expect(theirs, path).not.toContain("Second attempt");
     }
   });
+
+  it.each(["/writing", "/writing/history"])(
+    "sends a visitor whose session has ended from %s to sign in, before anything streams",
+    async (path) => {
+      const response = await fetch(`${BASE_URL}${path}`, {
+        headers: { cookie: "lexora.session_token=made-up.value" },
+        redirect: "manual",
+      });
+      expect(response.status).toBe(307);
+      const to = new URL(response.headers.get("location")!, BASE_URL);
+      expect(to.pathname).toBe("/sign-in");
+      expect(to.searchParams.get("next")).toBe(path);
+      expect(to.searchParams.get("reason")).toBe("session-expired");
+      expect(await response.text()).not.toContain('data-slot="skeleton"');
+    },
+  );
 
   it("says which phase builds the Speaking Lab", async () => {
     const speaking = main(await page("/speaking"));

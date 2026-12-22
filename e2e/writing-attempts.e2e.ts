@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
+import { main } from "./streamed-html";
 import { removeTestPrompts } from "./test-prompts";
 
 /**
@@ -149,7 +150,8 @@ describe("writing attempts", () => {
     expect(saveStatus(html)).toBe("Saved");
     expect(html).toMatch(/initialRevision\\?":2\b/);
     // The dashboard shows the stored count, so the save must have counted the words.
-    const dashboard = await page("/writing");
+    // As shown: the rows may stream after the page's shell (P9.10b).
+    const dashboard = main(await page("/writing"));
     const row = dashboard.slice(dashboard.indexOf(`/writing/attempts/${id}`)).split("</li>")[0];
     expect(row).toContain("5 words");
   });
