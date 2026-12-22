@@ -1,4 +1,5 @@
-import { BookMarked, Lightbulb, Search } from "lucide-react";
+import { BarChart3, BookMarked, Lightbulb, Mic, PenLine, Search } from "lucide-react";
+import Link from "next/link";
 
 import { SaveableResultCard } from "@/components/language/saveable-result-card";
 import { AccountCta } from "@/features/discovery/account-cta";
@@ -23,6 +24,40 @@ const STEPS = [
     icon: BookMarked,
     title: "Save it and practise",
     body: "With a free account, keep the language you find and practise it until it comes naturally.",
+  },
+];
+
+/** What an account opens, each as its page really works (P13.9). */
+const LABS = [
+  {
+    icon: PenLine,
+    title: "Writing Lab",
+    href: "/writing",
+    points: [
+      "Answer Academic Task 1 and Task 2 questions, timed or untimed. Your draft saves as you type.",
+      "Check your linking words and repeated words, with alternatives to try.",
+      "Rate your answer yourself, and compare it with a model answer where there is one.",
+    ],
+  },
+  {
+    icon: Mic,
+    title: "Speaking Lab",
+    href: "/speaking",
+    points: [
+      "Practise Part 1, 2 and 3 questions, with preparation and answer timers.",
+      "Record yourself and listen back. Recordings stay in your browser.",
+      "Rate your answer, make notes and try again later.",
+    ],
+  },
+  {
+    icon: BarChart3,
+    title: "Progress",
+    href: "/progress",
+    points: [
+      "See your vocabulary, writing and speaking in one place.",
+      "Find the mistakes that keep coming back.",
+      "Your ratings are your own estimates, never an official band.",
+    ],
   },
 ];
 
@@ -136,6 +171,40 @@ export default async function LandingPage() {
               response={showcase.context.response}
             />
           ) : null}
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="labs-title"
+        className="border-t border-border bg-sidebar px-4 py-14 sm:px-6 sm:py-20 lg:px-10"
+      >
+        <div className="mx-auto max-w-page space-y-10">
+          <SectionHeader id="labs-title" title="Then use it in your own answers">
+            Finding a word is the start. With a free account, practise writing and speaking with it.
+          </SectionHeader>
+          <ul className="grid gap-4 md:grid-cols-3">
+            {LABS.map((lab) => (
+              <li key={lab.href} className="rounded-lg border border-border bg-card p-5 sm:p-6">
+                <span className="flex size-8 items-center justify-center rounded-md bg-muted text-ink">
+                  <lab.icon aria-hidden className="size-4" />
+                </span>
+                <h3 className="mt-4 type-subheading text-foreground">
+                  <Link
+                    href={lab.href}
+                    prefetch={false}
+                    className="rounded-xs outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {lab.title}
+                  </Link>
+                </h3>
+                <ul className="mt-2 space-y-2 type-body text-muted-foreground">
+                  {lab.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

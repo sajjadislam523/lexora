@@ -355,3 +355,4 @@ One line per change: `- YYYY-MM-DD <step id or "import"/"replan">: <what changed
 - 2026-12-22 P13.5: an oversized body is read to its end but not kept: stopping early dropped the connection, so the client never got its 400
 - 2026-12-22 P13.7: only the lockfile changed (`vite` 8.3.2 → 8.4.5, through Vitest). The three remaining moderate advisories are in build tools and are documented in ARCHITECTURE §4
 - 2026-12-22 P13.5 (review): an unknown address in a signed-in area had scripts the new policy blocked, because its 404 page is made at build time. Each area now has an `[...unknown]` route that answers 404 per request; making the global 404 dynamic instead made every public page dynamic. `/writing/task-3` therefore shows the Writing Lab's own 404
+- 2026-12-22 P13.7: only the lockfile changed (`vite` 8.3.2 → 8.4.5, through Vitest). The three remaining moderate advisories are in build tools and are documented in ARCHITECTURE §4.7
