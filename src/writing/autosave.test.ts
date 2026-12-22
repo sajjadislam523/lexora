@@ -4,6 +4,7 @@ import {
   hasUnsaved,
   openAutosave,
   saveStatus,
+  settled,
   step,
   type Autosave,
   type AutosaveEvent,
@@ -413,5 +414,52 @@ describe("what to show", () => {
     draft.due();
     draft.saved(2);
     expect(draft.read().recovered).toBe(true);
+  });
+});
+
+describe("whether the text has settled (P10.9b)", () => {
+  it("is saved when nothing is unsaved, also before the first save", () => {
+    expect(settled(open().read())).toBe("saved");
+    expect(settled(open("Stored", 3).read())).toBe("saved");
+  });
+
+  it("waits while a save is due, on its way, or tried again after a problem", () => {
+    const draft = open();
+    draft.type("One");
+    expect(settled(draft.read())).toBe("waiting");
+    draft.due();
+    expect(settled(draft.read())).toBe("waiting");
+    draft.answer({ kind: "unavailable" });
+    expect(settled(draft.read())).toBe("unavailable");
+    draft.retry();
+    expect(settled(draft.read())).toBe("waiting");
+    draft.saved(1);
+    expect(settled(draft.read())).toBe("saved");
+  });
+
+  it("goes on waiting for text typed during a save", () => {
+    const draft = open();
+    draft.type("One");
+    draft.due();
+    draft.type("One two");
+    draft.saved(1);
+    expect(settled(draft.read())).toBe("waiting");
+  });
+
+  it.each<SaveOutcome>([
+    { kind: "unavailable" },
+    { kind: "offline" },
+    { kind: "rate_limited", retryAfterMs: 1_000 },
+    { kind: "signed_out" },
+    { kind: "not_found" },
+    { kind: "refused" },
+    { kind: "conflict" },
+    { kind: "finished" },
+  ])("names the problem after $kind", (outcome) => {
+    const draft = open();
+    draft.type("One");
+    draft.due();
+    draft.answer(outcome);
+    expect(settled(draft.read())).toBe(outcome.kind);
   });
 });

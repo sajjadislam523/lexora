@@ -145,7 +145,13 @@ describe("the route", () => {
 describe("the attempt page", () => {
   const render = (props: WritingAttemptWithPrompt) =>
     renderToStaticMarkup(
-      createElement(WritingAttemptView, { ...props, modelAnswers: [], assessments: [], now: at }),
+      createElement(WritingAttemptView, {
+        ...props,
+        modelAnswers: [],
+        assessments: [],
+        canStartAgain: true,
+        now: at,
+      }),
     );
 
   it("shows the question, its chart and where the attempt stands", () => {
@@ -196,6 +202,7 @@ describe("the answer", () => {
         ...found(attempt),
         modelAnswers: [],
         assessments: [],
+        canStartAgain: true,
         now: at,
       }),
     );
@@ -248,6 +255,39 @@ describe("the answer", () => {
     expect(html).toContain(ESCAPED);
     expect(html).toContain("This attempt can’t be changed.");
     expect(answerPart(html)).not.toMatch(/<(textarea|button|input|select)\b|save-status|[Tt]imer/);
+  });
+
+  it("can be finished while in progress, once the page is ready", () => {
+    const button = answerPart(render({ draft: DRAFT })).match(
+      /<button\b[^>]*>Finish attempt<\/button>/,
+    )![0];
+    expect(button).toContain('aria-haspopup="dialog"');
+    expect(button).toContain("disabled");
+  });
+
+  it("shows when a finished attempt was completed, its writing time, and a link to start again", () => {
+    const html = answerPart(
+      render({ status: "completed", draft: DRAFT, completedAt: at, elapsedSeconds: 2_290 }),
+    );
+    expect(html).toContain("Completed less than a day ago · Timed for 38 minutes");
+    expect(html).toMatch(/href="\/writing\/prompts\/[^"]+"[^>]*>Answer this prompt again</);
+    // Deleting it stays in the history.
+    expect(html).not.toContain("Delete");
+    // Announced only right after finishing it here.
+    expect(html).not.toContain("Attempt finished.");
+  });
+
+  it("offers no way to start again once the prompt isn't visible", () => {
+    const html = renderToStaticMarkup(
+      createElement(WritingAttemptView, {
+        ...found({ status: "completed", draft: DRAFT, completedAt: at }),
+        modelAnswers: [],
+        assessments: [],
+        canStartAgain: false,
+        now: at,
+      }),
+    );
+    expect(html).not.toContain("/writing/prompts/");
   });
 
   it("says when a completed attempt has no text", () => {
@@ -342,6 +382,7 @@ describe("the timer", () => {
   const render = (prompt = promptRow("task-1-commuting-linton")) =>
     renderToStaticMarkup(
       createElement(WritingAttemptView, {
+        canStartAgain: true,
         ...found({}, prompt),
         modelAnswers: [],
         assessments: [],
@@ -386,6 +427,7 @@ describe("the timer", () => {
   it("is opened with the attempt's stored writing time", () => {
     renderToStaticMarkup(
       createElement(WritingAttemptView, {
+        canStartAgain: true,
         ...found({ elapsedSeconds: 754 }),
         modelAnswers: [],
         assessments: [],
@@ -398,6 +440,7 @@ describe("the timer", () => {
   it("hands the draft the timer's writing time, so each save carries it", () => {
     renderToStaticMarkup(
       createElement(WritingAttemptView, {
+        canStartAgain: true,
         ...found({ draft: "Text", revision: 3, elapsedSeconds: 754 }),
         modelAnswers: [],
         assessments: [],
@@ -424,6 +467,7 @@ describe("the word count", () => {
         ...found(attempt, essay(minimumWords)),
         modelAnswers: [],
         assessments: [],
+        canStartAgain: true,
         now: at,
       }),
     );
@@ -557,6 +601,7 @@ describe("model answers on the attempt page (P10.8b)", () => {
         ...found(),
         modelAnswers: [view()],
         assessments: [],
+        canStartAgain: true,
         now: at,
       }),
     );
@@ -632,6 +677,7 @@ describe("self-assessment on the attempt page (P10.7b)", () => {
   ) =>
     renderToStaticMarkup(
       createElement(WritingAttemptView, {
+        canStartAgain: true,
         ...found(attempt, prompt),
         modelAnswers: [],
         assessments: [],

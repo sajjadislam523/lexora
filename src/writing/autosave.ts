@@ -114,6 +114,16 @@ export function hasUnsaved(state: Autosave) {
   return state.text !== state.saved || state.sent !== null;
 }
 
+/**
+ * How a wait for the text to be saved stands (P10.9b): `saved` when nothing is unsaved, `waiting`
+ * while a save is on its way or due, and otherwise the problem that stopped it. A save that failed
+ * and will be tried again counts as stopped, so the learner hears at once.
+ */
+export function settled(state: Autosave): "saved" | "waiting" | SaveProblem {
+  if (!hasUnsaved(state)) return "saved";
+  return state.inFlight || state.problem === null ? "waiting" : state.problem;
+}
+
 export type SaveStatus = SaveProblem | "saving" | "unsaved" | "new" | "saved";
 
 /** The one thing to show. A problem stays until a save works, also while it is tried again. */
