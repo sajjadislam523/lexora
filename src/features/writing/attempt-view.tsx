@@ -10,6 +10,7 @@ import type { WritingAttemptWithPrompt } from "@/server/repositories/writing-att
 import type { SavedAssessment } from "@/writing/self-assessment";
 import { countWords } from "@/writing/word-count";
 
+import { AnalysisPanel } from "./analysis-panel";
 import { activityText, attemptHref, taskLabel, writingTimeText } from "./attempt-presentation";
 import { AttemptStatus } from "./attempt-status";
 import { FinishedAnswerHeading } from "./finished-notice";
@@ -23,8 +24,8 @@ import { WritingEditor } from "./writing-editor";
 
 /**
  * One of the learner's attempts (P9.4): what it answers, then their answer, side by side from xl
- * (P9.5), then the Phase 10 sections: the learner's self-assessment (P10.7b) and the model answers
- * (P10.8b). In one column they follow the answer; from xl they sit under the prompt while the
+ * (P9.5), then the Phase 10 sections: the check of the writing (P10.5a), the learner's self-assessment
+ * (P10.7b) and the model answers (P10.8b). In one column they follow the answer; from xl they sit under the prompt while the
  * answer stays in view on the right. Only an attempt in progress can be edited, whatever has become
  * of its prompt. A finished one links to its prompt to start again (P10.9c), but only while the
  * prompt is visible: once it is retired, its page is a 404.
@@ -89,6 +90,11 @@ export function WritingAttemptView({
           />
         )}
         <div className="min-w-0 space-y-8 xl:col-start-1">
+          <AnalysisPanel
+            key={`analysis-${attempt.id}-${attempt.status}`}
+            attemptId={attempt.id}
+            finishedText={attempt.status === "draft" ? null : attempt.draft}
+          />
           <SelfAssessment
             // A new attempt starts with an empty form.
             key={attempt.id}

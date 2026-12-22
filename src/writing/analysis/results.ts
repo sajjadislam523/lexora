@@ -35,3 +35,16 @@ export type WritingAnalysis = {
   linkers: WithSuggestions<LinkerFinding>[];
   repeated: WithSuggestions<RepetitionFinding>[];
 };
+
+/** The server's own answer, or null for any other: a Wi-Fi sign-in page, for example. */
+export function readAnalysis(answer: unknown): WritingAnalysis | null {
+  const { linkers, repeated } = (answer ?? {}) as Partial<Record<keyof WritingAnalysis, unknown>>;
+  return isFindings(linkers) && isFindings(repeated) ? (answer as WritingAnalysis) : null;
+}
+
+const isFindings = (list: unknown) =>
+  Array.isArray(list) &&
+  list.every(
+    (finding: Partial<WithSuggestions<LinkerFinding>> | null) =>
+      Array.isArray(finding?.occurrences) && Array.isArray(finding.suggestions),
+  );

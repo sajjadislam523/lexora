@@ -1,10 +1,13 @@
 import { TaskOneVisual } from "@/components/lexora/task-one-visual";
+import { AnalysisResults } from "@/features/writing/analysis-results";
 import { AttemptStatus } from "@/features/writing/attempt-status";
 import { ModelAnswers } from "@/features/writing/model-answers";
 import { SelfAssessment } from "@/features/writing/self-assessment";
 import { WordCountIndicator } from "@/features/writing/word-count-indicator";
 
 import {
+  SAMPLE_ANALYSIS,
+  SAMPLE_ANALYSIS_TEXT,
   SAMPLE_ASSESSMENTS,
   SAMPLE_ASSESSMENTS_NOW,
   SAMPLE_CHARTS,
@@ -39,6 +42,15 @@ export function WritingSection() {
           <WordCountIndicator count={180} minimum={250} />
           <WordCountIndicator count={262} minimum={250} />
         </div>
+      </Specimen>
+      <Specimen
+        title="Writing check"
+        note="Linkers by what they do, then repeated words; a linker used often is open at first. Then nothing found (§9.17). Sample data"
+        bare
+        className="max-w-reading space-y-8"
+      >
+        <AnalysisResults text={SAMPLE_ANALYSIS_TEXT} analysis={SAMPLE_ANALYSIS} />
+        <AnalysisResults text="" analysis={{ linkers: [], repeated: [] }} />
       </Specimen>
       <Specimen
         title="Self-assessment"

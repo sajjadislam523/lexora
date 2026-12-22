@@ -6,6 +6,7 @@
 import type { LanguageResultCardProps } from "@/components/lexora/language-result-card";
 import type { BarChartData, LineChartData, TaskOneVisualData } from "@/writing/schema/content";
 import type { ModelAnswerView } from "@/features/writing/load-model-answers";
+import type { WritingAnalysis } from "@/writing/analysis/results";
 import type { SavedAssessment } from "@/writing/self-assessment";
 
 type SampleResult = Omit<LanguageResultCardProps, "saved" | "onSaveToggle" | "className"> & {
@@ -453,6 +454,60 @@ export const SAMPLE_MODEL_ANSWER: ModelAnswerView = {
       note: "Moves to the club that behaved differently.",
       span: { paragraph: 1, start: 62, end: 73 },
       link: null,
+    },
+  ],
+};
+
+/** What a writing check finds in a short invented text (P10.5a). Sample data. */
+export const SAMPLE_ANALYSIS_TEXT =
+  "However, many parents work late. However, schools close at three. In addition, important clubs are important only if children can reach them. However, an important bus is important too.";
+const sampleOccurrences = (words: RegExp) =>
+  [...SAMPLE_ANALYSIS_TEXT.matchAll(words)].map(({ index, 0: text }) => ({
+    start: index,
+    end: index + text.length,
+    text,
+  }));
+export const SAMPLE_ANALYSIS: WritingAnalysis = {
+  linkers: [
+    {
+      senseId: "however.contrast",
+      headword: "however",
+      function: "contrast",
+      occurrences: sampleOccurrences(/However/g),
+      overused: true,
+      suggestions: [
+        {
+          senseId: "nevertheless.contrast",
+          term: "nevertheless",
+          href: "/language/nevertheless",
+          relation: "more_formal",
+          note: "Sample note on how the two differ.",
+        },
+      ],
+    },
+    {
+      senseId: "in-addition.addition",
+      headword: "in addition",
+      function: "addition",
+      occurrences: sampleOccurrences(/In addition/g),
+      overused: false,
+      suggestions: [],
+    },
+  ],
+  repeated: [
+    {
+      kind: "word",
+      label: "important",
+      forms: ["important"],
+      occurrences: sampleOccurrences(/important/g),
+      suggestions: [
+        {
+          senseId: "significant.notable",
+          term: "significant",
+          href: "/language/significant",
+          relation: "synonym",
+        },
+      ],
     },
   ],
 };
