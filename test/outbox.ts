@@ -66,6 +66,65 @@ export function tokenIn(url: URL) {
   return token;
 }
 
-export async function clearEmailsTo(to: string) {
-  for (const message of await emailsTo(to)) await rm(message.file, { force: true });
+/** Removes every message to any of `recipients`, reading the outbox once (P14.3). */
+export async function clearEmailsTo(...recipients: string[]) {
+  if (recipients.length === 0) return;
+  const wanted = new Set(recipients);
+  let files: string[];
+  try {
+    files = await readdir(OUTBOX_DIR);
+  } catch {
+    return;
+  }
+  for (const name of files.filter((f) => f.endsWith(".json"))) {
+    const file = path.join(OUTBOX_DIR, name);
+    try {
+      const { to } = JSON.parse(await readFile(file, "utf8")) as { to?: string };
+      if (to && wanted.has(to)) await rm(file, { force: true });
+    } catch {
+      // Being written right now, or gone already.
+    }
+  }
+}
+
+/**
+ * Addresses test learners sign up with: `it-` (integration tests), `e2e-` (end-to-end tests),
+ * and `shot-`/`probe-` (ad-hoc screenshot and probe scripts). Nobody else's mail is removed.
+ */
+const TEST_RECIPIENT = /^(?:it|e2e|shot|probe)-[\w.-]*@lexora\.test$/;
+
+/**
+ * Before a test run (P14.3): removes messages to test learners that are over `maxAgeMs` old. The
+ * outbox is only ever added to, and every email a test waits for re-reads the whole folder, so
+ * hundreds of old messages made the account-email tests time out locally. A file's name starts
+ * with the time it was written; messages to anyone else, such as a developer signing up through
+ * `pnpm dev`, are kept.
+ */
+export async function pruneTestEmails(
+  dir = path.resolve(process.env.EMAIL_OUTBOX_DIR ?? ".email-outbox"),
+  now = Date.now(),
+  maxAgeMs = 60 * 60 * 1000,
+): Promise<number> {
+  let files: string[];
+  try {
+    files = await readdir(dir);
+  } catch {
+    return 0;
+  }
+  let removed = 0;
+  for (const name of files) {
+    const written = Number(/^(\d+)-.*\.json$/.exec(name)?.[1]);
+    if (!Number.isFinite(written) || now - written <= maxAgeMs) continue;
+    const file = path.join(dir, name);
+    try {
+      const { to } = JSON.parse(await readFile(file, "utf8")) as { to?: unknown };
+      if (typeof to === "string" && TEST_RECIPIENT.test(to)) {
+        await rm(file, { force: true });
+        removed++;
+      }
+    } catch {
+      // Unreadable: not ours to judge.
+    }
+  }
+  return removed;
 }

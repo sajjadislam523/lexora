@@ -114,7 +114,7 @@ describe.skipIf(!local)("account email", () => {
   afterAll(async () => {
     const emails = clients.map((c) => c.email);
     if (emails.length) await sql`delete from users where email in ${sql(emails)}`;
-    for (const email of emails) await clearEmailsTo(email);
+    await clearEmailsTo(...emails);
     await sql.end();
   });
 

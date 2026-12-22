@@ -110,21 +110,29 @@ export async function createTempDatabase(
   const admin = postgres(base, { max: 1, onnotice: () => {} });
   const url = new URL(base);
   url.pathname = `/${name}`;
-  let db: Database;
+  let db: Database | undefined;
+  let created = false;
   try {
     await admin.unsafe(`create database "${name}"`);
+    created = true;
     db = connect(url.toString(), { max: 2 });
     await migrate(db, { migrationsFolder: folder ?? "drizzle" });
   } catch (error) {
-    // The copied migrations folder would otherwise be left behind.
+    // Nothing else would drop the database or remove the copied migrations folder (P14.3).
+    await db?.$client.end().catch(() => {});
+    if (created)
+      await admin.unsafe(`drop database if exists "${name}" with (force)`).catch(() => {});
+    await admin.end().catch(() => {});
     if (folder) await rm(folder, { recursive: true, force: true });
     throw error;
   }
+  // Assigned in the try block; a closure can't see that, so it gets its own constant.
+  const ready = db;
 
   return {
-    db,
+    db: ready,
     drop: async () => {
-      await db.$client.end();
+      await ready.$client.end();
       await admin.unsafe(`drop database if exists "${name}" with (force)`);
       await admin.end();
       if (folder) await rm(folder, { recursive: true, force: true });
