@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { KEY_PATTERN } from "@/language/schema/content";
-import { WRITING_ATTEMPT_LIMITS } from "@/writing/schema/vocabulary";
+import { ASSESSMENT_SCORE_RANGE, WRITING_ATTEMPT_LIMITS } from "@/writing/schema/vocabulary";
 
 /**
  * The body of POST /api/writing/attempts. Strict, so a user ID, a status or any other field is
@@ -40,4 +40,26 @@ export const saveDraftSchema = z.strictObject({
     .transform((text) => text.replaceAll("\0", "").toWellFormed()),
   revision: wholeNumber,
   elapsedSeconds: wholeNumber.optional(),
+});
+
+/** A self-assessment rating: a whole band, 1–9 (ASSESSMENT_SCORE_RANGE). */
+const band = z.int().min(ASSESSMENT_SCORE_RANGE[0]).max(ASSESSMENT_SCORE_RANGE[1]);
+
+/**
+ * The body of POST /api/writing/attempts/[id]/assessments (P10.7a): all four ratings, and optional
+ * notes. Strict, so a user ID or an attempt ID in the body is refused. The notes are limited before
+ * trimming, then repaired as the draft is (NUL removed, half of a surrogate pair replaced), and
+ * stored as null when nothing is left.
+ */
+export const assessmentSchema = z.strictObject({
+  taskAchievementResponse: band,
+  coherenceCohesion: band,
+  lexicalResource: band,
+  grammarAccuracy: band,
+  notes: z
+    .string()
+    .max(WRITING_ATTEMPT_LIMITS.notesChars)
+    .transform((text) => text.replaceAll("\0", "").toWellFormed().trim() || null)
+    .nullable()
+    .optional(),
 });
