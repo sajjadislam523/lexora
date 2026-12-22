@@ -126,15 +126,15 @@ Goal: A learner can practise all three Speaking parts, prepare with cue cards, r
 
 Goal: Lexora presents a unified picture of vocabulary, Writing and Speaking development without introducing a duplicate learning or scoring engine.
 
-- [ ] P12.1 Progress metrics and overview repository: define each metric with its source table (the Phase 7 learning state for vocabulary), then implement the overview query. Done when: the definitions are written in ARCHITECTURE.md and integration tests show the overview returns the user's real activity
-- [ ] P12.2 Writing progress queries: attempts, task breakdown and self-assessment history. Done when: integration tests cover each query
-- [ ] P12.3 Speaking progress queries: attempts, part breakdown and self-assessment history. Done when: integration tests cover each query
-- [ ] P12.4 Progress page: replace the `/progress` placeholder with numbers and lists, move it from `HIDDEN_NAV` into the navigation, and give new learners first-use guidance. Done when: users see vocabulary, Writing and Speaking summaries, and a new learner sees how to start
-- [ ] P12.5 Activity history: recent learning and practice in time order. Done when: the list shows real events from saves, reviews and attempts
-- [ ] P12.6 One small trend: at most one small trend on Progress, as token-styled SVG with no charting library, shown only when it has 3 or more data points; no streaks. Done when: unit tests show it is hidden below 3 points, and it never presents self-assessment as an official score
-- [ ] P12.7 Continue your draft on Home: inside the existing overview, one "Continue your draft" entry linking to the learner's most recent unfinished attempt (a Writing attempt still in `draft`, or a Speaking attempt saved without its self-assessment), shown only if that attempt was last updated in the past 14 days; no quick-action buttons (decision #94). Done when: integration tests show it appears only for an unfinished attempt from the last 14 days, picks the most recent one, and Home's p95 stays within its 50 ms budget
-- [ ] P12.8 Isolation tests: one user's attempts and metrics never appear for another user. Done when: integration tests prove it for every Progress query and the Home entry
-- [ ] P12.9 Close the phase: update docs, sync `/design-system`, complete the content review checklist, and open the phase PR with its runbook. Done when: CI passes and the PR is open for the owner
+- [x] P12.1 Progress metrics and overview repository: define each metric with its source table (the Phase 7 learning state for vocabulary), then implement the overview query. Done when: the definitions are written in ARCHITECTURE.md and integration tests show the overview returns the user's real activity
+- [x] P12.2 Writing progress queries: attempts, task breakdown and self-assessment history. Done when: integration tests cover each query
+- [x] P12.3 Speaking progress queries: attempts, part breakdown and self-assessment history. Done when: integration tests cover each query
+- [x] P12.4 Progress page: replace the `/progress` placeholder with numbers and lists, move it from `HIDDEN_NAV` into the navigation, and give new learners first-use guidance. Done when: users see vocabulary, Writing and Speaking summaries, and a new learner sees how to start
+- [x] P12.5 Activity history: recent learning and practice in time order. Done when: the list shows real events from saves, reviews and attempts
+- [x] P12.6 One small trend: at most one small trend on Progress, as token-styled SVG with no charting library, shown only when it has 3 or more data points; no streaks. Done when: unit tests show it is hidden below 3 points, and it never presents self-assessment as an official score
+- [x] P12.7 Continue your draft on Home: inside the existing overview, one "Continue your draft" entry linking to the learner's most recent unfinished attempt (a Writing attempt still in `draft`, or a Speaking attempt saved without its self-assessment), shown only if that attempt was last updated in the past 14 days; no quick-action buttons (decision #94). Done when: integration tests show it appears only for an unfinished attempt from the last 14 days, picks the most recent one, and Home's p95 stays within its 50 ms budget
+- [x] P12.8 Isolation tests: one user's attempts and metrics never appear for another user. Done when: integration tests prove it for every Progress query and the Home entry
+- [x] P12.9 Close the phase: update docs, sync `/design-system`, complete the content review checklist, and open the phase PR with its runbook. Done when: CI passes and the PR is open for the owner
 
 ## Phase 13: Production QA, Polish and Portfolio Release
 

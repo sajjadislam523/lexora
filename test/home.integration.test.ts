@@ -161,7 +161,10 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
   });
 
   it("has nothing to show a learner who has saved nothing", async () => {
-    expect(await mod.home.loadHome(carol, NOW)).toEqual({ kind: "empty" });
+    expect(await mod.home.loadHome(carol, NOW)).toEqual({
+      kind: "empty",
+      unfinished: null,
+    });
   });
 
   it("shows the learner's own counts, latest saves and recurring mistakes", async () => {
@@ -450,13 +453,14 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
       // Something due: counts, saves and mistakes (3); the plan: the due queue (which carries
       // each sense's exercise flag, so counting reads nothing more), the learning state and the
       // session's practice material (2 + 4); then what names the first mistakes (1). The latest
-      // saves' statuses come from the same flag: no material read for them.
-      expect(await counted(erin)).toBe(3 + 6 + 1);
-      expect(await counted(alice)).toBe(3 + 6 + 1);
-      expect(await counted(hana)).toBe(3 + 6);
+      // saves' statuses come from the same flag: no material read for them. Always two more, of
+      // one row each, for the unfinished attempt (P12.7).
+      expect(await counted(erin)).toBe(3 + 6 + 1 + 2);
+      expect(await counted(alice)).toBe(3 + 6 + 1 + 2);
+      expect(await counted(hana)).toBe(3 + 6 + 2);
       // Nothing due: the plan reads the due queue, the saved count, the next review and its
       // material instead (1 + 1 + 1 + 4); no mistakes, so nothing more.
-      expect(await counted(bob)).toBe(3 + 7);
+      expect(await counted(bob)).toBe(3 + 7 + 2);
     });
   });
 });
