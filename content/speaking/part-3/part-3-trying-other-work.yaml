@@ -2,9 +2,9 @@ id: part-3-trying-other-work
 part: part_3
 topic: work
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 related_question: part-2-job-for-a-week
 question: Why might an adult who already has a career want to spend a short time trying a completely different kind of work?
 follow_ups:

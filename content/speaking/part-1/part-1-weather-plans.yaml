@@ -2,9 +2,9 @@ id: part-1-weather-plans
 part: part_1
 topic: environment
 difficulty: beginner
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 question: Does the weather often change your plans for the day?
 follow_ups:
   - Have you ever been caught out by a sudden change in the weather?

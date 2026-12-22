@@ -2,9 +2,9 @@ id: part-3-getting-neighbours-involved
 part: part_3
 topic: society
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 related_question: part-2-community-effort
 question: Why do some community projects attract lots of helpers while others struggle to find anyone, even when the cause is similar?
 follow_ups:
