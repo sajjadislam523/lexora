@@ -24,6 +24,7 @@ vi.mock("@/language", () => ({ languageContent: language }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
   usePathname: () => "/speaking/questions/x",
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
 vi.mock("@/server/repositories/speaking-questions", () => ({ getSpeakingQuestion: vi.fn() }));
@@ -141,6 +142,8 @@ describe("a question's page", () => {
     expect(html).toMatch(/<a href="\/language\/commute" target="_blank" rel="noopener"/);
     expect(html).toContain("Save “because” to your language bank");
     expect(html).toContain("Loading useful expressions…");
+    expect(html).toContain("Your own estimates from 1 to 9, not an official score");
+    expect(html).toContain("Lexora never uploads it");
     expect(html).not.toContain('data-slot="draft-badge"');
     vi.mocked(getSpeakingQuestion).mockResolvedValue({ ...card, id: "d", status: "draft" });
     expect(await render("d")).toContain('data-slot="draft-badge"');

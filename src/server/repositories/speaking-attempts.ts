@@ -89,6 +89,10 @@ const ratingColumns = (ratings: SpeakingRatings | null) => ({
  * local draft preview (`includeDrafts`, from `showDrafts()`); never a retired one. Null when the
  * question isn't visible or doesn't exist. The question, duration and audio reference are fixed
  * from here on.
+ *
+ * A recording is one attempt: its key is random, so saving it again means that the first answer was
+ * lost on the way (P11.7b). That attempt is changed instead of saving a second one. Two at the very
+ * same moment could still both save; the learner can delete one.
  */
 export async function createSpeakingAttempt(
   userId: string,
@@ -106,6 +110,14 @@ export async function createSpeakingAttempt(
     )
     .limit(1);
   if (!question) return null;
+  const again = input.audio && (await attemptWithRecording(userId, input, input.audio));
+  if (again) {
+    return updateSpeakingAttempt(userId, again, {
+      transcript: input.transcript ?? null,
+      ratings: input.ratings ?? null,
+      notes: input.notes ?? null,
+    });
+  }
   const [attempt] = await db
     .insert(speakingAttempts)
     .values({
@@ -120,6 +132,26 @@ export async function createSpeakingAttempt(
     })
     .returning();
   return attempt ?? null;
+}
+
+/** The learner's attempt on this question that already holds this recording. */
+async function attemptWithRecording(
+  userId: string,
+  { questionId }: SpeakingAttemptInput,
+  audio: SpeakingAudioReference,
+): Promise<string | undefined> {
+  const [found] = await db
+    .select({ id: speakingAttempts.id })
+    .from(speakingAttempts)
+    .where(
+      and(
+        eq(speakingAttempts.userId, userId),
+        eq(speakingAttempts.questionId, questionId),
+        eq(speakingAttempts.audioStorageKey, audio.audioStorageKey),
+      ),
+    )
+    .limit(1);
+  return found?.id;
 }
 
 /** One of the learner's attempts (P11.8 open). */

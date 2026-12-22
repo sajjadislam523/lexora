@@ -11,6 +11,7 @@ import type { SpeakingQuestion } from "@/server/repositories/speaking-questions"
 import type { UsefulExpressions } from "@/server/speaking/useful-expressions";
 
 import { CueCardPoints } from "./cue-card-points";
+import { AnswerPanel } from "./answer-panel";
 import { UsefulExpressionsPanel } from "./expressions-panel";
 import {
   entriesName,
@@ -20,7 +21,6 @@ import {
   questionHref,
   questionLength,
 } from "./question-library";
-import { RecorderPanel } from "./recorder-panel";
 import { SpeakingTimers } from "./speaking-timers";
 
 /** What the learner answers: the card's points, how long to speak, and what may come next. */
@@ -98,11 +98,7 @@ export function SpeakingQuestionView({
           preparationSeconds={question.preparationSeconds}
           speakingSeconds={question.speakingSeconds}
         />
-        <RecorderPanel
-          key={`recorder-${question.id}`}
-          learnerId={learnerId}
-          questionId={question.id}
-        />
+        <AnswerPanel key={`answer-${question.id}`} learnerId={learnerId} questionId={question.id} />
         <UsefulExpressionsPanel topic={question.topic} expressions={expressions} />
       </div>
     </PageContainer>
