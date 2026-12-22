@@ -41,6 +41,10 @@ const PERSONAL = [
   "/bank?show=known",
   "/practice",
   "/writing",
+  "/writing/task-1",
+  "/writing/task-1?topic=health",
+  "/writing/task-2",
+  "/writing/history",
   "/speaking",
   "/progress",
   "/settings",
@@ -53,11 +57,12 @@ async function html(path: string, cookie?: string) {
 }
 
 /**
- * The page as first painted, without the streamed replacements Next.js appends in hidden
- * `<div hidden id="S:…">` segments (they replace Suspense fallbacks already in the shell).
+ * The page in two parts: the shell as first painted, and the streamed replacements Next.js appends
+ * in hidden `<div hidden id="S:…">` segments (they replace Suspense fallbacks already in the shell).
+ * Their ids are hexadecimal.
  */
 function split(page: string) {
-  const [shell = "", ...segments] = page.split(/<div hidden id="S:\d+">/);
+  const [shell = "", ...segments] = page.split(/<div hidden id="S:[0-9a-f]+">/);
   return { shell, streamed: segments.join("") };
 }
 
@@ -73,17 +78,21 @@ const text = (inner: string) =>
 function problems(page: string) {
   const { shell, streamed } = split(page);
   const found: string[] = [];
+  // Named controls are checked in the streamed segments too, where rows arrive after a skeleton
+  // (P9.10b). The landmark, heading, id and image rules stay on the shell: a fallback and the
+  // content that replaces it may share text and ids.
+  const controls = (shell + streamed).replace(/<script\b[\s\S]*?<\/script>/g, "");
 
   const h1 = (shell.match(/<h1\b/g) ?? []).length || (streamed.match(/<h1\b/g) ?? []).length;
   if (h1 !== 1) found.push(`${h1} h1 elements`);
 
-  for (const [, attrs = "", inner = ""] of shell.matchAll(
+  for (const [, attrs = "", inner = ""] of controls.matchAll(
     /<button\b([^>]*)>([\s\S]*?)<\/button>/g,
   )) {
     if (!attr(attrs, "aria-label") && !attr(attrs, "aria-labelledby") && !text(inner))
       found.push(`unnamed button ${attrs.slice(0, 80)}`);
   }
-  for (const [, attrs = "", inner = ""] of shell.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+  for (const [, attrs = "", inner = ""] of controls.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
     if (!attr(attrs, "href")) continue;
     const img = /<img[^>]*\salt="([^"]+)"/.exec(inner)?.[1];
     if (!attr(attrs, "aria-label") && !attr(attrs, "aria-labelledby") && !text(inner) && !img)
@@ -91,13 +100,13 @@ function problems(page: string) {
   }
 
   const labelled = new Set(
-    [...shell.matchAll(/<label\b[^>]*\sfor="([^"]+)"/g)].map(([, id]) => id),
+    [...controls.matchAll(/<label\b[^>]*\sfor="([^"]+)"/g)].map(([, id]) => id),
   );
-  for (const match of shell.matchAll(/<(input|select|textarea)\b([^>]*)>/g)) {
+  for (const match of controls.matchAll(/<(input|select|textarea)\b([^>]*)>/g)) {
     const [, tag, attrs = ""] = match;
     if (attr(attrs, "type") === "hidden") continue;
     const id = attr(attrs, "id");
-    const before = shell.slice(0, match.index);
+    const before = controls.slice(0, match.index);
     const insideLabel = before.lastIndexOf("<label") > before.lastIndexOf("</label>");
     const named =
       (id && labelled.has(id)) ||

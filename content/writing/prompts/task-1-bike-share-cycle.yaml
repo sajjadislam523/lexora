@@ -3,9 +3,9 @@ task_type: task_1
 title: How a bike-sharing scheme works
 topic: transport
 difficulty: beginner
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 prompt: >-
   The diagram shows how a bicycle in a city bike-sharing scheme is used, returned and made ready
   for the next rider.
@@ -19,8 +19,9 @@ visual:
   text_alternative: >-
     A continuous cycle of six stages that begins and ends with a bike waiting for a rider. A
     rider finds a bike with an app, unlocks it, rides to their destination and returns it to any
-    station, where the trip is charged. Staff then check each bike, and vans move bikes from full
-    stations to empty ones, so the bike is ready for the next rider.
+    station, where the trip is charged. Staff then check each bike, sending faulty ones to a
+    workshop for repair, and vans move bikes from full stations to empty ones, so the bike is ready
+    for the next rider.
   cycle: true
   stages:
     - id: find

@@ -1,0 +1,61 @@
+import { PageHeader } from "@/components/lexora/page-header";
+import { PageContainer } from "@/components/shell/page-container";
+import type { WritingAttemptSummary } from "@/server/repositories/writing-attempts";
+
+import { AttemptListSkeleton, AttemptsUnavailable } from "./attempt-list";
+import { HISTORY_HREF } from "./attempt-presentation";
+import { HistoryAttempts } from "./history-attempts";
+import { BackLink } from "./prompt-brief";
+
+/** The history's back link, header and column, the same while it loads (P9.10b). */
+function HistoryFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <PageContainer className="space-y-8">
+      <div className="space-y-4">
+        <BackLink href="/writing">Writing Lab</BackLink>
+        <PageHeader
+          title="Attempt history"
+          description="Every Writing attempt you’ve started, the most recently changed first."
+        />
+      </div>
+      <div className="max-w-reading min-w-0">{children}</div>
+    </PageContainer>
+  );
+}
+
+/**
+ * Every Writing attempt the learner has started (P9.9a), the most recently changed first, each
+ * opening its page, and each can be deleted from here (P9.9c). All of them: a limit would leave
+ * older ones out of reach until pagination (P13.6). No draft text is read for it.
+ */
+export function WritingHistory({
+  attempts,
+  now,
+}: {
+  /** Null when they couldn't be read. */
+  attempts: WritingAttemptSummary[] | null;
+  now: Date;
+}) {
+  return (
+    <HistoryFrame>
+      {attempts === null ? (
+        <AttemptsUnavailable retryHref={HISTORY_HREF} />
+      ) : (
+        // Also when there are none: the list draws the empty state, which a delete can bring.
+        <HistoryAttempts attempts={attempts} now={now} />
+      )}
+    </HistoryFrame>
+  );
+}
+
+/**
+ * While the history is read (P9.10b): the real back link and header, so they appear at once and
+ * don't move, and three placeholder rows with the delete button's place.
+ */
+export function WritingHistorySkeleton() {
+  return (
+    <HistoryFrame>
+      <AttemptListSkeleton label="Loading your attempt history…" captionLines={2} withAction />
+    </HistoryFrame>
+  );
+}

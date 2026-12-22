@@ -1,0 +1,108 @@
+import Link from "next/link";
+
+import { Callout } from "@/components/lexora/callout";
+import { DraftBadge } from "@/components/lexora/draft-badge";
+import { PageHeader } from "@/components/lexora/page-header";
+import { PageContainer } from "@/components/shell/page-container";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import type { WritingAttemptWithPrompt } from "@/server/repositories/writing-attempts";
+import { countWords } from "@/writing/word-count";
+
+import { attemptHref, taskLabel } from "./attempt-presentation";
+import { AttemptStatus } from "./attempt-status";
+import { BackLink, PromptBrief } from "./prompt-brief";
+import { promptFacts } from "./prompt-library";
+import { WordCountIndicator } from "./word-count-indicator";
+import { WritingEditor } from "./writing-editor";
+
+/**
+ * One of the learner's attempts (P9.4): what it answers, then their answer, side by side from xl
+ * (P9.5). Only an attempt in progress can be edited, whatever has become of its prompt. The page
+ * doesn't link to the prompt's, which is a 404 once the prompt is retired.
+ */
+export function WritingAttemptView({ attempt, prompt }: WritingAttemptWithPrompt) {
+  const facts = promptFacts({ ...prompt, visualKind: prompt.visual?.kind ?? null });
+  return (
+    <PageContainer className="space-y-8">
+      <div className="space-y-4">
+        <BackLink href="/writing">Writing Lab</BackLink>
+        <PageHeader
+          eyebrow={
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="type-overline text-subtle-foreground">
+                Writing {taskLabel(prompt.taskType)}
+              </p>
+              <AttemptStatus status={attempt.status} />
+              {prompt.status === "draft" ? <DraftBadge /> : null}
+            </div>
+          }
+          title={attempt.title ?? prompt.title}
+          description={attempt.title ? `${prompt.title} · ${facts}` : facts}
+        />
+      </div>
+      <div className="grid max-w-reading gap-6 xl:max-w-none xl:grid-cols-2">
+        <div className="min-w-0">
+          <PromptBrief prompt={prompt} />
+        </div>
+        {attempt.status === "draft" ? (
+          // The key keeps one attempt's text out of another's editor.
+          <WritingEditor
+            key={attempt.id}
+            attemptId={attempt.id}
+            initialDraft={attempt.draft}
+            initialRevision={attempt.revision}
+            minimumWords={prompt.minimumWords}
+            suggestedMinutes={prompt.suggestedMinutes}
+            initialElapsedSeconds={attempt.elapsedSeconds}
+          />
+        ) : (
+          <FinishedAnswer draft={attempt.draft} minimumWords={prompt.minimumWords} />
+        )}
+      </div>
+    </PageContainer>
+  );
+}
+
+/**
+ * A completed or archived attempt's text, which can't be changed. Its words are counted from the
+ * text shown, not read from the stored count, so the two on this page always agree.
+ */
+function FinishedAnswer({ draft, minimumWords }: { draft: string; minimumWords: number }) {
+  return (
+    <Card className="min-w-0 self-start">
+      <CardContent className="space-y-2">
+        <h2 className="type-subheading text-foreground">Your answer</h2>
+        {draft ? <WordCountIndicator count={countWords(draft)} minimum={minimumWords} /> : null}
+        <p className="type-caption text-muted-foreground">This attempt can’t be changed.</p>
+        {draft ? (
+          <p className="type-reading wrap-break-word whitespace-pre-wrap text-foreground">
+            {draft}
+          </p>
+        ) : (
+          <p className="type-body text-foreground">You didn’t write anything in this attempt.</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Shown when the attempt couldn't be read: an outage, not a missing attempt. */
+export function WritingAttemptUnavailable({ id }: { id: string }) {
+  return (
+    <PageContainer className="space-y-8">
+      <div className="space-y-4">
+        <BackLink href="/writing">Writing Lab</BackLink>
+        <PageHeader title="Writing attempt" />
+      </div>
+      <div className="max-w-reading min-w-0">
+        <Callout tone="danger" title="This attempt isn’t available right now" role="alert">
+          <p>Something went wrong on our side. Please try again.</p>
+          <Button asChild variant="outline" size="sm" className="mt-3">
+            <Link href={attemptHref(id)}>Try again</Link>
+          </Button>
+        </Callout>
+      </div>
+    </PageContainer>
+  );
+}

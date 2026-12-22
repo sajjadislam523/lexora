@@ -1,28 +1,32 @@
 "use client";
 
 import { LoaderCircle, LogOut } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
+import { signOutAndLeave } from "@/lib/sign-out";
 
 export function SignOutButton() {
-  const router = useRouter();
+  const button = useRef<HTMLButtonElement>(null);
   const [pending, setPending] = useState(false);
+  const [stayed, setStayed] = useState(false);
+
+  useEffect(() => {
+    // Disabling the button dropped keyboard focus. Give it back, unless the learner moved on.
+    if (stayed && document.activeElement === document.body) button.current?.focus();
+  }, [stayed]);
 
   return (
     <Button
+      ref={button}
       variant="outline"
       disabled={pending}
       onClick={async () => {
         setPending(true);
-        try {
-          await authClient.signOut();
-        } finally {
-          router.replace("/sign-in?reason=signed-out");
-          router.refresh();
-        }
+        setStayed(false);
+        await signOutAndLeave();
+        setPending(false);
+        setStayed(true);
       }}
     >
       {pending ? (

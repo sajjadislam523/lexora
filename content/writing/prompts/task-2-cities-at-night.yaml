@@ -3,9 +3,9 @@ task_type: task_2
 title: Cities that stay open late
 topic: cities
 difficulty: advanced
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 prompt: >-
   A number of cities are extending the opening hours of their public transport, shops and cultural
   venues, so that some of them stay open through the night. Why might a city decide to do this?

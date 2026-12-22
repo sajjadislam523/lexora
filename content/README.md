@@ -342,7 +342,7 @@ annotations: # 3–12
 
 Write each paragraph as a folded block (`>-`): YAML joins its lines with single spaces, so the text reads exactly as written. The importer joins the paragraphs with blank lines.
 
-- **Length.** The paragraphs together have at least the prompt's `minimum_words` and at most 100 more (the intro isn't counted), so a model shows a realistic answer, not an essay twice the length.
+- **Length.** The paragraphs together have at least the prompt's `minimum_words` and at most 100 more (the intro isn't counted), so a model shows a realistic answer, not an essay twice the length. Its words are counted as a learner's are (`src/writing/word-count.ts`): a dash on its own isn't a word.
 - **Phrases** are quoted exactly as they appear in the answer: the same case, whole words, and once only (quote more words if a phrase repeats). Two annotations never overlap. The viewer highlights each phrase where it is found.
 - **Kinds.** `vocabulary` and `linking` point at language and may link the sense they use (`sense: <item>.<sense>`); `grammar` and `structure` explain how the answer is built and link nothing.
 - **Linked senses** must exist. An answer that isn't retired can't link a retired sense, and a published answer needs a published one. Check during review that the phrase really uses that sense; the validator doesn't compare forms.

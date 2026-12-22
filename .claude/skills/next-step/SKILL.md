@@ -10,9 +10,14 @@ Follow `.devloop/WORKFLOW.md` (branches, verification, improvising rules).
 ## 0. Preconditions
 
 - `.devloop/ROADMAP.md` must exist. If it doesn't, tell the user to run `/import-plan` first.
-- `git status --porcelain`: if anything outside `.devloop/` is uncommitted, stop and ask the user to commit or stash.
-- Branch: `git branch --show-current`. If it's `main`, or a branch for a different phase than the next step's phase:
+- `git status --porcelain`: if anything outside `.devloop/` is uncommitted and `.devloop/task.md` is for a step that is
+  still unchecked, this is an interrupted step: say so and offer to finish it (continue from step 2 with the existing
+  task, without re-planning). Otherwise stop and ask the user to commit or stash.
+- Branch: `git branch --show-current`. A step branch (`feat/`, `fix/`, `docs/`, `chore/`) for the step being built, or the
+  current phase branch, is fine. If it's `main`, or a branch for a different phase than the next step's phase:
   `git fetch origin`, then propose `git switch -c phase/<n>-<short-name> origin/main` and wait for the user's OK.
+- If the current step branch's PR has already been merged into the phase branch, switch back to the phase branch and
+  pull it before starting the next step (ask first if anything is uncommitted).
 
 ## 1. Expand the step
 
@@ -40,7 +45,8 @@ If tests can't run because Postgres/Docker is down, ask the user to start Docker
 Run the `reviewer` subagent and save its reply to `.devloop/review.md`.
 
 - `PASS` → step 5.
-- `FAIL` → apply the fixes, then repeat steps 3-4. After 2 FAIL rounds, stop, show the review, and leave the changes uncommitted.
+- `FAIL` → apply the fixes, then repeat steps 3-4. After 2 FAIL rounds, stop, show the review, leave the changes uncommitted,
+  and write a handoff entry (see "Handoff note") with status `blocked`.
 - If you are confident a FAIL item is wrong, tell the user instead of blindly applying it.
 
 ## 5. Tick off and commit
@@ -51,6 +57,7 @@ Run the `reviewer` subagent and save its reply to `.devloop/review.md`.
   `git commit -m "feat(content): P8.3 writing prompt schema"`.
 - Push the step branch and open a non-draft PR into the phase branch (CLAUDE.md → Git workflow). CI merges it when
   `verify` passes; never merge it yourself. Update the docs the step changes (`docs/`, `content/README.md`) in the same PR.
+- Write a handoff entry (see "Handoff note") with status `done` (or `waiting on CI` while the step PR is open).
 - Report in under 8 lines: what was built, files touched, any plan changes, review result, what to check by hand.
 
 ## 6. End of phase / continue
@@ -60,3 +67,9 @@ Run the `reviewer` subagent and save its reply to `.devloop/review.md`.
   Push and open the PR only after the user says yes. Never merge it yourself. Then suggest `/replan`.
 - If the user asked for several steps ("do 3 steps", "finish phase 9"), go back to step 1 until done.
   Always stop at the end of a phase.
+
+## Handoff note
+
+Whenever a step ends (done, blocked, or the user stops it), add an entry at the top of `.devloop/SESSION.md`
+in the format from the `wrap-up` skill, and keep only the 10 newest entries. It's gitignored: don't commit it.
+`/resume-work` reads it in the next session.

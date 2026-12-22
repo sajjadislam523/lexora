@@ -2,9 +2,9 @@ id: part-3-judging-value
 part: part_3
 topic: economy
 difficulty: advanced
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 related_question: part-2-comparing-prices
 question: Why do people take great care over the price of some purchases but hardly think about the cost of others?
 follow_ups:

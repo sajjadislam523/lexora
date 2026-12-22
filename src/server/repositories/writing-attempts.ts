@@ -1,11 +1,13 @@
 import "server-only";
 
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 
 import { visibleContentStatuses } from "@/server/content/draft-preview";
 import { db } from "@/server/db/client";
 import { writingAssessments, writingAttempts, writingPrompts } from "@/server/db/schema";
 import { isUuid } from "@/server/repositories/ids";
+import { writingPromptColumns, type WritingPrompt } from "@/server/repositories/writing-prompts";
+import { countWords } from "@/writing/word-count";
 
 /**
  * Writing attempts and their self-assessments (.devloop/SPEC.md → Writing API). Every function
@@ -18,8 +20,8 @@ import { isUuid } from "@/server/repositories/ids";
 export type WritingAttempt = typeof writingAttempts.$inferSelect;
 export type WritingAssessment = typeof writingAssessments.$inferSelect;
 
-/** An attempt as lists show it: never the draft text. */
-const summaryColumns = {
+/** An attempt without its draft text, or its owner: the caller already knows who that is. */
+const attemptColumns = {
   id: writingAttempts.id,
   promptId: writingAttempts.promptId,
   title: writingAttempts.title,
@@ -31,6 +33,11 @@ const summaryColumns = {
   wordCount: writingAttempts.wordCount,
   createdAt: writingAttempts.createdAt,
   updatedAt: writingAttempts.updatedAt,
+};
+
+/** An attempt as lists show it: never the draft text. */
+const summaryColumns = {
+  ...attemptColumns,
   taskType: writingPrompts.taskType,
   promptTitle: writingPrompts.title,
 };
@@ -40,6 +47,18 @@ export type WritingAttemptSummary = Omit<WritingAttempt, "userId" | "draft"> & {
   promptTitle: string;
 };
 
+/** An attempt as its own page shows it, with the prompt it answers. */
+export type WritingAttemptWithPrompt = {
+  attempt: Omit<WritingAttempt, "userId">;
+  prompt: WritingPrompt;
+};
+
+/** What a prompt's page says about the attempt a learner can continue. */
+export type UnfinishedWritingAttempt = Pick<
+  WritingAttempt,
+  "id" | "status" | "completedAt" | "wordCount" | "updatedAt"
+>;
+
 export type WritingAssessmentInput = Pick<
   typeof writingAssessments.$inferInsert,
   "taskAchievementResponse" | "coherenceCohesion" | "lexicalResource" | "grammarAccuracy" | "notes"
@@ -48,6 +67,7 @@ export type WritingAssessmentInput = Pick<
 export type SaveDraftResult =
   | { status: "saved"; revision: number; updatedAt: Date }
   | { status: "stale"; revision: number }
+  | { status: "finished" }
   | { status: "not_found" };
 
 const owned = (userId: string, attemptId: string) =>
@@ -81,7 +101,58 @@ export async function createWritingAttempt(
   return attempt ?? null;
 }
 
-/** One of the learner's attempts, whatever its status (P9.4 workspace, P9.9 reopen). */
+/**
+ * One of the learner's attempts with its prompt, for the attempt's page. The prompt's status isn't
+ * checked: work on a prompt retired since must still open. That can't expose other prompts, because
+ * one is reached only through an attempt this learner already has, never by a prompt's own ID.
+ */
+export async function getWritingAttemptWithPrompt(
+  userId: string,
+  attemptId: string,
+): Promise<WritingAttemptWithPrompt | null> {
+  if (!isUuid(attemptId)) return null;
+  const [found] = await db
+    .select({
+      attempt: { ...attemptColumns, draft: writingAttempts.draft },
+      prompt: writingPromptColumns,
+    })
+    .from(writingAttempts)
+    .innerJoin(writingPrompts, eq(writingPrompts.id, writingAttempts.promptId))
+    .where(owned(userId, attemptId))
+    .limit(1);
+  return found ?? null;
+}
+
+/**
+ * The learner's latest unfinished attempt on a prompt, or null. Latest by last change, as the
+ * dashboard orders them. Completed and archived attempts are never offered to continue.
+ */
+export async function getUnfinishedWritingAttempt(
+  userId: string,
+  promptId: string,
+): Promise<UnfinishedWritingAttempt | null> {
+  const [attempt] = await db
+    .select({
+      id: writingAttempts.id,
+      status: writingAttempts.status,
+      completedAt: writingAttempts.completedAt,
+      wordCount: writingAttempts.wordCount,
+      updatedAt: writingAttempts.updatedAt,
+    })
+    .from(writingAttempts)
+    .where(
+      and(
+        eq(writingAttempts.userId, userId),
+        eq(writingAttempts.promptId, promptId),
+        eq(writingAttempts.status, "draft"),
+      ),
+    )
+    .orderBy(desc(writingAttempts.updatedAt), desc(writingAttempts.id))
+    .limit(1);
+  return attempt ?? null;
+}
+
+/** One of the learner's attempts, whatever its status. */
 export async function getWritingAttempt(
   userId: string,
   attemptId: string,
@@ -114,36 +185,62 @@ export async function listWritingAttempts(
 }
 
 /**
- * Saves the draft (P9.6a autosave) if it is based on the stored revision, and bumps the revision.
- * The update is conditional, so two tabs or a slow older request can never overwrite newer text:
- * Postgres re-checks `revision` after waiting for the row lock. A stale save changes nothing and
- * returns the current revision. An omitted `elapsedSeconds` keeps the stored value; the title is
- * set only when the attempt starts.
+ * Saves the draft (P9.6a) if it is based on the stored revision and the attempt is unfinished, and
+ * bumps the revision. One conditional update decides: Postgres re-checks both conditions after
+ * waiting for the row lock, so two tabs, a slow older request or an attempt being completed can
+ * never end with older text over newer. The read after it only explains why nothing was written.
+ *
+ * Saving the same text again on the same revision is a retry whose first answer was lost: the row
+ * already holds that save, so it answers "saved" and writes nothing.
+ *
+ * Words are counted here, so a stored count always matches its text. `elapsedSeconds` is the
+ * attempt's total writing time: it never goes down, and omitting it keeps the stored value.
  */
 export async function saveWritingDraft(
   userId: string,
   attemptId: string,
-  input: { draft: string; wordCount: number; elapsedSeconds?: number; expectedRevision: number },
+  input: { draft: string; elapsedSeconds?: number; expectedRevision: number },
 ): Promise<SaveDraftResult> {
   if (!isUuid(attemptId)) return { status: "not_found" };
   const [saved] = await db
     .update(writingAttempts)
     .set({
       draft: input.draft,
-      wordCount: input.wordCount,
+      wordCount: countWords(input.draft),
       revision: input.expectedRevision + 1,
-      ...(input.elapsedSeconds === undefined ? {} : { elapsedSeconds: input.elapsedSeconds }),
+      ...(input.elapsedSeconds === undefined
+        ? {}
+        : {
+            elapsedSeconds: sql`greatest(${writingAttempts.elapsedSeconds}, ${input.elapsedSeconds})`,
+          }),
     })
-    .where(and(owned(userId, attemptId), eq(writingAttempts.revision, input.expectedRevision)))
+    .where(
+      and(
+        owned(userId, attemptId),
+        eq(writingAttempts.status, "draft"),
+        eq(writingAttempts.revision, input.expectedRevision),
+      ),
+    )
     .returning({ revision: writingAttempts.revision, updatedAt: writingAttempts.updatedAt });
   if (saved) return { status: "saved", ...saved };
 
   const [current] = await db
-    .select({ revision: writingAttempts.revision })
+    .select({
+      status: writingAttempts.status,
+      revision: writingAttempts.revision,
+      draft: writingAttempts.draft,
+      updatedAt: writingAttempts.updatedAt,
+    })
     .from(writingAttempts)
     .where(owned(userId, attemptId))
     .limit(1);
-  return current ? { status: "stale", revision: current.revision } : { status: "not_found" };
+  if (!current) return { status: "not_found" };
+  if (current.status !== "draft") return { status: "finished" };
+  const { revision, updatedAt } = current;
+  if (revision === input.expectedRevision + 1 && current.draft === input.draft) {
+    return { status: "saved", revision, updatedAt };
+  }
+  return { status: "stale", revision };
 }
 
 /**
@@ -163,6 +260,21 @@ export async function completeWritingAttempt(
     .where(and(owned(userId, attemptId), eq(writingAttempts.status, "draft")))
     .returning();
   return completed ?? getWritingAttempt(userId, attemptId);
+}
+
+/**
+ * Deletes the learner's attempt for good (P9.9b), whatever its status (.devloop/SPEC.md → W8: a
+ * completed attempt can be deleted too). Its self-assessments go with it through the cascade on
+ * `writing_assessments_attempt_owner_fk`; its prompt stays. False when the attempt is missing,
+ * another learner's or its ID is malformed, and then nothing changes.
+ */
+export async function deleteWritingAttempt(userId: string, attemptId: string): Promise<boolean> {
+  if (!isUuid(attemptId)) return false;
+  const deleted = await db
+    .delete(writingAttempts)
+    .where(owned(userId, attemptId))
+    .returning({ id: writingAttempts.id });
+  return deleted.length > 0;
 }
 
 /**
@@ -199,7 +311,7 @@ export async function addWritingAssessment(
 
 /**
  * The self-assessments of one of the learner's attempts, newest first, so `[0]` is the latest
- * (P9.4 and P10.7b latest and history, P12.2 progress).
+ * (P10.7b latest and history, P12.2 progress).
  */
 export async function listWritingAssessments(
   userId: string,

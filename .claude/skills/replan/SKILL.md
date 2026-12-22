@@ -8,6 +8,8 @@ description: Check the roadmap and spec against the real code and propose an upd
 Do not write any app code in this skill.
 
 1. Read `.devloop/WORKFLOW.md`, `.devloop/SPEC.md`, `.devloop/ROADMAP.md`, `.devloop/DECISIONS.md`, and `git log --oneline -30`, and look at the code.
+   If `.devloop/next-phase-draft.md` exists, read it too: its refined steps and proposed changes are input for the next phase.
+   After the user decides on them, delete the draft file.
 2. Find:
    - steps marked done that aren't really done, and done work that has no step
    - remaining steps that are now wrong, too big, missing a prerequisite, or no longer needed

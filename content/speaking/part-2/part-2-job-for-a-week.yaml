@@ -2,9 +2,9 @@ id: part-2-job-for-a-week
 part: part_2
 topic: work
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 question: Describe a job you would like to try for one week, but not as a career.
 cue_card_points:
   - what the job is

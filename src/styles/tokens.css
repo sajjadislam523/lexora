@@ -91,6 +91,16 @@
   --cat-expression-soft: #f8ebe3;
   --cat-expression-line: #edd3c3;
 
+  /* ── Charts ──────────────────────────────────────────────────── */
+  /* Series inside an IELTS Task 1 chart, in order. Marks only (≥3:1), never text, and always
+     with a marker and dash, a fill pattern or a letter. */
+  --chart-1: #4450a8;
+  --chart-2: #c2682e;
+  --chart-3: #14776b;
+  --chart-4: #8a2f4c;
+  --chart-5: #8578a8;
+  --chart-6: #2b2a27;
+
   /* ── Motion ──────────────────────────────────────────────────── */
   --duration-fast: 120ms; /* hover, press, color */
   --duration-base: 180ms; /* popovers, tabs, small reveals */
@@ -172,6 +182,13 @@
   --color-cat-expression-soft: var(--cat-expression-soft);
   --color-cat-expression-line: var(--cat-expression-line);
 
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
   /* Radius — rectangular, never bubbly. rounded-full only for filter chips, status pills, avatars. */
   --radius-xs: 4px; /* tags, kbd, inline marks */
   --radius-sm: 6px; /* nav items, small controls, menu items */
@@ -193,6 +210,9 @@
   --container-reading: 42rem; /* 672px: long-form text, result lists */
   --container-page: 72rem; /* 1152px: standard page content */
   --spacing-sidebar: 15.5rem; /* 248px: expanded sidebar */
+  /* A sticky pane's height: the window less the top bar, 16px above and the page's 48px below, so
+     its top stays in view at the end of the page. */
+  --spacing-pane: calc(100dvh - 7rem);
 
   /* Section rhythm — vertical space between page regions */
   --spacing-section-sm: 3rem; /* 48px: between groups inside a page */

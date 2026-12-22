@@ -1,0 +1,42 @@
+import { TaskOneVisual } from "@/components/lexora/task-one-visual";
+import { AttemptStatus } from "@/features/writing/attempt-status";
+import { WordCountIndicator } from "@/features/writing/word-count-indicator";
+
+import { SAMPLE_CHARTS, SAMPLE_VISUALS } from "../_fixtures";
+import { Section, Specimen } from "./section";
+
+export function WritingSection() {
+  return (
+    <Section
+      id="writing-lab"
+      eyebrow="Components"
+      title="Writing Lab"
+      description="The attempt’s status, the word count and Task 1 visuals drawn from a prompt’s data. Sample data: every place and figure here is invented. The timer and the saving line depend on a live attempt, so DESIGN.md §10.3d describes their states."
+    >
+      <Specimen
+        title="Attempt status"
+        note="A pill with a dot and words, never colour alone (§9.6, §10.3a)"
+      >
+        <div className="flex flex-wrap gap-3">
+          <AttemptStatus status="draft" />
+          <AttemptStatus status="completed" />
+        </div>
+      </Specimen>
+      <Specimen
+        title="Word count"
+        note="Empty, below the task’s minimum, and the minimum reached, stated without praise (§10.3d)"
+      >
+        <div className="space-y-2">
+          <WordCountIndicator count={0} minimum={250} />
+          <WordCountIndicator count={180} minimum={250} />
+          <WordCountIndicator count={262} minimum={250} />
+        </div>
+      </Specimen>
+      {[...SAMPLE_CHARTS, ...SAMPLE_VISUALS].map(({ name, note, visual }) => (
+        <Specimen key={name} title={name} note={note}>
+          <TaskOneVisual visual={visual} className="max-w-reading" />
+        </Specimen>
+      ))}
+    </Section>
+  );
+}

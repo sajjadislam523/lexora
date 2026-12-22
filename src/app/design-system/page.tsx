@@ -12,6 +12,7 @@ import { PaletteProvider } from "./_sections/palette";
 import { PrinciplesSection } from "./_sections/principles";
 import { StatesSection } from "./_sections/states";
 import { TypographySection } from "./_sections/typography";
+import { WritingSection } from "./_sections/writing";
 
 export const metadata: Metadata = {
   title: "Design system",
@@ -25,6 +26,7 @@ const SECTIONS = [
   { id: "layout", label: "Space & shape" },
   { id: "components", label: "Components" },
   { id: "learning", label: "Learning patterns" },
+  { id: "writing-lab", label: "Writing Lab" },
   { id: "states", label: "States" },
   { id: "composition", label: "Composition" },
 ];
@@ -106,6 +108,7 @@ export default function DesignSystemPage() {
             <LayoutSection />
             <ComponentsSection />
             <LearningSection />
+            <WritingSection />
             <StatesSection />
             <CompositionSection />
           </main>

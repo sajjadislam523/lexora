@@ -1,8 +1,9 @@
 /**
  * The local-database guard for developer tooling: migrations (drizzle.config.ts), the content
- * import (scripts/content.mts), the integration tests (test/setup.ts) and the E2E teardown
- * (e2e/global-setup.ts). They read `.env.local`, which can hold a remote connection string, so
- * each one calls {@link guardDatabaseTarget} before it touches the database:
+ * import (scripts/content.mts), the integration tests (test/setup.ts) and the E2E setups
+ * (e2e/global-setup.ts and e2e/browser/global-setup.ts, through e2e/learners.ts). They read
+ * `.env.local`, which can hold a remote connection string, so each one calls
+ * {@link guardDatabaseTarget} before it touches the database:
  *
  * - a local database (localhost, 127.0.0.1, ::1 or a Unix socket) is allowed — the Docker
  *   database from docker-compose.yml, and CI's service container;

@@ -1,0 +1,460 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import WritingAttemptPage, { generateMetadata } from "@/app/(app)/writing/attempts/[id]/page";
+import { WritingAttemptUnavailable, WritingAttemptView } from "@/features/writing/attempt-view";
+import { WritingAutosaveIndicator } from "@/features/writing/autosave-indicator";
+import { openDraft } from "@/features/writing/draft-keeper";
+import { loadAttempt } from "@/features/writing/load-attempt";
+import { openAttemptTimer, type TimerKeeper } from "@/features/writing/timer-keeper";
+import { WordCountIndicator } from "@/features/writing/word-count-indicator";
+import { RecentAttempts } from "@/features/writing/writing-dashboard";
+import { requireSession } from "@/server/auth/session";
+import {
+  getWritingAttemptWithPrompt,
+  type WritingAttemptWithPrompt,
+} from "@/server/repositories/writing-attempts";
+
+import type { SaveStatus } from "@/writing/autosave";
+import { WRITING_ATTEMPT_LIMITS } from "@/writing/schema/vocabulary";
+
+import { promptRow } from "./writing-prompt-fixture";
+
+// The editor uses the router, which exists only inside Next. The rest stays real: notFound().
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+// Watched, not replaced: the editor opens the attempt's timer with the stored writing time.
+vi.mock("@/features/writing/timer-keeper", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/features/writing/timer-keeper")>();
+  return { ...real, openAttemptTimer: vi.fn(real.openAttemptTimer) };
+});
+vi.mock("@/features/writing/draft-keeper", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/features/writing/draft-keeper")>();
+  return { ...real, openDraft: vi.fn(real.openDraft) };
+});
+vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
+vi.mock("@/server/repositories/writing-attempts", () => ({ getWritingAttemptWithPrompt: vi.fn() }));
+
+const ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
+const at = new Date("2026-12-16T10:00:00Z");
+
+function found(
+  attempt: Partial<WritingAttemptWithPrompt["attempt"]> = {},
+  prompt: WritingAttemptWithPrompt["prompt"] = promptRow("task-1-commuting-linton"),
+): WritingAttemptWithPrompt {
+  return {
+    attempt: {
+      id: ID,
+      promptId: prompt.id,
+      title: null,
+      draft: "",
+      revision: 0,
+      status: "draft",
+      startedAt: at,
+      completedAt: null,
+      elapsedSeconds: 0,
+      wordCount: 0,
+      createdAt: at,
+      updatedAt: at,
+      ...attempt,
+    },
+    prompt,
+  };
+}
+
+beforeEach(() => {
+  vi.mocked(requireSession)
+    .mockReset()
+    .mockResolvedValue({ user: { id: "learner" } } as never);
+  vi.mocked(getWritingAttemptWithPrompt).mockReset();
+});
+afterEach(() => vi.restoreAllMocks());
+
+describe("loading an attempt", () => {
+  it("reads the given learner's attempt", async () => {
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValue(found());
+    expect(await loadAttempt("learner", ID)).toEqual(found());
+    expect(getWritingAttemptWithPrompt).toHaveBeenCalledWith("learner", ID);
+  });
+
+  it("is a 404 when the learner has no such attempt", async () => {
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValue(null);
+    await expect(loadAttempt("learner", ID)).rejects.toMatchObject({
+      digest: "NEXT_HTTP_ERROR_FALLBACK;404",
+    });
+  });
+
+  it("reports a failed read as null, not a 404, and logs only the error's name", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(getWritingAttemptWithPrompt).mockRejectedValue(new TypeError("secret detail"));
+    expect(await loadAttempt("learner", ID)).toBeNull();
+    expect(log.mock.calls).toEqual([["Writing attempt failed to load", "TypeError"]]);
+  });
+});
+
+describe("the route", () => {
+  const props = { params: Promise.resolve({ id: ID }), searchParams: Promise.resolve({}) };
+
+  it.each([
+    ["page", () => WritingAttemptPage(props)],
+    ["title", () => generateMetadata(props)],
+  ])("checks the session before the %s reads the attempt", async (_, run) => {
+    vi.mocked(requireSession).mockReset().mockRejectedValueOnce(new Error("to sign-in"));
+    await expect(run()).rejects.toThrow("to sign-in");
+    expect(getWritingAttemptWithPrompt).not.toHaveBeenCalled();
+  });
+
+  it("reads as the session's learner", async () => {
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValue(found());
+    await WritingAttemptPage(props);
+    expect(getWritingAttemptWithPrompt).toHaveBeenCalledWith("learner", ID);
+  });
+
+  it("is titled with the attempt, its prompt, or plainly when it couldn't be read", async () => {
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValueOnce(found({ title: "Second go" }));
+    expect(await generateMetadata(props)).toEqual({ title: "Your attempt: Second go" });
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValueOnce(found());
+    expect(await generateMetadata(props)).toEqual({
+      title: "Your attempt: How people commute in Linton",
+    });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(getWritingAttemptWithPrompt).mockRejectedValueOnce(new Error("down"));
+    expect(await generateMetadata(props)).toEqual({ title: "Writing attempt" });
+  });
+});
+
+describe("the attempt page", () => {
+  const render = (props: WritingAttemptWithPrompt) =>
+    renderToStaticMarkup(createElement(WritingAttemptView, props));
+
+  it("shows the question, its chart and where the attempt stands", () => {
+    const attempt = found();
+    const html = render(attempt);
+    expect(html).toMatch(/<h1[^>]*>How people commute in Linton<\/h1>/);
+    expect(html).toContain("Writing Task 1");
+    expect(html).toContain("In progress");
+    expect(html).toContain("Line graph · Transport · Intermediate");
+    expect(html).toContain(attempt.prompt.prompt);
+    expect(html).toContain(attempt.prompt.instructions);
+    expect(html).toMatch(/<figure[\s\S]*Commuters in Linton by mode, 2000–2020[\s\S]*<\/figure>/);
+  });
+
+  it("shows the learner's own title, with the prompt's beside the facts", () => {
+    const html = render(found({ title: "Second go" }));
+    expect(html).toMatch(/<h1[^>]*>Second go<\/h1>/);
+    expect(html).toContain("How people commute in Linton · Line graph");
+  });
+
+  it("opens on a retired prompt, still to be written, without a link to the prompt's page", () => {
+    const html = render(found({}, promptRow("task-2-remote-work", { status: "retired" })));
+    expect(html).toContain("Writing Task 2");
+    expect(html).toContain("<textarea");
+    expect(html).not.toContain("/writing/prompts/");
+    expect(html).not.toContain("draft-badge");
+  });
+
+  it("labels a draft prompt", () => {
+    expect(render(found({}, promptRow("task-2-remote-work", { status: "draft" })))).toContain(
+      "draft-badge",
+    );
+  });
+
+  it("offers another try at the same address when the read failed", () => {
+    const html = renderToStaticMarkup(createElement(WritingAttemptUnavailable, { id: ID }));
+    expect(html).toContain('role="alert"');
+    expect(html).toMatch(new RegExp(`href="/writing/attempts/${ID}"[^>]*>Try again`));
+  });
+});
+
+describe("the answer", () => {
+  const DRAFT = "First paragraph, with <em> & “quotes”.\n\nSecond paragraph.";
+  const ESCAPED = DRAFT.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+  const render = (attempt: Partial<WritingAttemptWithPrompt["attempt"]>) =>
+    renderToStaticMarkup(createElement(WritingAttemptView, found(attempt)));
+  /** React keeps some attribute names in camel case in HTML, where case doesn't matter. */
+  const textarea = (html: string) => html.match(/<textarea\b[^>]*>/)![0].toLowerCase();
+
+  it("is written in one labelled field, which holds the stored draft", () => {
+    const html = render({ draft: DRAFT });
+    expect(html.match(/<textarea\b/g)).toHaveLength(1);
+    expect(html).toContain('<label for="answer">Your answer</label>');
+    expect(textarea(html)).toContain('id="answer"');
+    expect(html.match(/<textarea\b[^>]*>([\s\S]*?)<\/textarea>/)![1]).toBe(ESCAPED);
+  });
+
+  it("can't be typed in until the page is ready, which would lose the typing", () => {
+    expect(textarea(render({ draft: DRAFT }))).toContain('readonly=""');
+  });
+
+  it("saves itself, and says so under the field: that it will, or that it has", () => {
+    const status = (html: string) =>
+      html.split("</textarea>")[1]!.match(/<p data-slot="save-status"[^>]*>(.*?)<\/p>/)![1];
+    expect(status(render({}))).toBe("Saves as you write");
+    expect(status(render({ draft: DRAFT, revision: 3 }))).toMatch(/<\/svg>Saved$/);
+    // A learner can delete everything. That is saved too, so it doesn't look new.
+    expect(status(render({ revision: 4 }))).toMatch(/<\/svg>Saved$/);
+    expect(render({ draft: DRAFT, revision: 3 })).not.toContain("isn’t saved");
+  });
+
+  it("stops at the length the database takes, and keeps no text of the browser's own", () => {
+    const field = textarea(render({}));
+    expect(field).toContain(`maxlength="${WRITING_ATTEMPT_LIMITS.draftChars}"`);
+    expect(field).toContain('autocomplete="off"');
+    const full = "a".repeat(WRITING_ATTEMPT_LIMITS.draftChars);
+    expect(render({ draft: full })).toContain("You’ve reached the limit of 20,000 characters.");
+    expect(render({ draft: full.slice(1) })).not.toContain("You’ve reached the limit");
+  });
+
+  it("starts without spelling help, and has a button that says so", () => {
+    const html = render({});
+    expect(textarea(html)).toContain('spellcheck="false"');
+    expect(textarea(html)).toContain('autocorrect="off"');
+    const button = html.match(/<button\b[\s\S]*?<\/button>/g)!.filter((b) => b.includes("Spell"));
+    expect(button).toHaveLength(1);
+    expect(button[0]).toContain('aria-pressed="false"');
+    expect(button[0]).toMatch(/Spell check and autocorrect<span aria-hidden="true"[^>]*>Off</);
+  });
+
+  it.each(["completed", "archived"] as const)("is only read once the attempt is %s", (status) => {
+    const html = render({ status, draft: DRAFT, completedAt: at });
+    expect(html).toContain(ESCAPED);
+    expect(html).toContain("This attempt can’t be changed.");
+    expect(html).not.toMatch(/<(textarea|button|input|select)\b|save-status|[Tt]imer/);
+  });
+
+  it("says when a completed attempt has no text", () => {
+    expect(render({ status: "completed", completedAt: at })).toContain(
+      "You didn’t write anything in this attempt.",
+    );
+  });
+});
+
+describe("whether the text is saved", () => {
+  const render = (status: SaveStatus, props: { saving?: boolean; recovered?: boolean } = {}) =>
+    renderToStaticMarkup(
+      createElement(WritingAutosaveIndicator, {
+        status,
+        saving: false,
+        recovered: false,
+        attemptId: ID,
+        field: { current: null },
+        onRetry: () => {},
+        ...props,
+      }),
+    );
+  const line = (html: string) => html.match(/<p data-slot="save-status"([^>]*)>(.*?)<\/p>/)!;
+  const textOf = (html: string) => html.replace(/<[^>]+>/g, "");
+  const announced = (html: string) => html.match(/<p role="status"[^>]*>(.*?)<\/p>/)![1];
+  const actions = (html: string) =>
+    [...html.matchAll(/<(button|a)\b[^>]*>(.*?)<\/\1>/g)].map(([, , label]) => textOf(label!));
+  const KEEPS_TRYING = "Your latest changes aren’t saved. Lexora keeps trying.";
+
+  it.each<[SaveStatus, string, string, string[]]>([
+    ["new", "Saves as you write", "text-muted-foreground", []],
+    ["unsaved", "Unsaved changes", "text-muted-foreground", []],
+    ["saving", "Saving…", "text-muted-foreground", []],
+    ["saved", "Saved", "text-muted-foreground", []],
+    ["unavailable", "Save failed. Trying again…", "text-warning", ["Try now"]],
+    ["offline", "You’re offline. Not saved yet.", "text-warning", ["Try now"]],
+    ["rate_limited", "Save failed. Trying again in a moment.", "text-warning", []],
+  ])("%s: says %j, without a callout", (status, words, tone, buttons) => {
+    const html = render(status);
+    const [, attributes, content] = line(html);
+    expect(textOf(content!)).toBe(words);
+    expect(attributes).toContain(tone);
+    expect(attributes).not.toMatch(/role=|aria-live/);
+    expect(actions(html)).toEqual(buttons);
+    expect(html).not.toContain('role="alert"');
+    // Screen readers hear a failure once, and never an ordinary save.
+    expect(announced(html)).toBe(tone === "text-warning" ? KEEPS_TRYING : "");
+  });
+
+  it.each<[SaveStatus, string, string[]]>([
+    ["signed_out", "Your session ended", ["Sign in (opens in a new tab)", "Try again"]],
+    [
+      "conflict",
+      "A newer version was saved somewhere else",
+      ["Open the saved version (opens in a new tab)"],
+    ],
+    ["finished", "This attempt is finished", []],
+    ["not_found", "This attempt can’t be saved", ["Try again"]],
+    ["refused", "Your text can’t be saved right now", ["Try again"]],
+  ])("%s: stops, and an alert says %j and what to do", (status, title, buttons) => {
+    const html = render(status, { recovered: true });
+    expect(textOf(line(html)[2]!)).toBe("Save failed");
+    expect(line(html)[1]).toContain("text-danger");
+    const alert = html.match(/<div[^>]*role="alert"[^>]*>[\s\S]*/)![0];
+    expect(alert).toContain(title);
+    expect(actions(alert)).toEqual(buttons);
+    expect(announced(html)).toBe(""); // the alert speaks for itself
+    // Trying again keeps the alert, so it isn't read out twice.
+    const again = render(status, { saving: true });
+    expect(textOf(line(again)[2]!)).toBe("Saving…");
+    expect(again).toContain(title);
+  });
+
+  it("opens links in a new tab, because this one holds unsaved text", () => {
+    const links = (status: SaveStatus) => render(status).match(/<a\b[^>]*>/g);
+    expect(links("signed_out")).toEqual([
+      expect.stringMatching(/href="\/sign-in\?next=\/writing"[^>]*target="_blank"/),
+    ]);
+    expect(links("conflict")).toEqual([
+      expect.stringMatching(new RegExp(`href="/writing/attempts/${ID}"[^>]*target="_blank"`)),
+    ]);
+  });
+
+  it("says that saving works again, only after a problem", () => {
+    expect(announced(render("saved", { recovered: true }))).toBe("Saving works again.");
+    expect(announced(render("saved"))).toBe("");
+    expect(announced(render("offline", { recovered: true }))).toBe(KEEPS_TRYING);
+  });
+});
+
+describe("the timer", () => {
+  const render = (prompt = promptRow("task-1-commuting-linton")) =>
+    renderToStaticMarkup(createElement(WritingAttemptView, found({}, prompt)));
+  const timer = (html: string) =>
+    html.match(/<div role="group" aria-label="Writing timer">[\s\S]*?<p role="status"/)![0];
+  const chosen = (html: string) =>
+    [...timer(html).matchAll(/<option value="(\d+)"( selected="")?>/g)]
+      .filter(([, , selected]) => selected)
+      .map(([, minutes]) => Number(minutes));
+
+  it("starts at the prompt's suggested time, ready to start, above the answer", () => {
+    const html = render();
+    expect(html.indexOf("Writing timer")).toBeLessThan(html.indexOf('id="answer-title"'));
+    expect(timer(html)).toMatch(
+      /<label for="timer-length"[^>]*>Timer<span class="sr-only"> length<\/span><\/label>/,
+    );
+    expect(timer(html)).toContain('id="timer-length"');
+    expect(chosen(html)).toEqual([20]);
+    expect(chosen(render(promptRow("task-2-remote-work")))).toEqual([40]);
+    expect(timer(html)).toMatch(
+      /<button\b[^>]*type="button"[^>]*>[\s\S]*Start<span class="sr-only"> timer<\/span><\/button>/,
+    );
+    // Reset comes only once the timer has started.
+    expect(timer(html).match(/<button\b/g)).toHaveLength(1);
+  });
+
+  it("offers 5 to 90 minutes in steps of 5, and a prompt's own length between them", () => {
+    const options = (html: string) =>
+      [...timer(html).matchAll(/<option value="(\d+)"/g)].map(([, minutes]) => Number(minutes));
+    expect(options(render())).toEqual([
+      5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90,
+    ]);
+    const odd = render(promptRow("task-2-remote-work", { suggestedMinutes: 33 }));
+    expect(options(odd)).toContain(33);
+    expect(chosen(odd)).toEqual([33]);
+    expect(timer(odd)).toContain(">33 min<");
+  });
+
+  it("is opened with the attempt's stored writing time", () => {
+    renderToStaticMarkup(createElement(WritingAttemptView, found({ elapsedSeconds: 754 })));
+    expect(openAttemptTimer).toHaveBeenLastCalledWith(ID, 20, 754);
+  });
+
+  it("hands the draft the timer's writing time, so each save carries it", () => {
+    renderToStaticMarkup(
+      createElement(WritingAttemptView, found({ draft: "Text", revision: 3, elapsedSeconds: 754 })),
+    );
+    const timer = vi.mocked(openAttemptTimer).mock.results.at(-1)!.value as TimerKeeper;
+    // Compared by reference: a stand-in reader fails.
+    expect(openDraft).toHaveBeenLastCalledWith(
+      ID,
+      { draft: "Text", revision: 3 },
+      timer.elapsedSeconds,
+    );
+    expect(timer.elapsedSeconds()).toBe(754);
+  });
+});
+
+describe("the word count", () => {
+  const words = (count: number) => Array.from({ length: count }, () => "word").join(" ");
+  const essay = (minimumWords: number) => promptRow("task-2-remote-work", { minimumWords });
+  const render = (attempt: Partial<WritingAttemptWithPrompt["attempt"]>, minimumWords = 250) =>
+    renderToStaticMarkup(createElement(WritingAttemptView, found(attempt, essay(minimumWords))));
+  const indicators = (html: string) => html.match(/<p data-slot="word-count"[\s\S]*?<\/p>/g) ?? [];
+  const textOf = (html: string) => html.replace(/<[^>]+>/g, "");
+
+  it.each([
+    [0, "0 words · Minimum 250", false],
+    [1, "1 word · 249 below the minimum of 250", true],
+    [249, "249 words · 1 below the minimum of 250", true],
+    [250, "250 words · Minimum of 250 reached", false],
+    [251, "251 words · Minimum of 250 reached", false],
+    [1200, "1,200 words · Minimum of 250 reached", false],
+  ])(
+    "says where %i words stand, in words, and warns only below the minimum",
+    (count, text, warns) => {
+      const html = renderToStaticMarkup(createElement(WordCountIndicator, { count, minimum: 250 }));
+      expect(textOf(html)).toBe(text);
+      expect(html.includes("text-warning")).toBe(warns);
+    },
+  );
+
+  it("counts the text on the page, not the stored number, against the prompt's own minimum", () => {
+    const shown = indicators(render({ draft: words(59), wordCount: 99 }, 60));
+    expect(shown.map(textOf)).toEqual(["59 words · 1 below the minimum of 60"]);
+  });
+
+  it("isn't tied to the field, and the first HTML has nothing to announce", () => {
+    const html = render({ draft: words(300) });
+    expect(html.match(/<textarea\b[^>]*>/)![0]).not.toContain("aria-describedby");
+    // The timer, saving, the length limit and the minimum.
+    const statuses = [...html.matchAll(/<p role="status"[^>]*>([\s\S]*?)<\/p>/g)];
+    expect(statuses.map(([, message]) => message)).toEqual(["", "", "", ""]);
+    expect(indicators(html)[0]).not.toMatch(/role=|aria-live/);
+  });
+
+  it.each(["completed", "archived"] as const)("is shown for %s text, if there is any", (status) => {
+    const finished = { status, completedAt: at, wordCount: 99 };
+    expect(indicators(render({ ...finished, draft: words(250) })).map(textOf)).toEqual([
+      "250 words · Minimum of 250 reached",
+    ]);
+    expect(indicators(render(finished))).toEqual([]);
+  });
+});
+
+describe("the dashboard's attempts", () => {
+  it("open their own pages, each link described by its details", () => {
+    const { attempt, prompt } = found();
+    const html = renderToStaticMarkup(
+      createElement(RecentAttempts, {
+        attempts: [{ ...attempt, taskType: prompt.taskType, promptTitle: prompt.title }],
+        now: at,
+      }),
+    );
+    const link = html.match(new RegExp(`<a [^>]*href="/writing/attempts/${ID}"[^>]*>`))![0];
+    const details = link.match(/aria-describedby="([^"]+)"/)![1]!;
+    expect(html).toMatch(new RegExp(`<p id="${details}"[^>]*>Task 1 · Nothing written yet`));
+  });
+
+  it("link to the history with View all, only when there are some", () => {
+    const { attempt, prompt } = found();
+    const dashboard = (attempts: Parameters<typeof RecentAttempts>[0]["attempts"]) =>
+      renderToStaticMarkup(createElement(RecentAttempts, { attempts, now: at }));
+    const html = dashboard([{ ...attempt, taskType: prompt.taskType, promptTitle: prompt.title }]);
+    const viewAll = html.match(/<a [^>]*href="\/writing\/history"[^>]*>([\s\S]*?)<\/a>/);
+    expect(viewAll?.[1]).toBe('View all<span class="sr-only"> attempts</span>');
+    // In the heading row, after the heading.
+    expect(html.indexOf("Recent attempts")).toBeLessThan(html.indexOf('href="/writing/history"'));
+    for (const none of [[], null]) expect(dashboard(none)).not.toContain('href="/writing/history"');
+    // A failed read tries the Writing Lab again.
+    expect(dashboard(null)).toMatch(/<a [^>]*href="\/writing"[^>]*>Try again<\/a>/);
+  });
+
+  it("have no delete button: deleting is on the history (P9.9c)", () => {
+    const { attempt, prompt } = found();
+    const html = renderToStaticMarkup(
+      createElement(RecentAttempts, {
+        attempts: [{ ...attempt, taskType: prompt.taskType, promptTitle: prompt.title }],
+        now: at,
+      }),
+    );
+    expect(html).not.toMatch(/aria-label="Delete/);
+    expect(html).not.toContain('aria-haspopup="dialog"');
+  });
+});

@@ -7,6 +7,8 @@
 import { stringify } from "yaml";
 
 import type { ContentFile } from "@/server/content/files";
+import type { WritingPrompt } from "@/server/repositories/writing-prompts";
+import { writingPromptSchema } from "@/writing/schema/content";
 
 import { fixtureContent, toFiles, type FixtureContent } from "./content-fixture";
 
@@ -172,6 +174,25 @@ export function writingPromptFixtures(): Record<string, Data> {
       instructions:
         "Explain your view, support it with reasons and examples, and consider the other side.",
     },
+  };
+}
+
+/** A fixture prompt as the repository returns it. */
+export function promptRow(id: string, overrides: Partial<WritingPrompt> = {}): WritingPrompt {
+  const prompt = writingPromptSchema.parse(writingPromptFixtures()[id]);
+  return {
+    id: prompt.id,
+    taskType: prompt.task_type,
+    title: prompt.title,
+    topic: prompt.topic,
+    difficulty: prompt.difficulty,
+    minimumWords: prompt.minimum_words,
+    suggestedMinutes: prompt.suggested_minutes,
+    status: prompt.status,
+    prompt: prompt.prompt,
+    instructions: prompt.instructions,
+    visual: prompt.task_type === "task_1" ? prompt.visual : null,
+    ...overrides,
   };
 }
 

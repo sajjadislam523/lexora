@@ -22,7 +22,7 @@ Lexora should feel like a **calm, precise study desk**: warm paper, dark ink, we
 What makes Lexora recognisable:
 
 1. **Serif means language.** Every interface surface uses Inter, and hierarchy comes from weight. Newsreader appears **only** for English being learned: terms, example sentences, the term heading on a detail page. When a learner sees serif, they are looking at language to study.
-2. **Category colour.** Seven soft tints identify the _kind_ of language (vocabulary, synonym, preposition, collocation, linker, pattern, expression). Nothing else in the interface is colourful.
+2. **Category colour.** Seven soft tints identify the _kind_ of language (vocabulary, synonym, preposition, collocation, linker, pattern, expression). Nothing else in the interface is colourful, except the series inside an IELTS Task 1 chart (§3.8).
 3. **The highlighter.** Target terms inside examples are marked with a soft lemon highlighter, the way a student marks a text. The same tint may fill one emphasis panel per view, and is used for nothing else.
 4. **Charcoal acts, ink guides.** Primary actions are charcoal. One muted indigo, "ink", marks links, focus, selection and the active state.
 
@@ -142,7 +142,27 @@ Rules:
 - The label is always visible, so colour is never the only signal.
 - Register (formal / neutral / informal) and skill (writing / speaking) are **neutral** tags so they never compete with category colour.
 
-### 3.8 Dark mode
+### 3.8 Charts
+
+Six colours for the series of an IELTS Task 1 chart, or the segments of a pie (`lexora/task-one-visual`, §9.16), taken in order. Category colours aren't reused, because they would say that a series is a kind of language.
+
+| Token       | Value     | On card / canvas / muted | Line: marker and stroke    | Bar fill         |
+| ----------- | --------- | ------------------------ | -------------------------- | ---------------- |
+| `--chart-1` | `#4450A8` | 7.10 / 6.74 / 6.29       | circle, solid              | solid            |
+| `--chart-2` | `#C2682E` | 3.95 / 3.75 / 3.50       | square, dashed             | diagonal hatch   |
+| `--chart-3` | `#14776B` | 5.41 / 5.14 / 4.79       | triangle, short dashes     | outline only     |
+| `--chart-4` | `#8A2F4C` | 8.10 / 7.70 / 7.18       | diamond, dash and dot      | dots             |
+| `--chart-5` | `#8578A8` | 4.00 / 3.80 / 3.54       | hollow circle, solid       | horizontal lines |
+| `--chart-6` | `#2B2A27` | 14.35 / 13.63 / 12.71    | hollow square, wide dashes | — (five at most) |
+
+Rules:
+
+- For marks only (`fill-chart-1`, `stroke-chart-1`), never for text: 2 and 5 are above 3:1 but below 4.5:1.
+- Colour never stands alone. A series also has its own marker and dash, or its own fill pattern, in the chart and in its key. A pie's segment has a letter instead, beside its slice and in the key, because a pattern can't be made out in a thin slice. Some pairs look alike to people with colour blindness, so this isn't optional.
+- A pie can have eight segments. The seventh and eighth repeat `chart-1` and `chart-2` with a diagonal hatch; the other slices are solid.
+- Only inside Task 1 charts. Progress and statistics stay in ink and neutrals.
+
+### 3.9 Dark mode
 
 _Deferred._ Every component reads semantic tokens, so dark mode is a value set under `.dark` in `tokens.css` with no component changes.
 
@@ -230,6 +250,7 @@ Use as `py-section`, `mb-section-sm`. Every page follows the same **content stac
 ### 5.4 Widths & breakpoints
 
 - `max-w-reading` 42rem (long text, result lists), `max-w-page` 72rem (standard pages), `w-sidebar` 15.5rem.
+- `h-pane` is the height of a sticky pane beside content that scrolls: the window less the top bar, 16px above and the page's 48px below. Pair it with `sticky top-16`. The Writing editor uses it (§10.3d).
 - Gutters: 16px on mobile (`px-4`), 24px from `sm` (`px-6`), 32–48px inside wide content panes.
 - Breakpoints are the Tailwind defaults (`sm` 640, `md` 768, `lg` 1024, `xl` 1280).
 
@@ -322,6 +343,7 @@ Legend: ✅ built · 🔜 _Planned_ (intent only).
 **Related:**
 
 - **NativeSelect** (`ui/native-select`): a styled native `<select>` matching Input (40 / 44px, flat, 3:1 edge, chevron). It keeps the platform picker, which is the most accessible option on mobile. Use it for short fixed lists such as target band.
+- **Textarea** (`ui/textarea`): Input's edge, focus, invalid and disabled states for longer text. `type-reading` (16px) at every width. It doesn't grow with its text: give it a height, and it scrolls inside.
 - **FormField** (`lexora/form-field`): label → control → hint or error, with `aria-invalid` and `aria-describedby` wired through `fieldAria()`. Errors appear in `danger` caption text and replace the hint. A field's error clears as soon as the user edits it.
 
 ### 9.3 Search ✅
@@ -399,7 +421,7 @@ The core unit of the Finder. White, flat, 1px `border`, `rounded-lg`. Hover: `bo
 - **Header:** `type-overline` in subtle text over a `border-strong` rule.
 - **Rows:** 44px, `border-subtle` dividers, hover `bg-accent/60`, selected `bg-ink-soft`.
 - **Cells:** language terms in `type-term-sm`; numbers right-aligned, mono and tabular.
-- **Layout:** no vertical rules or zebra stripes. Wide tables scroll inside their container.
+- **Layout:** no vertical rules or zebra stripes. Wide tables scroll inside their container; `containerProps` makes it a named keyboard stop.
 
 ### 9.10 Card ✅ `ui/card`
 
@@ -434,6 +456,7 @@ The generic container: white, flat, `rounded-lg`, 20px padding, with an optional
 - **Tooltip:** charcoal, 12px, 300ms delay, `shadow-md`. Use it for names and shortcuts, never for essential information.
 - **Menu:** white, `border`, `rounded-md`, `shadow-md`. Items are `rounded-sm`, 32px, and highlight with `bg-accent`.
 - **Dialog:** `rounded-xl`, `shadow-lg`, `max-w-md`, over a charcoal 20% overlay with **no blur**. The footer sits on `bg-muted/50`; cancel goes left of confirm.
+- **Alert dialog:** confirms something that can't be undone (P9.9c). The same dialog with `role="alertdialog"` and no close button. The title asks ("Delete this attempt?"); the description names what goes and says it can't be undone. _Cancel_ (outline) comes first, so it has the focus when the dialog opens, then the `destructive` action; on phones the action is on top. Clicking outside never closes it; Escape and _Cancel_ do, and the focus goes back to what opened it. While the action is on its way, both buttons are disabled, the action shows a spinner ("Deleting…"), and nothing closes it. A failure shows a danger `Callout` (`role="alert"`) in the dialog and gives the focus back to the action.
 
 ### 9.14 Feedback & states ✅ `lexora/callout`, `lexora/empty-state`, `ui/skeleton`
 
@@ -457,9 +480,43 @@ Components for language and practice. They are presentational and take data as p
 | `lexora/mistake-row`      | A correction, not a failure: overline type label; the old form in serif, struck through in muted text; an arrow; the better form in full colour; one line of why; an optional outline `sm` action. The struck text is announced as "Instead of …, use …".                                                                                                                                                                                                                                      |
 | `lexora/skill-comparison` | The same idea in writing and in speaking. Two bordered panels side by side from `sm`, each with a skill tag and a serif example with the highlighter. Below `sm` it becomes a segmented switch, so the pair stays comparable without a long stack. An optional note follows in caption.                                                                                                                                                                                                        |
 
-### 9.16 Planned
+### 9.16 Task 1 visual ✅ `lexora/task-one-visual`
 
-- **Writing Lab annotations** 🔜 _(planned, not yet scheduled)_: wavy warning underline = repetition; solid danger = preposition or collocation error; dotted info = suggestion. Each opens a popover with a one-click apply.
+An IELTS Academic Writing Task 1 figure, drawn from a prompt's data: a line graph, bar chart, pie chart, table or process diagram. It is a server component: no client JavaScript, hover values, tooltips or animation.
+
+- **Frame:** a `<figure>` with the visual's title as its caption (`type-subheading`), then the drawing. Line graphs, bar charts and pie charts end with _Show the data as a table_.
+- **Text alternative:** the authored summary is for screen readers only, because it gives away part of the answer. The exact figures of a chart are in a native `<details>`, closed at first and open to everyone, as a table with row and column headers. A table and a process are already text, so they have no second one.
+
+**Line graphs and bar charts**
+
+- **Drawing:** an SVG without a `viewBox`, placed in percentages, so strokes and markers keep their size at every width. All text around it is HTML: ticks and category names in `type-micro`, axis titles and the key in `type-caption`. The value axis is titled "Average wait (days)"; the unit is left out when the label already says it ("Number of students").
+- **Axes:** gridlines in `border`, the zero line in `input`. Authored bounds are used exactly; a missing bound includes 0 and extends to the next tick. Bars always start at zero.
+- **Key:** above the plot, wrapping, for one series too. Each swatch repeats the series' marker and stroke, or its fill.
+- **Orientation:** vertical charts are 256px tall (288 from `sm`). Horizontal bars put the category names in a column on the left, and the chart grows with the number of bars; every category has room for a name on two lines.
+- **Narrow screens:** nothing is scaled down. A chart with too many categories for a phone scrolls inside its own plot, beside a value axis that stays put, and the plot can be focused and scrolled with the keyboard. A line above it says so ("Scroll sideways to see the whole chart."), because a phone hides the scrollbar and the cut can fall neatly between two categories.
+- **Screen readers:** the SVG is an image named "Line graph: …" or "Bar chart: …"; its key, ticks and labels are hidden, because the data table carries them.
+
+**Pie charts**
+
+- **Pies:** one to four, sharing one key above them, each up to 304px wide with its name (`type-label`) on top. They stack on a phone and sit two across in a reading column. Slices run clockwise from 12 o'clock, in the key's order, with a thin `card` gap between them.
+- **Labels:** each slice has its letter and exact share beside it ("E 5%") in `type-micro`, because a pie has no axis to read. Labels move apart when they would touch, and one that leaves its slice gets a hairline to it. A share of 0% has no slice, so a line under the pie names it.
+- **SVG:** it has a `viewBox` and scales with the pie. That is safe here because all its text is HTML, placed over it in percentages.
+- **Screen readers:** the key and all the pies are one image, "Pie charts: …".
+
+**Tables**
+
+- The visual is the table itself: its unit as a caption (`type-caption`), headings as written (not in capitals), row names in `type-label`. A column with any figures lines up on the right, a column of words on the left. Rows have no hover, because nothing in them can be clicked.
+- A table too wide for a 390px screen scrolls on its own, keeps the row names in view, can be focused and scrolled with the keyboard, and has the line "Scroll sideways to see every column." above it below `sm`. Data tables behave the same. At 320px a table that just fits 390px may scroll by a few pixels, without the line or a keyboard stop of its own.
+
+**Process diagrams**
+
+- One column of numbered boxes at every width (`bg-muted`, `border-strong`, `rounded-md`): the stage's name in `type-label`, then its description in `type-body`, with an arrow down between boxes. It is an ordered list, so screen readers get each stage and its number.
+- A process that repeats has a line up the right side, from the last box to the first, and its last box says so: "Then back to stage 1: …".
+- There are no branches. The content format has none, so a side path is described in its stage.
+
+### 9.17 Planned
+
+- **Writing Lab findings** 🔜 _(Phase 10)_: linking words and repeated vocabulary, listed beside the draft with suggestions from Lexora's published language. They never change the learner's text.
 - **Toasts** 🔜: bottom-right on desktop, at most one at a time, 4s, with Undo when the action can be reversed. Until then, saving confirms with the calm bottom notice (§10.7): "Saved “…” to your language bank.", "Removed …", or, when the server refuses, "Couldn’t update “…”. Please try again." with the button restored.
 
 ---
@@ -578,6 +635,90 @@ The learner's review session (Phase 5 Step 5): up to five due meanings, one exer
 - **Summary:** "You reviewed n · m correct", built from the server's answers: each item with its verdict and next review, linked to its language page. _Review 5 more_ when more is due, and _Open language bank_.
 - **States:** nothing saved → `EmptyState` "Nothing to review yet" with _Find language_; nothing due → "Nothing is due right now", with the next review when there is one, _Open language bank_ and _Find language_; unavailable → a danger `Callout` with _Try again_.
 - **No XP, streaks, hearts, points or confetti.**
+
+### 10.3a Writing Lab (`/writing`)
+
+The start page of the Writing Lab (P9.1): the two Academic tasks, then the learner's latest attempts. It links only to pages that exist.
+
+- **Layout:** the standard `PageHeader`, then one `max-w-reading` column with two labelled sections (`h2` in `type-heading`).
+- **Academic tasks:** two neutral `Tile`s side by side from `sm`, each with what to write, the word minimum and the suggested time. Each tile is a link to its task's prompt library (§10.3b).
+- **Recent attempts:** the five most recently changed, newest first, in a bordered list. _View all_ (`type-label` in `text-ink`, underlined on hover; "View all attempts" for screen readers) sits at the right of the section's heading, as on Home, and opens the history (§10.3e). It is there only when the list has attempts. Each row has the learner's title (`type-label`), or the prompt's title when there is none; the prompt's title under a custom one; and "Task 2 · 180 words · Edited 3 days ago" in muted `type-caption`. Times are whole elapsed days, as in the bank. A list never shows the draft's text. The whole row is one link to the attempt's page (§10.3d), with the title as its name and the last line as its description, because attempts on one prompt can share a title. Hover tints the row (`bg-accent/60`); focus draws an inset ring inside the list's border.
+- **Attempt status:** a pill with a dot and text at every width: _In progress_ (`bg-ink-soft text-ink-strong`) or _Completed_ (`bg-success-soft text-success`). Never "Draft", which marks unpublished content (`DraftBadge`), and never a `StatusBadge`, which is for learning status.
+- **States:** no attempts → `EmptyState` "No attempts yet" with _Task 1 prompts_ and _Task 2 prompts_; unavailable → a danger `Callout` with _Try again_, and the tasks stay visible.
+- **Loading (P9.10b):** the header, the tasks and the _Recent attempts_ heading come at once. Under the heading, three skeleton rows (the title, one caption line and the pill) in the list's frame, with `role="status"` and "Loading your recent attempts…" for screen readers. No spinner. _View all_ waits for the rows.
+
+### 10.3b Writing prompt libraries (`/writing/task-1`, `/writing/task-2`)
+
+One screen for both tasks (P9.2a): the task's prompts, filtered by topic.
+
+- **Layout:** the standard `PageHeader` ("Writing Task 1", then what to write, the word minimum and the time), then one `max-w-reading` column. The top bar shows _Writing Lab / Task 1_.
+- **Filters:** one wrapping row of `FilterChipLink`s with counts, in a `nav` named "Filter by topic": _All_, then each topic that has a prompt, in the app's topic order. Each view has its own URL (`?topic=health`).
+- **Prompt cards:** `Card`s in one column, two from `sm`, easiest first. Each has the title (`h2` in `type-subheading`); "Line graph · Health · Advanced" and "At least 150 words · about 20 minutes" in muted `type-caption`; and a `DraftBadge` on drafts, which only local draft preview shows. Task 2 has no visual to name. A list never shows the question. The whole card is one link to the prompt's page (§10.3c), with the title as its name; hover and focus look like a Finder result's.
+- **States:** no prompts → `EmptyState` "No Task 1 prompts yet" with _Browse language for Task 1_; no prompts for the topic → one line with _Show all_, and the filters stay; unavailable → a danger `Callout` with _Try again_, which keeps the topic.
+
+### 10.3c Writing prompt page (`/writing/prompts/[id]`)
+
+One prompt, as the learner works from it (P9.3b).
+
+- **Layout:** a back link to its library ("Task 1 prompts", as _Back to search_ in §10.4), the standard `PageHeader`, then one `max-w-reading` column. The top bar shows _Writing Lab / Prompt_; the page has the full title.
+- **Header:** "Writing Task 1" as the eyebrow, with a `DraftBadge` beside it on a draft (local draft preview only); the prompt's title; then "Line graph · Health · Advanced".
+- **Question card:** _Question_ (`type-reading`) and _How to answer_ (`type-body`), each under an `h2` in `type-subheading`, then "At least 150 words · about 20 minutes" in `type-label`.
+- **Visual card:** Task 1 only, the visual (§9.16) in a default `Card` with no padding added, because its tables are sized for one on a phone.
+- **Attempt controls:** below the question and the visual, with one primary button (`lg`).
+  - _No unfinished attempt:_ _Start an attempt_.
+  - _An unfinished attempt:_ a muted `type-caption` line about it, "In progress · 120 words · Edited 3 days ago", which also describes the link for screen readers. Then _Continue your attempt_, primary, which opens it, and _Start another attempt_ (outline) beside it, or below it on phones. With several unfinished, only the one changed last is offered. The Writing Lab lists the learner’s five latest attempts on any prompt; the history (§10.3e) lists them all.
+  - _Couldn’t check:_ a muted line that says so and links to the Writing Lab, then _Start an attempt_. No danger `Callout`, because the page still works.
+- **Starting an attempt:** while the button works it is disabled, with a spinner and "Starting…", and a status message for screen readers; it stays that way until the attempt's page opens. A second press does nothing. _Continue your attempt_ stays usable meanwhile. A failure shows a danger `Callout` (`role="alert"`) under the buttons, and the one pressed gets keyboard focus back: the prompt isn't available any more, too many requests, the session ended (with _Sign in_, which returns here), or "Couldn’t start your attempt. Try again."
+- **States:** unavailable → a danger `Callout` with _Try again_ and a link back to the Writing Lab. A prompt that doesn't exist, or that the learner may not see, is a 404, shown inside the shell (§10.3f).
+
+### 10.3d Writing attempt page (`/writing/attempts/[id]`)
+
+One of the learner's own attempts (P9.4), and where they write their answer (P9.5).
+
+- **Layout:** a back link to the Writing Lab and the header, then the prompt and the answer. From `xl` they are two equal columns, with the prompt on the left: the page scrolls the prompt, and the editor stays in view (`h-pane`, sticky). Below `xl` they are one `max-w-reading` column, with the answer under the prompt. There are no tabs: they would hide the question while the learner writes. The top bar shows _Writing Lab / Attempt_. It doesn't link to the prompt's page, which is a 404 once the prompt is retired.
+- **Header:** "Writing Task 1" as the eyebrow, with the attempt's status pill (§10.3a) and, in local draft preview, a `DraftBadge`; the learner's title, or the prompt's when there is none; then the prompt's facts, after its title when the attempt has its own.
+- **Question and visual:** the same two cards as on the prompt's page.
+- **Your answer:** one labelled `Textarea`, 384px high below `xl`, so the question stays close however long the answer gets; its text scrolls inside. It never takes focus by itself. It can't be typed in until the page is ready. At 20,000 characters a line under it says that nothing more is added.
+- **Word count:** beside "Your answer", on its own line below `sm`, so the field stays still as the text changes (at 320px the longest text takes a second line). `type-label` with tabular numbers, in three states: "0 words · Minimum 250"; "180 words · 70 below the minimum of 250", with a warning icon and `text-warning`; and "253 words · Minimum of 250 reached", with a check and no colour. Reaching the minimum gets no praise, because length says nothing about quality. Screen readers find it as ordinary text above the field and hear only that the minimum was reached or lost, once typing has paused for a second. A completed or archived attempt shows it too, when it has text.
+- **Timer (P9.8a):** one row at the top of the answer, above "Your answer", so it stays in the sticky pane from `xl`. It is as tall as its length list (40px) in every phase and stays on one line from 320px, so the field never moves.
+  - _Ready:_ "Timer" and a `NativeSelect` of lengths, 5 to 90 minutes in steps of 5 plus the prompt's own length if it falls between them. The prompt's suggested time is chosen at first, and the question's _How to answer_ line already says it ("about 40 minutes"). Then _Start_ (`Button` outline `sm`, play icon).
+  - _Running:_ the time left in `type-subheading` with tabular numbers ("39:59"), then _Pause_ (the same outline button as _Start_) and _Reset_ (`Button` ghost `sm`, the quieter action). _Paused:_ the time, "Paused" in words, _Resume_ and _Reset_.
+  - _Time's up:_ an alarm-clock icon and "Time’s up" in `text-warning`, with _Start again_ (the same length) and _Reset_. "0:00" isn't shown: the words say it, and the buttons need the room at 320px. Nothing is submitted: the answer stays and goes on saving.
+  - _Keyboard:_ start, pause, resume and start again are one button whose label changes, so the focus stays on it; _Reset_ hands the focus to _Start_.
+  - _Screen readers_ hear "4 minutes 30 seconds left" instead of the digits, but the time isn't a live region. They hear each change once ("Timer started: 40 minutes", "Timer paused: 12 minutes 30 seconds left", "Time’s up. Your answer stays here and keeps saving."), and nothing on load.
+  - It counts from the clock, not from ticks, so a hidden tab, another Lexora page or a sleeping computer doesn't stop it. A reload or signing out ends it, and starts it again at the suggested time. It is separate from the writing time saved with the answer (P9.8b measures it, P9.8c saves it).
+- **Saving (P9.6c):** the text saves itself, and one line under the field says where it stands (`type-label`, as tall as its button from the start). It is never above the field, where a message would push the text down mid-sentence.
+  - _Muted:_ "Saves as you write" before the first save, "Unsaved changes", "Saving…" without a spinner, and "Saved" with a check.
+  - _Trying again by itself_ (`text-warning`, warning icon): "Save failed. Trying again…" and "You’re offline. Not saved yet.", each with _Try now_ (`Button` outline `xs`); and "Save failed. Trying again in a moment." after too many saves, with no button.
+  - _Stopped_ (`text-danger`, "Save failed"): a danger `Callout` (`role="alert"`) under the line gives the reason and what to do. The reasons: the session ended, a newer version was saved somewhere else, the attempt is finished, it can't be found, or the server refused the text. The text always stays in the field. From `xl` the field gets shorter to make room.
+  - _Links_ in the callout open a new tab, because this one holds unsaved text: an `ExternalLink` icon after the label, and "(opens in a new tab)" for screen readers. When one of these controls, or _Try now_, goes while it has the keyboard focus, the field takes the focus.
+  - _Screen readers_ hear that saving fails and that it works again, once each, and never an ordinary save.
+  - _Leaving:_ the browser asks before a reload or a closed tab only while something is unsaved. Links inside Lexora need no question, because the text is kept.
+- **Spelling help:** a toggle under the field, _Spell check and autocorrect_, with _On_ or _Off_ in words (`Button` outline `sm`, `aria-pressed`; on adds the ink edge and `ink-soft`). It is off at first, as in the exam, and the browser remembers the learner's choice, in every tab. A line under it says that these are the browser's own tools, that the exam has neither, and that some phone keyboards correct words anyway.
+- **Completed or archived:** a `Card` with the text as the learner left it and "This attempt can’t be changed.", or "You didn’t write anything in this attempt." No editor. An attempt in progress can be edited even when its prompt is retired.
+- **States:** unavailable → a danger `Callout` with _Try again_. An unknown ID, a deleted attempt and another learner's attempt are the same 404, shown inside the shell (§10.3f).
+
+### 10.3e Writing attempt history (`/writing/history`)
+
+Every Writing attempt the learner has started (P9.9a), so any of them can be opened again.
+
+- **Layout:** a back link to the Writing Lab, the standard `PageHeader` ("Attempt history", then "Every Writing attempt you’ve started, the most recently changed first."), then one `max-w-reading` column. The top bar shows _Writing Lab / History_.
+- **Rows:** the Writing Lab's rows (§10.3a), with two muted `type-caption` lines instead of one: "Task 2 · 270 words · Timed for 38 minutes", then "Started 12 days ago · Edited 3 days ago" (or "Completed …"). Both describe the row's link for screen readers. The list never shows the draft's text.
+- **Writing time:** how long the timer ran on the attempt (§10.3d), as stored by the last save. "Not timed" when it never ran; "Timed for less than a minute"; otherwise whole minutes, rounded down, so it never claims time that didn't run: "Timed for 38 minutes", "Timed for 1 hour 5 minutes".
+- **Dates:** whole elapsed days, as on the Writing Lab's page. The page is made on the server, which doesn't know the learner's timezone, so there are no calendar dates.
+- **Order and length:** the most recently changed first, every attempt, with no pagination until P13.6.
+- **States:** no attempts → the Writing Lab's `EmptyState` "No attempts yet" with _Task 1 prompts_ and _Task 2 prompts_; unavailable → a danger `Callout` with _Try again_, which reloads the history.
+- **Loading (P9.10b):** the back link and the header come at once (`loading.tsx`), with three skeleton rows under them: the title, two caption lines, the pill and the delete button's place. `role="status"` and "Loading your attempt history…" for screen readers. No spinner.
+- **Deleting (P9.9c):** a ghost trash button (`icon-sm`, 44px below `sm`, `text-subtle-foreground`) under each row's status pill, after the row's link in keyboard order. It has no visible text; its name is "Delete “Working from home”, started 12 days ago", because attempts on one prompt share a name. The Writing Lab's rows have none. It opens an alert dialog (§9.13): "Delete this attempt?", then "“Working from home”, started 12 days ago, and everything saved with it will be deleted. You can’t undo this.", with _Cancel_ and _Delete attempt_. A failure keeps the attempt and says why in the dialog: "Couldn’t delete this attempt. Try again.", "You’re going a little fast…", or "Your session ended…" with _Sign in_. A delete that worked removes the row at once; once the dialog has gone, "Attempt deleted." is announced and the focus moves to the next row's link, else the previous one's, else the empty state's _Task 1 prompts_. The page data is read again, so Back no longer shows the attempt.
+- **Not here:** filters (revisited with pagination in P13.6), the assessment summary (P10.7b), titles (no title field in the MVP), and deleting from the attempt's page or the Writing Lab, an undo, or deleting several at once.
+
+### 10.3f Writing: page not found and errors
+
+What a Writing page shows when it can't show itself (P9.10a). Both stay inside the shell, so the sidebar and the top bar (_Writing Lab / Attempt_, _Writing Lab / Prompt_) are still there.
+
+- **Page not found:** every 404 on a Writing page: an unknown, malformed, draft or retired prompt, and an unknown, malformed, deleted or another learner's attempt. One page whatever the reason, so it never says whether something exists or whose it is. The standard `PageHeader` ("Page not found" as the eyebrow, "This page isn’t in your Writing Lab", then "The link may be out of date, or the prompt or attempt is no longer available."), then _Go to the Writing Lab_ (primary) and _See your attempt history_ (outline). No icon, `EmptyState` or `Callout`: nothing failed on Lexora's side. Tab title: "Page not found". A URL that matches no route (`/writing/task-3`) keeps the global 404 (`app/not-found.tsx`), outside the shell.
+- **Something went wrong:** an unexpected error on a Writing page (a read that fails has its own callout on the page). `PageHeader` ("Writing Lab", "Something went wrong"), then a danger `Callout` (`role="alert"`): "This page couldn’t be shown", "It wasn’t something you did, and your saved writing is safe. Please try again." Then _Try again_ (outline), which fetches the page again (`retry`), and _Go to the Writing Lab_ (ghost), which isn't shown on the Writing Lab itself. It never shows the error's message or code.
+- **Loading (P9.10b):** skeletons go only where a Suspense boundary can't change a status code: the Writing Lab's attempts (inside the page, after the session check) and the history (`loading.tsx`, below the layout's session check). None goes above the prompt and attempt pages, where a 404 would be sent as a 200, or above the libraries, where a 307 would become a redirect inside a 200; `test/writing-route-states.test.ts` enforces it. Skeletons mirror the rows they stand for, and their pulse stops under reduced motion.
 
 ### 10.4 Language detail (`/language/[slug]`)
 

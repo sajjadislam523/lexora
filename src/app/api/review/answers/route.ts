@@ -1,4 +1,5 @@
 import { getRequestSession } from "@/server/auth/session";
+import { readJsonBody } from "@/server/http/json-body";
 import { enforceRateLimit } from "@/server/http/rate-limit";
 import { guarded, json, unauthenticated } from "@/server/http/responses";
 import { isSameOrigin } from "@/server/http/same-origin";
@@ -26,17 +27,7 @@ export function POST(request: Request) {
     const limited = await enforceRateLimit(session.user.id, "review_answer");
     if (limited) return limited;
 
-    const text = await request.text();
-    if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) {
-      return json({ error: "invalid_request" }, 400);
-    }
-    let body: unknown;
-    try {
-      body = JSON.parse(text);
-    } catch {
-      return json({ error: "invalid_request" }, 400);
-    }
-    const parsed = answerRequestSchema.safeParse(body);
+    const parsed = answerRequestSchema.safeParse(await readJsonBody(request, MAX_BODY_BYTES));
     if (!parsed.success) return json({ error: "invalid_request" }, 400);
 
     const result = await answerReview(session.user.id, parsed.data, new Date());

@@ -3,9 +3,9 @@ task_type: task_2
 title: Turning offices into homes
 topic: cities
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 prompt: >-
   In many cities, office buildings that have stood empty for years are being converted into small
   flats instead of being knocked down and replaced. For people living and working in the

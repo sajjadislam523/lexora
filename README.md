@@ -4,7 +4,7 @@
 
 Lexora is a language-retrieval workspace for IELTS Academic candidates. It helps them find the right word, synonym, preposition, linker, collocation, or sentence pattern for what they want to say, then practise it until it comes naturally.
 
-> Status: **Phases 0–8 are built. Phase 8, Foundation and Content Preparation for the Writing and Speaking Labs, is released as `v0.8.0` when its phase PR merges; the release before it is `v0.7.1`.** Anyone can search and read 420 published language items from PostgreSQL. Learners save meanings to a language bank, review and practise them, and see what is due and why. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: **Phases 0–8 are built and released; the latest release is `v0.8.0` (Phase 8, Foundation and Content Preparation for the Writing and Speaking Labs). Phase 9, the Writing Lab core workspace, is in progress.** Anyone can search and read 420 published language items from PostgreSQL. Learners save meanings to a language bank, review and practise them, and see what is due and why. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Lexora runs fully without any AI provider.
 
@@ -27,6 +27,8 @@ Open <http://localhost:3000>: the landing page, `/explore` and `/language/*` wor
 
 To start again from an empty database: `pnpm db:reset && pnpm db:migrate`.
 
+**Line endings.** `.gitattributes` checks text files out with LF on every system, whatever `core.autocrlf` says. If you cloned on Windows before that file existed, `pnpm format:check` fails on the old CRLF copies. Commit or stash everything first, then refresh them: `git rm --cached -r -q . && git reset --hard`.
+
 **Account email in development.** Nothing is sent. With `EMAIL_TRANSPORT="outbox"` (the default outside production, and set in `.env.example`), each verification or password-reset email is written as a JSON file to `.email-outbox/` (git-ignored). Open the newest file and follow the link in it. The same applies to a local `pnpm build && pnpm start`, which needs `EMAIL_TRANSPORT="outbox"` set because production defaults to Resend. The end-to-end tests read the outbox the same way, so CI never sends email.
 
 **Draft content in development.** Writing prompts, model answers and Speaking questions marked `status: draft` stay hidden everywhere unless you set `LEXORA_SHOW_DRAFTS="1"` in `.env.local` and run `pnpm dev`; they then show with a "Draft" label. Production builds, the tests and Vercel ignore the flag. See [content/README.md](content/README.md#previewing-drafts-locally).
@@ -41,6 +43,7 @@ To start again from an empty database: `pnpm db:reset && pnpm db:migrate`.
 | `pnpm format` / `pnpm format:check`   | Prettier (with Tailwind class sorting)                     |
 | `pnpm test`                           | Vitest unit tests + integration tests against the local DB |
 | `pnpm test:e2e`                       | HTTP route checks against a running server (`pnpm start`)  |
+| `pnpm test:browser`                   | Playwright browser tests against a running server          |
 | `pnpm db:up` / `db:down` / `db:reset` | Start / stop / wipe the local Postgres container           |
 | `pnpm db:generate`                    | Create a SQL migration from schema changes (`drizzle/`)    |
 | `pnpm db:migrate`                     | Apply migrations                                           |
@@ -48,6 +51,8 @@ To start again from an empty database: `pnpm db:reset && pnpm db:migrate`.
 | `pnpm auth:generate`                  | Regenerate Better Auth tables after changing auth config   |
 | `pnpm content:check`                  | Validate `content/` (no database needed)                   |
 | `pnpm content:import`                 | Validate and import `content/` into the database           |
+
+Run `pnpm test:browser` after `pnpm test:e2e`, never at the same time: both add and remove the `e2e-` test prompts. Locally it uses the installed Google Chrome; CI installs the Chromium that Playwright pins.
 
 ## Production (Vercel + Neon)
 
@@ -77,6 +82,11 @@ For a phase release, follow that phase's runbook, which is authoritative for the
 
    Keep migrations backwards-compatible with the running version (add first, remove later). `LEXORA_ALLOW_REMOTE_DB` must name the direct URL's host exactly (see [Local-database guard](#local-database-guard)); type it in the shell for this one command, never in `.env.local`.
 
+   Before running it, check the connection strings:
+   - They must name the production database, `neondb`. Neon's Connect dialog has a database selector, and the production branch also holds leftover test databases.
+   - Remove `channel_binding=require` from them. postgres.js passes it to Postgres as a setting, and Postgres refuses it.
+   - The command's warning names the host and the database. Press Ctrl+C if it doesn't say `neondb`.
+
 4. **Content:** import the language content into Neon after migrating and before the new code goes live. Run it from the commit being deployed (for a phase release, the phase PR's head commit, before it's merged), with a clean `content/` folder:
 
    ```bash
@@ -93,9 +103,9 @@ For a phase release, follow that phase's runbook, which is authoritative for the
 
 ### Local-database guard
 
-`pnpm db:migrate` (and the other drizzle-kit commands), `pnpm content:import`, `pnpm test` and `pnpm test:e2e` refuse to run unless the database they would use is local: `localhost`, `127.0.0.1`, `::1` or a Unix socket, such as the Docker database (`postgres://lexora@localhost:5432/lexora`) or CI's service container (`scripts/database-target.ts`). They check before opening any connection, and the message names only the host.
+`pnpm db:migrate` (and the other drizzle-kit commands), `pnpm content:import`, `pnpm test`, `pnpm test:e2e` and `pnpm test:browser` refuse to run unless the database they would use is local: `localhost`, `127.0.0.1`, `::1` or a Unix socket, such as the Docker database (`postgres://lexora@localhost:5432/lexora`) or CI's service container (`scripts/database-target.ts`). They check before opening any connection, and the message names only the host and the database, never the rest of the URL.
 
-To target a remote database on purpose (the production steps above), set `LEXORA_ALLOW_REMOTE_DB` to that database's exact hostname in the shell, for that one command. The commands print a warning naming the host. The override is read before `.env.local` is loaded, so it can't be left in an env file, and `CI` doesn't bypass the guard. Keep `DATABASE_URL` in `.env.local` pointing at Docker.
+To target a remote database on purpose (the production steps above), set `LEXORA_ALLOW_REMOTE_DB` to that database's exact hostname in the shell, for that one command. The commands print a warning naming the host and the database. The override is read before `.env.local` is loaded, so it can't be left in an env file, and `CI` doesn't bypass the guard. Keep `DATABASE_URL` in `.env.local` pointing at Docker.
 
 ### Search rate limit (Vercel Firewall)
 

@@ -2,9 +2,9 @@ id: part-1-study-space
 part: part_1
 topic: education
 difficulty: beginner
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 question: Where do you find it easiest to study or concentrate?
 follow_ups:
   - Do you like some background noise while you work, or complete silence?

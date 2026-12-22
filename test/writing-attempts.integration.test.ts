@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 
-import { eq, inArray } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { eq, inArray, sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 /**
  * Writing attempts against PostgreSQL: each learner reaches only their own attempts and
- * assessments, a stale save changes nothing, and starting an attempt follows prompt visibility.
+ * assessments, a refused save changes nothing, and starting an attempt follows prompt visibility.
  * Uses throwaway rows with unique IDs and removes them afterwards. Skipped when no database is
  * configured.
  */
@@ -24,6 +24,9 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
   const retired = `it-task-2-${run}-retired`;
   const learner = `it-user-${run}`;
   const other = `it-other-${run}`;
+  // Their own learners, so the attempts they need don't change what the lists above them hold.
+  const returning = `it-returning-${run}`;
+  const neighbour = `it-neighbour-${run}`;
   const ratings = {
     taskAchievementResponse: 6,
     coherenceCohesion: 7,
@@ -38,9 +41,13 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
       repo: await import("@/server/repositories/writing-attempts"),
     };
     const { db, schema } = mod;
-    await db
-      .insert(schema.users)
-      .values([learner, other].map((id) => ({ id, name: "Writer", email: `${id}@lexora.test` })));
+    await db.insert(schema.users).values(
+      [learner, other, returning, neighbour].map((id) => ({
+        id,
+        name: "Writer",
+        email: `${id}@lexora.test`,
+      })),
+    );
     await db.insert(schema.contentSources).values({
       id: sourceId,
       name: "Integration test",
@@ -73,7 +80,9 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
   afterAll(async () => {
     if (!mod) return;
     const { db, schema } = mod;
-    await db.delete(schema.users).where(inArray(schema.users.id, [learner, other]));
+    await db
+      .delete(schema.users)
+      .where(inArray(schema.users.id, [learner, other, returning, neighbour]));
     await db
       .delete(schema.writingPrompts)
       .where(inArray(schema.writingPrompts.id, [published, draftPrompt, retired]));
@@ -162,6 +171,42 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
       expect(await mod.repo.getWritingAttempt(learner, id)).toBeNull();
     });
 
+    it("opens an attempt with its prompt, whatever became of the prompt since", async () => {
+      const { db, schema } = mod;
+      const inserted = await db
+        .insert(schema.writingAttempts)
+        .values(
+          [published, draftPrompt, retired].map((promptId) => ({ userId: learner, promptId })),
+        )
+        .returning();
+      expect(inserted).toHaveLength(3);
+      for (const { userId, ...attempt } of inserted) {
+        const found = await mod.repo.getWritingAttemptWithPrompt(userId, attempt.id);
+        // Everything but the owner's ID, and the prompt without its source or review.
+        expect(found).toEqual({
+          attempt,
+          prompt: {
+            id: attempt.promptId,
+            taskType: "task_2",
+            title: `Prompt ${attempt.promptId}`,
+            topic: "work",
+            difficulty: "intermediate",
+            minimumWords: 250,
+            suggestedMinutes: 40,
+            status: attempt.promptId.split("-").at(-1),
+            prompt: "Prompt",
+            instructions: "Instructions",
+            visual: null,
+          },
+        });
+        expect(await mod.repo.getWritingAttemptWithPrompt(other, attempt.id)).toBeNull();
+      }
+    });
+
+    it.each([randomUUID(), "not-a-uuid", ""])("opens nothing for %j", async (id) => {
+      expect(await mod.repo.getWritingAttemptWithPrompt(learner, id)).toBeNull();
+    });
+
     it("lists the learner's attempts newest first, without draft text", async () => {
       const { db, schema } = mod;
       const older = (await start())!;
@@ -180,6 +225,22 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
         promptTitle: `Prompt ${published}`,
       });
       expect(await mod.repo.listWritingAttempts(learner, { limit: 1 })).toHaveLength(1);
+    });
+
+    it("lists attempts whose prompt is a draft or has been retired since", async () => {
+      const { db, schema } = mod;
+      const inserted = await db
+        .insert(schema.writingAttempts)
+        .values([draftPrompt, retired].map((promptId) => ({ userId: learner, promptId })))
+        .returning();
+      const listed = await mod.repo.listWritingAttempts(learner);
+      for (const { id, promptId } of inserted) {
+        expect(listed.find((attempt) => attempt.id === id)).toMatchObject({
+          promptId,
+          promptTitle: `Prompt ${promptId}`,
+          taskType: "task_2",
+        });
+      }
     });
 
     it("hides archived attempts from the list but still reads them", async () => {
@@ -202,35 +263,153 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
     });
   });
 
+  describe("finding the attempt to continue", () => {
+    const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);
+
+    it("finds the latest unfinished one on the prompt, and only the learner's own", async () => {
+      const { db, schema } = mod;
+      const updatedAt = hoursAgo(2);
+      const mine = { userId: returning, promptId: published };
+      // First in, so that without an order it would come back first.
+      await db
+        .insert(schema.writingAttempts)
+        .values({ ...mine, draft: "Older", wordCount: 300, updatedAt: hoursAgo(3) });
+      const [latest] = await db
+        .insert(schema.writingAttempts)
+        .values({ ...mine, draft: "Latest", wordCount: 120, updatedAt })
+        .returning();
+      // Every other row it must not pick is newer.
+      await db.insert(schema.writingAttempts).values([
+        { ...mine, status: "completed", completedAt: hoursAgo(1), updatedAt: hoursAgo(1) },
+        { ...mine, status: "archived", updatedAt: hoursAgo(1) },
+        { ...mine, promptId: draftPrompt, updatedAt: hoursAgo(1) },
+        { ...mine, userId: neighbour, updatedAt: hoursAgo(1) },
+      ]);
+      // Exactly these fields: no draft text, title or owner.
+      expect(await mod.repo.getUnfinishedWritingAttempt(returning, published)).toStrictEqual({
+        id: latest!.id,
+        status: "draft",
+        completedAt: null,
+        wordCount: 120,
+        updatedAt,
+      });
+    });
+
+    it("finds none when the learner's are finished and only someone else's isn't", async () => {
+      const { db, schema } = mod;
+      const mine = { userId: returning, promptId: retired };
+      await db.insert(schema.writingAttempts).values([
+        { ...mine, status: "completed", completedAt: hoursAgo(1) },
+        { ...mine, status: "archived" },
+        { ...mine, userId: neighbour },
+      ]);
+      expect(await mod.repo.getUnfinishedWritingAttempt(returning, retired)).toBeNull();
+    });
+  });
+
   describe("saving a draft", () => {
+    const save = (id: string, draft: string, expectedRevision: number, elapsedSeconds?: number) =>
+      mod.repo.saveWritingDraft(learner, id, { draft, expectedRevision, elapsedSeconds });
+
+    /** An attempt saved once (revision 1), then given the status. */
+    async function savedAttempt(status: "draft" | "completed" | "archived") {
+      const { db, schema } = mod;
+      const { id } = (await start())!;
+      await save(id, "Finished text", 0);
+      const completedAt = status === "completed" ? new Date() : null;
+      await db
+        .update(schema.writingAttempts)
+        .set({ status, completedAt })
+        .where(eq(schema.writingAttempts.id, id));
+      return id;
+    }
+
     it("saves on the stored revision and refuses a stale one", async () => {
-      const attempt = (await start())!;
-      const save = (draft: string, expectedRevision: number, elapsedSeconds?: number) =>
-        mod.repo.saveWritingDraft(learner, attempt.id, {
-          draft,
-          wordCount: draft.split(" ").length,
-          expectedRevision,
-          elapsedSeconds,
-        });
+      const { id } = (await start())!;
+      // The spaced dash isn't a word, so counting by spaces would store 4.
+      const first = await save(id, "cities – and towns", 0);
+      const saved = await row(id);
+      expect(saved).toMatchObject({ draft: "cities – and towns", wordCount: 3, revision: 1 });
+      expect(first).toEqual({ status: "saved", revision: 1, updatedAt: saved.updatedAt });
+      expect(await save(id, "cities and more", 1)).toMatchObject({ status: "saved", revision: 2 });
 
-      expect(await save("First words", 0, 30)).toMatchObject({ status: "saved", revision: 1 });
-      expect(await row(attempt.id)).toMatchObject({
-        draft: "First words",
-        wordCount: 2,
-        elapsedSeconds: 30,
-      });
-      expect(await save("First words and more", 1)).toMatchObject({
-        status: "saved",
-        revision: 2,
-      });
-      expect((await row(attempt.id)).elapsedSeconds).toBe(30);
-
-      const before = await row(attempt.id);
-      expect(await save("Older text from another tab", 1)).toEqual({
+      const before = await row(id);
+      expect(await save(id, "Older text from another tab", 1)).toEqual({
         status: "stale",
         revision: 2,
       });
-      expect(await row(attempt.id)).toEqual(before);
+      expect(await row(id)).toEqual(before);
+    });
+
+    it("never lowers the recorded time, and keeps it when none is sent", async () => {
+      const { id } = (await start())!;
+      const times: number[] = [];
+      for (const [revision, seconds] of [30, 10, undefined, 45].entries()) {
+        expect(await save(id, `Text ${revision}`, revision, seconds)).toMatchObject({
+          status: "saved",
+        });
+        times.push((await row(id)).elapsedSeconds);
+      }
+      expect(times).toEqual([30, 30, 30, 45]);
+    });
+
+    it("answers a repeated save as saved, and writes nothing", async () => {
+      const { id } = (await start())!;
+      const first = await save(id, "Its answer was lost", 0);
+      const before = await row(id);
+      expect(await save(id, "Its answer was lost", 0)).toEqual(first);
+      expect(await row(id)).toEqual(before);
+      // Only the last save: the same text from further back is an older copy.
+      await save(id, "Something else", 1);
+      await save(id, "Its answer was lost", 2);
+      expect(await save(id, "Its answer was lost", 0)).toEqual({ status: "stale", revision: 3 });
+    });
+
+    it("answers a save and its repeat arriving together with one revision", async () => {
+      const { id } = (await start())!;
+      const results = await Promise.all([0, 0].map((revision) => save(id, "Sent twice", revision)));
+      const { updatedAt } = await row(id);
+      expect(results).toEqual([0, 0].map(() => ({ status: "saved", revision: 1, updatedAt })));
+    });
+
+    it.each(["completed", "archived"] as const)("never changes a %s attempt", async (status) => {
+      const id = await savedAttempt(status);
+      const before = await row(id);
+      for (const [draft, revision] of [
+        ["Written after finishing", 1],
+        ["Written before finishing", 0],
+        ["Finished text", 0], // the last save again
+      ] as const) {
+        expect(await save(id, draft, revision), `${draft}, ${revision}`).toEqual({
+          status: "finished",
+        });
+      }
+      expect(await row(id)).toEqual(before);
+    });
+
+    it("refuses a save that was waiting while the attempt was completed", async () => {
+      const { db, schema } = mod;
+      const id = await savedAttempt("draft");
+      let waiting: ReturnType<typeof save>;
+      await db.transaction(async (tx) => {
+        await tx
+          .update(schema.writingAttempts)
+          .set({ status: "completed", completedAt: new Date() })
+          .where(eq(schema.writingAttempts.id, id));
+        // It sees a draft on the right revision, then has to wait for this transaction.
+        waiting = save(id, "Too late", 1);
+        await vi.waitFor(
+          async () => {
+            const blocked = await db.execute(sql`select 1 from pg_stat_activity
+              where datname = current_database() and wait_event_type = 'Lock'
+                and query like 'update "writing_attempts"%'`);
+            expect(blocked).toHaveLength(1);
+          },
+          { timeout: 5000, interval: 20 },
+        );
+      });
+      expect(await waiting!).toEqual({ status: "finished" });
+      expect(await row(id)).toMatchObject({ draft: "Finished text", revision: 1 });
     });
 
     it("lets exactly one of two racing saves win", async () => {
@@ -239,7 +418,6 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
         ["Tab one", "Tab two"].map((draft) =>
           mod.repo.saveWritingDraft(learner, attempt.id, {
             draft,
-            wordCount: 2,
             expectedRevision: 0,
           }),
         ),
@@ -254,7 +432,7 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
     it("refuses to save another learner's attempt", async () => {
       const attempt = (await start())!;
       const before = await row(attempt.id);
-      const input = { draft: "Not mine", wordCount: 2, expectedRevision: before.revision };
+      const input = { draft: "Not mine", expectedRevision: before.revision };
       expect(await mod.repo.saveWritingDraft(other, attempt.id, input)).toEqual({
         status: "not_found",
       });
@@ -272,7 +450,6 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
       const attempt = (await start())!;
       await mod.repo.saveWritingDraft(learner, attempt.id, {
         draft: "An essay",
-        wordCount: 2,
         expectedRevision: 0,
       });
       const assessment = await mod.repo.addWritingAssessment(learner, attempt.id, ratings);
@@ -334,6 +511,70 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
         expect(await mod.repo.addWritingAssessment(learner, id, ratings)).toBeNull();
         expect(await mod.repo.listWritingAssessments(learner, id)).toEqual([]);
       }
+    });
+  });
+
+  // Last: deleting must not change what the lists above them hold.
+  describe("deleting (P9.9b)", () => {
+    /** The attempt's assessments, read directly: the repository only reads its learner's. */
+    async function assessmentsOf(attemptId: string) {
+      const { db, schema } = mod;
+      return db
+        .select({ id: schema.writingAssessments.id })
+        .from(schema.writingAssessments)
+        .where(eq(schema.writingAssessments.attemptId, attemptId));
+    }
+
+    it("deletes the attempt once, with its assessments, and nothing else", async () => {
+      const [first, second] = [(await start())!, (await start())!];
+      await mod.repo.addWritingAssessment(learner, first.id, ratings);
+      await mod.repo.addWritingAssessment(learner, first.id, ratings);
+      await mod.repo.addWritingAssessment(learner, second.id, ratings);
+      const secondBefore = await row(second.id);
+      const kept = await assessmentsOf(second.id);
+
+      expect(await mod.repo.deleteWritingAttempt(learner, first.id)).toBe(true);
+      expect(await row(first.id)).toBeUndefined();
+      expect(await assessmentsOf(first.id)).toEqual([]);
+      expect(await row(second.id)).toEqual(secondBefore);
+      expect(await assessmentsOf(second.id)).toEqual(kept);
+      expect(await mod.repo.deleteWritingAttempt(learner, first.id)).toBe(false);
+
+      const { db, schema } = mod;
+      const prompts = await db
+        .select({ id: schema.writingPrompts.id })
+        .from(schema.writingPrompts)
+        .where(eq(schema.writingPrompts.id, published));
+      expect(prompts).toHaveLength(1);
+    });
+
+    it.each([
+      ["a completed attempt", { status: "completed" as const, completedAt: new Date() }],
+      ["an archived attempt", { status: "archived" as const }],
+      ["an attempt on a retired prompt", { promptId: retired }],
+      ["an attempt on a draft prompt", { promptId: draftPrompt }],
+    ])("deletes %s too", async (_, values) => {
+      const { db, schema } = mod;
+      const [attempt] = await db
+        .insert(schema.writingAttempts)
+        .values({ userId: learner, promptId: published, ...values })
+        .returning();
+      expect(await mod.repo.deleteWritingAttempt(learner, attempt!.id)).toBe(true);
+      expect(await row(attempt!.id)).toBeUndefined();
+    });
+
+    it("refuses another learner's attempt, an unknown ID and a malformed one", async () => {
+      const attempt = (await start())!;
+      await mod.repo.addWritingAssessment(learner, attempt.id, ratings);
+      const before = await row(attempt.id);
+      const assessments = await assessmentsOf(attempt.id);
+      expect(await mod.repo.deleteWritingAttempt(other, attempt.id)).toBe(false);
+      expect(await row(attempt.id)).toEqual(before);
+      expect(await assessmentsOf(attempt.id)).toEqual(assessments);
+      for (const id of [randomUUID(), "not-a-uuid", ""]) {
+        expect(await mod.repo.deleteWritingAttempt(learner, id)).toBe(false);
+      }
+      expect(await row(attempt.id)).toEqual(before);
     });
   });
 });

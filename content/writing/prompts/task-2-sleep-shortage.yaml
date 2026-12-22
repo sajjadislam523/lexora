@@ -3,9 +3,9 @@ task_type: task_2
 title: Not enough sleep
 topic: health
 difficulty: beginner
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-22, level: editorial }
 prompt: >-
   Many adults regularly get less sleep than they need, and feel tired during the day as a result.
   Why is this happening, and what could people and their employers do to help?

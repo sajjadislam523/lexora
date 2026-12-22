@@ -112,6 +112,9 @@ export const ASSESSMENT_SCORE_RANGE: Range = [1, 9];
  * Upper limits on what a learner can store, in characters. The save and assessment endpoints
  * (P9.4, P9.6a, P10.7a) validate with these; the database checks in writing.ts are the backstop
  * and repeat the same numbers.
+ *
+ * Zod and PostgreSQL count an emoji as one character. A text field's `maxLength` and a string's
+ * `length` count it as two, so the browser is never looser than the server.
  */
 export const WRITING_ATTEMPT_LIMITS = {
   titleChars: 100,
