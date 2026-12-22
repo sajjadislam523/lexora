@@ -4,8 +4,8 @@ import Link from "next/link";
 import { Callout } from "@/components/lexora/callout";
 import { DraftBadge } from "@/components/lexora/draft-badge";
 import { EmptyState } from "@/components/lexora/empty-state";
-import { FilterChipLink } from "@/components/lexora/filter-chip";
 import { PageHeader } from "@/components/lexora/page-header";
+import { TopicFilters } from "@/components/lexora/topic-filters";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,38 +22,7 @@ import {
   promptHref,
   promptLength,
   taskDescription,
-  topicFilters,
 } from "./prompt-library";
-
-/** The topics as one row of links with their counts, as the bank's filters work. */
-function TopicFilters({
-  taskType,
-  current,
-  prompts,
-}: {
-  taskType: WritingTaskType;
-  current: Topic | null;
-  prompts: WritingPromptSummary[];
-}) {
-  return (
-    <nav aria-label="Filter by topic">
-      <ul className="flex flex-wrap gap-2">
-        {topicFilters(prompts, current).map(({ topic, label, count }) => (
-          <li key={label}>
-            <FilterChipLink
-              href={libraryHref(taskType, topic)}
-              current={topic === current}
-              count={count}
-            >
-              {label}
-              <span className="sr-only">, </span>
-            </FilterChipLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
 
 /** One prompt. The whole card is one link to its page. */
 function WritingPromptCard({ prompt }: { prompt: WritingPromptSummary }) {
@@ -119,7 +88,7 @@ function Prompts({
   const shown = topic ? prompts.filter((prompt) => prompt.topic === topic) : prompts;
   return (
     <>
-      <TopicFilters taskType={taskType} current={topic} prompts={prompts} />
+      <TopicFilters items={prompts} current={topic} href={(next) => libraryHref(taskType, next)} />
       {topic && shown.length === 0 ? (
         <p className="rounded-lg border border-border bg-card px-4 py-6 type-body text-muted-foreground">
           No {taskLabel(taskType)} prompts about “{TOPIC_LABEL[topic]}” yet.{" "}

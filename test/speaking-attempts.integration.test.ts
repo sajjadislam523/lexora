@@ -42,7 +42,15 @@ describe.skipIf(!hasDatabase)("Speaking attempts", () => {
     grammarRating: null,
     pronunciationRating: null,
   };
-  const audio = { audioStorageType: "indexeddb" as const, audioStorageKey: `key-${run}` };
+  /** A recording is one attempt, so each has a key of its own. */
+  const recording = () => ({
+    audioStorageType: "indexeddb" as const,
+    audioStorageKey: `key-${run}-${randomUUID()}`,
+  });
+  const itsAudio = {
+    audioStorageType: "indexeddb",
+    audioStorageKey: expect.stringContaining(`key-${run}-`),
+  };
 
   beforeAll(async () => {
     mod = {
@@ -123,7 +131,7 @@ describe.skipIf(!hasDatabase)("Speaking attempts", () => {
         questionId,
         durationSeconds: 28,
         transcript: "I work in a library.",
-        audio,
+        audio: recording(),
         ratings,
         notes: "Slow down.",
       },
@@ -158,7 +166,7 @@ describe.skipIf(!hasDatabase)("Speaking attempts", () => {
         questionId: published,
         durationSeconds: 28,
         transcript: "I work in a library.",
-        ...audio,
+        ...itsAudio,
         ...ratings,
         notes: "Slow down.",
       });
@@ -197,7 +205,7 @@ describe.skipIf(!hasDatabase)("Speaking attempts", () => {
     expectTypeOf(ratings).toExtend<SpeakingAttemptInput["ratings"]>();
     expectTypeOf({ fluencyRating: 6 }).not.toExtend<SpeakingAttemptInput["ratings"]>();
     expectTypeOf({ fluencyRating: 6 }).not.toExtend<SpeakingAttemptChanges["ratings"]>();
-    expectTypeOf(audio).toExtend<SpeakingAttemptInput["audio"]>();
+    expectTypeOf(recording()).toExtend<SpeakingAttemptInput["audio"]>();
     expectTypeOf({ audioStorageKey: "key" }).not.toExtend<SpeakingAttemptInput["audio"]>();
   });
 
@@ -233,7 +241,7 @@ describe.skipIf(!hasDatabase)("Speaking attempts", () => {
         part: "part_1",
         question: `Question ${published}`,
         durationSeconds: 28,
-        ...audio,
+        ...itsAudio,
         ...ratings,
       });
       expect(await mod.repo.listSpeakingAttempts(learner, { limit: 2 })).toEqual(list.slice(0, 2));
@@ -296,7 +304,7 @@ describe.skipIf(!hasDatabase)("Speaking attempts", () => {
           ratings: null,
           notes: null,
         }),
-      ).toMatchObject({ transcript: null, ...noRatings, notes: null, ...audio });
+      ).toMatchObject({ transcript: null, ...noRatings, notes: null, ...itsAudio });
     });
 
     it.each([

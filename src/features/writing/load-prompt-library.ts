@@ -3,6 +3,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 
 import type { Topic } from "@/language/schema/vocabulary";
+import type { SearchParams } from "@/language/topic-library";
 import { showDrafts } from "@/server/content/draft-preview";
 import {
   listWritingPrompts,
@@ -10,7 +11,7 @@ import {
 } from "@/server/repositories/writing-prompts";
 import type { WritingTaskType } from "@/writing/schema/vocabulary";
 
-import { readLibraryUrl, type SearchParams } from "./prompt-library";
+import { readLibraryUrl } from "./prompt-library";
 
 export type PromptLibrary = {
   taskType: WritingTaskType;

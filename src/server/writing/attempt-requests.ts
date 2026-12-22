@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { KEY_PATTERN } from "@/language/schema/content";
+import { optionalText } from "@/server/http/optional-text";
 import { ASSESSMENT_SCORE_RANGE, WRITING_ATTEMPT_LIMITS } from "@/writing/schema/vocabulary";
 
 /**
@@ -68,12 +69,7 @@ export const assessmentSchema = z.strictObject({
   coherenceCohesion: band,
   lexicalResource: band,
   grammarAccuracy: band,
-  notes: z
-    .string()
-    .max(WRITING_ATTEMPT_LIMITS.notesChars)
-    .transform((text) => text.replaceAll("\0", "").toWellFormed().trim() || null)
-    .nullable()
-    .optional(),
+  notes: optionalText(WRITING_ATTEMPT_LIMITS.notesChars),
 });
 
 /**

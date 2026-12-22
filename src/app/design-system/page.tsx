@@ -10,6 +10,7 @@ import { LayoutSection } from "./_sections/layout";
 import { LearningSection } from "./_sections/learning";
 import { PaletteProvider } from "./_sections/palette";
 import { PrinciplesSection } from "./_sections/principles";
+import { SpeakingSection } from "./_sections/speaking";
 import { StatesSection } from "./_sections/states";
 import { TypographySection } from "./_sections/typography";
 import { WritingSection } from "./_sections/writing";
@@ -27,6 +28,7 @@ const SECTIONS = [
   { id: "components", label: "Components" },
   { id: "learning", label: "Learning patterns" },
   { id: "writing-lab", label: "Writing Lab" },
+  { id: "speaking-lab", label: "Speaking Lab" },
   { id: "states", label: "States" },
   { id: "composition", label: "Composition" },
 ];
@@ -109,6 +111,7 @@ export default function DesignSystemPage() {
             <ComponentsSection />
             <LearningSection />
             <WritingSection />
+            <SpeakingSection />
             <StatesSection />
             <CompositionSection />
           </main>

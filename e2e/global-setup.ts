@@ -8,6 +8,7 @@ import {
   withDatabase,
 } from "./learners";
 import { removeTestPrompts } from "./test-prompts";
+import { removeTestQuestions } from "./test-questions";
 
 /**
  * Two throwaway learners for the whole E2E run, signed up once over HTTP (sign-up is rate limited
@@ -28,6 +29,7 @@ const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 export default async function setup(project: TestProject) {
   // Left over from a run that was killed: a published one would make `content:import` refuse.
   await withDatabase(removeTestPrompts);
+  await withDatabase(removeTestQuestions);
   const learners: [Learner, Learner] = [
     await signUp(BASE_URL, "E2E Learner A"),
     await signUp(BASE_URL, "E2E Learner B"),
@@ -38,5 +40,6 @@ export default async function setup(project: TestProject) {
     withDatabase(async (sql) => {
       await deleteLearners(sql, learners);
       await removeTestPrompts(sql);
+      await removeTestQuestions(sql);
     });
 }

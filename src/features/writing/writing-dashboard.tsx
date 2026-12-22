@@ -1,20 +1,18 @@
 import { ChartLine, MessageSquareText } from "lucide-react";
-import Link from "next/link";
 import { Suspense } from "react";
 
+import {
+  AttemptList,
+  AttemptListSkeleton,
+  RecentAttemptsHeading,
+} from "@/components/lexora/attempt-list";
 import { PageHeader } from "@/components/lexora/page-header";
 import { Tile } from "@/components/lexora/tile";
 import { getNavEntry } from "@/components/shell/navigation";
 import { PageContainer } from "@/components/shell/page-container";
 import type { WritingAttemptSummary } from "@/server/repositories/writing-attempts";
 
-import {
-  AttemptList,
-  AttemptListSkeleton,
-  AttemptRow,
-  AttemptsUnavailable,
-  NoAttempts,
-} from "./attempt-list";
+import { WritingAttemptRow, AttemptsUnavailable, NoAttempts } from "./attempt-list";
 import { HISTORY_HREF, recentAttemptDetails, taskLabel } from "./attempt-presentation";
 import { libraryHref, taskDescription } from "./prompt-library";
 
@@ -48,32 +46,13 @@ function RecentAttemptRows({ attempts, now }: { attempts: WritingAttemptSummary[
   return (
     <AttemptList>
       {attempts.map((attempt) => (
-        <AttemptRow
+        <WritingAttemptRow
           key={attempt.id}
           attempt={attempt}
           details={recentAttemptDetails(attempt, now)}
         />
       ))}
     </AttemptList>
-  );
-}
-
-/** As the home page's section headings: the link at the right, only with attempts. */
-function RecentAttemptsHeading({ id, viewAll }: { id?: string; viewAll: boolean }) {
-  return (
-    <div className="mb-3 flex items-baseline justify-between gap-4">
-      <h2 id={id} className="type-heading text-foreground">
-        Recent attempts
-      </h2>
-      {viewAll ? (
-        <Link
-          href={HISTORY_HREF}
-          className="-my-1 rounded-sm py-1 type-label text-ink hover:underline"
-        >
-          View all<span className="sr-only"> attempts</span>
-        </Link>
-      ) : null}
-    </div>
   );
 }
 
@@ -88,7 +67,11 @@ export function RecentAttempts({
 }) {
   return (
     <section aria-labelledby="attempts-title">
-      <RecentAttemptsHeading id="attempts-title" viewAll={!!attempts && attempts.length > 0} />
+      <RecentAttemptsHeading
+        historyHref={HISTORY_HREF}
+        id="attempts-title"
+        viewAll={!!attempts && attempts.length > 0}
+      />
       {attempts ? (
         <RecentAttemptRows attempts={attempts} now={now} />
       ) : (
@@ -105,7 +88,7 @@ export function RecentAttempts({
 export function RecentAttemptsSkeleton() {
   return (
     <div>
-      <RecentAttemptsHeading viewAll={false} />
+      <RecentAttemptsHeading historyHref={HISTORY_HREF} viewAll={false} />
       <AttemptListSkeleton label="Loading your recent attempts…" captionLines={1} />
     </div>
   );

@@ -77,18 +77,7 @@ export const PRIMARY_NAV: NavEntry[] = [
     icon: Mic,
     description:
       "Practise Speaking Parts 1 to 3: record an answer, play it back and rate it yourself.",
-    status: "Planned for Phase 11 — Speaking Lab.",
-    plans: [
-      "Answer Part 1, 2 and 3 questions, with a cue card and timers for Part 2",
-      "Record an answer, replay it in this browser and rate it yourself",
-      "See useful expressions for the topic, and save the ones you want",
-    ],
-    seeAlso: [
-      {
-        label: "Writing vs speaking in the Finder",
-        href: "/finder?q=natural+speaking+alternative+to+furthermore",
-      },
-    ],
+    status: "Available.",
   },
 ];
 
@@ -148,12 +137,18 @@ const SUB_PAGES: Record<string, { parentId: string; label: string }> = {
   "/writing/task-1": { parentId: "writing", label: "Task 1" },
   "/writing/task-2": { parentId: "writing", label: "Task 2" },
   "/writing/history": { parentId: "writing", label: "History" },
+  "/speaking/part-1": { parentId: "speaking", label: "Part 1" },
+  "/speaking/part-2": { parentId: "speaking", label: "Part 2" },
+  "/speaking/part-3": { parentId: "speaking", label: "Part 3" },
+  "/speaking/history": { parentId: "speaking", label: "History" },
 };
 
 /** The same, for pages with an ID in their address. The page itself shows the full title. */
 const SUB_PAGE_PREFIXES = [
   { prefix: "/writing/prompts/", parentId: "writing", label: "Prompt" },
   { prefix: "/writing/attempts/", parentId: "writing", label: "Attempt" },
+  { prefix: "/speaking/questions/", parentId: "speaking", label: "Question" },
+  { prefix: "/speaking/attempts/", parentId: "speaking", label: "Attempt" },
 ];
 
 /** Breadcrumb for the top bar. Language pages are public and render outside the app shell. */

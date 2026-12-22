@@ -4,7 +4,7 @@ import { SUGGESTED_MINUTES_RANGE } from "./schema/vocabulary";
  * A countdown worked out from timestamps, never from counted ticks (P9.8a). A browser slows or
  * stops a hidden tab's timers, and a computer can sleep: the time left is always the duration less
  * the time counted, read from the clock. Nothing here reads a clock or sets a timer; every time
- * arrives in milliseconds as `at`. It knows nothing about drafts, so the Speaking Lab can use it.
+ * arrives in milliseconds as `at`. It knows nothing about drafts: the Speaking Lab uses it too.
  *
  * It also adds up how long it has run (P9.8b): every run's counted time, kept through resets, so
  * starting again never takes time off. That total is what the attempt saves as its writing time;
@@ -17,6 +17,7 @@ export const TIMER_MINUTES_RANGE = SUGGESTED_MINUTES_RANGE;
 export type TimerStatus = "ready" | "running" | "paused";
 
 export type Timer = {
+  /** The length. Whole minutes in Writing; the Speaking timers can be a part of one (P11.4). */
   readonly minutes: number;
   readonly status: TimerStatus;
   /** Time counted before the current run. */
@@ -50,14 +51,19 @@ export function isTimerMinutes(minutes: number) {
 export function openTimer(minutes: number): Timer {
   const [min, max] = TIMER_MINUTES_RANGE;
   const whole = Number.isFinite(minutes) ? Math.round(minutes) : min;
-  return {
-    minutes: Math.min(max, Math.max(min, whole)),
-    status: "ready",
-    countedMs: 0,
-    since: null,
-    ranMs: 0,
-  };
+  return ready(Math.min(max, Math.max(min, whole)));
 }
+
+/** A timer of a fixed number of seconds, not yet started: the Speaking timers (P11.4). */
+export const openSecondsTimer = (seconds: number): Timer => ready(Math.max(1, seconds) / 60);
+
+const ready = (minutes: number): Timer => ({
+  minutes,
+  status: "ready",
+  countedMs: 0,
+  since: null,
+  ranMs: 0,
+});
 
 /** The timer after an event. An event that changes nothing returns the same object. */
 export function stepTimer(timer: Timer, event: TimerEvent): Timer {
@@ -78,7 +84,7 @@ export function stepTimer(timer: Timer, event: TimerEvent): Timer {
     case "reset":
       if (timer.status === "ready") return timer;
       // The run ends, and the time it counted is kept.
-      return { ...openTimer(timer.minutes), ranMs: timer.ranMs + counted(timer, event.at) };
+      return { ...ready(timer.minutes), ranMs: timer.ranMs + counted(timer, event.at) };
     case "set_minutes":
       if (timer.status !== "ready" || !isTimerMinutes(event.minutes)) return timer;
       if (event.minutes === timer.minutes) return timer;
@@ -119,7 +125,7 @@ export function spokenRemaining(ms: number) {
   return parts.join(" ");
 }
 
-const durationMs = (timer: Timer) => timer.minutes * MINUTE_MS;
+const durationMs = (timer: Timer) => Math.round(timer.minutes * MINUTE_MS);
 const wholeSeconds = (ms: number) => Math.max(0, Math.ceil(ms / 1000));
 
 /** Time counted by `at`, never more than the duration. A clock set back adds nothing. */

@@ -2,7 +2,7 @@
 
 > Incremental phases. **Each phase ends with a review and explicit approval from the product owner before the next begins.** Claude Code must not start a later phase on its own.
 
-**Current release: `v0.9.0` — Phase 9, Writing Lab Core Workspace** · Awaiting release: Phase 10 — Writing Intelligence and Assessment (→ `v0.10.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0`
+**Current release: `v0.9.0` — Phase 9, Writing Lab Core Workspace** · Awaiting release: Phase 10 — Writing Intelligence and Assessment (→ `v0.10.0`), then Phase 11 — Speaking Lab (→ `v0.11.0`) · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0`
 
 _Status as of 22 December 2026._
 
@@ -27,6 +27,8 @@ Delivered in Phase 8: content schemas, original draft content, tables, the impor
 Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the first release made through the label since decision #97. It had no migrations and no content import, and carried the fixes `main` received after `v0.7.0`. Phase 6 (PR #61, `v0.6.0`) and Phase 7 (PR #64, `v0.7.0`) were released to `main` on 5 December 2026, in that order. Both were merged with GitHub's Merge button rather than the `owner-approved` label, so CI created no tags; the owner tagged both on 8 December 2026. Production also deployed Phase 7 before its migration 0008 (decision #97; the [release runbook](specs/phase-7-release-runbook.md) gives the safe order). Phase 7.1 closed that gap.
 
 **Next release.** Phase 10 → `v0.10.0` ([Phase 10](#phase-10--writing-intelligence-and-assessment--awaiting-owner-approval) below), complete and waiting for the owner's approval. Learners can check their writing, read model answers, assess themselves and finish an attempt. No migration and no content import ([release runbook](specs/phase-10-release-runbook.md)).
+
+**After it.** Phase 11 → `v0.11.0` ([Phase 11](#phase-11--speaking-lab--awaiting-owner-approval) below), complete and waiting for the owner's approval. Learners can practise Speaking Parts 1–3 with timers, a recorder, transcription where the browser has it, and self-assessment. No migration and no content import ([release runbook](specs/phase-11-release-runbook.md)).
 
 ---
 
@@ -532,11 +534,32 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 **Exit criteria:** a learner can open a model answer without losing their draft, rate their attempt and see earlier ratings, finish it, and check their writing for linkers and repetition with links to alternatives; nobody can read or change another learner's assessments; nothing calls a rating an official band; CI passes on the phase head.
 
-### After Phase 10 (planned)
+## Phase 11 — Speaking Lab ✅ (awaiting owner approval)
+
+**Status:** complete on 22 December 2026, waiting for the owner's approval of the phase PR, which comes after Phase 10's. The fourth of Phases 8–13. The steps (P11.1–P11.11), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); every change to the plan is logged in [.devloop/DECISIONS.md](../.devloop/DECISIONS.md). Integration branch `phase/11-speaking-lab`, cut from `phase/10-writing-assessment` before Phase 10's release, at the owner's request.
+
+**Goal:** a learner can practise every part of the Speaking test, keep their answers and judge them, with nothing recorded leaving their browser.
+
+**Delivered** (from PR #143):
+
+- the Speaking Lab's start page, and a question library for each part, filtered by topic (P11.1, P11.2);
+- a page for each question: the cue card, what the examiner may ask next, and published expressions for its topic and part (P11.3);
+- optional timers for preparing and speaking (P11.4);
+- recording, playback and discarding, with a message for each reason the microphone can't be used (P11.5);
+- saved attempts with a recording kept only in the browser, four self-ratings and notes, a page for each attempt, and a history where attempts can be deleted (P11.6–P11.8);
+- optional transcription by the browser, which can be edited (P11.9);
+- the whole journey over HTTP and in a real browser (P11.10).
+
+**Not in Phase 11:** uploading or sharing audio, automatic scores or pronunciation feedback, any AI service of ours, and a simulated examiner.
+
+**Release:** the [release runbook](specs/phase-11-release-runbook.md): no migration and no content import. Tag `v0.11.0`.
+
+**Exit criteria:** a learner can answer a question from each part, record and replay it after a reload, rate it, change it and delete it; everything but the recorder and transcription works without a microphone; nobody can read or change another learner's attempts; no audio reaches the server; nothing calls a rating an official band; CI passes on the phase head.
+
+### After Phase 11 (planned)
 
 | Phase | Focus                                                                           |
 | ----- | ------------------------------------------------------------------------------- |
-| 11    | Speaking Lab: Parts 1–3, cue cards, recording, self-assessment                  |
 | 12    | Progress across vocabulary, Writing and Speaking; "Continue your draft" on Home |
 | 13    | Production QA and portfolio polish                                              |
 
@@ -546,7 +569,7 @@ Each is detailed in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md) and ends with 
 
 ## Planned, not yet scheduled
 
-These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [After Phase 10](#after-phase-10-planned)); their outlines below are kept for history.
+These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [After Phase 11](#after-phase-11-planned)); their outlines below are kept for history.
 
 ### Practice: more exercise types ⬜
 

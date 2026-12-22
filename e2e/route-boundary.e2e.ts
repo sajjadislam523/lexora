@@ -31,8 +31,18 @@ const PROTECTED_PAGES = [
   "/writing/task-2",
   "/writing/history",
   "/speaking",
+  "/speaking/part-1",
+  "/speaking/part-2",
+  "/speaking/part-3",
+  "/speaking/history",
   "/progress",
   "/settings",
+];
+
+/** Pages of one item, with an ID nobody has: signing in comes first, and only then is it a 404. */
+const PROTECTED_ITEMS = [
+  "/speaking/questions/part-1-anything",
+  "/speaking/attempts/0f8fad5b-d9cb-469f-a165-70867728950e",
 ];
 
 function get(path: string, cookie?: string) {
@@ -95,17 +105,24 @@ describe("public discovery layer", () => {
 });
 
 describe("personal learning areas", () => {
-  it.each(PROTECTED_PAGES)("GET %s redirects a visitor to sign in", async (path) => {
-    const response = await get(path);
-    expect(response.status).toBe(307);
-    const location = new URL(response.headers.get("location")!, BASE_URL);
-    expect(location.pathname).toBe("/sign-in");
-    expect(location.searchParams.get("next")).toBe(path);
-  });
+  it.each([...PROTECTED_PAGES, ...PROTECTED_ITEMS])(
+    "GET %s redirects a visitor to sign in",
+    async (path) => {
+      const response = await get(path);
+      expect(response.status).toBe(307);
+      const location = new URL(response.headers.get("location")!, BASE_URL);
+      expect(location.pathname).toBe("/sign-in");
+      expect(location.searchParams.get("next")).toBe(path);
+    },
+  );
 
   it.each(PROTECTED_PAGES)("GET %s works for a signed-in learner", async (path) => {
     const response = await get(path, cookie);
     expect(response.status).toBe(200);
+  });
+
+  it.each(PROTECTED_ITEMS)("GET %s is a 404 for a signed-in learner", async (path) => {
+    expect((await get(path, cookie)).status).toBe(404);
   });
 
   it("returns a visitor to the language page they came from after signing in", async () => {

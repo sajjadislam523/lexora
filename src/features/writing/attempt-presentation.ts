@@ -1,4 +1,4 @@
-import { DAY_MS } from "@/learning/scheduler";
+import { daysAgo } from "@/learning/days-ago";
 import type {
   LatestWritingAssessment,
   WritingAttemptSummary,
@@ -33,16 +33,6 @@ export const wordsText = (wordCount: number) =>
 /** Never "Draft": that word marks unpublished content (DraftBadge). */
 export function attemptStatusLabel(status: WritingAttemptSummary["status"]) {
   return status === "completed" ? "Completed" : "In progress";
-}
-
-/**
- * "less than a day ago", "1 day ago", "3 days ago". Whole elapsed days, no timezones, as the next
- * review is worded (src/learning/status.ts). The database writes the time and the app reads the
- * clock, so a time slightly ahead counts as now.
- */
-export function daysAgo(from: Date, now: Date) {
-  const days = Math.max(0, Math.floor((now.getTime() - from.getTime()) / DAY_MS));
-  return days === 0 ? "less than a day ago" : `${days} ${days === 1 ? "day" : "days"} ago`;
 }
 
 /** "Edited 3 days ago", or "Completed 3 days ago" for a finished attempt. */
@@ -139,13 +129,3 @@ export const deleteAttemptLabel = (attempt: Named, now: Date) =>
 /** What the confirmation says goes, and that it can't come back. */
 export const deleteAttemptWarning = (attempt: Named, now: Date) =>
   `“${attemptName(attempt)}”, started ${daysAgo(attempt.startedAt, now)}, and everything saved with it will be deleted. You can’t undo this.`;
-
-/**
- * Where the keyboard goes after a row is deleted: the next row, else the one before it. Null when
- * it was the only one, or isn't listed.
- */
-export function rowToFocusAfterDelete(ids: readonly string[], id: string): string | null {
-  const at = ids.indexOf(id);
-  if (at === -1) return null;
-  return ids[at + 1] ?? ids[at - 1] ?? null;
-}
