@@ -18,6 +18,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 // No loading.tsx or Suspense above this page: it would turn a 404 into a 200 (ARCHITECTURE.md §11).
+// Its 404 renders writing/not-found.tsx, inside the shell.
 export default async function WritingAttemptPage(props: Props) {
   // The learner comes from the session, never from the request.
   const session = await requireSession();

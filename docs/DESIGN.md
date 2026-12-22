@@ -668,7 +668,7 @@ One prompt, as the learner works from it (P9.3b).
   - _An unfinished attempt:_ a muted `type-caption` line about it, "In progress · 120 words · Edited 3 days ago", which also describes the link for screen readers. Then _Continue your attempt_, primary, which opens it, and _Start another attempt_ (outline) beside it, or below it on phones. With several unfinished, only the one changed last is offered. The Writing Lab lists the learner’s five latest attempts on any prompt; the history (§10.3e) lists them all.
   - _Couldn’t check:_ a muted line that says so and links to the Writing Lab, then _Start an attempt_. No danger `Callout`, because the page still works.
 - **Starting an attempt:** while the button works it is disabled, with a spinner and "Starting…", and a status message for screen readers; it stays that way until the attempt's page opens. A second press does nothing. _Continue your attempt_ stays usable meanwhile. A failure shows a danger `Callout` (`role="alert"`) under the buttons, and the one pressed gets keyboard focus back: the prompt isn't available any more, too many requests, the session ended (with _Sign in_, which returns here), or "Couldn’t start your attempt. Try again."
-- **States:** unavailable → a danger `Callout` with _Try again_ and a link back to the Writing Lab. A prompt that doesn't exist, or that the learner may not see, is a 404.
+- **States:** unavailable → a danger `Callout` with _Try again_ and a link back to the Writing Lab. A prompt that doesn't exist, or that the learner may not see, is a 404, shown inside the shell (§10.3f).
 
 ### 10.3d Writing attempt page (`/writing/attempts/[id]`)
 
@@ -695,7 +695,7 @@ One of the learner's own attempts (P9.4), and where they write their answer (P9.
   - _Leaving:_ the browser asks before a reload or a closed tab only while something is unsaved. Links inside Lexora need no question, because the text is kept.
 - **Spelling help:** a toggle under the field, _Spell check and autocorrect_, with _On_ or _Off_ in words (`Button` outline `sm`, `aria-pressed`; on adds the ink edge and `ink-soft`). It is off at first, as in the exam, and the browser remembers the learner's choice, in every tab. A line under it says that these are the browser's own tools, that the exam has neither, and that some phone keyboards correct words anyway.
 - **Completed or archived:** a `Card` with the text as the learner left it and "This attempt can’t be changed.", or "You didn’t write anything in this attempt." No editor. An attempt in progress can be edited even when its prompt is retired.
-- **States:** unavailable → a danger `Callout` with _Try again_. An unknown ID and another learner's attempt are the same 404.
+- **States:** unavailable → a danger `Callout` with _Try again_. An unknown ID, a deleted attempt and another learner's attempt are the same 404, shown inside the shell (§10.3f).
 
 ### 10.3e Writing attempt history (`/writing/history`)
 
@@ -709,6 +709,14 @@ Every Writing attempt the learner has started (P9.9a), so any of them can be ope
 - **States:** no attempts → the Writing Lab's `EmptyState` "No attempts yet" with _Task 1 prompts_ and _Task 2 prompts_; unavailable → a danger `Callout` with _Try again_, which reloads the history.
 - **Deleting (P9.9c):** a ghost trash button (`icon-sm`, 44px below `sm`, `text-subtle-foreground`) under each row's status pill, after the row's link in keyboard order. It has no visible text; its name is "Delete “Working from home”, started 12 days ago", because attempts on one prompt share a name. The Writing Lab's rows have none. It opens an alert dialog (§9.13): "Delete this attempt?", then "“Working from home”, started 12 days ago, and everything saved with it will be deleted. You can’t undo this.", with _Cancel_ and _Delete attempt_. A failure keeps the attempt and says why in the dialog: "Couldn’t delete this attempt. Try again.", "You’re going a little fast…", or "Your session ended…" with _Sign in_. A delete that worked removes the row at once; once the dialog has gone, "Attempt deleted." is announced and the focus moves to the next row's link, else the previous one's, else the empty state's _Task 1 prompts_. The page data is read again, so Back no longer shows the attempt.
 - **Not here:** filters (revisited with pagination in P13.6), the assessment summary (P10.7b), titles (no title field in the MVP), and deleting from the attempt's page or the Writing Lab, an undo, or deleting several at once.
+
+### 10.3f Writing: page not found and errors
+
+What a Writing page shows when it can't show itself (P9.10a). Both stay inside the shell, so the sidebar and the top bar (_Writing Lab / Attempt_, _Writing Lab / Prompt_) are still there.
+
+- **Page not found:** every 404 on a Writing page: an unknown, malformed, draft or retired prompt, and an unknown, malformed, deleted or another learner's attempt. One page whatever the reason, so it never says whether something exists or whose it is. The standard `PageHeader` ("Page not found" as the eyebrow, "This page isn’t in your Writing Lab", then "The link may be out of date, or the prompt or attempt is no longer available."), then _Go to the Writing Lab_ (primary) and _See your attempt history_ (outline). No icon, `EmptyState` or `Callout`: nothing failed on Lexora's side. Tab title: "Page not found". A URL that matches no route (`/writing/task-3`) keeps the global 404 (`app/not-found.tsx`), outside the shell.
+- **Something went wrong:** an unexpected error on a Writing page (a read that fails has its own callout on the page). `PageHeader` ("Writing Lab", "Something went wrong"), then a danger `Callout` (`role="alert"`): "This page couldn’t be shown", "It wasn’t something you did, and your saved writing is safe. Please try again." Then _Try again_ (outline), which fetches the page again (`retry`), and _Go to the Writing Lab_ (ghost), which isn't shown on the Writing Lab itself. It never shows the error's message or code.
+- **Loading:** skeletons for the Writing Lab's attempts and the history come with P9.10b. None goes above the prompt and attempt pages, where it would turn a 404 into a 200.
 
 ### 10.4 Language detail (`/language/[slug]`)
 
