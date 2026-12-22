@@ -763,7 +763,7 @@ The writing check runs only when the learner asks (`AnalysisPanel`, P10.5a), on 
 - **Env:** validated with Zod in `src/server/env.ts` (server-only). No secrets in client bundles. See §4.6.
 - **Errors:** route-level `error.tsx` and `not-found.tsx`, plus typed result objects from actions. Avoid a shell-wide `loading.tsx`: a Suspense boundary above a page makes `notFound()` stream with status 200. Add Suspense boundaries inside pages that genuinely load data. The Writing Lab has its own `writing/not-found.tsx` and `writing/error.tsx` inside the shell (P9.10a); its _Try again_ calls `retry`, which fetches the page again, where `reset` only re-renders it. There is no loading file in `app`, `(app)`, `(app)/writing`, above the prompt and attempt pages (a 404 would be sent as a 200) or above the libraries (a 307 would become a redirect inside a 200); the only one under `(app)/writing` is the history's (P9.10b), and `test/writing-route-states.test.ts` enforces all of it.
 - **Performance:** fonts self-hosted, static rendering where possible, search run on the server per submitted query over indexed lookups (Phase 4 measures it against a latency budget before any caching).
-- **Security:** auth on every server action and route handler, row ownership checks in repositories, rate limiting on auth (Better Auth, database-backed), on signed-in writes (`request_limits`) and on public search (Vercel Firewall), a Content-Security-Policy (§4).
+- **Security:** auth on every server action and route handler, row ownership checks in repositories, rate limiting on auth (Better Auth, database-backed), on signed-in writes (`request_limits`) and on public search (Vercel Firewall), a Content-Security-Policy (§4.7).
 
 ---
 

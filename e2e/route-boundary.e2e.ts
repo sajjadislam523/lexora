@@ -64,6 +64,10 @@ describe("public discovery layer", () => {
     const html = await (await get("/")).text();
     expect(html).toContain("Find the English you mean.");
     expect(html).toContain('placeholder="What are you trying to say?"');
+    // The whole product, not only its vocabulary (P13.9).
+    for (const area of ["/writing", "/speaking", "/progress"]) {
+      expect(html, area).toContain(`href="${area}"`);
+    }
   });
 
   it("answers searches on Explore, rendered on the server", async () => {
