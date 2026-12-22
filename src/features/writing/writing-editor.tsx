@@ -87,7 +87,7 @@ export function WritingEditor({
     // From xl it stays beside the prompt while the page scrolls, as tall as the window allows.
     <section
       aria-labelledby="answer-title"
-      className="flex min-w-0 flex-col gap-3 xl:sticky xl:top-16 xl:h-pane xl:min-h-min xl:self-start"
+      className="flex min-w-0 flex-col gap-3 xl:sticky xl:top-16 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:h-pane xl:min-h-min xl:self-start"
     >
       <WritingTimer keeper={timer} suggestedMinutes={suggestedMinutes} />
       {/* On a phone the count has its own line from the start, so the field stays still when the

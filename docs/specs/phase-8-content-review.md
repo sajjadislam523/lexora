@@ -13,7 +13,7 @@ Claude drafted everything listed here. All 63 files were `status: draft`: 20 Wri
 
 ## How to review
 
-1. Read each file, or ask Claude Code to show you the text. On your own computer, `LEXORA_SHOW_DRAFTS=1 pnpm dev` (in PowerShell, `$env:LEXORA_SHOW_DRAFTS="1"; pnpm dev`) lists the draft Writing prompts at `/writing/task-1` and `/writing/task-2`, labelled _Draft_. Each one opens with its question, instructions and chart, as learners will see it. The text alternative is only for screen readers, so read that in the file. Model answers and Speaking questions have no screen yet.
+1. Read each file, or ask Claude Code to show you the text. On your own computer, `LEXORA_SHOW_DRAFTS=1 pnpm dev` (in PowerShell, `$env:LEXORA_SHOW_DRAFTS="1"; pnpm dev`) lists the draft Writing prompts at `/writing/task-1` and `/writing/task-2`, labelled _Draft_. Each one opens with its question, instructions and chart, as learners will see it. The text alternative is only for screen readers, so read that in the file. Model answers show on an attempt's page, under _Model answers_ (from P10.8b); Speaking questions have no screen yet.
 2. Check it against the [Writing and Speaking checklist](../../content/README.md#writing-and-speaking), and look at "Check especially" below.
 3. Tick the box if it is ready. If it isn't, write what to change in the PR or tell Claude Code, and leave the box empty.
 

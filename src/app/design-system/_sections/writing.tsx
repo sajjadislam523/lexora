@@ -1,8 +1,9 @@
 import { TaskOneVisual } from "@/components/lexora/task-one-visual";
 import { AttemptStatus } from "@/features/writing/attempt-status";
+import { ModelAnswers } from "@/features/writing/model-answers";
 import { WordCountIndicator } from "@/features/writing/word-count-indicator";
 
-import { SAMPLE_CHARTS, SAMPLE_VISUALS } from "../_fixtures";
+import { SAMPLE_CHARTS, SAMPLE_MODEL_ANSWER, SAMPLE_VISUALS } from "../_fixtures";
 import { Section, Specimen } from "./section";
 
 export function WritingSection() {
@@ -31,6 +32,15 @@ export function WritingSection() {
           <WordCountIndicator count={180} minimum={250} />
           <WordCountIndicator count={262} minimum={250} />
         </div>
+      </Specimen>
+      <Specimen
+        title="Model answers"
+        note="Closed at first; open one to see its marked phrases and notes (§10.3d)"
+        bare
+        className="max-w-reading space-y-8"
+      >
+        <ModelAnswers answers={[SAMPLE_MODEL_ANSWER]} headingId="sample-model-answers" />
+        <ModelAnswers answers={[]} headingId="sample-model-answers-empty" />
       </Specimen>
       {[...SAMPLE_CHARTS, ...SAMPLE_VISUALS].map(({ name, note, visual }) => (
         <Specimen key={name} title={name} note={note}>

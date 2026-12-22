@@ -7,6 +7,8 @@ import { WritingAttemptUnavailable, WritingAttemptView } from "@/features/writin
 import { WritingAutosaveIndicator } from "@/features/writing/autosave-indicator";
 import { openDraft } from "@/features/writing/draft-keeper";
 import { loadAttempt } from "@/features/writing/load-attempt";
+import { loadModelAnswers, type ModelAnswerView } from "@/features/writing/load-model-answers";
+import { estimateText, ModelAnswers } from "@/features/writing/model-answers";
 import { openAttemptTimer, type TimerKeeper } from "@/features/writing/timer-keeper";
 import { WordCountIndicator } from "@/features/writing/word-count-indicator";
 import { RecentAttempts } from "@/features/writing/writing-dashboard";
@@ -37,6 +39,9 @@ vi.mock("@/features/writing/draft-keeper", async (importOriginal) => {
 });
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
 vi.mock("@/server/repositories/writing-attempts", () => ({ getWritingAttemptWithPrompt: vi.fn() }));
+vi.mock("@/features/writing/load-model-answers", () => ({
+  loadModelAnswers: vi.fn(async () => []),
+}));
 
 const ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
 const at = new Date("2026-12-16T10:00:00Z");
@@ -128,7 +133,7 @@ describe("the route", () => {
 
 describe("the attempt page", () => {
   const render = (props: WritingAttemptWithPrompt) =>
-    renderToStaticMarkup(createElement(WritingAttemptView, props));
+    renderToStaticMarkup(createElement(WritingAttemptView, { ...props, modelAnswers: [] }));
 
   it("shows the question, its chart and where the attempt stands", () => {
     const attempt = found();
@@ -173,7 +178,9 @@ describe("the answer", () => {
   const DRAFT = "First paragraph, with <em> & “quotes”.\n\nSecond paragraph.";
   const ESCAPED = DRAFT.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
   const render = (attempt: Partial<WritingAttemptWithPrompt["attempt"]>) =>
-    renderToStaticMarkup(createElement(WritingAttemptView, found(attempt)));
+    renderToStaticMarkup(
+      createElement(WritingAttemptView, { ...found(attempt), modelAnswers: [] }),
+    );
   /** React keeps some attribute names in camel case in HTML, where case doesn't matter. */
   const textarea = (html: string) => html.match(/<textarea\b[^>]*>/)![0].toLowerCase();
 
@@ -315,7 +322,9 @@ describe("whether the text is saved", () => {
 
 describe("the timer", () => {
   const render = (prompt = promptRow("task-1-commuting-linton")) =>
-    renderToStaticMarkup(createElement(WritingAttemptView, found({}, prompt)));
+    renderToStaticMarkup(
+      createElement(WritingAttemptView, { ...found({}, prompt), modelAnswers: [] }),
+    );
   const timer = (html: string) =>
     html.match(/<div role="group" aria-label="Writing timer">[\s\S]*?<p role="status"/)![0];
   const chosen = (html: string) =>
@@ -352,13 +361,18 @@ describe("the timer", () => {
   });
 
   it("is opened with the attempt's stored writing time", () => {
-    renderToStaticMarkup(createElement(WritingAttemptView, found({ elapsedSeconds: 754 })));
+    renderToStaticMarkup(
+      createElement(WritingAttemptView, { ...found({ elapsedSeconds: 754 }), modelAnswers: [] }),
+    );
     expect(openAttemptTimer).toHaveBeenLastCalledWith(ID, 20, 754);
   });
 
   it("hands the draft the timer's writing time, so each save carries it", () => {
     renderToStaticMarkup(
-      createElement(WritingAttemptView, found({ draft: "Text", revision: 3, elapsedSeconds: 754 })),
+      createElement(WritingAttemptView, {
+        ...found({ draft: "Text", revision: 3, elapsedSeconds: 754 }),
+        modelAnswers: [],
+      }),
     );
     const timer = vi.mocked(openAttemptTimer).mock.results.at(-1)!.value as TimerKeeper;
     // Compared by reference: a stand-in reader fails.
@@ -375,7 +389,12 @@ describe("the word count", () => {
   const words = (count: number) => Array.from({ length: count }, () => "word").join(" ");
   const essay = (minimumWords: number) => promptRow("task-2-remote-work", { minimumWords });
   const render = (attempt: Partial<WritingAttemptWithPrompt["attempt"]>, minimumWords = 250) =>
-    renderToStaticMarkup(createElement(WritingAttemptView, found(attempt, essay(minimumWords))));
+    renderToStaticMarkup(
+      createElement(WritingAttemptView, {
+        ...found(attempt, essay(minimumWords)),
+        modelAnswers: [],
+      }),
+    );
   const indicators = (html: string) => html.match(/<p data-slot="word-count"[\s\S]*?<\/p>/g) ?? [];
   const textOf = (html: string) => html.replace(/<[^>]+>/g, "");
 
@@ -456,5 +475,91 @@ describe("the dashboard's attempts", () => {
     );
     expect(html).not.toMatch(/aria-label="Delete/);
     expect(html).not.toContain('aria-haspopup="dialog"');
+  });
+});
+
+describe("model answers on the attempt page (P10.8b)", () => {
+  const props = { params: Promise.resolve({ id: ID }), searchParams: Promise.resolve({}) };
+  /** Test data only, invented for these tests. */
+  const view = (overrides: Partial<ModelAnswerView> = {}): ModelAnswerView => ({
+    id: "task-1-commuting-linton-test",
+    intro: "Groups the figures by trend.",
+    estimatedBand: 7.5,
+    status: "published",
+    paragraphs: ["Overall, car use fell.", "Cycling, in contrast, rose."],
+    notes: [
+      {
+        id: "overall",
+        phrase: "Overall,",
+        kind: "linking",
+        note: "Signals the overview.",
+        span: { paragraph: 0, start: 0, end: 8 },
+        link: { href: "/language/overall#sense-summary", label: "overall" },
+      },
+      { id: "rose", phrase: "rose", kind: "vocabulary", note: "Unplaced.", span: null, link: null },
+    ],
+    ...overrides,
+  });
+  const render = (answers: ModelAnswerView[] | null) =>
+    renderToStaticMarkup(createElement(ModelAnswers, { answers }));
+
+  it("reads the prompt's answers only once the attempt is the learner's", async () => {
+    vi.mocked(loadModelAnswers).mockClear();
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValue(found());
+    await WritingAttemptPage(props);
+    expect(loadModelAnswers).toHaveBeenCalledWith("task-1-commuting-linton");
+    vi.mocked(loadModelAnswers).mockClear();
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValue(null);
+    await expect(WritingAttemptPage(props)).rejects.toMatchObject({
+      digest: "NEXT_HTTP_ERROR_FALLBACK;404",
+    });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(getWritingAttemptWithPrompt).mockRejectedValue(new Error("down"));
+    await WritingAttemptPage(props);
+    expect(loadModelAnswers).not.toHaveBeenCalled();
+  });
+
+  it("comes after the answer in the page, so one column reads prompt, answer, model answers", () => {
+    const html = renderToStaticMarkup(
+      createElement(WritingAttemptView, { ...found(), modelAnswers: [view()] }),
+    );
+    expect(html.indexOf('id="answer"')).toBeGreaterThan(-1);
+    expect(html.indexOf('id="model-answers-title"')).toBeGreaterThan(html.indexOf('id="answer"'));
+  });
+
+  it("is closed at first, and names its estimate as Lexora's, never an official score", () => {
+    const html = render([view()]);
+    expect(html).toContain("<details");
+    expect(html).not.toMatch(/<details[^>]* open/);
+    expect(html).toContain("Lexora’s estimate: band 7.5");
+    expect(html).not.toMatch(/official/i);
+    expect(estimateText(8)).toBe("Lexora’s estimate: band 8");
+    expect(estimateText(null)).toBeNull();
+  });
+
+  it("marks the placed phrases, lists every note, and opens language links in a new tab", () => {
+    const html = render([view()]);
+    expect(html).toMatch(/<mark[^>]*>Overall,<\/mark> car use fell\./);
+    expect(html).toContain("Signals the overview.");
+    expect(html).toContain("Unplaced.");
+    expect(html).toMatch(
+      /<a href="\/language\/overall#sense-summary" target="_blank" rel="noopener"/,
+    );
+    expect(html).toContain("(opens in a new tab)");
+  });
+
+  it("numbers several answers, and badges a draft only", () => {
+    const html = render([view(), view({ id: "second", status: "draft" })]);
+    expect(html).toContain("Model answer 1");
+    expect(html).toContain("Model answer 2");
+    expect(html.match(/data-slot="draft-badge"/g)).toHaveLength(1);
+    expect(render([view()])).not.toContain("Model answer 1");
+  });
+
+  it("says when a prompt has none, or when they couldn't be read", () => {
+    expect(render([])).toContain("No model answer for this prompt yet.");
+    const unavailable = render(null);
+    expect(unavailable).toContain("Model answers aren’t available right now");
+    expect(unavailable).toContain("Your answer isn’t affected.");
   });
 });

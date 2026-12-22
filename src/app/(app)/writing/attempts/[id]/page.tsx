@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { WritingAttemptUnavailable, WritingAttemptView } from "@/features/writing/attempt-view";
 import { loadAttempt } from "@/features/writing/load-attempt";
+import { loadModelAnswers } from "@/features/writing/load-model-answers";
 import { requireSession } from "@/server/auth/session";
 
 type Props = PageProps<"/writing/attempts/[id]">;
@@ -24,5 +25,8 @@ export default async function WritingAttemptPage(props: Props) {
   const session = await requireSession();
   const { id } = await props.params;
   const found = await loadAttempt(session.user.id, id);
-  return found ? <WritingAttemptView {...found} /> : <WritingAttemptUnavailable id={id} />;
+  if (!found) return <WritingAttemptUnavailable id={id} />;
+  // Read only once the attempt is known to be the learner's: a 404 reads nothing more (P10.8b).
+  const modelAnswers = await loadModelAnswers(found.prompt.id);
+  return <WritingAttemptView {...found} modelAnswers={modelAnswers} />;
 }
