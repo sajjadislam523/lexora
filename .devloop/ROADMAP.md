@@ -147,8 +147,8 @@ Goal: Lexora becomes a stable, polished and demonstrable portfolio project with 
 - [x] P13.5 Security pass: session, ownership, same-origin, Zod validation and rate limits on every learner-owned operation, including oversized and repeated requests, plus a Content-Security-Policy. Done when: integration tests cover each endpoint's refusals, and every page works under the policy with the public pages still static
 - [x] P13.6 Indexes and performance: indexes and pagination for the common Writing, Speaking and Progress queries. Done when: query plans use the indexes and page loads meet the project's budgets
 - [x] P13.7 Dependency review: review production dependency advisories. Done when: actionable findings are fixed or documented
-- [ ] P13.8 Full suite: unit, integration, database, HTTP e2e and Playwright checks in CI. Done when: CI passes, with any local-only Windows failures explained
-- [ ] P13.9 Landing page: present the complete product, not only the original vocabulary features. Done when: the landing page shows Writing, Speaking and Progress accurately
-- [ ] P13.10 Documentation: README, ARCHITECTURE.md, setup, environment variables, testing and release procedures. Done when: a new developer can set up and run everything from the docs
-- [ ] P13.11 Portfolio material: screenshots, feature descriptions, an architecture diagram and a short case study. Done when: the material is ready to share
-- [ ] P13.12 Release: complete the content review checklist and open the phase PR with a release runbook that includes the production smoke test (discovery, saving, practice, Writing, Speaking) and a learner-data integrity check. Done when: CI passes and the PR is open; the owner merges, tags and runs the smoke test
+- [x] P13.8 Full suite: unit, integration, database, HTTP e2e and Playwright checks in CI. Done when: CI passes, with any local-only Windows failures explained
+- [x] P13.9 Landing page: present the complete product, not only the original vocabulary features. Done when: the landing page shows Writing, Speaking and Progress accurately
+- [x] P13.10 Documentation: README, ARCHITECTURE.md, setup, environment variables, testing and release procedures. Done when: a new developer can set up and run everything from the docs
+- [x] P13.11 Portfolio material: screenshots, feature descriptions, an architecture diagram and a short case study. Done when: the material is ready to share
+- [x] P13.12 Release: complete the content review checklist and open the phase PR with a release runbook that includes the production smoke test (discovery, saving, practice, Writing, Speaking) and a learner-data integrity check. Done when: CI passes and the PR is open; the owner merges, tags and runs the smoke test
