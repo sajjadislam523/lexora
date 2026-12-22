@@ -104,6 +104,7 @@ lexora/
     │   ├── word-count.ts         #   The one word count learners see
     │   ├── autosave.ts           #   When a draft is saved, and what each answer means (a state machine)
     │   ├── timer.ts              #   A countdown worked out from timestamps (start, pause, resume, reset), and the time it ran
+    │   ├── analysis/             #   Words with their offsets, linking words and repetition in a draft (Phase 10)
     │   └── schema/               #   Writing prompt and model-answer formats (Zod), their closed vocabularies and limits
     ├── speaking/                 # Speaking engine, pure and lint-isolated (Phase 8 onward)
     │   └── schema/               #   Speaking question format (Zod), its closed vocabularies and limits
@@ -375,7 +376,7 @@ app → features → domain
 - `content/` is data, imported only by seed scripts and tests.
 
 - `learning/` (the scheduler and review status) is pure TypeScript: no UI, server, app or prototype imports.
-- `writing/` (the Writing content format and the word count now, draft analysis from Phase 10) is pure in the same way. It may import the language engine's schema helpers (`language/schema`).
+- `writing/` (the Writing content format, the word count, and the draft analysis in `writing/analysis/`) is pure in the same way. It may import the language engine's schema helpers (`language/schema`) and its text normaliser (`language/normalise`), so a learner's word and an authored form compare on equal terms.
 - `speaking/` (the Speaking question format now, timer and recording state from Phase 11) is pure in the same way, may import `language/schema`, and may reuse `writing/` logic such as the timer.
 - `language/` (the shared engine) imports no UI, server or app code. `language/index.ts` is server-only; client components import only the client-safe `language/examples` and types.
 - Public routes (`app/(public)`) and public features (`discovery`, `finder`, `language`) never import `server`; public routes never import `demo`.

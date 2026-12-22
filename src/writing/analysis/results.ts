@@ -1,0 +1,37 @@
+import type { RelationType } from "@/language/schema/vocabulary";
+
+import type { LinkerFinding } from "./linkers";
+import type { RepetitionFinding } from "./repetition";
+
+/** What a check of a draft returns (P10.4): the findings, each with what Lexora suggests instead. */
+
+/** The published relations that can offer something to use instead. */
+export const SUGGESTION_RELATIONS = [
+  "synonym",
+  "alternative",
+  "more_formal",
+  "more_natural",
+] as const satisfies readonly RelationType[];
+
+/** At most this many for each finding: a choice, not a list to work through. */
+export const SUGGESTIONS_PER_FINDING = 3;
+
+export type Suggestion = {
+  senseId: string;
+  term: string;
+  /** Its page in Lexora. */
+  href: string;
+  /** `same_function`: another linker that does the same job, where no relation is published. */
+  relation: (typeof SUGGESTION_RELATIONS)[number] | "same_function";
+  /** The authored note on how the two differ. */
+  note?: string;
+  /** Which meaning of the learner's word it replaces, when the word has several. */
+  meaning?: string;
+};
+
+export type WithSuggestions<Finding> = Finding & { suggestions: Suggestion[] };
+
+export type WritingAnalysis = {
+  linkers: WithSuggestions<LinkerFinding>[];
+  repeated: WithSuggestions<RepetitionFinding>[];
+};

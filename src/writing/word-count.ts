@@ -8,10 +8,11 @@
  * to count fewer words, so nobody is told too early that they have reached a prompt's minimum.
  *
  * The rule is Lexora's own: we found none published by IELTS for counting words in Writing.
- * Changing it means recounting the stored `writing_attempts.word_count`.
+ * Changing it means recounting the stored `writing_attempts.word_count`. The draft analysis splits
+ * text with the same two patterns (`analysis/tokens.ts`), so both agree on what a word is.
  */
-const BREAK = /\s+|[—…]|-{2,}|\.{3,}/u;
-const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
+export const BREAK = /\s+|[—…]|-{2,}|\.{3,}/u;
+export const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 
 export function countWords(text: string) {
   return text.split(BREAK).filter((piece) => LETTER_OR_DIGIT.test(piece)).length;
