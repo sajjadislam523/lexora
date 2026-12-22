@@ -53,8 +53,11 @@ beforeEach(async () => {
   vi.resetModules();
   keeper = await import("@/features/writing/draft-keeper");
 });
-afterEach(() => {
+afterEach(async () => {
   vi.useRealTimers();
+  // Reading a response takes real turns of the event loop, so a save sent at the end of a test may
+  // still be waiting for its answer: let it finish while `window` is there.
+  for (let turn = 0; turn < 5; turn++) await new Promise((resolve) => setImmediate(resolve));
   vi.unstubAllGlobals();
 });
 
@@ -459,6 +462,83 @@ describe("refreshing after a self-assessment is saved (P10.7b)", () => {
     online(false);
     keeper.refreshAfterChange(refresh);
     expect(refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe("waiting until the text is saved (P10.9b)", () => {
+  it("answers at once when nothing is unsaved, and sends nothing", async () => {
+    const draft = keeper.openDraft(A, { draft: "Stored", revision: 1 }, time);
+    expect(await draft.whenSaved(15_000)).toBe("saved");
+    expect(saves).toEqual([]);
+  });
+
+  it("saves unsaved text now rather than after the pause", async () => {
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
+    draft.type("One");
+    expect(await draft.whenSaved(15_000)).toBe("saved");
+    expect(saves.map(({ draft, revision }) => [draft, revision])).toEqual([["One", 0]]);
+  });
+
+  it("waits for a save in progress and for the text typed during it", async () => {
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
+    let release = () => {};
+    respond = (save) =>
+      new Promise((resolve) => {
+        release = () => resolve(ok(save));
+      });
+    draft.type("One");
+    await wait(2_000);
+    draft.type("One two");
+    const answered = vi.fn();
+    const waiting = draft.whenSaved(15_000).then(answered);
+    await wait(5_000);
+    expect(answered).not.toHaveBeenCalled();
+    respond = ok;
+    release();
+    await waiting;
+    expect(answered).toHaveBeenCalledWith("saved");
+    expect(saves.map(({ draft, revision }) => [draft, revision])).toEqual([
+      ["One", 0],
+      ["One two", 1],
+    ]);
+    expect(draft.read().saved).toBe("One two");
+  });
+
+  it("names the problem when the save fails, and keeps the text", async () => {
+    const draft = keeper.openDraft(A, { draft: "", revision: 0 }, time);
+    respond = () => status(503);
+    draft.type("One");
+    expect(await draft.whenSaved(15_000)).toBe("unavailable");
+    expect(draft.read().text).toBe("One");
+  });
+
+  it("tries again after signing in, but never after a conflict", async () => {
+    const signedOut = keeper.openDraft(A, { draft: "", revision: 0 }, time);
+    respond = () => status(401);
+    signedOut.type("One");
+    expect(await signedOut.whenSaved(15_000)).toBe("signed_out");
+    respond = ok;
+    expect(await signedOut.whenSaved(15_000)).toBe("saved");
+
+    const conflict = keeper.openDraft(B, { draft: "", revision: 0 }, time);
+    respond = () => status(409, { error: "stale_revision", revision: 3 });
+    conflict.type("Two");
+    expect(await conflict.whenSaved(15_000)).toBe("conflict");
+    const sent = saves.length;
+    expect(await conflict.whenSaved(15_000)).toBe("conflict");
+    expect(saves).toHaveLength(sent);
+  });
+
+  it("gives up after the time it was given, also when the draft is forgotten meanwhile", async () => {
+    respond = () => new Promise(() => {});
+    for (const forget of [false, true]) {
+      const draft = keeper.openDraft(forget ? B : A, { draft: "", revision: 0 }, time);
+      draft.type("One");
+      const waiting = draft.whenSaved(3_000);
+      if (forget) keeper.forgetDraft(B);
+      await wait(3_000);
+      expect(await waiting).toBe("timeout");
+    }
   });
 });
 

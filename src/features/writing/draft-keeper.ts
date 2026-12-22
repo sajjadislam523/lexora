@@ -1,9 +1,11 @@
 import {
   hasUnsaved,
   openAutosave,
+  settled,
   step,
   type Autosave,
   type AutosaveEvent,
+  type SaveProblem,
   type SaveRequest,
 } from "@/writing/autosave";
 
@@ -33,11 +35,19 @@ export type DraftKeeper = {
   /** Tries again after a problem. */
   retry(): void;
   /**
+   * Saves now, and answers once nothing is unsaved (P10.9b): `saved`, the problem that stopped the
+   * save, or `timeout` when neither came within `withinMs`. A problem from before is tried again
+   * first, where that can help.
+   */
+  whenSaved(withinMs: number): Promise<SettledDraft>;
+  /**
    * The editor is on the page. Call the result when it goes. `refresh` drops the pages Next
    * remembers, so that others show the new word count.
    */
   visit(refresh: () => void): () => void;
 };
+
+export type SettledDraft = "saved" | "timeout" | SaveProblem;
 
 /** How long after leaving the editor a refresh is still safe. */
 const REFRESH_WITHIN_MS = 3_000;
@@ -76,7 +86,7 @@ export function openDraft(
 }
 
 /**
- * Forgets the draft of an attempt that was deleted (P9.9b). Nothing more is sent for it, the answer
+ * Forgets the draft of an attempt that was deleted (P9.9b) or finished (P10.9b). Nothing more is sent for it, the answer
  * of a save already on its way changes nothing, and the browser stops asking about its text. Opening
  * the attempt again starts from the page. Does nothing when this tab keeps no draft for it, as on
  * the server.
@@ -97,7 +107,7 @@ function createKeeper(
   let state = openAutosave(stored.draft, stored.revision);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const listeners = new Set<() => void>();
-  /** The attempt was deleted: the draft is inert. */
+  /** The attempt was deleted or finished: the draft is inert. */
   let forgotten = false;
 
   function dispatch(event: AutosaveEvent) {
@@ -140,6 +150,25 @@ function createKeeper(
     type: (text) => dispatch({ type: "typed", text, at: now() }),
     flush,
     retry,
+    whenSaved(withinMs) {
+      flush();
+      // A flush doesn't repeat a save refused for good; the learner may have signed in again since.
+      retry();
+      return new Promise((resolve) => {
+        const answer = (result: SettledDraft) => {
+          clearTimeout(limit);
+          listeners.delete(check);
+          resolve(result);
+        };
+        const check = () => {
+          const result = settled(state);
+          if (result !== "waiting") answer(result);
+        };
+        const limit = setTimeout(() => answer("timeout"), withinMs);
+        listeners.add(check);
+        check();
+      });
+    },
     visit(refresh) {
       refreshPages = refresh;
       editors += 1;
