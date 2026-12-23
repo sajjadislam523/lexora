@@ -100,6 +100,7 @@ describe("Content-Security-Policy", () => {
     ];
     for (const path of paths) {
       const response = await fetch(BASE_URL + path, { headers: { cookie: learner.cookie } });
+      if (path.endsWith("/no-such-page")) expect(response.status, path).toBe(404);
       const policy = response.headers.get("content-security-policy");
       const nonce = nonceOf(policy);
       expect(nonce, path).toBeTruthy();
@@ -107,9 +108,9 @@ describe("Content-Security-Policy", () => {
       seen.add(nonce!);
       const html = await response.text();
       // The theme script is allowed by its hash instead: exactly one, unchanged on its way here.
-      // A 404's document is an empty shell that React fills in, without it (`ThemeSync` does it).
+      // A 404's document is an empty shell that React fills in, and it carries the script too.
       const theme = `<script>${THEME_SCRIPT}</script>`;
-      expect(html.split(theme).length - 1, path).toBe(path.endsWith("/no-such-page") ? 0 : 1);
+      expect(html.split(theme).length - 1, path).toBe(1);
       expect(policy, path).toContain(`'${THEME_SCRIPT_HASH}'`);
       const scripts = html.replace(theme, "").match(/<script\b[^>]*>/g) ?? [];
       expect(scripts.length, path).toBeGreaterThan(0);
@@ -119,13 +120,18 @@ describe("Content-Security-Policy", () => {
   });
 
   it("covers public and account pages without a nonce, so public pages stay static", async () => {
-    for (const path of ["/", "/explore", "/language/significant", "/sign-in", "/no-such-page"]) {
+    const paths = [
+      ...["/", "/explore", "/language/significant", "/sign-in"],
+      ...["/no-such-page", "/language/not-a-real-item"],
+    ];
+    for (const path of paths) {
       const response = await fetch(BASE_URL + path);
       const policy = response.headers.get("content-security-policy");
       expect(policy, path).toContain("default-src 'self'");
       expect(nonceOf(policy), path).toBeUndefined();
       expect(policy, path).not.toContain("sha256-");
-      expect(await response.text(), path).toContain(`<script>${THEME_SCRIPT}</script>`);
+      const html = await response.text();
+      expect(html.split(`<script>${THEME_SCRIPT}</script>`).length - 1, path).toBe(1);
     }
     const cache = (await fetch(BASE_URL + "/")).headers.get("x-nextjs-cache");
     expect(cache).toMatch(/HIT|STALE|PRERENDER/);

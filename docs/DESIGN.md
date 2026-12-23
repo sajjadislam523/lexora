@@ -200,7 +200,7 @@ It is the same desk with the lamp turned down: warm near-black, never pure black
 | `--chart-5` | `#A99CCB`  | 6.21 / 6.88 / 7.34       |
 | `--chart-6` | `#E4E0D7`  | 11.93 / 13.20 / 14.09    |
 
-- **Which theme shows** is the learner's choice, made with `ThemeChoice` in Settings or in the public footer (`src/lib/theme.ts`): match the device (the default), light or dark. It is kept in the browser, applied before the first paint, and followed by every open tab.
+- **Which theme shows** is the learner's choice, made with `ThemeChoice` in Settings or in the public footer (`src/lib/theme.ts`): match the device (the default), light or dark. It is kept in the browser, applied before the first paint, and followed by every open tab. The error pages follow it too, from their first frame (DECISIONS, P17.3, names two rare exceptions).
 - **Native controls** (date and select pickers, the audio player, scrollbars) follow through `color-scheme`, set beside the values.
 - **On the highlighter,** use `foreground` or `muted-foreground`, never `subtle-foreground` (3.7:1 there in the dark theme).
 - **Paper stays light:** the dark values are inside `@media screen`. Account emails stay light too (§10.8).
