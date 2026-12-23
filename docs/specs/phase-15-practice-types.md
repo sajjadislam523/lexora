@@ -63,6 +63,8 @@ All four live in `src/learning/exercises.ts`, are pure and deterministic, and re
 
 Adding lists changes `n`, so an existing card's next exercise can change at the deploy. A session open across it gets one "exercise changed" answer for that card and moves on: the existing `exercise_changed` path.
 
+Turned on at P15.7b: the published content now gives 1,889 exercises (correction 257, choose the word 66, choose the preposition 120, which is more formal 82, on top of Phase 5's 1,364). Senses with a single type fell from 211 to 180; the most any sense has is six. `has_exercise` doesn't change (every sense already had at least two exercises), so no import is needed for it.
+
 ## 3. Drills
 
 A drill is a review session with a focus: `prepositions` or `collocations`.

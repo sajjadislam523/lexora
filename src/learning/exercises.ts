@@ -36,10 +36,10 @@ export type ExerciseType = (typeof EXERCISE_TYPES)[number];
 export type { PracticeBlank };
 
 /**
- * The types a card's rotation asks, in order (Phase 15 specification §2.4). Phase 15's types join
- * once the review page can show them (P15.7b); until then they are generated only when asked for.
+ * The types a card's rotation asks, in order (Phase 15 specification §2.4): Phase 5's three, then
+ * Phase 15's, so each round still starts with typed recall.
  */
-export const ROTATION: readonly ExerciseType[] = ["term", "preposition", "mistake"];
+export const ROTATION: readonly ExerciseType[] = EXERCISE_TYPES;
 
 /** Opaque option ids of a choice exercise, in the order shown. */
 export const OPTION_IDS = ["a", "b", "c", "d"] as const;
@@ -552,7 +552,8 @@ function exerciseLists(material: PracticeMaterial, reviews: number, turn: number
 
 /**
  * Every exercise the sense's authored content supports, in review order (§11.3): the lists of
- * `types` (the rotation, by default) taken in turn (t1, p1, m1, t2, …), each in authored order.
+ * `types` (the rotation, by default) taken in turn (t1, p1, m1, c1, …, t2, …), each in authored
+ * order.
  * `reviews` (the card's answers so far) only sets the option order of choice exercises.
  *
  * A card asks exercise `reviews mod n`, so it comes back to the same exercise every `n` reviews,

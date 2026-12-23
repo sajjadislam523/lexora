@@ -42,6 +42,9 @@ describe.skipIf(!hasDatabase)("review sessions and answers (PostgreSQL)", () => 
   const TERM = `term:${sense("main")}:ex1`;
   const PREPOSITION = `preposition:${sense("main")}:ex1`;
   const MISTAKE_OF = `mistake:${sense("main")}:of`;
+  // Phase 15's types, after Phase 5's in the rotation (§2.4).
+  const CORRECT_OF = `correction:${sense("main")}:of`;
+  const CHOOSE_WORD = `term_choice:${sense("main")}:ex1`;
 
   const input = (overrides: Partial<AnswerInput> = {}): AnswerInput => ({
     senseId: sense("main"),
@@ -244,12 +247,13 @@ describe.skipIf(!hasDatabase)("review sessions and answers (PostgreSQL)", () => 
       await save(learner, "retired", at(-7)); // retired: never selected
       await save(learner, "b1", at(-2));
       await save(learner, "b2", at(-20));
-      // b2 has been answered and is due again: it comes first, though saved last of all.
+      // b2 has been answered and is due again: it comes first, though saved last of all. (Two
+      // answers: its "which is correct?" and its correction, so the rotation is back at the first.)
       await mod.db.insert(mod.schema.reviewCards).values({
         userId: learner,
         senseId: sense("b2"),
         box: 1,
-        reviews: 1,
+        reviews: 2,
         lapses: 0,
         dueAt: at(-1),
       });
@@ -260,7 +264,7 @@ describe.skipIf(!hasDatabase)("review sessions and answers (PostgreSQL)", () => 
       expect(
         session.items.map((item) => [item.senseId, item.expectedReviews, item.prompt.id]),
       ).toEqual([
-        [sense("b2"), 1, `mistake:${sense("b2")}:m`],
+        [sense("b2"), 2, `mistake:${sense("b2")}:m`],
         [sense("main"), 0, TERM],
         [sense("b1"), 0, `mistake:${sense("b1")}:m`],
       ]);
@@ -610,10 +614,13 @@ describe.skipIf(!hasDatabase)("review sessions and answers (PostgreSQL)", () => 
         status: "recorded",
         feedback: { match: "mistake", evidence: null },
       });
-      // Reviews 2 and 3 are correct; review 4 is "which is correct?" on the same mistake (b is wrong).
+      // Reviews 2–4 are correct; review 5 is choose the word, with the same mistake as an option
+      // (on its first turn `a` is "rely" and `b` "realy").
       await answer({ exerciseId: PREPOSITION, expectedReviews: 1, answer: "on" }, at(1));
       await answer({ exerciseId: MISTAKE_OF, expectedReviews: 2, answer: "a" }, at(4));
-      const again = { exerciseId: `mistake:${SPELLING}`, expectedReviews: 3, answer: "b" };
+      const fixed = "Many students rely on online dictionaries.";
+      await answer({ exerciseId: CORRECT_OF, expectedReviews: 3, answer: fixed }, at(11));
+      const again = { exerciseId: CHOOSE_WORD, expectedReviews: 4, answer: "b" };
       const evidence = {
         kind: "authored",
         wrong: "We realy on data.",
@@ -621,42 +628,54 @@ describe.skipIf(!hasDatabase)("review sessions and answers (PostgreSQL)", () => 
         why: "Rely is spelled with one l and no a.",
         times: 2,
       };
-      expect(await answer(again, at(11))).toMatchObject({
+      expect(await answer(again, at(25))).toMatchObject({
         status: "recorded",
         feedback: { outcome: "incorrect", evidence },
       });
       // A retry is the same answer: the same evidence, not a third time.
-      expect(await answer(again, at(11, 1))).toMatchObject({
+      expect(await answer(again, at(25, 1))).toMatchObject({
         status: "duplicate",
         feedback: { evidence },
       });
-      expect(await logs(learner)).toBe(4);
+      expect(await logs(learner)).toBe(5);
 
       const bankRow = async (now: Date) =>
         (await mod.bank.loadBankPage(learner, 1, now)).rows.find(
           (r) => r.senseId === sense("main"),
         );
-      expect(await bankRow(at(11))).toMatchObject({ missed: 2, mistakes: [evidence] });
+      expect(await bankRow(at(25))).toMatchObject({ missed: 2, mistakes: [evidence] });
 
       // Due again, the card re-asks the mistake where it was last made (Phase 7.5), not the
-      // rotation's next exercise: an answer to that one is refused and records nothing.
-      expect(await answer({ expectedReviews: 4 }, at(12))).toEqual({
+      // rotation's next exercise (choose the preposition, at reviews 5): an answer to that one is
+      // refused and records nothing.
+      const rotation = {
+        exerciseId: `preposition_choice:${sense("main")}:ex1`,
+        expectedReviews: 5,
+        answer: "a",
+      };
+      expect(await answer(rotation, at(26))).toEqual({
         status: "exercise_changed",
       });
-      expect(await logs(learner)).toBe(4);
-      // Two correct answers after it resolve it; the wrong answers still count as missed. With
-      // reviews = 4 and the mistake at position 1, its right version is `b`; at 5, `a`.
-      const focused = { exerciseId: `mistake:${SPELLING}`, expectedReviews: 4, answer: "b" };
-      expect((await answer(focused, at(12))).status).toBe("recorded");
-      expect((await bankRow(at(12)))!.mistakes).toHaveLength(1);
+      expect(await logs(learner)).toBe(5);
+      // Two correct answers after it resolve it; the wrong answers still count as missed. Choose
+      // the word is still on its first turn at reviews 5 and 6: `a` is "rely".
+      const focused = { exerciseId: CHOOSE_WORD, expectedReviews: 5, answer: "a" };
+      expect((await answer(focused, at(26))).status).toBe("recorded");
+      expect((await bankRow(at(26)))!.mistakes).toHaveLength(1);
       // Box 2 now: due three days later, and still unresolved, so asked again.
-      const resolving = { exerciseId: `mistake:${SPELLING}`, expectedReviews: 5, answer: "a" };
-      expect((await answer(resolving, at(15))).status).toBe("recorded");
-      expect(await bankRow(at(15))).toMatchObject({ missed: 2, mistakes: [] });
-      // Resolved: the card is back on its rotation.
-      expect(await mod.review.loadReviewSession(learner, at(30))).toMatchObject({
+      const resolving = { exerciseId: CHOOSE_WORD, expectedReviews: 6, answer: "a" };
+      expect((await answer(resolving, at(29))).status).toBe("recorded");
+      expect(await bankRow(at(29))).toMatchObject({ missed: 2, mistakes: [] });
+      // Resolved: the card is back on its rotation, at the spelling mistake's correction.
+      expect(await mod.review.loadReviewSession(learner, at(40))).toMatchObject({
         kind: "session",
-        items: [{ senseId: sense("main"), expectedReviews: 6, prompt: { id: MISTAKE_OF } }],
+        items: [
+          {
+            senseId: sense("main"),
+            expectedReviews: 7,
+            prompt: { id: `correction:${SPELLING}` },
+          },
+        ],
       });
     });
   });
