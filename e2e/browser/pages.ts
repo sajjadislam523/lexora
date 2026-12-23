@@ -1,0 +1,71 @@
+import { expect, type Page, test } from "@playwright/test";
+
+/** Every kind of page, for the checks that go through them all (quality and contrast). */
+export const PUBLIC = [
+  "/",
+  "/explore",
+  "/explore?q=important",
+  "/explore?q=xyzzyplugh",
+  "/explore?topic=environment&page=2",
+  "/language/significant",
+  "/language/have-a-detrimental-effect-on",
+  "/sign-in",
+  "/sign-up",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+  "/design-system",
+  "/no-such-page",
+];
+
+export const PERSONAL = [
+  "/home",
+  "/finder",
+  "/finder?q=better+word+for+important",
+  "/bank",
+  "/practice",
+  "/writing",
+  "/writing/task-1",
+  "/writing/task-2",
+  "/writing/history",
+  "/writing/task-3",
+  "/speaking",
+  "/speaking/part-1",
+  "/speaking/part-2",
+  "/speaking/part-3",
+  "/speaking/history",
+  "/progress",
+  "/settings",
+];
+
+/** One saved meaning, one Writing attempt and one Speaking attempt; and their pages' paths. */
+export async function practise(page: Page): Promise<string[]> {
+  const headers = { origin: new URL(test.info().project.use.baseURL!).origin };
+  const saved = await page.request.put("/api/bank/saved/significant.notable", { headers });
+  expect(saved.status()).toBe(200);
+
+  const hrefOf = async (list: string, prefix: string) => {
+    await page.goto(list);
+    return (await page.locator(`main a[href^="${prefix}"]`).first().getAttribute("href"))!;
+  };
+  const prompt = await hrefOf("/writing/task-1", "/writing/prompts/");
+  const question = await hrefOf("/speaking/part-2", "/speaking/questions/");
+  const id = (href: string) => href.split("/").at(-1)!;
+
+  const writing = await page.request.post("/api/writing/attempts", {
+    headers,
+    data: { promptId: id(prompt) },
+  });
+  expect(writing.status()).toBe(201);
+  const speaking = await page.request.post("/api/speaking/attempts", {
+    headers,
+    data: { questionId: id(question), durationSeconds: 0, notes: "Speak more slowly." },
+  });
+  expect(speaking.status(), await speaking.text()).toBe(201);
+  return [
+    prompt,
+    question,
+    `/writing/attempts/${((await writing.json()) as { id: string }).id}`,
+    `/speaking/attempts/${((await speaking.json()) as { id: string }).id}`,
+  ];
+}
