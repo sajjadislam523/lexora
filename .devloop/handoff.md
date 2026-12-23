@@ -30,8 +30,9 @@ What was checked: every Phase 14 and 15 step is built and released. The drift is
    - the label came before migration 0011 and before the worksheet review;
    - between the deploy (14:48 UTC) and the migration, answering the four new types would have failed;
    - afterwards, an answer to one of them was checked on the live site.
-   
+
    Vercel's runtime errors for `/api/review/answers` in that window would show whether any learner hit the failure. That hasn't been checked.
+
 3. **Runbook:** drop the step "bring `main` into the phase branch" from Phase 15's runbook. It no longer applies, because #186 already contained Phase 14.
 4. **DECISIONS:** log three entries:
    - the release order;
@@ -42,15 +43,15 @@ What was checked: every Phase 14 and 15 step is built and released. The drift is
 **Open questions for the owner, with Claude's suggestions:**
 
 6. **The worksheet review** (`docs/specs/phase-15-worksheet.md`: 227 option sets; flagged pairs significant/big, major/big and advantage/pros and cons) now happens after the release.
-   - *Suggestion:* keep it as an open owner item.
+   - _Suggestion:_ keep it as an open owner item.
    - Rejections become a small content PR (`practice.exclude` or edits), then an import with the script.
    - The other choice is to record the sets as accepted.
 7. **The post-release check of learner data** (Phase 15 runbook §7) wasn't done. The Neon connector refuses access because the Neon organization requires MFA.
-   - *Suggestion:* add a read-only `counts` command to `scripts/production-db.sh` (users, saved senses, cards, answers, writing and speaking attempts, migrations) and have the owner run it once.
+   - _Suggestion:_ add a read-only `counts` command to `scripts/production-db.sh` (users, saved senses, cards, answers, writing and speaking attempts, migrations) and have the owner run it once.
    - The other choice is to skip it.
 8. **Version:** should the next release be `v1.0.0` or `v0.16.0`? This has been open since Phase 13.
 9. **Phase 16:** the owner chooses. The candidates:
-   - **(a) Dark mode** (Production QA outline): tokens and UI only, with no migration and no content review. *Claude's suggestion*: low risk, and it adds nothing to the owner's review queue.
+   - **(a) Dark mode** (Production QA outline): tokens and UI only, with no migration and no content review. _Claude's suggestion_: low risk, and it adds nothing to the owner's review queue.
    - **(b) Practice content coverage:** the Phase 15 audit found 180 senses with only the typed exercise. This means drafted mistakes and relations, and a large owner review.
    - **(c) Task 2 essay types and more topics** (daily life): a migration plus content tagging.
    - Others from SPEC → "Not in MVP": LanguageTool grammar checking behind a flag that defaults off, personalised recommendations, Task 1 map visuals.
