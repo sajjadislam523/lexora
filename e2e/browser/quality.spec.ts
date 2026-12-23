@@ -14,6 +14,8 @@ import { PERSONAL, practise, PUBLIC, waitForData } from "./pages";
 test.use({ extraHTTPHeaders: { "x-forwarded-for": someIp() } });
 
 const WIDTHS = [320, 390, 430, 768, 1024, 1280, 1440];
+/** Windows and macOS have Verdana, Linux has DejaVu Sans: about the same width. */
+const WIDE_FONT = `* { font-family: Verdana, "DejaVu Sans" !important; }`;
 
 /** Collects what the browser refuses or fails on. */
 function watch(page: Page) {
@@ -72,12 +74,17 @@ async function checkLayout(page: Page, paths: string[]) {
     // The design playground also shows a page header as a sample.
     if (path !== "/design-system") await expect(page.locator("h1"), path).toHaveCount(1);
     await waitForData(page, path);
-    for (const width of WIDTHS) {
+    const fits = async (width: number, font = "") => {
       await page.setViewportSize({ width, height: 900 });
       const { over, widest } = await overflow(page);
       const where = widest ? `: ${widest.name} reaches ${widest.right}px` : "";
-      expect(over, `${path} at ${width}px${where}`).toBeLessThanOrEqual(0);
-    }
+      expect.soft(over, `${path} at ${width}px${font}${where}`).toBeLessThanOrEqual(0);
+    };
+    for (const width of WIDTHS) await fits(width);
+    // Until Inter arrives, a device without Arial shows the page in a wider font of its own.
+    const wide = await page.addStyleTag({ content: WIDE_FONT });
+    await fits(WIDTHS[0]!, " in a wide fallback font");
+    await wide.evaluate((style) => (style as HTMLStyleElement).remove());
     for (const href of await page
       .locator('a[href^="/"]')
       .evaluateAll((all) => all.map((a) => a.getAttribute("href")!))) {

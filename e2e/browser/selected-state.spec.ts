@@ -72,7 +72,8 @@ test.describe("signed out", () => {
       const other = segments.getByRole("tab", { name: otherName, exact: true });
       await other.click();
       await expect(other).toHaveAttribute("aria-selected", "true");
-      expect(await borderColour(other)).not.toBeNull();
+      // The outline fades in.
+      await expect.poll(() => borderColour(other)).not.toBeNull();
 
       // Filter chips: a pressed chip shows a tick, an unpressed one has no icon.
       const chips = page.getByRole("group", { name: "Filter by category" }).getByRole("button");
@@ -154,7 +155,8 @@ for (const colorScheme of SCHEMES) {
     await label("Speaking").click();
     await expect(focus.getByRole("radio", { name: "Speaking" })).toBeChecked();
     expect(await hasVisibleIcon(label("Speaking"))).toBe(true);
-    expect(await borderColour(label("Speaking"))).not.toBeNull();
+    // The outline fades in.
+    await expect.poll(() => borderColour(label("Speaking"))).not.toBeNull();
     expect(await hasVisibleIcon(label("Not set"))).toBe(false);
 
     // The theme choice has the same outline.

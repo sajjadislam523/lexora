@@ -579,15 +579,17 @@ export function ComponentsSection() {
           title="Top bar"
           note="48px. Location left, actions right."
           className="p-0 sm:p-0"
-          wrapperClassName="lg:col-span-3"
+          wrapperClassName="min-w-0 lg:col-span-3"
         >
           <div className="flex h-12 items-center gap-2 border-b border-border px-4">
-            <span className="type-caption text-subtle-foreground">Language bank</span>
+            <span className="min-w-0 truncate type-caption text-subtle-foreground">
+              Language bank
+            </span>
             <span aria-hidden className="text-subtle-foreground">
               /
             </span>
-            <span className="truncate type-label text-foreground">Prepositions</span>
-            <div className="ml-auto flex items-center gap-1">
+            <span className="min-w-0 truncate type-label text-foreground">Prepositions</span>
+            <div className="ml-auto flex shrink-0 items-center gap-1">
               <Button variant="ghost" size="sm">
                 Share
               </Button>
