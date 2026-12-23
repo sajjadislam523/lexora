@@ -7,6 +7,7 @@ import {
   ALLOW_REMOTE_DB,
   databaseTarget,
   guardDatabaseTarget,
+  guardLocalOnly,
   RemoteDatabaseError,
 } from "../scripts/database-target";
 
@@ -31,7 +32,7 @@ describe("databaseTarget", () => {
     "postgres://LOCALHOST/lexora",
     "postgres:///lexora?host=/var/run/postgresql",
   ])("treats %s as local", (url) => {
-    expect(databaseTarget(url).local).toBe(true);
+    expect(databaseTarget(url, "").local).toBe(true);
   });
 
   it.each([
@@ -41,9 +42,16 @@ describe("databaseTarget", () => {
     "postgres://lexora@127.0.0.1.nip.io/lexora",
     "postgres://lexora@10.0.0.5/lexora",
     "postgres://lexora@localhost/lexora?host=db.example.com",
+    // postgres.js connects to the URL's host; `?host=` doesn't replace it.
+    "postgres://lexora@remote-db.invalid/lexora?host=localhost",
+    "postgres://lexora@remote-db.invalid/lexora?host=/var/run/postgresql",
+    // postgres.js reads several hosts after the first `@`; the WHATWG parser, after the last.
+    "postgres://x:pw@remote-db.invalid,@localhost/lexora",
+    "postgres://lexora@localhost%2Cremote-db.invalid/lexora",
     "not a url",
+    "postgres://lexora@localhost/%",
   ])("treats %s as remote", (url) => {
-    expect(databaseTarget(url).local).toBe(false);
+    expect(databaseTarget(url, "").local).toBe(false);
   });
 
   it("names the host and database without credentials", () => {
@@ -59,6 +67,45 @@ describe("databaseTarget", () => {
     const url = /DATABASE_URL:\s*(\S+)/.exec(workflow)?.[1];
     expect(url).toBeDefined();
     expect(databaseTarget(url!).local).toBe(true);
+  });
+});
+
+describe("databaseTarget with PGHOST (P14.2)", () => {
+  it("uses PGHOST when the URL names no host, as postgres.js does", () => {
+    expect(databaseTarget("postgres:///lexora", "remote-db.invalid")).toEqual({
+      host: "remote-db.invalid",
+      database: "lexora",
+      local: false,
+    });
+    expect(databaseTarget("postgres:///lexora", "localhost")).toMatchObject({ local: true });
+    expect(databaseTarget("postgres:///lexora", "/var/run/postgresql")).toMatchObject({
+      local: true,
+    });
+    expect(databaseTarget("postgres:///lexora", "")).toMatchObject({ local: true });
+  });
+
+  it("doesn't let `?host=` stand in for a remote PGHOST", () => {
+    expect(
+      databaseTarget("postgres:///lexora?host=/var/run/postgresql", "remote-db.invalid"),
+    ).toMatchObject({ host: "remote-db.invalid", local: false });
+    expect(databaseTarget("postgres:///lexora?host=localhost", "remote-db.invalid")).toMatchObject({
+      local: false,
+    });
+  });
+
+  it("ignores PGHOST when the URL names a host", () => {
+    expect(databaseTarget("postgres://lexora@localhost/lexora", "remote-db.invalid")).toMatchObject(
+      { host: "localhost", local: true },
+    );
+  });
+
+  it("is local only if every one of several hosts is", () => {
+    expect(databaseTarget("postgres:///lexora", "localhost,127.0.0.1")).toMatchObject({
+      local: true,
+    });
+    expect(databaseTarget("postgres:///lexora", "localhost,remote-db.invalid")).toMatchObject({
+      local: false,
+    });
   });
 });
 
@@ -116,6 +163,43 @@ describe("guardDatabaseTarget", () => {
   });
 });
 
+describe("guardLocalOnly (P14.1)", () => {
+  const HOST = "ep-example-host-a1b2c3d4-pooler.us-east-1.aws.neon.tech";
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("allows a local database and does nothing without a URL", () => {
+    expect(guardLocalOnly("postgres://lexora@localhost:5432/lexora", "a test")).toMatchObject({
+      local: true,
+    });
+    expect(guardLocalOnly("postgres://lexora@[::1]:5432/lexora", "a test")).toMatchObject({
+      local: true,
+    });
+    expect(guardLocalOnly(undefined, "a test")).toBeUndefined();
+  });
+
+  it("refuses a remote database even when the shell's override names that exact host", () => {
+    vi.stubEnv(ALLOW_REMOTE_DB, HOST);
+    expect(() => guardLocalOnly(NEON, "the test suite")).toThrow(RemoteDatabaseError);
+    try {
+      guardLocalOnly(NEON, "the test suite");
+    } catch (error) {
+      const message = (error as Error).message;
+      expect(message).toContain(`Refusing to run the test suite against ${HOST}`);
+      expect(message).toContain(`${ALLOW_REMOTE_DB} doesn't apply`);
+      expect(message).not.toContain(SECRET);
+      expect(message).not.toContain("neondb_owner");
+    }
+  });
+
+  it("refuses an unreadable URL without echoing it", () => {
+    const url = `postgres://u:${SECRET}@exa mple`;
+    expect(() => guardLocalOnly(url, "a test")).toThrow(RemoteDatabaseError);
+    expect(() => guardLocalOnly(url, "a test")).not.toThrow(SECRET);
+  });
+});
+
 /**
  * The real commands, with a fake remote DATABASE_URL in the environment (it takes precedence over
  * .env.local in every loader) and no override. Each must refuse before connecting.
@@ -158,4 +242,29 @@ describe("the guarded commands refuse a remote database", () => {
     },
     90_000,
   );
+
+  // A shell left with the override set after a production step (P14.1).
+  it("the test suite, even with the override naming the remote host", () => {
+    let result: { status: number; output: string } | undefined;
+    try {
+      execFileSync("pnpm", ["exec", "vitest", "run", "src/language/normalise.test.ts"], {
+        env: { ...env(), [ALLOW_REMOTE_DB]: "remote-db.invalid" },
+        encoding: "utf8",
+        stdio: "pipe",
+        timeout: 60_000,
+      });
+    } catch (error) {
+      const { status, stdout, stderr } = error as {
+        status: number;
+        stdout: string;
+        stderr: string;
+      };
+      result = { status, output: `${stdout}${stderr}` };
+    }
+    expect(result, "the test suite ran against a remote database").toBeDefined();
+    expect(result!.status).not.toBe(0);
+    expect(result!.output).toContain("Refusing to run the test suite");
+    expect(result!.output).toContain(`${ALLOW_REMOTE_DB} doesn't apply`);
+    expect(result!.output).not.toContain(SECRET);
+  }, 90_000);
 });

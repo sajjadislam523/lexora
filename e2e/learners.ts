@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 
 import postgres from "postgres";
 
-import { ALLOW_REMOTE_DB, guardDatabaseTarget } from "../scripts/database-target";
+import { guardLocalOnly } from "../scripts/database-target";
 
 /**
  * Throwaway learners for the end-to-end suites, shared by the HTTP suite's global setup
@@ -19,11 +19,10 @@ export type Learner = { email: string; cookie: string };
  * setup writes to it: locally from .env.local (as in test/setup.ts), in CI from the workflow.
  */
 export function prepareLocalDatabase(operation: string) {
-  // Read the remote override from the shell before .env.local can supply it.
-  const allowRemote = process.env[ALLOW_REMOTE_DB];
   if (!process.env.DATABASE_URL && existsSync(".env.local")) process.loadEnvFile(".env.local");
-  // The teardowns delete the E2E learners from DATABASE_URL: local databases only.
-  guardDatabaseTarget(process.env.DATABASE_URL, operation, allowRemote);
+  // The teardowns delete the E2E learners from DATABASE_URL: local databases only, with no
+  // override (P14.1).
+  guardLocalOnly(process.env.DATABASE_URL, operation);
 }
 
 /** A random address in the benchmarking range (RFC 2544, 198.18.0.0/15): 2^17 to choose from. */
