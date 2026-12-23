@@ -119,6 +119,7 @@ function Feedback({ feedback, prompt }: { feedback: ReviewFeedback; prompt: Revi
               <span className="sr-only">Instead of </span>
               {prompt.text}
             </s>
+            {/* Read as words, "… people write …"; a flex row shows no space for it. */}{" "}
             <ArrowRight aria-hidden className="size-3.5 shrink-0 text-subtle-foreground" />
             <span className="font-semibold">
               <span className="sr-only">write </span>
