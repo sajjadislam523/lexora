@@ -32,6 +32,7 @@ import { SearchField } from "@/components/lexora/search-field";
 import { StatusBadge } from "@/components/lexora/status-badge";
 import { TagBadge } from "@/components/lexora/tag-badge";
 import { Tile } from "@/components/lexora/tile";
+import { ThemeChoice } from "@/components/lexora/theme-choice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -342,6 +343,12 @@ export function ComponentsSection() {
                 <TabsTrigger value="both">Both</TabsTrigger>
               </TabsList>
             </Tabs>
+          </div>
+          <div className="space-y-2">
+            <p className="type-overline text-subtle-foreground">
+              Theme · sets this browser’s theme
+            </p>
+            <ThemeChoice />
           </div>
         </div>
       </Specimen>

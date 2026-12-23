@@ -2,7 +2,9 @@
 
 Imported from `.devloop/chatgpt-plan.md` on 2026-12-14. The plan's Phases 1–6 continue the project's history as Phases 8–13 (Phase 7 is the last released phase, `v0.7.0`). Every change to the plan is logged in `.devloop/DECISIONS.md`.
 
-**Status (23 December 2026):** Phases 8–13 are complete and released (`v0.13.0`). Phase 14, a short safety phase for the test databases, is built on `phase/14-test-db-safety`; its phase PR into `main` waits for the owner ([release runbook](../docs/specs/phase-14-release-runbook.md)). Phase 15, Practice Types, is in progress on `phase/15-practice-types`.
+**Status (23 December 2026):** Phases 8–15 are complete and released; the latest release is `v0.15.0`. Phase 16, Dark Mode, is built on `phase/16-dark-mode` and waits for the owner’s release as `v0.16.0` ([release runbook](../docs/specs/phase-16-release-runbook.md)).
+
+**Open for the owner:** the review of the [Phase 15 worksheet](../docs/specs/phase-15-worksheet.md) (a rejection becomes a small content PR and an import), and one run of `scripts/production-db.sh counts` on the laptop (P16.1).
 
 **Target:** 4–6 weeks, with one releasable result at the end of every phase.
 
@@ -192,3 +194,15 @@ Goal: Practice gains three new kinds of exercise generated deterministically fro
 - [x] P15.12 Docs: DESIGN, ARCHITECTURE (exercise list, decision log), `content/README.md`, ROADMAP. Done when: the docs describe the built product
 - [x] P15.13 Review worksheet of every generated choice set and register pair, for the owner to tick or reject; rejections become `practice.exclude` or mistake edits. Done when: the worksheet is ready (the owner's review gates the release)
 - [x] P15.14 Close the phase: release runbook (release Phase 14 first; migration 0011 on Neon before the label; content import if P15.13 changed content; smoke test; data check) and the phase PR. Done when: CI passes on the phase PR
+
+## Phase 16: Dark Mode
+
+Goal: every page has a dark theme that is as calm and readable as the light one, chosen by the device or by the learner, with no flash on load. Tokens and UI only: no migration, no content change and no new dependency. Chosen by the owner on 23 December 2026 from the replan after Phase 15 (SPEC → F. Dark mode).
+
+- [x] P16.0 Kickoff: the replan after Phase 15 applied (Phases 14 and 15 marked released, their release records, the release-order warning, DECISIONS), this section, and SPEC → F. Done when: the docs name Phase 16 as current and `pnpm format:check` passes
+- [x] P16.1 Learner-data check: a read-only `counts` command in `scripts/production-db.sh` (users, saved senses, review cards, review answers, Writing and Speaking attempts, migrations). Done when: it prints the counts of a local database in a read-only transaction and never asks to change anything; the owner runs it on production later
+- [x] P16.2 Dark tokens: a dark value for every colour token under `.dark`, with tokens for the dialog overlay and the shadows; the primitives' own `dark:` colours removed; DESIGN §3.9 and `/design-system`. Done when: a test checks every text and control pair in both themes against its WCAG minimum
+- [x] P16.3 Theme choice, engine: device, light or dark in `localStorage`; applied before the first paint; follows the device and other tabs; signed-in pages allow the one inline script by its hash. Done when: tests cover the choice, the script and its hash, and the policy is otherwise unchanged
+- [x] P16.4 Appearance control: in Settings, and in the public footer for visitors. Done when: it works by keyboard, names its state, and the choice survives a reload
+- [x] P16.5 Every page in both themes: a look at each at 390 and 1280 px, fixes, and a browser test of the theme (no flash, choice kept, contrast on the real pages). Done when: the browser suite passes locally and in CI
+- [x] P16.6 Close the phase: docs, release runbook (no migration, no content import) and the phase PR into `main` for the owner. Done when: CI passes on the phase PR

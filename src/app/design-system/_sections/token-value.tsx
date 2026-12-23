@@ -4,7 +4,12 @@ import { useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/utils";
 
-const subscribe = () => () => {};
+/** The values change with the theme, which is a class on `<html>`. */
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
 
 function readVar(name: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();

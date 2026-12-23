@@ -3,7 +3,7 @@
  * Documented in docs/DESIGN.md. Change a value here AND in DESIGN.md together.
  *
  * Layering:
- *   1. :root           raw CSS custom properties (the actual values)
+ *   1. :root, .dark    raw CSS custom properties (the actual values)
  *   2. @theme inline   maps them to Tailwind utilities (bg-*, text-*, border-*, shadow-*, …)
  *
  * Components must use the semantic utilities, never raw hex values.
@@ -13,11 +13,13 @@
  * the primitives in src/components/ui work unchanged; Lexora-specific tokens are added
  * alongside them. Note: shadcn's `accent` means "hover surface". Lexora's brand accent is `ink`.
  *
- * Theme: light only. Dark mode is deferred — because every component reads semantic
- * tokens, dark mode will be a value swap under a `.dark` selector, not a component rewrite.
+ * Themes: `:root` is the light theme and `.dark` the dark one. A colour token needs a value in both
+ * (tokens.test.ts checks this and the contrast). Components never choose a theme themselves.
  */
 
 :root {
+  color-scheme: light; /* native controls and scrollbars */
+
   /* ── Neutrals (warm) ─────────────────────────────────────────── */
   --background: #faf9f6; /* canvas: the warm off-white page */
   --foreground: #1f1e1b; /* charcoal: primary text */
@@ -34,6 +36,7 @@
   --secondary: #f3f1ec;
   --secondary-foreground: #1f1e1b;
   --sidebar: #f6f4f0; /* sidebar surface, a half-step below canvas */
+  --overlay: rgb(31 30 27 / 0.2); /* behind dialogs and sheets */
 
   /* ── Lines ───────────────────────────────────────────────────── */
   --border-subtle: #efece6; /* inner hairline: table rows, dividers inside a card */
@@ -101,10 +104,112 @@
   --chart-5: #8578a8;
   --chart-6: #2b2a27;
 
+  /* ── Elevation ───────────────────────────────────────────────── */
+  --elevation-xs: 0 1px 2px 0 rgb(31 30 27 / 0.05);
+  --elevation-sm: 0 1px 3px 0 rgb(31 30 27 / 0.06), 0 1px 2px -1px rgb(31 30 27 / 0.05);
+  --elevation-md: 0 4px 12px -4px rgb(31 30 27 / 0.1), 0 2px 4px -2px rgb(31 30 27 / 0.05);
+  --elevation-lg: 0 16px 40px -12px rgb(31 30 27 / 0.18), 0 4px 10px -4px rgb(31 30 27 / 0.06);
+
   /* ── Motion ──────────────────────────────────────────────────── */
   --duration-fast: 120ms; /* hover, press, color */
   --duration-base: 180ms; /* popovers, tabs, small reveals */
   --duration-slow: 240ms; /* dialogs, panels */
+}
+
+/*
+ * Dark theme: the same tokens, while <html> has the class `dark`. The model is the light one:
+ * canvas, raised (lighter), recessed (darker). Hover is lighter instead of darker, and whatever
+ * acts (primary, ink) is light with dark text. For the screen only, so paper stays light.
+ */
+@media screen {
+  .dark {
+    color-scheme: dark;
+
+    /* ── Neutrals (warm) ─────────────────────────────────────────── */
+    --background: #1b1a18;
+    --foreground: #ece9e2;
+    --card: #242320;
+    --card-foreground: #ece9e2;
+    --popover: #2b2a26;
+    --popover-foreground: #ece9e2;
+    --muted: #141312;
+    --muted-foreground: #b5b0a6;
+    --subtle-foreground: #a39e94;
+    --disabled-foreground: #6f6b63;
+    --accent: #33312d;
+    --accent-foreground: #ece9e2;
+    --secondary: #141312;
+    --secondary-foreground: #ece9e2;
+    --sidebar: #171614;
+    --overlay: rgb(0 0 0 / 0.6);
+
+    /* ── Lines ───────────────────────────────────────────────────── */
+    --border-subtle: #2d2b28;
+    --border: #383632;
+    --border-strong: #4a4740;
+    --input: #7f7a71;
+
+    /* ── Brand ───────────────────────────────────────────────────── */
+    --primary: #ece9e2;
+    --primary-foreground: #1b1a18;
+    --ink: #a3aef0;
+    --ink-foreground: #191a2b;
+    --ink-soft: #2a2d47;
+    --ink-strong: #bcc4f6;
+    --ring: #a3aef0;
+
+    /* ── Emphasis ────────────────────────────────────────────────── */
+    --highlight: #4d4215;
+    --highlight-foreground: #f7edc4;
+
+    /* ── Feedback ────────────────────────────────────────────────── */
+    --destructive: #f0958b;
+    --success: #8ccb9b;
+    --success-soft: #1f3225;
+    --warning: #e0b568;
+    --warning-soft: #392c12;
+    --danger: #f29c93;
+    --danger-soft: #42221f;
+    --info: #bcc4f6;
+    --info-soft: #2a2d47;
+
+    /* ── Language categories ─────────────────────────────────────── */
+    --cat-vocabulary: #bcc6d5;
+    --cat-vocabulary-soft: #2b3039;
+    --cat-vocabulary-line: #414957;
+    --cat-synonym: #9fcfab;
+    --cat-synonym-soft: #22332a;
+    --cat-synonym-line: #35503f;
+    --cat-preposition: #93c5e4;
+    --cat-preposition-soft: #1d3240;
+    --cat-preposition-line: #2d4d62;
+    --cat-collocation: #c7b2ee;
+    --cat-collocation-soft: #322a45;
+    --cat-collocation-line: #4c4068;
+    --cat-linker: #dfbd76;
+    --cat-linker-soft: #382d15;
+    --cat-linker-line: #564620;
+    --cat-pattern: #eca3b2;
+    --cat-pattern-soft: #42252c;
+    --cat-pattern-line: #653943;
+    --cat-expression: #eba987;
+    --cat-expression-soft: #40291d;
+    --cat-expression-line: #623f2c;
+
+    /* ── Charts ──────────────────────────────────────────────────── */
+    --chart-1: #97a3ee;
+    --chart-2: #e0894f;
+    --chart-3: #4fb5a6;
+    --chart-4: #dd7f9c;
+    --chart-5: #a99ccb;
+    --chart-6: #e4e0d7;
+
+    /* ── Elevation ───────────────────────────────────────────────── */
+    --elevation-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    --elevation-sm: 0 1px 3px 0 rgb(0 0 0 / 0.35), 0 1px 2px -1px rgb(0 0 0 / 0.3);
+    --elevation-md: 0 4px 12px -4px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.35);
+    --elevation-lg: 0 16px 40px -12px rgb(0 0 0 / 0.7), 0 4px 10px -4px rgb(0 0 0 / 0.4);
+  }
 }
 
 @theme inline {
@@ -133,6 +238,7 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-sidebar: var(--sidebar);
+  --color-overlay: var(--overlay);
 
   --color-border-subtle: var(--border-subtle);
   --color-border: var(--border);
@@ -198,10 +304,10 @@
 
   /* Elevation — surfaces rest flat (border only). Shadows mean "lifted":
      xs = primary button, sm = hovered card, md = menus/tooltips, lg = dialogs/palette. */
-  --shadow-xs: 0 1px 2px 0 rgb(31 30 27 / 0.05);
-  --shadow-sm: 0 1px 3px 0 rgb(31 30 27 / 0.06), 0 1px 2px -1px rgb(31 30 27 / 0.05);
-  --shadow-md: 0 4px 12px -4px rgb(31 30 27 / 0.1), 0 2px 4px -2px rgb(31 30 27 / 0.05);
-  --shadow-lg: 0 16px 40px -12px rgb(31 30 27 / 0.18), 0 4px 10px -4px rgb(31 30 27 / 0.06);
+  --shadow-xs: var(--elevation-xs);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
 
   /* Motion */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);

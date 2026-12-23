@@ -58,7 +58,7 @@ The material in `/design-references` was studied for its underlying decisions, n
 
 ## 3. Colour
 
-All text pairs meet **WCAG 2.1 AA** (≥ 4.5:1) and form-control edges meet ≥ 3:1. The `/design-system` page computes every ratio live from the tokens. Re-check whenever a value changes.
+All text pairs meet **WCAG 2.1 AA** (≥ 4.5:1) and form-control edges meet ≥ 3:1, in both themes (`src/styles/tokens.test.ts`). The `/design-system` page computes every ratio live from the tokens. Re-check whenever a value changes.
 
 ### 3.1 Surfaces
 
@@ -164,7 +164,47 @@ Rules:
 
 ### 3.9 Dark mode
 
-_Deferred._ Every component reads semantic tokens, so dark mode is a value set under `.dark` in `tokens.css` with no component changes.
+Every token has a second value under `.dark` in `tokens.css`; components are the same in both themes and never use `dark:`. `src/styles/tokens.test.ts` checks that both themes have every token and that every pair in use meets its minimum in both. Sections 3.1–3.8 give the light values; these are the dark ones.
+
+It is the same desk with the lamp turned down: warm near-black, never pure black, and text that is off-white, never pure white. The model holds: **canvas → raised (lighter) → recessed (darker)**. Three things turn round:
+
+- **Hover and selected rows are lighter** than the canvas (`accent`), not darker.
+- **What acts is light.** Primary buttons and tooltips are off-white with dark text, and ink becomes a pale indigo with dark text on it. Where this document says "charcoal", read `primary`; where it says "white" for a card or menu, read `card` or `popover`.
+- **The highlighter is a deep amber with light text**, because a lemon panel would be the brightest thing on the page.
+
+| Group       | Dark values                                                                                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surfaces    | background `#1B1A18` · card `#242320` · popover `#2B2A26` · sidebar `#171614` · muted `#141312` · accent `#33312D`                                    |
+| Text        | foreground `#ECE9E2` · muted `#B5B0A6` · subtle `#A39E94` · disabled `#6F6B63`                                                                        |
+| Lines       | subtle `#2D2B28` · default `#383632` · strong `#4A4740` · input `#7F7A71`                                                                             |
+| Brand       | primary `#ECE9E2` · primary text `#1B1A18` · ink and ring `#A3AEF0` · ink text `#191A2B` · ink-strong `#BCC4F6` · ink-soft `#2A2D47`                  |
+| Highlighter | `#4D4215` with `#F7EDC4` text                                                                                                                         |
+| Feedback    | success `#8CCB9B` on `#1F3225` · warning `#E0B568` on `#392C12` · danger `#F29C93` on `#42221F` · info `#BCC4F6` on `#2A2D47` · destructive `#F0958B` |
+
+| Category    | Text      | Soft      | Line      |
+| ----------- | --------- | --------- | --------- |
+| vocabulary  | `#BCC6D5` | `#2B3039` | `#414957` |
+| synonym     | `#9FCFAB` | `#22332A` | `#35503F` |
+| preposition | `#93C5E4` | `#1D3240` | `#2D4D62` |
+| collocation | `#C7B2EE` | `#322A45` | `#4C4068` |
+| linker      | `#DFBD76` | `#382D15` | `#564620` |
+| pattern     | `#ECA3B2` | `#42252C` | `#653943` |
+| expression  | `#EBA987` | `#40291D` | `#623F2C` |
+
+| Chart token | Dark value | On card / canvas / muted |
+| ----------- | ---------- | ------------------------ |
+| `--chart-1` | `#97A3EE`  | 6.58 / 7.28 / 7.77       |
+| `--chart-2` | `#E0894F`  | 5.88 / 6.51 / 6.95       |
+| `--chart-3` | `#4FB5A6`  | 6.36 / 7.03 / 7.50       |
+| `--chart-4` | `#DD7F9C`  | 5.68 / 6.29 / 6.71       |
+| `--chart-5` | `#A99CCB`  | 6.21 / 6.88 / 7.34       |
+| `--chart-6` | `#E4E0D7`  | 11.93 / 13.20 / 14.09    |
+
+- **Which theme shows** is the learner's choice, made with `ThemeChoice` in Settings or in the public footer (`src/lib/theme.ts`): match the device (the default), light or dark. It is kept in the browser, applied before the first paint, and followed by every open tab.
+- **Native controls** (date and select pickers, the audio player, scrollbars) follow through `color-scheme`, set beside the values.
+- **On the highlighter,** use `foreground` or `muted-foreground`, never `subtle-foreground` (3.7:1 there in the dark theme).
+- **Paper stays light:** the dark values are inside `@media screen`. Account emails stay light too (§10.8).
+- **Adding a colour token** means adding both values, and its pairs to the test.
 
 ---
 
@@ -292,7 +332,7 @@ Surfaces **rest flat**. Shadow means something has been **lifted** above the pag
 | 2 · Float   | `border` + `shadow-md`        | Menus, tooltips, popovers    |
 | 3 · Overlay | `border` + `shadow-lg`        | Dialogs, command palette     |
 
-`shadow-xs` is used only on filled buttons (primary, ink) and the active segment of a segmented control. Shadows are warm-tinted (`rgb(31 30 27 / …)`). Backdrop blur is used only on the sticky page header, never as a glass effect.
+`shadow-xs` is used only on filled buttons (primary, ink) and the active segment of a segmented control. Shadows are warm-tinted (`rgb(31 30 27 / …)`) in the light theme and black and stronger in the dark one, where a lifted surface is also lighter (`popover`); the values are `--elevation-*`. Backdrop blur is used only on the sticky page header, never as a glass effect.
 
 ---
 
@@ -367,12 +407,13 @@ All have an accessible label. Placeholders are prompts ("What do you want to say
 
 ### 9.5 Tabs, segments & filter chips ✅
 
-| Pattern               | Component                  | Use                                                                                                                                                                      |
-| --------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **FilterChip**        | `lexora/filter-chip`       | Multi-select filters (Finder categories). Pill, 28px (32 on mobile). Inactive: hairline outline. Active: charcoal fill. Optional category dot and count. `aria-pressed`. |
-| **FilterChipLink**    | `lexora/filter-chip`       | The same pill as a link, for single-select views with their own URL (language bank filters). The current one has the charcoal fill and `aria-current="page"`.            |
-| **Underline tabs**    | `ui/tabs` `variant="line"` | Page sections (Overview / Examples / Mistakes). Full-width hairline with a 2px foreground bar on the active tab.                                                         |
-| **Segmented control** | `ui/tabs` (default)        | Two or three views of the same content (Writing / Speaking). Recessed track; the active segment is raised white with `shadow-xs`.                                        |
+| Pattern               | Component                  | Use                                                                                                                                                                                                                                                          |
+| --------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **FilterChip**        | `lexora/filter-chip`       | Multi-select filters (Finder categories). Pill, 28px (32 on mobile). Inactive: hairline outline. Active: charcoal fill. Optional category dot and count. `aria-pressed`.                                                                                     |
+| **FilterChipLink**    | `lexora/filter-chip`       | The same pill as a link, for single-select views with their own URL (language bank filters). The current one has the charcoal fill and `aria-current="page"`.                                                                                                |
+| **Underline tabs**    | `ui/tabs` `variant="line"` | Page sections (Overview / Examples / Mistakes). Full-width hairline with a 2px foreground bar on the active tab.                                                                                                                                             |
+| **Segmented control** | `ui/tabs` (default)        | Two or three views of the same content (Writing / Speaking). Recessed track; the active segment is raised white with `shadow-xs`.                                                                                                                            |
+| **ThemeChoice**       | `lexora/theme-choice`      | Match device / Light / Dark: a radio group on the segmented track, each with an icon and a label, and a tick in place of the icon on the chosen one; 36px, 44px on phones. The legend "Theme" is for screen readers. Used in Settings and the public footer. |
 
 ### 9.6 Badges ✅
 
@@ -454,7 +495,7 @@ The generic container: white, flat, `rounded-lg`, 20px padding, with an optional
 
 - **Tooltip:** charcoal, 12px, 300ms delay, `shadow-md`. Use it for names and shortcuts, never for essential information.
 - **Menu:** white, `border`, `rounded-md`, `shadow-md`. Items are `rounded-sm`, 32px, and highlight with `bg-accent`.
-- **Dialog:** `rounded-xl`, `shadow-lg`, `max-w-md`, over a charcoal 20% overlay with **no blur**. The footer sits on `bg-muted/50`; cancel goes left of confirm.
+- **Dialog:** `rounded-xl`, `shadow-lg`, `max-w-md`, over `bg-overlay` (charcoal at 20%, black at 60% in the dark theme) with **no blur**. The footer sits on `bg-muted/50`; cancel goes left of confirm.
 - **Alert dialog:** confirms something that can't be undone (P9.9c). The same dialog with `role="alertdialog"` and no close button. The title asks ("Delete this attempt?"); the description names what goes and says it can't be undone. _Cancel_ (outline) comes first, so it has the focus when the dialog opens, then the `destructive` action; on phones the action is on top. Clicking outside never closes it; Escape and _Cancel_ do, and the focus goes back to what opened it. While the action is on its way, both buttons are disabled, the action shows a spinner ("Deleting…"), and nothing closes it. A failure shows a danger `Callout` (`role="alert"`) in the dialog and gives the focus back to the action.
 
 ### 9.14 Feedback & states ✅ `lexora/callout`, `lexora/empty-state`, `ui/skeleton`
@@ -846,11 +887,12 @@ Authentication should be calm and quick, and should look like Lexora rather than
 
 ### 10.6 Settings (`/settings`)
 
-One column, at most `max-w-3xl` (768px), inside the standard page frame and left-aligned with other pages' headers. `PageHeader` "Settings", "Manage your profile, learning goals and account.", then three sections divided by `border` hairlines (`py-10`). Each section stacks its `type-heading` title and one muted line directly above its controls; there's no side column.
+One column, at most `max-w-3xl` (768px), inside the standard page frame and left-aligned with other pages' headers. `PageHeader` "Settings", "Manage your profile, learning goals, appearance and account.", then four sections divided by `border` hairlines (`py-10`). Each section stacks its `type-heading` title and one muted line directly above its controls; there's no side column.
 
 1. **Profile:** the name (`max-w-md`), with an outline _Save name_ on the same row at the input's 40px height. A hint says where the name appears.
 2. **Learning goals:** the one panel on the page (`ui/card`), so it reads as the main section. Target band (`NativeSelect`, the empty option "Choose your target band") and test date (`Input type="date"`, hinted "Optional…") side by side from `sm`. Focus (a segmented radio group: Writing / Speaking / Both / Not set) has its own row: one row from `sm`, a 2 × 2 grid of 44px segments on phones. The card footer holds the status line and the page's one primary button, _Save goals_. The description says truthfully that nothing uses these values yet.
-3. **Account:** a definition list between `border-subtle` hairlines: email with a verification pill (_Verified_: success with a check; _Not verified_: muted with a dot — text, never colour alone), and member since. While unverified, an info `Callout` follows: "Your email isn’t verified yet", "Verify it to help keep your account secure. Lexora works fully either way.", an outline _Send verification email_ and a polite status line: sent (with the address and the 24-hour validity), already verified, rate limited, or not sent. Then _Sign out_.
+3. **Appearance:** the `ThemeChoice` control (§9.5). It applies at once, so it has no save button and no status line; the description says the choice stays in this browser.
+4. **Account:** a definition list between `border-subtle` hairlines: email with a verification pill (_Verified_: success with a check; _Not verified_: muted with a dot — text, never colour alone), and member since. While unverified, an info `Callout` follows: "Your email isn’t verified yet", "Verify it to help keep your account secure. Lexora works fully either way.", an outline _Send verification email_ and a polite status line: sent (with the address and the 24-hour validity), already verified, rate limited, or not sent. Then _Sign out_.
 
 Each form saves on its own. Its button shows a spinner and "Saving…" while pending, then a polite success line with a check ("Name updated.", "Learning goals saved."). Values stay as saved (no form reset), server validation errors appear inline and take focus, and a failed save shows a danger `Callout` (`role="alert"`) in that section. Prompts and empty options are never stored: empty saves as "not set". The Account heading keeps `id="account-title"` (Home links to it) and clears the sticky top bar with `scroll-mt-20`.
 
@@ -859,7 +901,7 @@ Each form saves on its own. Its button shows a spinner and "Saving…" while pen
 The first thing a visitor sees is the product working, not a sign-up form (UX principle 11).
 
 - **Site header:** 56px, sticky, hairline bottom, `bg-background/95` with blur — the public sibling of the app top bar. Logo · _Explore_ · _How it works_ on the left; _Sign in_ (ghost) and _Get started_ (primary) on the right. Signed-in learners see _Open Lexora_ instead. Below `md` the two links move into a right-hand `Sheet` behind a menu button; the account buttons stay visible. One row at every width from 375px.
-- **Site footer:** `bg-sidebar`, logo, the product promise, a short link row.
+- **Site footer:** `bg-sidebar`, logo, the product promise, a short link row and the `ThemeChoice` control.
 - **Landing page, in order:**
   1. **Hero:** overline, `type-display` "Find the English you mean.", one `type-reading` line, the hero `SearchField` (placeholder "What are you trying to say?"; the submit button is icon-only below `sm` so the placeholder fits), and the six example searches as pills linking into Explore.
   2. **Showcase:** a real result — the fit guide plus two saveable result cards for "better word for important".
@@ -913,4 +955,4 @@ Every data-backed view ships with:
 1. Propose the change here (a token or component spec).
 2. Implement it in `tokens.css` / `typography.css` / the component.
 3. Update `/design-system` so it can be reviewed visually.
-4. Check contrast for any new colour pair (the playground shows it live).
+4. Add any new colour pair to `src/styles/tokens.test.ts`, which checks it in both themes (the playground also shows contrast live).

@@ -45,6 +45,8 @@ The app is unchanged, so a short check is enough:
 
 Use Vercel Instant Rollback to the `v0.13.0` deployment. There is no schema change and no data to undo.
 
-## 6. Release record
+## 6. Release record (23 December 2026)
 
-_To fill in after the release: PR number and head commit, merge commit, tag, and when Vercel's deployment was Ready._
+- **PR:** #170, head `ba6869d`. The owner added `owner-approved`; CI verified it and merged it at 14:43 UTC as `4c13952`, tagged `v0.14.0`.
+- **Deployment:** Vercel started production's deployment of `4c13952` at 14:44 UTC. `v0.15.0` replaced it a few minutes later ([Phase 15's record](phase-15-release-runbook.md#9-release-record-23-december-2026)), and no separate smoke test of `v0.14.0` was recorded.
+- **Database:** no migration and no content import.

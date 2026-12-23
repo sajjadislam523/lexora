@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { statementsOf } from "./statements";
+
 /**
  * Home against PostgreSQL (Phase 5 Step 7; specification §18, D15; Phase 7.4, decision #94):
  * every number and row is the learner's own — the session Practice will open and why, bank counts
@@ -437,19 +439,8 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
     });
 
     it("reads a fixed number of statements, whatever the bank's size", async () => {
-      const client = mod.db.$client as unknown as {
-        options: { debug?: (connection: number, query: string) => void };
-      };
-      const counted = async (userId: string) => {
-        const statements: string[] = [];
-        client.options.debug = (_connection, query) => statements.push(query);
-        try {
-          await mod.home.loadHome(userId, NOW);
-          return statements.length;
-        } finally {
-          delete client.options.debug;
-        }
-      };
+      const counted = async (userId: string) =>
+        (await statementsOf(mod.db, () => mod.home.loadHome(userId, NOW))).length;
       // Something due: counts, saves and mistakes (3); the plan: the due queue (which carries
       // each sense's exercise flag, so counting reads nothing more), the learning state and the
       // session's practice material (2 + 4); then what names the first mistakes (1). The latest

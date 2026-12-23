@@ -8,6 +8,8 @@ import type { Outcome } from "@/learning/scheduler";
 import type { PracticeReason } from "@/learning/selection";
 import type { AnswerInput } from "@/server/learning/review";
 
+import { statementsOf } from "./statements";
+
 /**
  * Mistake-focused practice against PostgreSQL (Phase 7.5, decision #96): a due card whose sense
  * has an unresolved recurring mistake (specification §16) re-asks it — in the exercise it was
@@ -739,20 +741,7 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
   });
 
   describe("reads", () => {
-    const client = () =>
-      mod.db.$client as unknown as {
-        options: { debug?: (connection: number, query: string) => void };
-      };
-    async function counted(fn: () => Promise<unknown>) {
-      const statements: string[] = [];
-      client().options.debug = (_connection, query) => statements.push(query);
-      try {
-        await fn();
-        return statements;
-      } finally {
-        delete client().options.debug;
-      }
-    }
+    const counted = (fn: () => Promise<unknown>) => statementsOf(mod.db, fn);
     const evidenceReads = (statements: string[]) =>
       statements.filter((q) => q.includes("with wrong as")).length;
 

@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { PROTECTED_ROUTES } from "./auth-constants";
 import { contentSecurityPolicy, PUBLIC_PATHS_SOURCE } from "./content-security-policy";
+import { THEME_SCRIPT_HASH } from "./theme-script";
 
 describe("contentSecurityPolicy", () => {
-  it("runs only the scripts with the page's nonce, and what they load, in signed-in areas", () => {
+  it("runs only the theme script and the scripts with the page's nonce, and what they load, in signed-in areas", () => {
     const policy = contentSecurityPolicy({ nonce: "abc" });
-    expect(policy).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic';");
+    expect(policy).toContain(
+      `script-src 'self' 'nonce-abc' '${THEME_SCRIPT_HASH}' 'strict-dynamic';`,
+    );
   });
 
   it("loads nothing from another origin and never uses eval in production", () => {
