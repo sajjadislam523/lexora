@@ -181,7 +181,7 @@ Goal: Practice gains three new kinds of exercise generated deterministically fro
 - [x] P15.6a UI, choose-the-word body (2–4 options, number keys). Done when: keyboard-only use works, 390 px fits, `/design-system` shows a labelled sample
 - [x] P15.6b UI, correction body (prefilled field, Reset, Enter checks, wrong → right feedback). Done when: keyboard-only use works and Reset restores the text
 - [x] P15.6c UI, register body and per-type heading, hint and error wording. Done when: every type has its wording and `/design-system` shows all six
-- [ ] P15.7a Server answer path: new `exerciseId` prefixes, prompts that don't give the answer away, feedback for each type. Done when: request and feedback tests cover each type and refuse unknown ids
+- [x] P15.7a Server answer path: new `exerciseId` prefixes, prompts that don't give the answer away, feedback for each type. Done when: request and feedback tests cover each type and refuse unknown ids
 - [ ] P15.7b Turn the new types on in the rotation, the inventory and `content:check --practice`. Done when: the pinned inventory test passes with the new numbers
 - [ ] P15.7c Integration and e2e for the rotation. Done when: `pnpm test` and the HTTP e2e suite pass
 - [ ] P15.8 Mistake evidence and focus for the new types. Done when: a mistake made twice in a new type is surfaced, asked again and resolved

@@ -1,6 +1,11 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { generateExercises, type PracticeMaterial } from "@/learning/exercises";
+import {
+  ANSWER_MAX_CHARS,
+  EXERCISE_TYPES,
+  generateExercises,
+  type PracticeMaterial,
+} from "@/learning/exercises";
 import { buildRows } from "@/server/content/build";
 import { practiceMaterialFromContent } from "@/server/content/practice";
 import { answerRequestSchema } from "@/server/learning/review";
@@ -26,11 +31,15 @@ const body = (overrides: Record<string, unknown> = {}) => ({
 });
 
 describe("review answer request", () => {
-  it("accepts every published exercise, with a typed answer or an option", () => {
-    const exercises = materials.flatMap((material) => generateExercises(material));
-    expect(exercises).toHaveLength(1364);
+  it("accepts every published exercise of every type, with a typed answer or an option", () => {
+    expect(materials.flatMap((material) => generateExercises(material))).toHaveLength(1364);
+    const exercises = materials.flatMap((material) =>
+      generateExercises(material, 0, EXERCISE_TYPES),
+    );
+    expect(exercises).toHaveLength(1889);
     for (const { prompt } of exercises) {
-      const answer = prompt.type === "mistake" ? "a" : "x";
+      // A choice's last option id, a correction's whole sentence, or a typed word.
+      const answer = prompt.options?.at(-1)?.id ?? prompt.text ?? "x";
       const parsed = answerRequestSchema.safeParse(
         body({ senseId: prompt.senseId, exerciseId: prompt.id, answer }),
       );
@@ -38,9 +47,16 @@ describe("review answer request", () => {
     }
   });
 
+  it("builds its id prefixes from type names that can't widen the pattern", () => {
+    for (const type of EXERCISE_TYPES) expect(type).toMatch(/^[a-z_]+$/);
+  });
+
   it("trims the answer and keeps it short", () => {
     expect(answerRequestSchema.parse(body({ answer: "  rely  " })).answer).toBe("rely");
-    for (const answer of ["", "   ", "x".repeat(81), 3, null]) {
+    expect(
+      answerRequestSchema.safeParse(body({ answer: "x".repeat(ANSWER_MAX_CHARS) })).success,
+    ).toBe(true);
+    for (const answer of ["", "   ", "x".repeat(ANSWER_MAX_CHARS + 1), 3, null]) {
       expect(answerRequestSchema.safeParse(body({ answer })).success, String(answer)).toBe(false);
     }
   });
@@ -63,6 +79,9 @@ describe("review answer request", () => {
       ["senseId", "Significant.Notable"],
       ["senseId", "significant"],
       ["exerciseId", "hint:significant.notable:ex1"],
+      ["exerciseId", "choice:significant.notable:ex1"],
+      ["exerciseId", "term_choices:significant.notable:ex1"],
+      ["exerciseId", "register:"],
       ["exerciseId", "term:SIGNIFICANT"],
       ["expectedReviews", -1],
       ["expectedReviews", 1.5],
