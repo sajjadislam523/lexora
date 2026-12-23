@@ -178,9 +178,9 @@ Goal: Practice gains three new kinds of exercise generated deterministically fro
 - [x] P15.5a Generator, choose the word (`term_choice:` / `preposition_choice:`): the blank's answer plus 1–3 authored wrong answers in a deterministic order, skipped without one or when a distractor is accepted. Done when: unit tests cover option truth, order and skips
 - [x] P15.5b Generator, correct the sentence (`correction:<mistake id>`): typed; `right` accepted with the usual normalisation, the unchanged `wrong` text is that authored mistake. Done when: unit tests cover acceptance, the authored mistake and unrecognised text
 - [x] P15.5c Generator, which is more formal (`register:<partner>`): from authored `more_formal` relations only, asked on both senses' cards, the formal sense always right, the relation's note as feedback. Done when: unit tests show only authored relations produce it
-- [ ] P15.6a UI, choose-the-word body (2–4 options, number keys). Done when: keyboard-only use works, 390 px fits, `/design-system` shows a labelled sample
-- [ ] P15.6b UI, correction body (prefilled field, Reset, Enter checks, wrong → right feedback). Done when: keyboard-only use works and Reset restores the text
-- [ ] P15.6c UI, register body and per-type heading, hint and error wording. Done when: every type has its wording and `/design-system` shows all six
+- [x] P15.6a UI, choose-the-word body (2–4 options, number keys). Done when: keyboard-only use works, 390 px fits, `/design-system` shows a labelled sample
+- [x] P15.6b UI, correction body (prefilled field, Reset, Enter checks, wrong → right feedback). Done when: keyboard-only use works and Reset restores the text
+- [x] P15.6c UI, register body and per-type heading, hint and error wording. Done when: every type has its wording and `/design-system` shows all six
 - [ ] P15.7a Server answer path: new `exerciseId` prefixes, prompts that don't give the answer away, feedback for each type. Done when: request and feedback tests cover each type and refuse unknown ids
 - [ ] P15.7b Turn the new types on in the rotation, the inventory and `content:check --practice`. Done when: the pinned inventory test passes with the new numbers
 - [ ] P15.7c Integration and e2e for the rotation. Done when: `pnpm test` and the HTTP e2e suite pass

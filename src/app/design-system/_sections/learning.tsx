@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { ChoiceOption, type ChoiceState } from "@/components/lexora/choice-option";
+import { CorrectionField } from "@/components/lexora/correction-field";
 import { FitBadge } from "@/components/lexora/fit-badge";
 import { VerdictBadge } from "@/components/lexora/verdict-badge";
 import { GapSentence } from "@/components/lexora/gap-sentence";
@@ -13,6 +14,9 @@ import { ProgressTrack } from "@/components/lexora/progress-track";
 import { RecallTrend } from "@/components/lexora/recall-trend";
 import { SkillComparison } from "@/components/lexora/skill-comparison";
 import { StrengthMeter } from "@/components/lexora/strength-meter";
+import { Button } from "@/components/ui/button";
+import { EXERCISE_HEADING, exerciseHint } from "@/learning/exercise-text";
+import { EXERCISE_TYPES, type ExerciseType } from "@/learning/exercises";
 
 import { Section, Specimen } from "./section";
 
@@ -34,8 +38,17 @@ const GAP_PARTS = [
   " public transport.",
 ];
 
+const CORRECTION_SAMPLE = "The results were similar with the previous year.";
+
+/** How many options each sample shows, for its keyboard hint. */
+const SAMPLE_OPTIONS: Partial<Record<ExerciseType, number>> = {
+  term_choice: 3,
+  preposition_choice: 3,
+};
+
 export function LearningSection() {
   const [filled, setFilled] = useState(false);
+  const [correction, setCorrection] = useState(CORRECTION_SAMPLE);
 
   return (
     <Section
@@ -107,6 +120,87 @@ export function LearningSection() {
           </ChoiceOption>
         </div>
       </Specimen>
+
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+        <Specimen
+          title="Practice: choose the word"
+          note="Choose the word or the preposition: the cue, the sentence with its blank, then 2–4 options. Number keys choose."
+        >
+          <div className="space-y-4">
+            <p className="type-mono text-muted-foreground">depend ___ something</p>
+            <div className="rounded-md bg-muted px-4 py-4">
+              <GapSentence parts={["Many students depend ", { gap: 0 }, " part-time work."]} />
+            </div>
+            <div role="group" aria-label="Sample answers" className="space-y-2">
+              {["on", "of", "from"].map((text, i) => (
+                <ChoiceOption key={text} shortcut={i + 1} language tabIndex={-1}>
+                  {text}
+                </ChoiceOption>
+              ))}
+            </div>
+          </div>
+        </Specimen>
+
+        <Specimen
+          title="Practice: correct the sentence"
+          note="The authored wrong version, prefilled. Enter checks; Reset restores the sentence."
+        >
+          <div className="space-y-4">
+            <p id="sample-correction-cue" className="type-body text-muted-foreground">
+              A preposition mistake
+            </p>
+            <label htmlFor="sample-correction" className="sr-only">
+              Sentence to correct (sample)
+            </label>
+            <CorrectionField
+              id="sample-correction"
+              original={CORRECTION_SAMPLE}
+              value={correction}
+              onValueChange={setCorrection}
+              aria-describedby="sample-correction-cue"
+            >
+              <Button type="button" size="lg" disabled={!correction.trim()}>
+                Check
+              </Button>
+            </CorrectionField>
+          </div>
+        </Specimen>
+
+        <Specimen
+          title="Practice: which is more formal?"
+          note="The two headwords of an authored register relation. The formal one is right."
+        >
+          <div className="space-y-4">
+            <p className="type-body text-muted-foreground">
+              In formal writing, which is more formal?
+            </p>
+            <div role="group" aria-label="Sample answers" className="space-y-2">
+              <ChoiceOption shortcut={1} language state="dimmed" tabIndex={-1}>
+                get
+              </ChoiceOption>
+              <ChoiceOption shortcut={2} language state="correct" tabIndex={-1}>
+                obtain
+              </ChoiceOption>
+            </div>
+          </div>
+        </Specimen>
+
+        <Specimen
+          title="Practice: headings and hints"
+          note="Every exercise type's card heading and keyboard hint, from src/learning/exercise-text.ts."
+        >
+          <dl className="divide-y divide-border-subtle">
+            {EXERCISE_TYPES.map((type) => (
+              <div key={type} className="space-y-0.5 py-2 first:pt-0 last:pb-0">
+                <dt className="type-label text-foreground">{EXERCISE_HEADING[type]}</dt>
+                <dd className="type-caption text-muted-foreground">
+                  {exerciseHint(type, SAMPLE_OPTIONS[type] ?? 2)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Specimen>
+      </div>
 
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
         <Specimen title="Fit, strength & progress">
