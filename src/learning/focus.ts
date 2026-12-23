@@ -33,7 +33,9 @@ export type FocusCard = { cardId: string | null; reviews: number };
  *    on mistakes from before (its reviews start over) until the learner makes one again;
  * 2. it is asked in the exercise its latest occurrence was answered in, if the sense's content
  *    still generates that exercise;
- * 3. otherwise, for an authored mistake, in the mistake's own "Which is correct?" exercise;
+ * 3. otherwise, for an authored mistake, in its own correction (Phase 15 §7), else in its own
+ *    "Which is correct?" (a correction is skipped when a version is over 80 characters, or the
+ *    two read the same once normalised);
  * 4. otherwise the next mistake is tried; with none left, null (the card keeps its rotation).
  *
  * Every exercise comes from this sense's own material: nothing is invented or borrowed.
@@ -53,7 +55,9 @@ export function mistakeFocus(
   for (const mistake of mine) {
     const exercise =
       byId(mistake.lastExerciseId) ??
-      (mistake.mistakeId === null ? undefined : byId(`mistake:${mistake.mistakeId}`));
+      (mistake.mistakeId === null
+        ? undefined
+        : (byId(`correction:${mistake.mistakeId}`) ?? byId(`mistake:${mistake.mistakeId}`)));
     if (exercise) return exercise;
   }
   return null;

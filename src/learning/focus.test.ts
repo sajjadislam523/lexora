@@ -97,9 +97,26 @@ describe("mistakeFocus", () => {
     expect(id(mistakeFocus(material, card(4), [unrecognised]))).toBe(PREPOSITION);
   });
 
-  it("falls back to the authored mistake's own exercise when that exercise is gone", () => {
+  it("falls back to the authored mistake's correction when that exercise is gone", () => {
     const gone = mistake({ lastExerciseId: "term:rely.need:ex9" });
-    expect(id(mistakeFocus(material, card(1), [gone]))).toBe(OF);
+    expect(id(mistakeFocus(material, card(1), [gone]))).toBe("correction:rely.need:of");
+  });
+
+  it("falls back to its which-is-correct when there is no correction either", () => {
+    // Over 80 characters: too long to retype as an answer, so no correction is made.
+    const long =
+      "Many students and teachers rely of online dictionaries for nearly everything they write.";
+    const longer: PracticeMaterial = {
+      ...material,
+      mistakes: material.mistakes.map((m) =>
+        m.id === "rely.need:of" ? { ...m, wrong: long, right: long.replace(" of ", " on ") } : m,
+      ),
+    };
+    const ids = generateExercises(longer).map((e) => e.prompt.id);
+    expect(ids).toContain(OF);
+    expect(ids).not.toContain("correction:rely.need:of");
+    const gone = mistake({ lastExerciseId: "term:rely.need:ex9" });
+    expect(id(mistakeFocus(longer, card(1), [gone]))).toBe(OF);
   });
 
   it("is null when neither exists: an unrecognised answer, or a mistake no longer authored", () => {
