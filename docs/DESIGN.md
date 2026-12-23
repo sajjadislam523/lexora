@@ -58,7 +58,7 @@ The material in `/design-references` was studied for its underlying decisions, n
 
 ## 3. Colour
 
-All text pairs meet **WCAG 2.1 AA** (≥ 4.5:1) and form-control edges meet ≥ 3:1. The `/design-system` page computes every ratio live from the tokens. Re-check whenever a value changes.
+All text pairs meet **WCAG 2.1 AA** (≥ 4.5:1) and form-control edges meet ≥ 3:1, in both themes (`src/styles/tokens.test.ts`). The `/design-system` page computes every ratio live from the tokens. Re-check whenever a value changes.
 
 ### 3.1 Surfaces
 
@@ -164,7 +164,46 @@ Rules:
 
 ### 3.9 Dark mode
 
-_Deferred._ Every component reads semantic tokens, so dark mode is a value set under `.dark` in `tokens.css` with no component changes.
+Every token has a second value under `.dark` in `tokens.css`; components are the same in both themes and never use `dark:`. `src/styles/tokens.test.ts` checks that both themes have every token and that every pair in use meets its minimum in both. Sections 3.1–3.8 give the light values; these are the dark ones.
+
+It is the same desk with the lamp turned down: warm near-black, never pure black, and text that is off-white, never pure white. The model holds: **canvas → raised (lighter) → recessed (darker)**. Three things turn round:
+
+- **Hover and selected rows are lighter** than the canvas (`accent`), not darker.
+- **What acts is light.** Primary buttons and tooltips are off-white with dark text, and ink becomes a pale indigo with dark text on it. Where this document says "charcoal", read `primary`; where it says "white" for a card or menu, read `card` or `popover`.
+- **The highlighter is a deep amber with light text**, because a lemon panel would be the brightest thing on the page.
+
+| Group       | Dark values                                                                                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surfaces    | background `#1B1A18` · card `#242320` · popover `#2B2A26` · sidebar `#171614` · muted `#141312` · accent `#33312D`                                    |
+| Text        | foreground `#ECE9E2` · muted `#B5B0A6` · subtle `#A39E94` · disabled `#6F6B63`                                                                        |
+| Lines       | subtle `#2D2B28` · default `#383632` · strong `#4A4740` · input `#7F7A71`                                                                             |
+| Brand       | primary `#ECE9E2` · primary text `#1B1A18` · ink and ring `#A3AEF0` · ink text `#191A2B` · ink-strong `#BCC4F6` · ink-soft `#2A2D47`                  |
+| Highlighter | `#4D4215` with `#F7EDC4` text                                                                                                                         |
+| Feedback    | success `#8CCB9B` on `#1F3225` · warning `#E0B568` on `#392C12` · danger `#F29C93` on `#42221F` · info `#BCC4F6` on `#2A2D47` · destructive `#F0958B` |
+
+| Category    | Text      | Soft      | Line      |
+| ----------- | --------- | --------- | --------- |
+| vocabulary  | `#BCC6D5` | `#2B3039` | `#414957` |
+| synonym     | `#9FCFAB` | `#22332A` | `#35503F` |
+| preposition | `#93C5E4` | `#1D3240` | `#2D4D62` |
+| collocation | `#C7B2EE` | `#322A45` | `#4C4068` |
+| linker      | `#DFBD76` | `#382D15` | `#564620` |
+| pattern     | `#ECA3B2` | `#42252C` | `#653943` |
+| expression  | `#EBA987` | `#40291D` | `#623F2C` |
+
+| Chart token | Dark value | On card / canvas / muted |
+| ----------- | ---------- | ------------------------ |
+| `--chart-1` | `#97A3EE`  | 6.58 / 7.28 / 7.77       |
+| `--chart-2` | `#E0894F`  | 5.88 / 6.51 / 6.95       |
+| `--chart-3` | `#4FB5A6`  | 6.36 / 7.03 / 7.50       |
+| `--chart-4` | `#DD7F9C`  | 5.68 / 6.29 / 6.71       |
+| `--chart-5` | `#A99CCB`  | 6.21 / 6.88 / 7.34       |
+| `--chart-6` | `#E4E0D7`  | 11.93 / 13.20 / 14.09    |
+
+- **Native controls** (date and select pickers, the audio player, scrollbars) follow through `color-scheme`, set beside the values.
+- **On the highlighter,** use `foreground` or `muted-foreground`, never `subtle-foreground` (3.7:1 there in the dark theme).
+- **Paper stays light:** the dark values are inside `@media screen`. Account emails stay light too (§10.8).
+- **Adding a colour token** means adding both values, and its pairs to the test.
 
 ---
 
@@ -292,7 +331,7 @@ Surfaces **rest flat**. Shadow means something has been **lifted** above the pag
 | 2 · Float   | `border` + `shadow-md`        | Menus, tooltips, popovers    |
 | 3 · Overlay | `border` + `shadow-lg`        | Dialogs, command palette     |
 
-`shadow-xs` is used only on filled buttons (primary, ink) and the active segment of a segmented control. Shadows are warm-tinted (`rgb(31 30 27 / …)`). Backdrop blur is used only on the sticky page header, never as a glass effect.
+`shadow-xs` is used only on filled buttons (primary, ink) and the active segment of a segmented control. Shadows are warm-tinted (`rgb(31 30 27 / …)`) in the light theme and black and stronger in the dark one, where a lifted surface is also lighter (`popover`); the values are `--elevation-*`. Backdrop blur is used only on the sticky page header, never as a glass effect.
 
 ---
 
@@ -454,7 +493,7 @@ The generic container: white, flat, `rounded-lg`, 20px padding, with an optional
 
 - **Tooltip:** charcoal, 12px, 300ms delay, `shadow-md`. Use it for names and shortcuts, never for essential information.
 - **Menu:** white, `border`, `rounded-md`, `shadow-md`. Items are `rounded-sm`, 32px, and highlight with `bg-accent`.
-- **Dialog:** `rounded-xl`, `shadow-lg`, `max-w-md`, over a charcoal 20% overlay with **no blur**. The footer sits on `bg-muted/50`; cancel goes left of confirm.
+- **Dialog:** `rounded-xl`, `shadow-lg`, `max-w-md`, over `bg-overlay` (charcoal at 20%, black at 60% in the dark theme) with **no blur**. The footer sits on `bg-muted/50`; cancel goes left of confirm.
 - **Alert dialog:** confirms something that can't be undone (P9.9c). The same dialog with `role="alertdialog"` and no close button. The title asks ("Delete this attempt?"); the description names what goes and says it can't be undone. _Cancel_ (outline) comes first, so it has the focus when the dialog opens, then the `destructive` action; on phones the action is on top. Clicking outside never closes it; Escape and _Cancel_ do, and the focus goes back to what opened it. While the action is on its way, both buttons are disabled, the action shows a spinner ("Deleting…"), and nothing closes it. A failure shows a danger `Callout` (`role="alert"`) in the dialog and gives the focus back to the action.
 
 ### 9.14 Feedback & states ✅ `lexora/callout`, `lexora/empty-state`, `ui/skeleton`
@@ -913,4 +952,4 @@ Every data-backed view ships with:
 1. Propose the change here (a token or component spec).
 2. Implement it in `tokens.css` / `typography.css` / the component.
 3. Update `/design-system` so it can be reviewed visually.
-4. Check contrast for any new colour pair (the playground shows it live).
+4. Add any new colour pair to `src/styles/tokens.test.ts`, which checks it in both themes (the playground also shows contrast live).
