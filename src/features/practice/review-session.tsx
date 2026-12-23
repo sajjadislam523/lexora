@@ -21,6 +21,10 @@ const MODE: Record<ExerciseType, string> = {
   term: "Complete the sentence",
   preposition: "Type the preposition",
   mistake: "Which is correct?",
+  correction: "Correct the sentence",
+  term_choice: "Choose the word",
+  preposition_choice: "Choose the preposition",
+  register: "Which is more formal?",
 };
 
 /** Why an answer was skipped (a 409): shown, then the next item. Never counted. */

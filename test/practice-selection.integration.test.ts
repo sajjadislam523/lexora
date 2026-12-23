@@ -338,7 +338,7 @@ describe.skipIf(!hasDatabase)("practice selection (PostgreSQL)", () => {
             senseId: item.senseId,
             exerciseId: item.prompt.id,
             expectedReviews: item.expectedReviews,
-            answer: right ? exercise.key.correctOption : exercise.key.wrongOption,
+            answer: right ? exercise.key.correctOption : exercise.key.wrong[0]!.option,
           },
           now,
         );

@@ -12,14 +12,14 @@ Phase 5 built review with three exercise types, all generated from authored cont
 
 Counted on 23 December 2026 from the published content (420 items, 442 senses) with the generator rules below. Today's inventory: `term` 896, `preposition` 211, `mistake` 257, 1,364 exercises in all. 211 senses have only one type.
 
-| Type                                   | Exercises | Senses | Source                                                                                |
-| -------------------------------------- | --------: | -----: | ------------------------------------------------------------------------------------- |
-| `term_choice` (choose the word)        |        66 |     30 | `term` blanks with at least one authored wrong answer: 64 with 2 options, 2 with 3    |
-| `preposition_choice` (choose the word) |       120 |     62 | `preposition` blanks with at least one authored wrong answer, all with 2 options      |
-| `correction` (correct the sentence)    |       257 |    213 | every authored mistake (all are under 80 characters and differ from their correction) |
-| `register` (which is more formal?)     |        82 |     68 | 41 authored `more_formal` relations, asked on both senses' cards (29 + 39 senses)     |
-| Drill: prepositions                    |           |    114 | `preposition` blanks (211) and preposition mistakes (96, on 94 senses)                |
-| Drill: collocations                    |           |    102 | `term` blanks in collocation-linked examples (141) and collocation mistakes (17)      |
+| Type                                   | Exercises | Senses | Source                                                                                          |
+| -------------------------------------- | --------: | -----: | ----------------------------------------------------------------------------------------------- |
+| `term_choice` (choose the word)        |        66 |     30 | `term` blanks with at least one authored wrong answer: 64 with 2 options, 2 with 3              |
+| `preposition_choice` (choose the word) |       120 |     62 | `preposition` blanks with at least one authored wrong answer, all with 2 options                |
+| `correction` (correct the sentence)    |       257 |    213 | every authored mistake (all are under 80 characters and differ from their correction)           |
+| `register` (which is more formal?)     |        82 |     65 | 41 authored `more_formal` relations, asked on both senses' cards (29 + 39, three on both sides) |
+| Drill: prepositions                    |           |    114 | `preposition` blanks (211) and preposition mistakes (96, on 94 senses)                          |
+| Drill: collocations                    |           |    102 | `term` blanks in collocation-linked examples (141) and collocation mistakes (17)                |
 
 Of the 211 senses with a single type, 31 gain a second one; the other 180 have only `term` blanks and no authored mistake or relation to build from. That is the content's limit, not the generator's: more variety for them needs authoring, which isn't in this phase.
 
@@ -34,10 +34,11 @@ All four live in `src/learning/exercises.ts`, are pure and deterministic, and re
 - **Source:** the same example and blank that `termExercise` or `prepositionExercise` makes, generated only when that blank has at least one authored wrong answer (the key's `mistakes`: authored mistakes whose correction is exactly the expected answer, as Phase 5 already recognises them in typed answers).
 - **Id:** `term_choice:<example id>`, `preposition_choice:<example id>`.
 - **Prompt:** the sentence with its blank, the cue of the typed version (the meaning, or the pattern with its preposition hidden), and 2–4 options under the ids `a`–`d`.
-- **Options:** the expected answer as written in the sentence, plus up to three authored wrong answers, distinct after normalisation, in authored order. A wrong answer that normalises to the expected answer, another form of the item or an authored `accept` / `accept_preposition` value is dropped; with none left, no exercise.
-- **Order:** the list starts at position `(reviews + list position) mod n`, so the right option moves between reviews without randomness.
+- **Options:** the expected answer and up to three authored wrong answers, each shown normalised (lower case, so a capital can't point to the answer), distinct after normalisation, in authored order. A wrong answer that normalises to the expected answer, another form of the item or an authored `accept` / `accept_preposition` value is dropped; with none left, no exercise.
+- **Order:** the list starts at position `(turn + list position) mod n`, where `turn` is how many times the card has been round its exercises (`⌊reviews / exercises⌋`). A card comes back to the same exercise every time round, so the right option moves each time, without randomness. (Phase 5's `mistake` keeps `reviews + position`, so options never move under an open session at the deploy.)
+- **No word count:** unlike `term`, the prompt doesn't say how many words the blank holds; the right answer's count could point to it.
 - **Check:** the right option is correct (`expected`). A wrong option is incorrect with match `mistake` and its `mistakeId`, so it counts as that authored mistake. Any other id isn't an answer.
-- **Exclusion:** `practice.exclude: [term_choice]` or `[preposition_choice]` on the example.
+- **Exclusion:** `practice.exclude: [term_choice]` or `[preposition_choice]` on the example. Excluding the typed version (`term` or `preposition`) also removes its choice version, because the choice is built from the typed blank.
 - **Feedback:** the sentence completed, and the mistake's explanation for a wrong option.
 
 ### 2.2 Correct the sentence: `correction`
@@ -52,7 +53,7 @@ All four live in `src/learning/exercises.ts`, are pure and deterministic, and re
 
 - **Source:** an authored `more_formal` relation between two published senses. The claim is "B is more formal than A". It is asked on **both** senses' cards, as the same question, so it never states anything the author didn't: the owner chose the formal direction only (no "which is more natural?").
 - **Id:** `register:<partner sense id>`.
-- **Prompt:** "In formal writing, which is more formal?" and the two headwords, under `a` and `b`, in the order `(reviews + position) mod 2`. No sentence: a sentence written for one word would make the choice about grammar, not register.
+- **Prompt:** "In formal writing, which is more formal?" and the two headwords, under `a` and `b`, in the order `(turn + position) mod 2` (§2.1). No sentence: a sentence written for one word would make the choice about grammar, not register.
 - **Check:** the more formal sense's headword is correct; the other is incorrect with match `option` (a wrong option that isn't an authored mistake).
 - **Feedback:** the relation's authored note.
 

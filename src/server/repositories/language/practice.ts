@@ -34,6 +34,18 @@ export async function loadPracticeMaterial(
           string[]
         >`coalesce((select array_agg(f.form) from item_forms f where f.item_id = ${senses.itemId}), '{}')`,
         liveSenses: sql<number>`(select count(*)::int from senses s2 where s2.item_id = ${senses.itemId} and s2.status = 'published')`,
+        // Phase 15's register exercise: partners that are published senses of published items.
+        register: sql<
+          { toSenseId: string; type: string; note: string | null; toHeadword: string }[]
+        >`
+          coalesce((
+            select json_agg(json_build_object('toSenseId', r.to_sense_id, 'type', r.type,
+                                              'note', r.note, 'toHeadword', i2.headword))
+            from relations r
+              join senses s3 on s3.id = r.to_sense_id and s3.status = 'published'
+              join language_items i2 on i2.id = s3.item_id and i2.status = 'published'
+            where r.from_sense_id = ${senses.id} and r.type in ('more_formal', 'more_natural')
+          ), '[]'::json)`,
       })
       .from(senses)
       .innerJoin(languageItems, eq(languageItems.id, senses.itemId))
@@ -66,6 +78,9 @@ export async function loadPracticeMaterial(
       examples: exampleRows,
       patterns: patternRows,
       mistakes: mistakeRows,
+      register: senseRows.flatMap((r) =>
+        r.register.map((relation) => ({ fromSenseId: r.id, ...relation })),
+      ),
     },
     senseIds,
   );

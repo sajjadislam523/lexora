@@ -26,7 +26,8 @@ export type AnswerResult =
   | {
       valid: true;
       outcome: "correct" | "incorrect";
-      match: "expected" | "form" | "accepted" | "mistake" | "unrecognised";
+      /** `option`: a wrong option that shows no authored mistake (Phase 15's `register`). */
+      match: "expected" | "form" | "accepted" | "mistake" | "unrecognised" | "option";
       /** The authored mistake the answer showed. */
       mistakeId: string | null;
       /** The normalised typed answer (null for a choice), as the review log stores it. */
@@ -40,16 +41,15 @@ export function evaluateAnswer(key: ExerciseKey, given: string): AnswerResult {
     if (given === key.correctOption) {
       return { valid: true, outcome: "correct", match: "expected", mistakeId: null, answer: null };
     }
-    if (given === key.wrongOption) {
-      return {
-        valid: true,
-        outcome: "incorrect",
-        match: "mistake",
-        mistakeId: key.mistakeId,
-        answer: null,
-      };
-    }
-    return { valid: false };
+    const wrong = key.wrong.find((option) => option.option === given);
+    if (!wrong) return { valid: false };
+    return {
+      valid: true,
+      outcome: "incorrect",
+      match: wrong.mistakeId ? "mistake" : "option",
+      mistakeId: wrong.mistakeId,
+      answer: null,
+    };
   }
 
   const answer = normaliseAnswer(given);

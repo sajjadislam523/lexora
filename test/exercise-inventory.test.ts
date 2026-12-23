@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import type { PracticeMaterial } from "@/learning/exercises";
+import { EXERCISE_TYPES, generateExercises, type PracticeMaterial } from "@/learning/exercises";
 import { buildRows } from "@/server/content/build";
 import { practiceInventory, practiceMaterialFromContent } from "@/server/content/practice";
 
@@ -30,6 +30,30 @@ describe("exercise inventory (published content)", () => {
       mistake: inventory.mistake,
       total: inventory.total,
     }).toEqual({ senses: 442, term: 896, preposition: 211, mistake: 257, total: 1364 });
+  });
+
+  it("counts what Phase 15's types can make, before they join the rotation", () => {
+    const counts: Record<string, number> = {};
+    const senses: Record<string, Set<string>> = {};
+    for (const material of materials) {
+      for (const exercise of generateExercises(material, 0, EXERCISE_TYPES)) {
+        counts[exercise.prompt.type] = (counts[exercise.prompt.type] ?? 0) + 1;
+        (senses[exercise.prompt.type] ??= new Set()).add(material.senseId);
+      }
+    }
+    // The coverage audit in docs/specs/phase-15-practice-types.md §1.
+    expect(counts).toEqual({
+      term: 896,
+      preposition: 211,
+      mistake: 257,
+      correction: 257,
+      term_choice: 66,
+      preposition_choice: 120,
+      register: 82,
+    });
+    expect(
+      Object.fromEntries(Object.entries(senses).map(([type, set]) => [type, set.size])),
+    ).toMatchObject({ correction: 213, term_choice: 30, preposition_choice: 62, register: 65 });
   });
 
   it("gives every sense at least two exercises", () => {
