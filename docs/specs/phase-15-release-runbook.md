@@ -13,10 +13,9 @@ Merging the phase PR into `main` deploys production (`vercel.json`), so sections
 
 ## 0. Prerequisite: Phase 14 is released
 
-Phase 15's branch was cut from `phase/14-test-db-safety` and contains it. Releasing Phase 15 first would ship both phases as one release and skip `v0.14.0`. Don't start this runbook until all of these are true:
+Phase 15's branch was cut from `phase/14-test-db-safety` and contains it, so `main` doesn't need to be merged into it after Phase 14's release. Releasing Phase 15 first would ship both phases as one release and skip `v0.14.0`. Don't start this runbook until all of these are true:
 
 - [ ] PR #170 (`phase/14-test-db-safety` → `main`) is merged by CI and tagged `v0.14.0`, following its [runbook](phase-14-release-runbook.md).
-- [ ] `main`'s merge commit has been brought into `phase/15-practice-types` through a `chore/` PR, and CI passed on it. Ask Claude Code to open it once `v0.14.0` exists; it changes nothing but the merge.
 - [ ] Vercel's production deployment is the `v0.14.0` merge commit, and its smoke test passed.
 
 ## 1. Read before you approve
@@ -30,13 +29,13 @@ Phase 15's branch was cut from `phase/14-test-db-safety` and contains it. Releas
 
 ```bash
 git fetch origin --tags
-git log --oneline origin/phase/15-practice-types..origin/main             # must print nothing
+git log --oneline origin/phase/15-practice-types..origin/main             # only Phase 14's merge commit
 git rev-parse origin/phase/15-practice-types                              # must equal the head commit on the phase PR
 git diff --stat v0.14.0 origin/phase/15-practice-types -- drizzle/        # only drizzle/0011_practice_types.sql and drizzle/meta/
 git diff --stat v0.14.0 origin/phase/15-practice-types -- content/items content/intents content/writing content/speaking content/sources.yaml   # the content data: nothing, unless the worksheet changed it
 ```
 
-If the first command prints anything, `main` has commits the phase lacks: bring them in through a `chore/` PR first (section 0). If the migrations differ from that list, stop and ask why. The last command leaves out `content/README.md`, which Phase 15 changed: it is documentation, not content the importer reads.
+If the first command prints anything else, `main` has commits the phase lacks: bring them in through a `chore/` PR first. If the migrations differ from that list, stop and ask why. The last command leaves out `content/README.md`, which Phase 15 changed: it is documentation, not content the importer reads.
 
 ## 3. Check production and count learners' data (read-only)
 
@@ -158,6 +157,19 @@ Use a real account on the production site, with the browser's console open: no m
 
 Use Vercel Instant Rollback to the `v0.14.0` deployment. Leave migration 0011 in place: enum values can't be removed without rebuilding the types, `v0.14.0` never writes them, and it reads rows that have them as text (spec §4). A card whose last answer was a new exercise asks its rotation's exercise under `v0.14.0`.
 
-## 9. Release record
+## 9. Release record (23 December 2026)
 
-_To fill in after the release: PR number and head commit, when 0011 was applied, any content release, merge commit, tag, and when Vercel's deployment was Ready._
+- **PR:** #186, head `8698508`. The owner added `owner-approved`; CI verified it and merged it at 14:43 UTC as `05b8bb6`, tagged `v0.15.0`. Phase 14 (#170, `v0.14.0`) was merged just before it.
+- **Deployment:** Vercel's production deployment of `05b8bb6` was Ready at 14:48 UTC.
+- **Migration 0011:** applied to `neondb` by the owner **after** the deployment, not before the label as section 4 asks. The exact time wasn't recorded.
+- **Content:** no import.
+
+**What didn't follow the runbook:**
+
+- The label came before migration 0011. Between the deployment (14:48 UTC) and the migration, answering _Correct the sentence_, _Choose the word_, _Choose the preposition_ or _Which is more formal?_ would have failed, because production couldn't store those values. Whether a learner met this hasn't been checked; Vercel's runtime errors for `/api/review/answers` in that window would show it.
+- The label came before the worksheet review (section 1). The review is still open; a rejection becomes a content PR and an import.
+- The counts in sections 3 and 7 weren't taken. The owner will run the read-only `counts` command (P16.1) later. With no counts from before the release, it can show the current state but not prove that nothing changed; the migration only adds enum values.
+
+**Checked afterwards:** a _Correct the sentence_ exercise was answered on the live site and saved ("Correct · Next review in 3 days"). Production can store that answer only with 0011, so the migration is in place.
+
+**Lesson:** the label releases at once. [WORKFLOW.md → Merge checkpoint](../WORKFLOW.md#merge-checkpoint) now says so.
