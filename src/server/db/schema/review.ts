@@ -60,10 +60,15 @@ export const reviewCards = pgTable(
   ],
 );
 
+// Phase 15 added the last four (migration 0011): new values go at the end.
 export const reviewExerciseType = pgEnum("review_exercise_type", [
   "term",
   "preposition",
   "mistake",
+  "correction",
+  "term_choice",
+  "preposition_choice",
+  "register",
 ]);
 export const reviewOutcome = pgEnum("review_outcome", ["correct", "incorrect"]);
 export const answerMatch = pgEnum("answer_match", [
@@ -72,6 +77,8 @@ export const answerMatch = pgEnum("answer_match", [
   "accepted",
   "mistake",
   "unrecognised",
+  // A wrong option that isn't an authored mistake (Phase 15's register exercise).
+  "option",
 ]);
 
 /** One immutable row per recorded answer. `(card_id, review_number)` makes answers once-only. */

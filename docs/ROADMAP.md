@@ -32,7 +32,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Next release.** `v0.14.0`, Phase 14 (Test-Database Safety): tests only, no migration and no content import. Its phase PR waits for the owner ([release runbook](specs/phase-14-release-runbook.md)).
+**Next release.** `v0.14.0`, Phase 14 (Test-Database Safety): tests only, no migration and no content import. Its phase PR waits for the owner ([release runbook](specs/phase-14-release-runbook.md)). Then `v0.15.0`, Phase 15 (Practice Types): migration 0011 before the label, and a content import only if the owner's worksheet review changes content ([release runbook](specs/phase-15-release-runbook.md)).
 
 ---
 
@@ -625,20 +625,38 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 ---
 
+## Phase 15 — Practice Types 🔜 (built, waiting for the owner)
+
+**Status:** built on `phase/15-practice-types` (23 December 2026), cut from `phase/14-test-db-safety` while Phase 14 waits for the owner. The owner chose it from the outline "Practice: more exercise types". The phase PR into `main` waits for the owner: the worksheet review ([phase-15-worksheet.md](specs/phase-15-worksheet.md)), then Phase 14's release, then the `owner-approved` label. The steps (P15.0–P15.14) are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); the specification is [specs/phase-15-practice-types.md](specs/phase-15-practice-types.md).
+
+**Goal:** deterministic exercises generated from the language data, beyond the three review exercises Phase 5 built (typed sentence completion, typed preposition, authored mistake choice):
+
+- **Choose the word** for a blank, from the expected answer and the learner mistakes already authored for that word.
+- **Correct the sentence:** fix an authored mistake by typing.
+- **Which is more formal?** from the authored `more_formal` relations, in a writing context.
+- **Preposition and collocation drills** over the meanings that are due.
+
+Every answer is checked on the server and recorded on the existing review card, so it moves the schedule and feeds mistake evidence.
+
+**What it does:**
+
+- Each card rotates through the exercise types its content supports, seven in all, in a fixed order, with no randomness: the published content gives 1,889 exercises, up from 1,364 (decisions #116, #117).
+- Choice options are the expected answer and the authored mistakes for that blank; a wrong option counts as that mistake. A wrong "which is more formal?" is never mistake evidence (#118).
+- A recurring mistake is re-asked where it was last made, else as its correction, else as its "which is correct?".
+- `/practice?focus=prepositions` and `?focus=collocations` drill the due meanings that have such exercises; the answer carries the focus, and the server checks it within the same list (#119).
+- Each new type has its own heading, keyboard hint and accessible feedback, tested over HTTP and by keyboard in a browser at 390 px.
+
+**Owner's decisions (23 December 2026):** migration `0011` adds enum values only (no new table); drills offer only due meanings (decision #93 stands); no typed collocate recall and no hand-written distractors; the register exercise asks only the authored formal direction; the owner reviews a worksheet of every generated option set before release.
+
+**Release:** `v0.15.0` once approved. Migration 0011 is applied before the label; content is imported only if the worksheet review changes it ([release runbook](specs/phase-15-release-runbook.md)).
+
+**Exit criteria:** practice sessions run end-to-end with every type and update personal learning data; CI passes; the owner has reviewed the worksheet.
+
+---
+
 ## Planned, not yet scheduled
 
-These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)); their outlines below are kept for history.
-
-### Practice: more exercise types ⬜
-
-**Goal:** deterministic exercises generated from the language data. The three review exercises (sentence completion, typed preposition, authored mistake choice) were built in Phase 5. This outline adds the rest of the list, plus the items Phase 5 defers (spec §40).
-
-- Fill-in-the-blank, multiple choice, sentence correction
-- Collocation and preposition drills
-- Contextual selection (choose the best item for a sentence and register)
-- Session flow, keyboard support, feedback, and results feeding SRS and mistakes
-
-**Exit criteria:** practice sessions run end-to-end and update personal learning data.
+These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Practice types is Phase 15. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)); their outlines below are kept for history.
 
 ### Writing Lab ⬜
 

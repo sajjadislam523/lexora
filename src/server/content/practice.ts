@@ -1,6 +1,6 @@
 import "server-only";
 
-import { generateExercises, type PracticeMaterial } from "@/learning/exercises";
+import { EXERCISE_TYPES, generateExercises, type PracticeMaterial } from "@/learning/exercises";
 import type { PracticeBlank } from "@/language/schema/vocabulary";
 
 import type { ContentRows } from "./build";
@@ -34,6 +34,7 @@ export type PracticeRows = {
     text: string;
     highlights: { start: number; end: number }[];
     prepositionPatternId?: string | null;
+    collocationId?: string | null;
     position: number;
     practiceAccept?: string[] | null;
     practiceAcceptPreposition?: string[] | null;
@@ -57,6 +58,17 @@ export type PracticeRows = {
     type: string;
     explanation: string;
     position: number;
+  }[];
+  /**
+   * The `more_formal` relations (and their `more_natural` inverses) from these senses to published
+   * senses of published items, with the partner's headword (Phase 15's register exercise).
+   */
+  register: {
+    fromSenseId: string;
+    toSenseId: string;
+    type: string;
+    note?: string | null;
+    toHeadword: string;
   }[];
 };
 
@@ -102,6 +114,7 @@ export function assemblePracticeMaterial(
           text: e.text,
           highlights: [...e.highlights].sort((a, b) => a.start - b.start),
           patternId: e.prepositionPatternId ?? null,
+          collocationId: e.collocationId ?? null,
           accept: e.practiceAccept ?? [],
           acceptPreposition: e.practiceAcceptPreposition ?? [],
           exclude: e.practiceExclude ?? [],
@@ -126,6 +139,18 @@ export function assemblePracticeMaterial(
           right: m.right,
           type: m.type,
           explanation: m.explanation,
+        })),
+      register: rows.register
+        .filter(
+          (r) =>
+            r.fromSenseId === sense.id && (r.type === "more_formal" || r.type === "more_natural"),
+        )
+        .sort((a, b) => byCodePoint(a.toSenseId, b.toSenseId))
+        .map((r) => ({
+          senseId: r.toSenseId,
+          term: r.toHeadword,
+          partnerIsFormal: r.type === "more_formal",
+          note: r.note ?? null,
         })),
     };
   });
@@ -155,6 +180,7 @@ export function practiceMaterialFromContent(rows: ContentRows): PracticeMaterial
       text: e.text,
       highlights: e.highlights,
       prepositionPatternId: e.prepositionPatternId,
+      collocationId: e.collocationId,
       position: e.position,
       practiceAccept: e.practiceAccept,
       practiceAcceptPreposition: e.practiceAcceptPreposition,
@@ -179,7 +205,32 @@ export function practiceMaterialFromContent(rows: ContentRows): PracticeMaterial
       explanation: m.explanation,
       position: m.position,
     })),
+    register: registerRows(rows),
   });
+}
+
+/** The register relations of built content, to published senses of published items only. */
+function registerRows(rows: ContentRows): PracticeRows["register"] {
+  const items = new Map(rows.items.map((i) => [i.id, i]));
+  const live = new Map(
+    rows.senses.flatMap((s) => {
+      const item = items.get(s.itemId);
+      return published(s.status) && item && published(item.status) ? [[s.id, item.headword]] : [];
+    }),
+  );
+  return rows.relations.flatMap((r) =>
+    (r.type === "more_formal" || r.type === "more_natural") && live.has(r.toSenseId)
+      ? [
+          {
+            fromSenseId: r.fromSenseId,
+            toSenseId: r.toSenseId,
+            type: r.type,
+            note: r.note ?? null,
+            toHeadword: live.get(r.toSenseId)!,
+          },
+        ]
+      : [],
+  );
 }
 
 export type PracticeInventory = {
@@ -187,11 +238,15 @@ export type PracticeInventory = {
   term: number;
   preposition: number;
   mistake: number;
+  correction: number;
+  term_choice: number;
+  preposition_choice: number;
+  register: number;
   total: number;
   /** Senses by how many exercises they have: none, one, two or more. */
   sensesWithExercises: { none: number; one: number; twoOrMore: number };
-  /** Senses by how many exercise types they have. */
-  sensesWithTypes: Record<0 | 1 | 2 | 3, number>;
+  /** Senses by how many exercise types they have, from none to every type. */
+  sensesWithTypes: Record<number, number>;
   /** Senses whose content supports no exercise (they read as "no exercise yet"). */
   withoutExercises: string[];
   /** Examples that could carry a blank but make none, by blank (for the content review). */
@@ -205,9 +260,15 @@ export function practiceInventory(materials: readonly PracticeMaterial[]): Pract
     term: 0,
     preposition: 0,
     mistake: 0,
+    correction: 0,
+    term_choice: 0,
+    preposition_choice: 0,
+    register: 0,
     total: 0,
     sensesWithExercises: { none: 0, one: 0, twoOrMore: 0 },
-    sensesWithTypes: { 0: 0, 1: 0, 2: 0, 3: 0 },
+    sensesWithTypes: Object.fromEntries(
+      Array.from({ length: EXERCISE_TYPES.length + 1 }, (_, types) => [types, 0]),
+    ),
     withoutExercises: [],
     unusedExamples: { term: [], preposition: [] },
   };
@@ -216,8 +277,8 @@ export function practiceInventory(materials: readonly PracticeMaterial[]): Pract
     const ids = new Set(exercises.map((e) => e.prompt.id));
     for (const exercise of exercises) inventory[exercise.prompt.type]++;
     inventory.total += exercises.length;
-    const types = new Set(exercises.map((e) => e.prompt.type)).size as 0 | 1 | 2 | 3;
-    inventory.sensesWithTypes[types]++;
+    const types = new Set(exercises.map((e) => e.prompt.type)).size;
+    inventory.sensesWithTypes[types]!++;
     if (exercises.length === 0) {
       inventory.sensesWithExercises.none++;
       inventory.withoutExercises.push(material.senseId);

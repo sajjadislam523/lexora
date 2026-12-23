@@ -22,6 +22,7 @@ const material: PracticeMaterial = {
       text: "Many students rely on online dictionaries.",
       highlights: [{ start: 14, end: 21 }],
       patternId: "rely.need:p1",
+      collocationId: null,
       accept: [],
       acceptPreposition: [],
       exclude: [],
@@ -53,9 +54,11 @@ const material: PracticeMaterial = {
       explanation: "One l, no a.",
     },
   ],
+  register: [],
 };
 
-// In review order: term, preposition, then the two mistakes.
+// Phase 5's exercises, in review order: term, preposition, then the two mistakes. (Phase 15's
+// come between them in the rotation: see the first mistakeFocus test.)
 const TERM = "term:rely.need:ex1";
 const PREPOSITION = "preposition:rely.need:ex1";
 const OF = "mistake:rely.need:of";
@@ -79,10 +82,14 @@ describe("mistakeFocus", () => {
       TERM,
       PREPOSITION,
       OF,
+      "correction:rely.need:of",
+      "term_choice:rely.need:ex1",
+      "preposition_choice:rely.need:ex1",
       SPELLING,
+      "correction:rely.need:spelling",
     ]);
-    // Review 5's rotation is the preposition; the mistake was last made in the completion.
-    expect(id(exerciseFor(material, 5))).toBe(PREPOSITION);
+    // Review 5's rotation is choose the preposition; the mistake was last made in the completion.
+    expect(id(exerciseFor(material, 5))).toBe("preposition_choice:rely.need:ex1");
     const typed = mistake({ mistakeId: "rely.need:spelling", lastExerciseId: TERM });
     expect(id(mistakeFocus(material, card(5), [typed]))).toBe(TERM);
     // An unrecognised typed answer is re-asked in its own exercise too.
@@ -90,9 +97,26 @@ describe("mistakeFocus", () => {
     expect(id(mistakeFocus(material, card(4), [unrecognised]))).toBe(PREPOSITION);
   });
 
-  it("falls back to the authored mistake's own exercise when that exercise is gone", () => {
+  it("falls back to the authored mistake's correction when that exercise is gone", () => {
     const gone = mistake({ lastExerciseId: "term:rely.need:ex9" });
-    expect(id(mistakeFocus(material, card(1), [gone]))).toBe(OF);
+    expect(id(mistakeFocus(material, card(1), [gone]))).toBe("correction:rely.need:of");
+  });
+
+  it("falls back to its which-is-correct when there is no correction either", () => {
+    // Over 80 characters: too long to retype as an answer, so no correction is made.
+    const long =
+      "Many students and teachers rely of online dictionaries for nearly everything they write.";
+    const longer: PracticeMaterial = {
+      ...material,
+      mistakes: material.mistakes.map((m) =>
+        m.id === "rely.need:of" ? { ...m, wrong: long, right: long.replace(" of ", " on ") } : m,
+      ),
+    };
+    const ids = generateExercises(longer).map((e) => e.prompt.id);
+    expect(ids).toContain(OF);
+    expect(ids).not.toContain("correction:rely.need:of");
+    const gone = mistake({ lastExerciseId: "term:rely.need:ex9" });
+    expect(id(mistakeFocus(longer, card(1), [gone]))).toBe(OF);
   });
 
   it("is null when neither exists: an unrecognised answer, or a mistake no longer authored", () => {

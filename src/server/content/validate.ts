@@ -19,7 +19,7 @@ import {
   type SourceUse,
 } from "@/language/schema/vocabulary";
 
-import { generateExercises, type PracticeMaterial } from "@/learning/exercises";
+import { EXERCISE_TYPES, generateExercises, type PracticeMaterial } from "@/learning/exercises";
 import { normaliseAnswer } from "@/learning/answers";
 import type { PracticeBlank } from "@/language/schema/vocabulary";
 import { speakingQuestionSchema, type SpeakingQuestionFile } from "@/speaking/schema/content";
@@ -941,7 +941,8 @@ function checkPractice(sources: SourceFile[], items: Entry<ItemFile>[], issues: 
             .filter((x) => x.id === id)
             .map((x) => ({ ...x, accept: [], acceptPreposition: [], exclude: [] })),
         };
-        const made = generateExercises(plain);
+        // Every type, the rotation's or not: `exclude` can name the choose-the-word blanks too.
+        const made = generateExercises(plain, 0, EXERCISE_TYPES);
         const blank = (type: PracticeBlank) => made.find((x) => x.prompt.type === type)?.key;
 
         for (const [field, type, values] of [

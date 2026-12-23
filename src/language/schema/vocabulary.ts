@@ -137,9 +137,16 @@ export type MistakeType = (typeof MISTAKE_TYPES)[number];
 
 /**
  * The blanks a review exercise can make in an example (Phase 5, specification §13): the item's
- * own form (`term`) or its pattern's preposition. An example's `practice.exclude` names them.
+ * own form (`term`) or its pattern's preposition, typed, or the same blank with options to
+ * choose from (`term_choice`, `preposition_choice`, Phase 15). An example's `practice.exclude`
+ * names them.
  */
-export const PRACTICE_BLANKS = ["term", "preposition"] as const;
+export const PRACTICE_BLANKS = [
+  "term",
+  "preposition",
+  "term_choice",
+  "preposition_choice",
+] as const;
 export type PracticeBlank = (typeof PRACTICE_BLANKS)[number];
 
 /** Slots in a frame: `invest` [object] `in` [noun]. */

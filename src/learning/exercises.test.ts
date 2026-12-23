@@ -32,6 +32,7 @@ const example = (
     })
     .sort((a, b) => a.start - b.start),
   patternId: null,
+  collocationId: null,
   accept: [],
   acceptPreposition: [],
   exclude: [],
@@ -74,6 +75,7 @@ const significant: PracticeMaterial = {
       explanation: "Significant is the adjective.",
     },
   ],
+  register: [],
 };
 
 const responsible: PracticeMaterial = {
@@ -123,6 +125,7 @@ const responsible: PracticeMaterial = {
       explanation: "Responsible takes for before the task or result.",
     },
   ],
+  register: [],
 };
 
 const role: PracticeMaterial = {
@@ -150,6 +153,7 @@ const role: PracticeMaterial = {
     },
   ],
   mistakes: [],
+  register: [],
 };
 
 const ids = (exercises: Exercise[]) => exercises.map((e) => e.prompt.id);
@@ -371,8 +375,7 @@ describe("which is correct?", () => {
         kind: "choice",
         expected: "responsible for",
         correctOption: "a",
-        wrongOption: "b",
-        mistakeId: "responsible-for.duty:of",
+        wrong: [{ option: "b", mistakeId: "responsible-for.duty:of" }],
       },
       source: "responsible-for.duty:of",
       explanation: "Responsible takes for before the task or result.",
@@ -403,7 +406,11 @@ describe("which is correct?", () => {
         },
       ],
     };
-    expect(ids(generateExercises(material))).toEqual(["mistake:however.contrast:no-comma"]);
+    // Its correction is kept too: the sentence to correct differs from the fix by the comma.
+    expect(ids(generateExercises(material))).toEqual([
+      "mistake:however.contrast:no-comma",
+      "correction:however.contrast:no-comma",
+    ]);
   });
 
   it("is skipped when both versions read the same", () => {
@@ -423,23 +430,35 @@ describe("order and selection", () => {
     expect(ids(generateExercises(significant))).toEqual([
       "term:significant.notable:ex1",
       "mistake:significant.notable:amount",
+      "correction:significant.notable:amount",
+      "term_choice:significant.notable:ex1",
       "term:significant.notable:ex2",
       "mistake:significant.notable:significance",
+      "correction:significant.notable:significance",
+      "term_choice:significant.notable:ex2",
     ]);
     expect(ids(generateExercises(responsible))).toEqual([
       "preposition:responsible-for.duty:ex1",
       "mistake:responsible-for.duty:of",
+      "correction:responsible-for.duty:of",
+      "preposition_choice:responsible-for.duty:ex1",
       "preposition:responsible-for.duty:ex4",
     ]);
   });
 
   it("moves to the next exercise with each review, and starts again at the end", () => {
-    const picked = [0, 1, 2, 3, 4].map((reviews) => exerciseFor(significant, reviews)?.prompt.id);
+    const picked = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(
+      (reviews) => exerciseFor(significant, reviews)?.prompt.id,
+    );
     expect(picked).toEqual([
       "term:significant.notable:ex1",
       "mistake:significant.notable:amount",
+      "correction:significant.notable:amount",
+      "term_choice:significant.notable:ex1",
       "term:significant.notable:ex2",
       "mistake:significant.notable:significance",
+      "correction:significant.notable:significance",
+      "term_choice:significant.notable:ex2",
       "term:significant.notable:ex1",
     ]);
   });
@@ -459,14 +478,14 @@ describe("order and selection", () => {
     expect(input).toEqual(responsible);
   });
 
-  it("imports nothing but a vocabulary type and its own answer checking: no database, network, clock or randomness", () => {
+  it("imports nothing but vocabulary types and its own answer checking: no database, network, clock or randomness", () => {
     const source = readFileSync("src/learning/exercises.ts", "utf8");
     expect([...source.matchAll(/^import .* from "(.+)";$/gm)].map((m) => m[1])).toEqual([
       "@/language/schema/vocabulary",
       "./answers",
     ]);
     expect(source).toMatch(
-      /^import type \{ PracticeBlank \} from "@\/language\/schema\/vocabulary";$/m,
+      /^import type \{ MistakeType, PracticeBlank \} from "@\/language\/schema\/vocabulary";$/m,
     );
     expect(source).not.toMatch(/Math\.random|Date\.now|new Date|fetch\(/);
   });
@@ -530,7 +549,7 @@ describe("answers", () => {
       outcome: "correct",
       match: "expected",
     });
-    const wrong = mistake!.key.kind === "choice" ? mistake!.key.wrongOption : "";
+    const wrong = mistake!.key.kind === "choice" ? mistake!.key.wrong[0]!.option : "";
     expect(evaluateAnswer(mistake!.key, wrong)).toMatchObject({
       outcome: "incorrect",
       match: "mistake",

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { and, count, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import type { ExerciseType } from "@/learning/exercises";
 import type { Outcome } from "@/learning/scheduler";
 import type { PracticeReason } from "@/learning/selection";
 import type { AnswerInput } from "@/server/learning/review";
@@ -47,11 +48,16 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
     return id;
   };
 
-  // The main sense's exercises, in review order: term, preposition, then its two mistakes.
+  // The main sense's exercises, in review order (Phase 15 §2.4): term, preposition, the "of"
+  // mistake, its correction, choose the word, choose the preposition, the spelling mistake and its
+  // correction.
   const TERM = `term:${sense("main")}:ex1`;
   const PREPOSITION = `preposition:${sense("main")}:ex1`;
   const OF = `mistake:${sense("main")}:of`;
+  const CORRECT_OF = `correction:${sense("main")}:of`;
+  const CHOOSE_WORD = `term_choice:${sense("main")}:ex1`;
   const SPELLING = `mistake:${sense("main")}:spelling`;
+  const CORRECT_SPELLING = `correction:${sense("main")}:spelling`;
   /** Exercises the content no longer generates. */
   const GONE_TERM = `term:${sense("main")}:ex9`;
   const GONE_PREPOSITION = `preposition:${sense("main")}:ex9`;
@@ -64,6 +70,10 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
     outcome?: Outcome;
     mistake?: string | null;
     typed?: string | null;
+    /** A wrong option that is no authored mistake ("which is more formal?"). */
+    option?: boolean;
+    /** What the exercise was looking for, as the answer path stores it (default "rely"). */
+    expected?: string;
   };
   const wrong = (
     when: Date,
@@ -121,16 +131,18 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
           senseId: sense(key),
           reviewNumber: row.reviewNumber,
           exerciseId: row.exercise,
-          exerciseType: row.exercise.split(":")[0] as "term" | "preposition" | "mistake",
+          exerciseType: row.exercise.split(":")[0] as ExerciseType,
           outcome,
           answerMatch:
             outcome === "correct"
               ? ("expected" as const)
               : row.mistake
                 ? ("mistake" as const)
-                : ("unrecognised" as const),
+                : row.option
+                  ? ("option" as const)
+                  : ("unrecognised" as const),
           answer: row.typed ?? null,
-          expected: "rely",
+          expected: row.expected ?? "rely",
           mistakeId: row.mistake ?? null,
           boxBefore: 1,
           boxAfter: outcome === "correct" ? 2 : 1,
@@ -194,6 +206,7 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
       ...["focus", "typed", "once", "varied", "edge", "one-right", "two-right", "fallback"],
       ...["unasked", "two", "skip", "tie", "later", "retired", "again", "accept", "aged"],
       ...["resolved", "same-a", "same-b", "loop", "plain"],
+      ...["correction", "unlisted", "across", "register"],
     ]) {
       user(key);
     }
@@ -326,7 +339,7 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
   describe("which exercise a due card asks", () => {
     it("re-asks a recurring mistake in the exercise it was last made in, with a neutral reason", async () => {
       // The spelling mistake typed, then chosen: its latest occurrence is "Which is correct?".
-      // Four answers: the rotation's next exercise would be the completion.
+      // Four answers: the rotation's next exercise would be choose the word.
       const learner = user("focus");
       await seed(learner, "main", { box: 1, dueAt: at(-0.5) }, [
         wrong(at(-10), TERM, spellingId, "realy"),
@@ -372,7 +385,8 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
     });
 
     it("re-asks a typed mistake in its completion, without the headword", async () => {
-      // Latest occurrence typed in the completion; five answers, so the rotation is the preposition.
+      // Latest occurrence typed in the completion; five answers, so the rotation is choose the
+      // preposition.
       const learner = user("typed");
       await seed(learner, "main", { box: 1, dueAt: at(-0.5) }, [
         wrong(at(-12), SPELLING, spellingId),
@@ -429,7 +443,7 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
         wrong(at(-8), TERM, spellingId, "realy"),
         right(at(-3), PREPOSITION, "on"),
       ];
-      // One correct answer since: still recurring. (Rotation would be the spelling mistake.)
+      // One correct answer since: still recurring. (Rotation would be the "of" correction.)
       const oneRight = user("one-right");
       await seed(oneRight, "main", { box: 2, dueAt: at(-0.1) }, history);
       expect(await first(oneRight)).toMatchObject({
@@ -437,19 +451,19 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
         exercise: TERM,
         reason: { code: "recurring_mistake" },
       });
-      // Two: resolved. The rotation (the completion again, at four answers) and selection's reason.
+      // Two: resolved. The rotation (choose the word, at four answers) and selection's reason.
       const twoRight = user("two-right");
       await seed(twoRight, "main", { box: 3, dueAt: at(-0.1) }, [...history, right(at(-2), OF)]);
       expect(await first(twoRight)).toMatchObject({
         tier: "due",
-        exercise: TERM,
+        exercise: CHOOSE_WORD,
         reason: { code: "due" },
       });
       const home = await mod.home.loadHome(twoRight, NOW);
       expect(home.kind === "learner" && home.mistakes).toEqual([]);
     });
 
-    it("falls back to the authored mistake's own exercise, and else to the rotation", async () => {
+    it("falls back to the authored mistake's correction, and else to the rotation", async () => {
       // The "of" mistake was typed in an exercise the content no longer generates.
       const fallback = user("fallback");
       await seed(fallback, "main", { box: 1, dueAt: at(-0.5) }, [
@@ -458,7 +472,7 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
         wrong(at(-2), GONE_PREPOSITION, ofId, "of"),
       ]);
       expect(await first(fallback)).toMatchObject({
-        exercise: OF,
+        exercise: CORRECT_OF,
         reason: { code: "recurring_mistake" },
       });
       // An unrecognised answer has no authored exercise to fall back to: the rotation.
@@ -474,7 +488,7 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
     });
 
     it("takes the most recent recurring mistake, the next one when it can't be asked, ties by response", async () => {
-      // Four answers each: the rotation would be the completion.
+      // Four answers each: the rotation would be choose the word.
       const two = user("two");
       await seed(two, "main", { box: 1, dueAt: at(-0.5) }, [
         wrong(at(-6), OF, ofId),
@@ -578,7 +592,9 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
     it("accepts the re-asked exercise through the scheduler, and refuses the rotation's", async () => {
       const learner = user("accept");
       await seed(learner, "main", { box: 1, dueAt: at(-0.5) }, history);
-      expect(await mod.review.answerReview(learner, input({ expectedReviews: 4 }), NOW)).toEqual({
+      // Reviews = 4: the rotation's choose the word, refused while the mistake is re-asked.
+      const rotation = input({ exerciseId: CHOOSE_WORD, expectedReviews: 4, answer: "a" });
+      expect(await mod.review.answerReview(learner, rotation, NOW)).toEqual({
         status: "exercise_changed",
       });
       expect(await logs(learner)).toBe(4);
@@ -657,9 +673,9 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
       expect(await mod.review.answerReview(learner, focused, NOW)).toEqual({
         status: "exercise_changed",
       });
-      expect(
-        (await mod.review.answerReview(learner, input({ expectedReviews: 4 }), NOW)).status,
-      ).toBe("recorded");
+      // Reviews = 4: the rotation's choose the word, whose right option is `a` on its first turn.
+      const rotation = input({ exerciseId: CHOOSE_WORD, expectedReviews: 4, answer: "a" });
+      expect((await mod.review.answerReview(learner, rotation, NOW)).status).toBe("recorded");
     });
   });
 
@@ -779,6 +795,95 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
     });
   });
 
+  describe("Phase 15's types", () => {
+    const SPELLING_FIXED = "We rely on data.";
+
+    it("re-asks a mistake made twice in a correction there, and resolves it after two right answers", async () => {
+      const learner = user("correction");
+      await seed(learner, "main", { box: 1, dueAt: at(-0.5) }, [
+        wrong(at(-6), CORRECT_SPELLING, spellingId, "we realy on data"),
+        right(at(-5), TERM, "rely"),
+        wrong(at(-1), CORRECT_SPELLING, spellingId, "we realy on data"),
+      ]);
+      expect(await first(learner)).toMatchObject({
+        exercise: CORRECT_SPELLING,
+        reason: { code: "recurring_mistake" },
+      });
+      const home = await mod.home.loadHome(learner, NOW);
+      expect(home.kind === "learner" && home.mistakes).toEqual([
+        expect.objectContaining({ wrong: "We realy on data.", times: 2 }),
+      ]);
+
+      const fix = (expectedReviews: number) =>
+        input({ exerciseId: CORRECT_SPELLING, expectedReviews, answer: SPELLING_FIXED });
+      expect(await mod.review.answerReview(learner, fix(3), NOW)).toMatchObject({
+        status: "recorded",
+        feedback: {
+          outcome: "correct",
+          expected: SPELLING_FIXED,
+          explanation: "Rely is spelled with one l and no a.",
+        },
+      });
+      // One right answer: still recurring, so asked again when due (box 2: three days).
+      expect(await first(learner, at(3))).toMatchObject({ exercise: CORRECT_SPELLING });
+      expect((await mod.review.answerReview(learner, fix(4), at(3))).status).toBe("recorded");
+      const after = await mod.home.loadHome(learner, at(3));
+      expect(after.kind === "learner" && after.mistakes).toEqual([]);
+    });
+
+    it("counts an unlisted correction typed twice as what was typed, and re-asks it there", async () => {
+      const learner = user("unlisted");
+      const typed = "many students rely in online dictionaries";
+      const fixed = "Many students rely on online dictionaries.";
+      await seed(learner, "main", { box: 1, dueAt: at(-0.5) }, [
+        { ...wrong(at(-4), CORRECT_OF, null, typed), expected: fixed },
+        { ...wrong(at(-1), CORRECT_OF, null, typed), expected: fixed },
+      ]);
+      expect(await first(learner)).toMatchObject({
+        exercise: CORRECT_OF,
+        reason: { code: "recurring_mistake" },
+      });
+      const home = await mod.home.loadHome(learner, NOW);
+      expect(home.kind === "learner" && home.mistakes).toEqual([
+        expect.objectContaining({ kind: "typed", wrong: typed, right: fixed, times: 2 }),
+      ]);
+    });
+
+    it("counts one authored mistake across its exercise types, and re-asks it where last made", async () => {
+      const learner = user("across");
+      await seed(learner, "main", { box: 1, dueAt: at(-0.5) }, [
+        wrong(at(-6), CORRECT_SPELLING, spellingId, "we realy on data"),
+        wrong(at(-3), SPELLING, spellingId),
+        wrong(at(-1), CHOOSE_WORD, spellingId),
+      ]);
+      expect(await first(learner)).toMatchObject({
+        exercise: CHOOSE_WORD,
+        reason: { code: "recurring_mistake" },
+      });
+      const home = await mod.home.loadHome(learner, NOW);
+      expect(home.kind === "learner" && home.mistakes).toEqual([
+        expect.objectContaining({ kind: "authored", wrong: "We realy on data.", times: 3 }),
+      ]);
+    });
+
+    it("never counts a wrong which-is-more-formal: it names no mistake and types nothing", async () => {
+      const learner = user("register");
+      const register = `register:${sense("b1")}`;
+      const chose = (when: Date) => ({ ...wrong(when, register, null), option: true });
+      await seed(learner, "main", { box: 1, dueAt: at(-0.5) }, [
+        chose(at(-4)),
+        chose(at(-3)),
+        chose(at(-1)),
+      ]);
+      expect(await mod.cards.recurringMistakes(mod.db, learner, null, NOW)).toEqual([]);
+      // Reviews = 3: the rotation's "of" correction, for the plain reason.
+      expect(await first(learner)).toMatchObject({
+        exercise: CORRECT_OF,
+        reason: { code: "missed", times: 3 },
+      });
+    });
+  });
+
   describe("the loop", () => {
     it("two identical mistakes → due → re-asked → right once (still) → right again (resolved) → rotation", async () => {
       const learner = user("loop");
@@ -794,43 +899,53 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
         return home.kind === "learner" ? home.mistakes : [];
       };
 
-      // The spelling mistake typed, two right answers, then the same mistake chosen.
+      // The spelling mistake typed, three right answers, then the same mistake chosen. (Choose the
+      // word's options on its first turn: `a` "rely", `b` "realy".)
       expect((await answer({ answer: "realy" }, NOW)).status).toBe("recorded");
       await answer({ exerciseId: PREPOSITION, expectedReviews: 1, answer: "on" }, at(1));
       await answer({ exerciseId: OF, expectedReviews: 2, answer: "a" }, at(4));
-      const made = await answer({ exerciseId: SPELLING, expectedReviews: 3, answer: "b" }, at(11));
+      const fixed = "Many students rely on online dictionaries.";
+      await answer({ exerciseId: CORRECT_OF, expectedReviews: 3, answer: fixed }, at(11));
+      const made = await answer(
+        { exerciseId: CHOOSE_WORD, expectedReviews: 4, answer: "b" },
+        at(25),
+      );
       expect(made).toMatchObject({ feedback: { outcome: "incorrect", evidence: { times: 2 } } });
 
-      // Not due until tomorrow; then re-asked, in Practice and in Home's words.
-      expect((await mod.review.loadSessionPlan(learner, at(11.5))).kind).toBe("caught_up");
-      expect(await first(learner, at(12))).toMatchObject({
-        exercise: SPELLING,
+      // Not due until tomorrow; then re-asked where it was last made, in Practice and Home's words.
+      expect((await mod.review.loadSessionPlan(learner, at(25.5))).kind).toBe("caught_up");
+      expect(await first(learner, at(26))).toMatchObject({
+        exercise: CHOOSE_WORD,
         reason: { code: "recurring_mistake" },
       });
-      expect(await reasons(at(12))).toEqual([{ text: NEUTRAL, count: 1 }]);
-      expect(await homeMistakes(at(12))).toHaveLength(1);
+      expect(await reasons(at(26))).toEqual([{ text: NEUTRAL, count: 1 }]);
+      expect(await homeMistakes(at(26))).toHaveLength(1);
 
       // Right once: still unresolved, so re-asked when next due (box 2: three days).
-      const once = await answer({ exerciseId: SPELLING, expectedReviews: 4, answer: "b" }, at(12));
+      const once = await answer(
+        { exerciseId: CHOOSE_WORD, expectedReviews: 5, answer: "a" },
+        at(26),
+      );
       expect(once).toMatchObject({ feedback: { outcome: "correct", evidence: null } });
-      expect(await homeMistakes(at(15))).toHaveLength(1);
-      expect(await first(learner, at(15))).toMatchObject({
+      expect(await homeMistakes(at(29))).toHaveLength(1);
+      expect(await first(learner, at(29))).toMatchObject({
         tier: "due",
-        exercise: SPELLING,
+        exercise: CHOOSE_WORD,
         reason: { code: "recurring_mistake" },
       });
 
-      // Right again: resolved. Off Home's list and the bank's, and back on the rotation.
-      await answer({ exerciseId: SPELLING, expectedReviews: 5, answer: "a" }, at(15));
-      expect(await homeMistakes(at(22))).toEqual([]);
-      const { rows } = await mod.bank.loadBankPage(learner, 1, at(22));
+      // Right again: resolved. Off Home's list and the bank's at once, while both occurrences are
+      // still inside the 30 days, and back on the rotation when next due.
+      await answer({ exerciseId: CHOOSE_WORD, expectedReviews: 6, answer: "a" }, at(29));
+      expect(await homeMistakes(at(29))).toEqual([]);
+      const { rows } = await mod.bank.loadBankPage(learner, 1, at(29));
       expect(rows.find((r) => r.senseId === sense("main"))!.mistakes).toEqual([]);
-      expect(await first(learner, at(22))).toMatchObject({
+      expect(await first(learner, at(36))).toMatchObject({
         tier: "due",
-        exercise: OF,
+        exercise: CORRECT_SPELLING,
         reason: { code: "due" },
       });
-      expect(await reasons(at(22))).toEqual([{ text: "Due for review.", count: 1 }]);
+      expect(await reasons(at(36))).toEqual([{ text: "Due for review.", count: 1 }]);
     });
   });
 });

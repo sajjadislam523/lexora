@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import type { PracticeMaterial } from "@/learning/exercises";
+import { generateExercises, type PracticeMaterial } from "@/learning/exercises";
 import { buildRows } from "@/server/content/build";
 import { practiceInventory, practiceMaterialFromContent } from "@/server/content/practice";
 
@@ -28,15 +28,63 @@ describe("exercise inventory (published content)", () => {
       term: inventory.term,
       preposition: inventory.preposition,
       mistake: inventory.mistake,
+      correction: inventory.correction,
+      term_choice: inventory.term_choice,
+      preposition_choice: inventory.preposition_choice,
+      register: inventory.register,
       total: inventory.total,
-    }).toEqual({ senses: 442, term: 896, preposition: 211, mistake: 257, total: 1364 });
+    }).toEqual({
+      senses: 442,
+      term: 896,
+      preposition: 211,
+      mistake: 257,
+      correction: 257,
+      term_choice: 66,
+      preposition_choice: 120,
+      register: 82,
+      total: 1889,
+    });
+  });
+
+  it("asks every type in the rotation, on as many senses as the coverage audit found", () => {
+    const counts: Record<string, number> = {};
+    const senses: Record<string, Set<string>> = {};
+    for (const material of materials) {
+      for (const exercise of generateExercises(material)) {
+        counts[exercise.prompt.type] = (counts[exercise.prompt.type] ?? 0) + 1;
+        (senses[exercise.prompt.type] ??= new Set()).add(material.senseId);
+      }
+    }
+    // The coverage audit in docs/specs/phase-15-practice-types.md §1.
+    expect(counts).toEqual({
+      term: 896,
+      preposition: 211,
+      mistake: 257,
+      correction: 257,
+      term_choice: 66,
+      preposition_choice: 120,
+      register: 82,
+    });
+    expect(
+      Object.fromEntries(Object.entries(senses).map(([type, set]) => [type, set.size])),
+    ).toMatchObject({ correction: 213, term_choice: 30, preposition_choice: 62, register: 65 });
   });
 
   it("gives every sense at least two exercises", () => {
     const inventory = practiceInventory(materials);
     expect(inventory.withoutExercises).toEqual([]);
     expect(inventory.sensesWithExercises).toEqual({ none: 0, one: 0, twoOrMore: 442 });
-    expect(inventory.sensesWithTypes).toEqual({ 0: 0, 1: 211, 2: 171, 3: 60 });
+    // Phase 15's types (P15.7b) moved 31 senses off a single type; none has all seven.
+    expect(inventory.sensesWithTypes).toEqual({
+      0: 0,
+      1: 180,
+      2: 49,
+      3: 89,
+      4: 69,
+      5: 48,
+      6: 7,
+      7: 0,
+    });
   });
 
   it("skips exactly the examples the authored content can't make a safe blank from", () => {
@@ -107,6 +155,8 @@ describe("exercise inventory (published content)", () => {
       ` ${(text.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) ?? []).map(normaliseAnswer).join(" ")} `;
     for (const material of materials) {
       for (const { prompt, key, source } of generateExercises(material)) {
+        // The blanks: a correction is typed too, but has a whole sentence, not a blank.
+        if (prompt.type !== "term" && prompt.type !== "preposition") continue;
         if (key.kind !== "typed") continue;
         const sentence = prompt.sentence!;
         expect(

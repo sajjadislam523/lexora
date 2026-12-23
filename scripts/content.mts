@@ -13,7 +13,8 @@ import { execFileSync } from "node:child_process";
 
 import nextEnv from "@next/env";
 
-import { generateExercises } from "@/learning/exercises";
+import { EXERCISE_HEADING } from "@/learning/exercise-text";
+import { EXERCISE_TYPES, generateExercises } from "@/learning/exercises";
 import { buildRows } from "@/server/content/build";
 import { readContentDir } from "@/server/content/files";
 import { importContent, UnsafeImportError } from "@/server/content/import";
@@ -47,10 +48,11 @@ async function validate(): Promise<ValidatedContent | undefined> {
 function reportPractice(content: ValidatedContent) {
   const materials = practiceMaterialFromContent(buildRows(content));
   const inventory = practiceInventory(materials);
+  const byType = EXERCISE_TYPES.map(
+    (type) => `${inventory[type]} ${EXERCISE_HEADING[type].toLowerCase().replace(/\?$/, "")}`,
+  );
   console.log(
-    `✓ review exercises: ${inventory.total} (${inventory.term} complete the sentence, ` +
-      `${inventory.preposition} type the preposition, ${inventory.mistake} which is correct) ` +
-      `for ${inventory.senses} senses`,
+    `✓ review exercises: ${inventory.total} (${byType.join(", ")}) for ${inventory.senses} senses`,
   );
   for (const senseId of inventory.withoutExercises) {
     console.warn(`  ⚠ ${senseId}: no review exercise (it reads as "no exercise yet")`);
@@ -58,9 +60,11 @@ function reportPractice(content: ValidatedContent) {
   if (!process.argv.includes("--practice")) return;
   for (const material of materials) {
     for (const { prompt, key } of generateExercises(material)) {
-      const shown = prompt.sentence
-        ? prompt.sentence.map((part) => (typeof part === "string" ? part : "___")).join("")
-        : prompt.options!.map((option) => option.text).join("  |  ");
+      const sentence = prompt.sentence
+        ?.map((part) => (typeof part === "string" ? part : "___"))
+        .join("");
+      const options = prompt.options?.map((option) => `${option.id}) ${option.text}`).join("  |  ");
+      const shown = [sentence ?? prompt.text, options].filter(Boolean).join("\n  ");
       const answers =
         key.kind === "typed"
           ? [
@@ -69,7 +73,10 @@ function reportPractice(content: ValidatedContent) {
               key.accepted.length ? `accepted ${key.accepted.join(", ")}` : "",
               key.mistakes.length ? `mistakes ${key.mistakes.map((m) => m.answer).join(", ")}` : "",
             ]
-          : [`correct "${key.expected}"`];
+          : [
+              `correct ${key.correctOption}) "${key.expected}"`,
+              ...key.wrong.map((w) => `${w.option}) ${w.mistakeId ?? "not an authored mistake"}`),
+            ];
       console.log(`\n${prompt.id}\n  ${shown}\n  ${answers.filter(Boolean).join(" · ")}`);
     }
   }
