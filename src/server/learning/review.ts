@@ -4,10 +4,13 @@ import { z } from "zod";
 
 import { evaluateAnswer } from "@/learning/answers";
 import {
+  ANSWER_MAX_CHARS,
+  EXERCISE_TYPES,
   exerciseFor,
   generateExercises,
   type Exercise,
   type ExercisePrompt,
+  type PracticeMaterial,
 } from "@/learning/exercises";
 import { cardExercise, type FocusCard } from "@/learning/focus";
 import { isDue, schedule, type Outcome } from "@/learning/scheduler";
@@ -189,8 +192,10 @@ export const REVIEW_SESSION_SIZE = 5;
 const QUEUE_LIMIT = 10;
 
 /**
- * A prompt as the browser gets it. A typed exercise leaves out the headword, which would give
- * the answer away; a "which is correct?" shows it, since both options contain it.
+ * A prompt as the browser gets it. Every type but "which is correct?" leaves out the headword: in
+ * a typed or choose-the-word exercise it would be the answer, and a correction or "which is more
+ * formal?" doesn't need it. A "which is correct?" shows it, since both options contain it. Choice
+ * options are `{ id, text }` only: nothing marks the right one.
  */
 export type ReviewPrompt = Omit<ExercisePrompt, "term"> & { term?: string };
 
@@ -204,7 +209,7 @@ export type ReviewItem = {
   reason: PracticeReason;
 };
 
-function browserPrompt({ term, ...prompt }: ExercisePrompt): ReviewPrompt {
+export function browserPrompt({ term, ...prompt }: ExercisePrompt): ReviewPrompt {
   return prompt.type === "mistake" ? { ...prompt, term } : prompt;
 }
 
@@ -404,9 +409,12 @@ export type ReviewFeedback = {
   expected: string;
   /** Other answers the content accepts in this blank. */
   accepted: string[];
-  /** The matched mistake's explanation, the pattern's note, or the sense's best-when. */
+  /**
+   * The matched mistake's explanation, the pattern's note, the sense's best-when, or a register
+   * relation's note. A correction's wrong version is the prompt's `text`; `expected` is its fix.
+   */
   explanation: string | null;
-  /** A preposition exercise's pattern, in full. */
+  /** A preposition exercise's pattern (typed or chosen), in full. */
   pattern: string | null;
   term: string;
   senseLabel: string | null;
@@ -417,6 +425,9 @@ export type ReviewFeedback = {
   evidence: MistakeEvidence | null;
 };
 
+/** An exercise id: a type's prefix, then its source's id. */
+const EXERCISE_ID = new RegExp(`^(${EXERCISE_TYPES.join("|")}):[a-z0-9.:-]{1,160}$`);
+
 /**
  * The body of `POST /api/review/answers` (§20): the sense, the exercise and the review number it
  * was shown at, and the answer. Strict: any other key — a user id, a verdict, a box — is refused.
@@ -424,10 +435,11 @@ export type ReviewFeedback = {
 export const answerRequestSchema = z
   .object({
     senseId: senseIdSchema,
-    exerciseId: z.string().regex(/^(term|preposition|mistake):[a-z0-9.:-]{1,160}$/),
+    exerciseId: z.string().regex(EXERCISE_ID),
     expectedReviews: z.number().int().min(0).max(100_000),
-    // Typed text, or an option id (`a` / `b`) for a choice; the exercise decides which it must be.
-    answer: z.string().trim().min(1).max(80),
+    // Typed text (a word or a corrected sentence), or an option id (`a`–`d`) for a choice; the
+    // exercise decides which it must be.
+    answer: z.string().trim().min(1).max(ANSWER_MAX_CHARS),
   })
   .strict();
 
@@ -437,19 +449,68 @@ export type ReviewAnswerResult =
   | { status: "recorded" | "duplicate"; feedback: ReviewFeedback }
   | { status: Exclude<RecordAnswerResult["status"], "recorded" | "duplicate"> };
 
+type AnsweredAs = Pick<
+  RecordedAnswer,
+  "reviewNumber" | "exerciseId" | "exerciseType" | "outcome" | "mistakeId"
+>;
+
 function explanationFor(
   exercise: Exercise | null,
   mistakes: { id: string; explanation: string }[],
-  answer: RecordedAnswer,
+  answer: AnsweredAs,
   bestWhen: string | null,
 ) {
   const mistake = answer.mistakeId
     ? mistakes.find((m) => m.id === answer.mistakeId)?.explanation
     : undefined;
-  if (answer.exerciseType === "mistake") return exercise?.explanation ?? mistake ?? null;
-  if (answer.exerciseType === "preposition") return mistake ?? exercise?.explanation ?? null;
-  if (answer.outcome === "correct") return null;
-  return mistake ?? bestWhen;
+  switch (answer.exerciseType) {
+    // The mistake's own explanation, right or wrong.
+    case "mistake":
+    case "correction":
+      return exercise?.explanation ?? mistake ?? null;
+    // The relation's note, right or wrong.
+    case "register":
+      return exercise?.explanation ?? null;
+    // The matched mistake's explanation, else the pattern's note.
+    case "preposition":
+    case "preposition_choice":
+      return mistake ?? exercise?.explanation ?? null;
+    // Nothing when right; the matched mistake's explanation, else the sense's best-when.
+    case "term":
+    case "term_choice":
+      return answer.outcome === "correct" ? null : (mistake ?? bestWhen);
+  }
+}
+
+/**
+ * What the feedback adds from authored content: the other answers the blank accepts, the
+ * explanation, and a preposition exercise's full pattern. The exercise is found by id among every
+ * type the content supports, not only the rotation's: ids are unique across types, and none of
+ * this depends on the option order. Content changed since the answer (a retry): none of it.
+ */
+export function answerDetails(
+  material: PracticeMaterial | undefined,
+  answer: AnsweredAs,
+  bestWhen: string | null,
+): Pick<ReviewFeedback, "accepted" | "explanation" | "pattern"> {
+  const shown = material
+    ? (generateExercises(material, answer.reviewNumber - 1, EXERCISE_TYPES).find(
+        (e) => e.prompt.id === answer.exerciseId,
+      ) ?? null)
+    : null;
+  const prepositional =
+    answer.exerciseType === "preposition" || answer.exerciseType === "preposition_choice";
+  const pattern =
+    prepositional && material && shown
+      ? (material.patterns.find(
+          (p) => p.id === material.examples.find((e) => e.id === shown.source)?.patternId,
+        )?.pattern ?? null)
+      : null;
+  return {
+    accepted: shown?.key.kind === "typed" ? shown.key.accepted : [],
+    explanation: explanationFor(shown, material?.mistakes ?? [], answer, bestWhen),
+    pattern,
+  };
 }
 
 /**
@@ -505,18 +566,6 @@ export async function answerReview(
           .filter((recurring) => sameResponse(recurring, answer))
           .map((recurring) => describeEvidence(recurring, material))[0] ?? null)
       : null;
-  // The exercise answered, as it was shown (content can change between retries: then none).
-  const shown = material
-    ? (generateExercises(material, answer.reviewNumber - 1).find(
-        (e) => e.prompt.id === answer.exerciseId,
-      ) ?? null)
-    : null;
-  const pattern =
-    answer.exerciseType === "preposition" && material
-      ? (material.patterns.find(
-          (p) => p.id === material.examples.find((e) => e.id === shown?.source)?.patternId,
-        )?.pattern ?? null)
-      : null;
   return {
     status: result.status,
     feedback: {
@@ -524,9 +573,7 @@ export async function answerReview(
       outcome: answer.outcome,
       match: answer.answerMatch,
       expected: answer.expected,
-      accepted: shown?.key.kind === "typed" ? shown.key.accepted : [],
-      explanation: explanationFor(shown, material?.mistakes ?? [], answer, notes?.bestWhen ?? null),
-      pattern,
+      ...answerDetails(material, answer, notes?.bestWhen ?? null),
       term: material?.term ?? "",
       senseLabel: notes?.label ?? null,
       href: notes

@@ -7,25 +7,24 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Callout } from "@/components/lexora/callout";
 import { ChoiceOption, type ChoiceState } from "@/components/lexora/choice-option";
+import { CorrectionField } from "@/components/lexora/correction-field";
 import { GapSentence, type GapPart } from "@/components/lexora/gap-sentence";
 import { PageHeader } from "@/components/lexora/page-header";
 import { ProgressTrack } from "@/components/lexora/progress-track";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { ExerciseType } from "@/learning/exercises";
+import { normaliseAnswer } from "@/learning/answers";
+import {
+  ANSWER_MODE,
+  EXERCISE_HEADING,
+  exerciseHint,
+  expectedLead,
+  invalidAnswerText,
+} from "@/learning/exercise-text";
+import { ANSWER_MAX_CHARS } from "@/learning/exercises";
 import { practiceReasonText } from "@/learning/selection";
 import { evidenceText, nextReviewText } from "@/learning/status";
 import type { ReviewFeedback, ReviewItem, ReviewPrompt } from "@/server/learning/review";
-
-const MODE: Record<ExerciseType, string> = {
-  term: "Complete the sentence",
-  preposition: "Type the preposition",
-  mistake: "Which is correct?",
-  correction: "Correct the sentence",
-  term_choice: "Choose the word",
-  preposition_choice: "Choose the preposition",
-  register: "Which is more formal?",
-};
 
 /** Why an answer was skipped (a 409): shown, then the next item. Never counted. */
 const NOTICES: Record<string, string> = {
@@ -81,10 +80,7 @@ async function send(item: ReviewItem, answer: string): Promise<Sent> {
     return { ok: false, error: "You’re going a little fast. Try again in a moment." };
   }
   if (response.status === 400 && error === "invalid_answer") {
-    return {
-      ok: false,
-      error: item.prompt.type === "mistake" ? "Choose one of the two." : "Type a word to check it.",
-    };
+    return { ok: false, error: invalidAnswerText(item.prompt.type) };
   }
   if ((response.status === 409 || response.status === 404) && error && NOTICES[error]) {
     return { ok: false, skip: NOTICES[error] };
@@ -113,9 +109,21 @@ function Feedback({ feedback, prompt }: { feedback: ReviewFeedback; prompt: Revi
             Also natural here. You saved <span className="font-semibold">“{feedback.term}”</span>.
           </p>
         ) : null}
-        {!correct ? (
+        {!correct && prompt.type === "correction" && prompt.text ? (
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <s className="text-muted-foreground decoration-subtle-foreground">
+              <span className="sr-only">Instead of </span>
+              {prompt.text}
+            </s>
+            <ArrowRight aria-hidden className="size-3.5 shrink-0 text-subtle-foreground" />
+            <span className="font-semibold">
+              <span className="sr-only">write </span>
+              {feedback.expected}
+            </span>
+          </p>
+        ) : !correct ? (
           <p>
-            {prompt.type === "mistake" ? "The correct version: " : "Lexora was looking for "}
+            {expectedLead(prompt.type)}
             <span className="font-semibold">{feedback.expected}</span>
             {prompt.type === "mistake" ? "" : "."}
           </p>
@@ -152,6 +160,26 @@ function Feedback({ feedback, prompt }: { feedback: ReviewFeedback; prompt: Revi
 
 /* ── Exercise bodies ───────────────────────────────────────────── */
 
+/** The cue above an exercise: a pattern in mono, or the meaning with its label, or a question. */
+function Cue({ prompt, id }: { prompt: ReviewPrompt; id?: string }) {
+  if (prompt.type === "preposition" || prompt.type === "preposition_choice") {
+    return (
+      <p id={id} className="type-mono text-muted-foreground">
+        {prompt.cue}
+      </p>
+    );
+  }
+  const labelled = prompt.type === "term" || prompt.type === "term_choice";
+  return (
+    <p id={id} className="type-body text-muted-foreground">
+      {labelled && prompt.senseLabel ? (
+        <span className="text-foreground">{prompt.senseLabel}: </span>
+      ) : null}
+      {prompt.cue}
+    </p>
+  );
+}
+
 function TypedBody({
   prompt,
   step,
@@ -180,16 +208,7 @@ function TypedBody({
 
   return (
     <div className="space-y-5">
-      {prompt.type === "preposition" ? (
-        <p className="type-mono text-muted-foreground">{prompt.cue}</p>
-      ) : (
-        <p className="type-body text-muted-foreground">
-          {prompt.senseLabel ? (
-            <span className="text-foreground">{prompt.senseLabel}: </span>
-          ) : null}
-          {prompt.cue}
-        </p>
-      )}
+      <Cue prompt={prompt} />
       <div className="rounded-md bg-muted px-4 py-4">
         <GapSentence
           parts={gapParts(prompt)}
@@ -214,7 +233,7 @@ function TypedBody({
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
-          maxLength={80}
+          maxLength={ANSWER_MAX_CHARS}
           placeholder="Type your answer"
           value={value}
           onChange={(event) => setValue(event.target.value)}
@@ -235,6 +254,57 @@ function TypedBody({
   );
 }
 
+function CorrectionBody({
+  prompt,
+  step,
+  fieldRef,
+  onSubmit,
+}: {
+  prompt: ReviewPrompt;
+  step: Step;
+  fieldRef: React.RefObject<HTMLTextAreaElement | null>;
+  onSubmit: (answer: string) => void;
+}) {
+  const original = prompt.text ?? "";
+  const [value, setValue] = useState(original);
+  const locked = step.phase !== "answering";
+
+  return (
+    <div className="space-y-5">
+      <Cue prompt={prompt} id="review-cue" />
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!locked && value.trim()) onSubmit(value);
+        }}
+      >
+        <label htmlFor="review-answer" className="sr-only">
+          Sentence to correct
+        </label>
+        <CorrectionField
+          id="review-answer"
+          fieldRef={fieldRef}
+          original={original}
+          value={value}
+          onValueChange={setValue}
+          readOnly={locked}
+          maxLength={ANSWER_MAX_CHARS}
+          aria-describedby="review-cue"
+        >
+          <Button type="submit" size="lg" disabled={locked || !value.trim()}>
+            {step.phase === "pending" ? "Checking…" : "Check"}
+          </Button>
+        </CorrectionField>
+      </form>
+    </div>
+  );
+}
+
+/**
+ * A choice: "Which is correct?" (the term, then two authored versions), choose the word or the
+ * preposition (the cue and the sentence with its blank, then 2–4 options), or "Which is more
+ * formal?" (the question, then two headwords).
+ */
 function ChoiceBody({
   prompt,
   step,
@@ -247,22 +317,54 @@ function ChoiceBody({
   onChoose: (id: string) => void;
 }) {
   const answered = step.phase === "answered" ? step : null;
+  const options = prompt.options ?? [];
+  // Choose-the-word options are shown in lower case; a "which is correct?" option is matched as
+  // written, since its two versions may differ only in capitals or punctuation.
+  const isRight = (text: string) =>
+    answered !== null &&
+    (prompt.type === "mistake"
+      ? text.trim() === answered.feedback.expected.trim()
+      : normaliseAnswer(text) === normaliseAnswer(answered.feedback.expected));
 
   function stateFor(id: string, text: string): ChoiceState {
     if (!answered) return chosen === id ? "selected" : "idle";
-    const isRight = text.trim() === answered.feedback.expected.trim();
-    if (id === answered.answer) return isRight ? "correct" : "incorrect";
-    return isRight ? "revealed" : "dimmed";
+    if (id === answered.answer) return isRight(text) ? "correct" : "incorrect";
+    return isRight(text) ? "revealed" : "dimmed";
   }
+
+  // Choose the word: once answered, the blank shows the right word, or the one chosen, struck.
+  const picked = answered ? options.find((option) => option.id === answered.answer) : undefined;
+  const fill = answered
+    ? answered.feedback.outcome === "correct"
+      ? answered.feedback.expected
+      : picked?.text
+    : undefined;
 
   return (
     <div className="space-y-5">
-      <p className="type-body text-muted-foreground">
-        <span className="type-term-sm text-foreground">{prompt.term}</span>
-        {prompt.senseLabel ? <span> · {prompt.senseLabel}</span> : null}
-      </p>
-      <div role="group" aria-label="Answers" className="space-y-2">
-        {(prompt.options ?? []).map((option, i) => (
+      {prompt.type === "mistake" ? (
+        <p className="type-body text-muted-foreground">
+          <span className="type-term-sm text-foreground">{prompt.term}</span>
+          {prompt.senseLabel ? <span> · {prompt.senseLabel}</span> : null}
+        </p>
+      ) : (
+        <Cue prompt={prompt} />
+      )}
+      {prompt.sentence ? (
+        <div className="rounded-md bg-muted px-4 py-4">
+          <GapSentence
+            parts={gapParts(prompt)}
+            fills={fill ? [fill] : undefined}
+            tone={answered?.feedback.outcome === "incorrect" ? "danger" : "highlight"}
+          />
+        </div>
+      ) : null}
+      <div
+        role="group"
+        aria-label={prompt.sentence ? `Answers for: ${sentenceText(prompt)}` : "Answers"}
+        className="space-y-2"
+      >
+        {options.map((option, i) => (
           <ChoiceOption
             key={option.id}
             shortcut={i + 1}
@@ -362,8 +464,9 @@ function Summary({ results, more }: { results: Result[]; more: boolean }) {
 
 /**
  * A review session (Phase 5 specification §15): one exercise at a time, checked and recorded by
- * the server, whose answer is the only feedback shown. Keyboard: 1–2 choose, Enter checks or
- * continues. A refresh reselects: answered cards aren't due any more, so nothing repeats.
+ * the server, whose answer is the only feedback shown. Keyboard: 1–4 choose (as many as there are
+ * options), Enter checks or continues. A refresh reselects: answered cards aren't due any more,
+ * so nothing repeats.
  */
 export function ReviewSession({ items, more }: { items: ReviewItem[]; more: boolean }) {
   const [index, setIndex] = useState(0);
@@ -373,10 +476,12 @@ export function ReviewSession({ items, more }: { items: ReviewItem[]; more: bool
   const [done, setDone] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
 
   const item = items[index]!;
-  const typed = item.prompt.type !== "mistake";
+  const mode = ANSWER_MODE[item.prompt.type];
+  const optionCount = item.prompt.options?.length ?? 0;
   const settled = step.phase === "answered" || step.phase === "skipped";
 
   const submit = useCallback(
@@ -417,9 +522,10 @@ export function ReviewSession({ items, more }: { items: ReviewItem[]; more: bool
   // A new exercise: focus its answer field (its label carries the sentence), or its heading.
   useEffect(() => {
     if (done) return;
-    if (typed) inputRef.current?.focus();
+    if (mode === "word") inputRef.current?.focus();
+    else if (mode === "sentence") fieldRef.current?.focus();
     else headingRef.current?.focus();
-  }, [index, typed, done]);
+  }, [index, mode, done]);
 
   // Once answered or skipped, Continue takes focus.
   useEffect(() => {
@@ -435,7 +541,7 @@ export function ReviewSession({ items, more }: { items: ReviewItem[]; more: bool
         return;
       }
       const number = Number(event.key);
-      if (!typed && step.phase === "answering" && (number === 1 || number === 2)) {
+      if (mode === "choice" && step.phase === "answering" && number >= 1 && number <= 4) {
         const option = item.prompt.options?.[number - 1];
         if (option) choose(option.id);
       } else if (event.key === "Enter" && settled && !target.closest("button, a")) {
@@ -445,7 +551,7 @@ export function ReviewSession({ items, more }: { items: ReviewItem[]; more: bool
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [done, typed, step.phase, settled, item, choose, next]);
+  }, [done, mode, step.phase, settled, item, choose, next]);
 
   if (done) return <Summary results={results} more={more} />;
 
@@ -455,7 +561,7 @@ export function ReviewSession({ items, more }: { items: ReviewItem[]; more: bool
         <div className="flex items-center justify-between gap-3">
           <p className="type-caption text-muted-foreground">
             Review {index + 1} of {items.length}
-            <span className="text-subtle-foreground"> · {MODE[item.prompt.type]}</span>
+            <span className="text-subtle-foreground"> · {EXERCISE_HEADING[item.prompt.type]}</span>
           </p>
           <Button variant="ghost" size="sm" onClick={() => setDone(true)}>
             End session
@@ -479,17 +585,25 @@ export function ReviewSession({ items, more }: { items: ReviewItem[]; more: bool
             tabIndex={-1}
             className="type-subheading text-foreground outline-none"
           >
-            {MODE[item.prompt.type]}
+            {EXERCISE_HEADING[item.prompt.type]}
           </h1>
           {/* Why practice selection chose it: observed facts only (Phase 7.3). */}
           <p className="type-caption text-muted-foreground">{practiceReasonText(item.reason)}</p>
         </div>
-        {typed ? (
+        {mode === "word" ? (
           <TypedBody
             key={item.prompt.id}
             prompt={item.prompt}
             step={step}
             inputRef={inputRef}
+            onSubmit={(answer) => void submit(answer)}
+          />
+        ) : mode === "sentence" ? (
+          <CorrectionBody
+            key={item.prompt.id}
+            prompt={item.prompt}
+            step={step}
+            fieldRef={fieldRef}
             onSubmit={(answer) => void submit(answer)}
           />
         ) : (
@@ -522,9 +636,7 @@ export function ReviewSession({ items, more }: { items: ReviewItem[]; more: bool
         </Button>
       </div>
       <p className="text-center type-caption text-subtle-foreground max-sm:hidden">
-        {typed
-          ? "Type your answer · Enter to check, then to continue"
-          : "Press 1–2 to choose · Enter to continue"}
+        {exerciseHint(item.prompt.type, optionCount)}
       </p>
     </div>
   );
