@@ -49,6 +49,16 @@ describe("review answer request", () => {
     for (const type of EXERCISE_TYPES) expect(type).toMatch(/^[a-z_]+$/);
   });
 
+  it("takes a drill's focus, and only a known one", () => {
+    for (const focus of ["prepositions", "collocations"]) {
+      expect(answerRequestSchema.parse(body({ focus })).focus).toBe(focus);
+    }
+    expect(answerRequestSchema.parse(body()).focus).toBeUndefined();
+    for (const focus of ["grammar", "Prepositions", "", null, 1]) {
+      expect(answerRequestSchema.safeParse(body({ focus })).success, String(focus)).toBe(false);
+    }
+  });
+
   it("trims the answer and keeps it short", () => {
     expect(answerRequestSchema.parse(body({ answer: "  rely  " })).answer).toBe("rely");
     expect(

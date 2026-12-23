@@ -1,4 +1,12 @@
-import { exerciseFor, generateExercises, type Exercise, type PracticeMaterial } from "./exercises";
+import {
+  exerciseFor,
+  generateExercises,
+  inFocus,
+  ROTATION,
+  type Exercise,
+  type PracticeFocus,
+  type PracticeMaterial,
+} from "./exercises";
 
 /**
  * Mistake-focused practice (Phase 7.5, decision #96): which exercise a due card asks when its
@@ -38,19 +46,27 @@ export type FocusCard = { cardId: string | null; reviews: number };
  *    two read the same once normalised);
  * 4. otherwise the next mistake is tried; with none left, null (the card keeps its rotation).
  *
- * Every exercise comes from this sense's own material: nothing is invented or borrowed.
+ * Every exercise comes from this sense's own material: nothing is invented or borrowed. In a
+ * drill (`focus`, Phase 15 §3) only the drill's exercises can be asked, so a mistake whose
+ * exercises are all outside it waits for the default session.
  */
 export function mistakeFocus(
   material: PracticeMaterial,
   card: FocusCard,
   recurring: readonly FocusEvidence[],
+  focus?: PracticeFocus,
 ): Exercise | null {
   if (card.cardId === null) return null;
   const mine = recurring.filter(
     (mistake) => mistake.senseId === material.senseId && mistake.lastCardId === card.cardId,
   );
   if (mine.length === 0) return null;
-  const exercises = generateExercises(material, card.reviews);
+  const exercises = generateExercises(
+    material,
+    card.reviews,
+    ROTATION,
+    focus ? inFocus(material, focus) : undefined,
+  );
   const byId = (id: string) => exercises.find((exercise) => exercise.prompt.id === id);
   for (const mistake of mine) {
     const exercise =
@@ -65,16 +81,18 @@ export function mistakeFocus(
 
 /**
  * The exercise a card asks next: a recurring mistake's (`mistakeFocus`), else the rotation's
- * (`exerciseFor`). Null when the content supports no exercise. The review session and the answer
- * endpoint both call this, so an answer is checked against the exercise that was shown.
+ * (`exerciseFor`), each within a drill's exercises when there is a `focus`. Null when the content
+ * supports none. The review session and the answer endpoint both call this, with the same focus,
+ * so an answer is checked against the exercise that was shown.
  */
 export function cardExercise(
   material: PracticeMaterial,
   card: FocusCard,
   recurring: readonly FocusEvidence[],
+  focus?: PracticeFocus,
 ): { exercise: Exercise; focused: boolean } | null {
-  const focused = mistakeFocus(material, card, recurring);
+  const focused = mistakeFocus(material, card, recurring, focus);
   if (focused) return { exercise: focused, focused: true };
-  const exercise = exerciseFor(material, card.reviews);
+  const exercise = exerciseFor(material, card.reviews, focus);
   return exercise ? { exercise, focused: false } : null;
 }

@@ -41,6 +41,10 @@ export type { PracticeBlank };
  */
 export const ROTATION: readonly ExerciseType[] = EXERCISE_TYPES;
 
+/** What a drill practises (Phase 15 §3): one kind of language, over due cards only. */
+export const PRACTICE_FOCI = ["prepositions", "collocations"] as const;
+export type PracticeFocus = (typeof PRACTICE_FOCI)[number];
+
 /** Opaque option ids of a choice exercise, in the order shown. */
 export const OPTION_IDS = ["a", "b", "c", "d"] as const;
 export type OptionId = (typeof OPTION_IDS)[number];
@@ -554,7 +558,8 @@ function exerciseLists(material: PracticeMaterial, reviews: number, turn: number
  * Every exercise the sense's authored content supports, in review order (§11.3): the lists of
  * `types` (the rotation, by default) taken in turn (t1, p1, m1, c1, …, t2, …), each in authored
  * order.
- * `reviews` (the card's answers so far) only sets the option order of choice exercises.
+ * `reviews` (the card's answers so far) only sets the option order of choice exercises. `keep`
+ * (a drill's `inFocus`) filters each list first, so `n` and `turn` below are the drill's own.
  *
  * A card asks exercise `reviews mod n`, so it comes back to the same exercise every `n` reviews,
  * always with the same `reviews mod n`: an order set by `reviews` alone could then show the right
@@ -566,12 +571,15 @@ export function generateExercises(
   material: PracticeMaterial,
   reviews = 0,
   types: readonly ExerciseType[] = ROTATION,
+  keep?: (exercise: Exercise) => boolean,
 ): Exercise[] {
-  const counted = exerciseLists(material, reviews, 0);
-  const n = types.reduce((sum, type) => sum + counted[type].length, 0);
+  // `keep` reads only an exercise's type and source, never its order, so both passes keep the same.
+  const pick = (lists: Record<ExerciseType, Exercise[]>) =>
+    types.map((type) => (keep ? lists[type].filter(keep) : lists[type]));
+  const counted = pick(exerciseLists(material, reviews, 0));
+  const n = counted.reduce((sum, list) => sum + list.length, 0);
   const turn = n === 0 ? 0 : Math.floor(reviews / n);
-  const all = turn === 0 ? counted : exerciseLists(material, reviews, turn);
-  const lists = types.map((type) => all[type]);
+  const lists = turn === 0 ? counted : pick(exerciseLists(material, reviews, turn));
   const ordered: Exercise[] = [];
   for (let round = 0; lists.some((list) => round < list.length); round++) {
     for (const list of lists) if (round < list.length) ordered.push(list[round]!);
@@ -580,12 +588,60 @@ export function generateExercises(
 }
 
 /**
+ * Which of a sense's exercises a drill asks (Phase 15 §3):
+ *
+ * - `prepositions`: the preposition blanks, typed or chosen, and the "which is correct?" and
+ *   correction of every preposition-type mistake;
+ * - `collocations`: the completion blanks, typed or chosen, in examples linked to a collocation,
+ *   and the "which is correct?" and correction of every collocation-type mistake.
+ *
+ * Decided by type and source only, so the drill's list keeps rotation order.
+ */
+export function inFocus(
+  material: PracticeMaterial,
+  focus: PracticeFocus,
+): (exercise: Exercise) => boolean {
+  const mistakeType = focus === "prepositions" ? "preposition" : "collocation";
+  const mistakes = new Set(
+    material.mistakes.filter((m) => m.type === mistakeType).map((m) => m.id),
+  );
+  const linked = new Set(
+    material.examples.filter((e) => e.collocationId !== null).map((e) => e.id),
+  );
+  return ({ prompt, source }) => {
+    switch (prompt.type) {
+      case "mistake":
+      case "correction":
+        return mistakes.has(source);
+      case "preposition":
+      case "preposition_choice":
+        return focus === "prepositions";
+      case "term":
+      case "term_choice":
+        return focus === "collocations" && linked.has(source);
+      case "register":
+        return false;
+    }
+  };
+}
+
+/**
  * The exercise for a card that has had `reviews` answers: the next one in review order, so each
- * review moves to the next exercise and the list starts again at the end. Null when the content
+ * review moves to the next exercise and the list starts again at the end. In a drill, the next of
+ * the drill's exercises (`list[reviews mod n]` over that list, §3). Null when the content
  * supports none.
  */
-export function exerciseFor(material: PracticeMaterial, reviews: number): Exercise | null {
-  const exercises = generateExercises(material, reviews);
+export function exerciseFor(
+  material: PracticeMaterial,
+  reviews: number,
+  focus?: PracticeFocus,
+): Exercise | null {
+  const exercises = generateExercises(
+    material,
+    reviews,
+    ROTATION,
+    focus ? inFocus(material, focus) : undefined,
+  );
   return exercises.length === 0 ? null : exercises[reviews % exercises.length]!;
 }
 

@@ -8,8 +8,10 @@ import {
   EXERCISE_TYPES,
   exerciseFor,
   generateExercises,
+  PRACTICE_FOCI,
   type Exercise,
   type ExercisePrompt,
+  type PracticeFocus,
   type PracticeMaterial,
 } from "@/learning/exercises";
 import { cardExercise, type FocusCard } from "@/learning/focus";
@@ -250,8 +252,11 @@ export type SessionPlan =
   | { kind: "empty" }
   | { kind: "caught_up"; nextReview: NextReview | null };
 
-/** The queue's entries that have an exercise, each with the exercise for its next review. */
-async function withExercises<T extends { entry: QueueEntry }>(queue: T[]) {
+/**
+ * The queue's entries that have an exercise (of the drill's `focus`, if any), each with the
+ * exercise for its next review.
+ */
+async function withExercises<T extends { entry: QueueEntry }>(queue: T[], focus?: PracticeFocus) {
   const materials = new Map(
     (
       await loadPracticeMaterial(
@@ -262,7 +267,7 @@ async function withExercises<T extends { entry: QueueEntry }>(queue: T[]) {
   );
   return queue.flatMap((candidate) => {
     const material = materials.get(candidate.entry.senseId);
-    const exercise = material ? exerciseFor(material, candidate.entry.card.reviews) : null;
+    const exercise = material ? exerciseFor(material, candidate.entry.card.reviews, focus) : null;
     return exercise ? [{ ...candidate, exercise }] : [];
   });
 }
@@ -302,6 +307,7 @@ async function planItems(
   candidates: PracticeCandidate[],
   now: Date,
   known?: Promise<readonly RecurringMistake[]>,
+  focus?: PracticeFocus,
 ): Promise<SessionPlanItem[]> {
   const [materials, recurring] = await Promise.all([
     loadPracticeMaterial(
@@ -320,7 +326,7 @@ async function planItems(
   return candidates.flatMap((candidate) => {
     const senseMaterial = material.get(candidate.entry.senseId);
     const next = senseMaterial
-      ? cardExercise(senseMaterial, focusCard(candidate.entry), recurring)
+      ? cardExercise(senseMaterial, focusCard(candidate.entry), recurring, focus)
       : null;
     if (!next) return [];
     const reason: PracticeReason = next.focused ? { code: "recurring_mistake" } : candidate.reason;
@@ -343,16 +349,26 @@ async function planItems(
  * `recurring` (Home): this learner's recurring mistakes over all senses at this `now`
  * (`recurringMistakes(db, userId, null, now)`), already being read; the plan re-asks from it
  * instead of reading the session's own.
+ *
+ * `focus` (a drill, Phase 15 §3): the same due senses in the same order, keeping those with an
+ * exercise of that focus, each asking its next one. Many due senses have none, so a drill looks
+ * through the whole selection pool rather than the first `QUEUE_LIMIT`; the next review, when
+ * nothing is due, is the next of a sense with such an exercise.
  */
 export async function loadSessionPlan(
   userId: string,
   now: Date,
-  options: { countAvailable?: boolean; recurring?: Promise<readonly RecurringMistake[]> } = {},
+  options: {
+    countAvailable?: boolean;
+    recurring?: Promise<readonly RecurringMistake[]>;
+    focus?: PracticeFocus;
+  } = {},
 ): Promise<SessionPlan> {
-  const considered = options.countAvailable ? PRACTICE_POOL_LIMIT : QUEUE_LIMIT;
+  const { focus } = options;
+  const considered = options.countAvailable || focus ? PRACTICE_POOL_LIMIT : QUEUE_LIMIT;
   const ranked = await selectPracticeCandidates(userId, now, considered);
   const [offerable, available] = await Promise.all([
-    planItems(userId, ranked.slice(0, QUEUE_LIMIT), now, options.recurring),
+    planItems(userId, focus ? ranked : ranked.slice(0, QUEUE_LIMIT), now, options.recurring, focus),
     options.countAvailable
       ? countWithExercises(
           db,
@@ -372,10 +388,12 @@ export async function loadSessionPlan(
     };
   }
   if ((await countSavedSenses(userId)) === 0) return { kind: "empty" };
+  const upcomingLimit = focus ? PRACTICE_POOL_LIMIT : QUEUE_LIMIT;
   const [upcoming] = await withExercises(
-    (await reviewQueue(userId, now, { when: "upcoming", limit: QUEUE_LIMIT })).map((entry) => ({
+    (await reviewQueue(userId, now, { when: "upcoming", limit: upcomingLimit })).map((entry) => ({
       entry,
     })),
+    focus,
   );
   return { kind: "caught_up", nextReview: upcoming ? nextReview(upcoming.entry.card, now) : null };
 }
@@ -384,8 +402,12 @@ export async function loadSessionPlan(
  * The learner's review session at `now`, as the browser gets it: the session plan's items with
  * their prompts and reasons, never an answer key.
  */
-export async function loadReviewSession(userId: string, now: Date): Promise<ReviewSession> {
-  const plan = await loadSessionPlan(userId, now);
+export async function loadReviewSession(
+  userId: string,
+  now: Date,
+  focus?: PracticeFocus,
+): Promise<ReviewSession> {
+  const plan = await loadSessionPlan(userId, now, { focus });
   if (plan.kind !== "session") return plan;
   return {
     kind: "session",
@@ -440,6 +462,8 @@ export const answerRequestSchema = z
     // Typed text (a word or a corrected sentence), or an option id (`a`–`d`) for a choice; the
     // exercise decides which it must be.
     answer: z.string().trim().min(1).max(ANSWER_MAX_CHARS),
+    // The drill the exercise was shown in (Phase 15 §3), so the server regenerates the same one.
+    focus: z.enum(PRACTICE_FOCI).optional(),
   })
   .strict();
 
@@ -540,7 +564,9 @@ export async function answerReview(
       expectedReviews: input.expectedReviews,
       exerciseId: input.exerciseId,
       evaluate: (card) => {
-        const exercise = material ? cardExercise(material, card, recurring)?.exercise : null;
+        const exercise = material
+          ? cardExercise(material, card, recurring, input.focus)?.exercise
+          : null;
         if (!exercise || exercise.prompt.id !== input.exerciseId) return "exercise_changed";
         const checked = evaluateAnswer(exercise.key, input.answer);
         if (!checked.valid) return "invalid_answer";
