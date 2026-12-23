@@ -669,7 +669,7 @@ _As built._ A learner's state for one saved sense: its stage, whether it's due, 
   - **Which exercise:** `mistakeFocus` in `src/learning/focus.ts` (pure). It takes the sense's recurring mistakes in the query's order (latest occurrence first, ties by response key) and asks the first that qualifies:
     1. only a mistake whose latest occurrence was recorded on this card. A meaning removed and saved again starts over ("Saved again, so its reviews start over.") and isn't focused on earlier mistakes until the learner makes one again on the new save. The log counts across saves, as §16 says, so that new occurrence makes it recur;
     2. asked in the exercise that occurrence was answered in, if the content still generates it;
-    3. otherwise, for an authored mistake, in its own "Which is correct?" (`mistake:<id>`);
+    3. otherwise, for an authored mistake, in its own correction (`correction:<id>`, since Phase 15), else its own "Which is correct?" (`mistake:<id>`);
     4. otherwise the next mistake; with none left, the card keeps its rotation (`exerciseFor`).
 
     `cardExercise` returns the focus or the rotation. A single wrong answer never qualifies: a mistake recurs at two. Every exercise comes from the sense's own material; nothing is invented.
@@ -688,6 +688,7 @@ _As built._ A learner's state for one saved sense: its stage, whether it's due, 
     - The strict request body has no focus, mistake or reason field: the client can't choose.
     - Scheduling and logging are unchanged.
   - **Resolution:** the §16 rule. One correct answer leaves the mistake recurring, so it's re-asked when the card is next due (box 2: three days). A second resolves it: the card returns to its rotation and selection's reason, and the mistake leaves Home and the bank.
+  - **Phase 15's types** (P15.8) use the same evidence and focus; only the fallback changed (step 3: the correction before "Which is correct?", spec §7). A response is still keyed by the authored mistake, else the exact typed answer, so one mistake counts once across the exercises that can show it: typed in a completion, chosen in "Which is correct?", choose the word or choose the preposition, or left unchanged in a correction. It is re-asked in whichever of them it was last made in. A correction that matches no authored mistake is evidence of the sentence typed, like any unlisted typed answer. A wrong "Which is more formal?" names no mistake and types nothing (match `option`), so it is never evidence: choosing the less formal word isn't an authored mistake. Integration tests cover each case.
   - **Reads:** the evidence is read only for those of the ten considered senses that can have a recurring mistake, judged from what selection already read: an answer on this card, two wrong answers on the sense, the latest within 30 days. It runs in parallel with the practice material.
     - Practice: 6 statements, or 7 when such a sense is in the ten.
     - Home: still 10. `loadHome` passes its own recurring-mistakes read (all senses, at the same `now`) into the plan, which re-asks from it instead of reading again; both screens get the same plan.
