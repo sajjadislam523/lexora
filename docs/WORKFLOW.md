@@ -29,7 +29,7 @@ main                         ← approved phases only (always releasable)
 2. **Build.** Work on feature branches cut from the phase branch. Open a PR into the phase branch for each one. When CI passes, CI merges it with a merge commit (`--no-ff`) so the feature boundary stays visible; open it as a draft to hold it for review (see [Feature auto-merge](#feature-auto-merge)).
 3. **Review.** When the phase's exit criteria in ROADMAP.md are met, open a PR **phase → main** with the phase report: what was built, decisions, and what remains.
 4. **Approve.** The product owner reviews the phase PR and approves it by adding the `owner-approved` label. That label is the final checkpoint: CI runs the full suite again on exactly that commit and, only if it passes, merges the PR into `main` (see [Merge checkpoint](#merge-checkpoint)). The next phase can't start before this.
-5. **Close.** CI tags the merge (`v0.<n>.0`, e.g. `v0.1.0` for Phase 1; `v0.2.1` for Phase 2.1). Then delete merged feature branches.
+5. **Close.** CI tags the merge (`v0.<n>.0`, e.g. `v0.1.0` for Phase 1; `v0.2.1` for Phase 2.1). Then delete the merged feature branches. `main` and every `phase/*` branch are kept.
 
 ## Merge checkpoint
 
@@ -39,7 +39,9 @@ Nothing reaches `main` without the owner's explicit approval, recorded on the PR
 2. CI runs the complete `verify` job (format, lint, typecheck, migrations, drift check, tests, build, end-to-end over HTTP and in the browser) on that commit.
 3. If it passes, CI merges with a merge commit and creates the release tag.
 
-**Use the label, not the Merge button.** Merging deploys production, so finish the phase's database steps (its release runbook) before adding the label. The Merge button on its own adds no label, so nothing creates the tag.
+**The label releases immediately.** Once the checks pass, CI merges and Vercel deploys production, with no further question. **Apply the phase's migrations, and any content import, before adding the label**: code deployed before its migration fails for learners until the migration runs, as `v0.15.0` did for the new exercise types ([release record](specs/phase-15-release-runbook.md#9-release-record-23-december-2026)). The same goes for any review the runbook asks for first. From Phase 16 on, runbooks use `scripts/production-db.sh` (`status`, `migrate`, `import`) for these steps, once PR #187 has brought it to `main`.
+
+**Use the label, not the Merge button.** The Merge button on its own adds no label, so nothing creates the tag.
 
 Safeguards:
 

@@ -418,6 +418,21 @@ Acceptance criteria:
 - After the owner's release, the production smoke test in the phase's release runbook succeeds. <!-- changed: only the owner deploys -->
 - No learner data is unintentionally modified.
 
+### F. Dark mode (Phase 16)
+
+<!-- changed: owner decision 2026-12-23; added after the MVP, from the Production QA outline -->
+
+Every page has a dark theme with the same layout, components and meaning of colour as the light one.
+
+Acceptance criteria:
+
+- Every colour token has a dark value in `src/styles/tokens.css`; components read semantic tokens and carry no theme colours of their own.
+- Both themes meet WCAG AA: 4.5:1 for text, 3:1 for form edges, focus rings and chart marks. A test checks the token pairs.
+- The learner chooses _Match device_ (the default), _Light_ or _Dark_ in Settings; visitors choose in the public footer. The choice is kept in the browser (`localStorage`), not in the account, so there is no migration and it applies signed out too.
+- The theme is applied before the first paint. It follows the device while set to _Match device_, and other open tabs at once.
+- Public pages stay static, and signed-in pages keep a Content-Security-Policy without `'unsafe-inline'` scripts.
+- Printing uses the light theme. Account emails stay light.
+
 ## Not in MVP (later)
 
 These features are intentionally excluded from the 4–6 week target.
@@ -434,7 +449,7 @@ These features are intentionally excluded from the 4–6 week target.
 | IELTS mock examination                      | Full timed Listening, Reading, Writing and Speaking simulations.                                                                                                                                                                                                                |
 | Listening Lab                               | Audio-based exercises and comprehension tests.                                                                                                                                                                                                                                  |
 | Reading Lab                                 | Passage-based questions and timed practice.                                                                                                                                                                                                                                     |
-| More exercise types                         | Sentence construction, cloze tests, transformation and contextual usage.                                                                                                                                                                                                        |
+| More exercise types                         | Phase 15 added word and preposition choice, correction and register. Still later: sentence construction and transformation.                                                                                                                                                     |
 | Personalized learning recommendations       | Recommendations based on learner performance and recurring mistakes.                                                                                                                                                                                                            |
 | Teacher/admin content management            | Editorial dashboard for prompts, questions, model answers and language content.                                                                                                                                                                                                 |
 | Advanced analytics                          | Long-term trends and detailed learning insights.                                                                                                                                                                                                                                |

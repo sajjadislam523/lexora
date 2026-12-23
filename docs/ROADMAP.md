@@ -2,7 +2,7 @@
 
 > Incremental phases. **Each phase ends with a review and explicit approval from the product owner before the next begins.** Claude Code must not start a later phase on its own.
 
-**Current release: `v0.13.0` — Phase 13, Production QA, Polish and Portfolio Release** · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0` · Phase 9 `v0.9.0` · Phase 10 `v0.10.0` · Phase 11 `v0.11.0` · Phase 12 `v0.12.0`
+**Current release: `v0.15.0` — Phase 15, Practice Types** · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0` · Phase 9 `v0.9.0` · Phase 10 `v0.10.0` · Phase 11 `v0.11.0` · Phase 12 `v0.12.0` · Phase 13 `v0.13.0` · Phase 14 `v0.14.0`
 
 _Status as of 23 December 2026._
 
@@ -12,9 +12,18 @@ Legend: ✅ done · 🔜 next · ⬜ not started
 
 ## Current release
 
-**v0.13.0 — Phase 13: Production QA, Polish and Portfolio Release**
+**v0.15.0 — Phase 15: Practice Types**
 
-Phase 13 was released on 22 December 2026 through PR #162 (head `550e885`): the owner added `owner-approved`, and CI verified the PR, merged it (`2914b0a`) and tagged `v0.13.0`. It checks and hardens what is there ([Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)).
+Phases 14 and 15 were released together on 23 December 2026. The owner added `owner-approved` to both phase PRs, and CI verified, merged and tagged each in order: #170 (head `ba6869d`, merge `4c13952`, `v0.14.0`) and #186 (head `8698508`, merge `05b8bb6`, `v0.15.0`). Phase 14 makes the tests refuse every remote database ([Phase 14](#phase-14--test-database-safety--approved-pr-170-v0140)); Phase 15 adds four exercise types and two drills ([Phase 15](#phase-15--practice-types--approved-pr-186-v0150)).
+
+The release didn't follow Phase 15's runbook: the label came before migration 0011 and before the owner's worksheet review. Vercel deployed `v0.15.0` at 14:48 UTC, and the owner applied the migration afterwards; between the two, answering one of the four new exercise types would have failed. The [release record](specs/phase-15-release-runbook.md#9-release-record-23-december-2026) has the details, and [WORKFLOW.md → Merge checkpoint](WORKFLOW.md#merge-checkpoint) now says what to finish before the label.
+
+**Open for the owner after this release:**
+
+- the review of the [Phase 15 worksheet](specs/phase-15-worksheet.md). A rejection becomes a small content PR (`practice.exclude`, or an edit to the mistake or relation) and a content import;
+- the check of learners' data after the release, with the read-only `counts` command from P16.1.
+
+Before them, Phase 13 was released on 22 December 2026 through PR #162 (head `550e885`): the owner added `owner-approved`, and CI verified the PR, merged it (`2914b0a`) and tagged `v0.13.0`. It checks and hardens what is there ([Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)).
 
 Before it, Phases 10, 11 and 12 were released together on 22 December 2026, through PRs #142 (head `217875b`, merge `50b0b7e`, `v0.10.0`), #152 (head `fc72669`, merge `2cef923`, `v0.11.0`) and #157 (head `098e5c8`, merge `6e615ce`, `v0.12.0`). The owner added `owner-approved` to all three, and CI verified, merged and tagged each in order. None has a migration or a content import. They give learners the writing check, model answers and self-assessment ([Phase 10](#phase-10--writing-intelligence-and-assessment--approved-pr-142-v0100)), the Speaking Lab ([Phase 11](#phase-11--speaking-lab--approved-pr-152-v0110)) and the Progress page ([Phase 12](#phase-12--unified-progress-and-learning-integration--approved-pr-157-v0120)).
 
@@ -32,7 +41,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Next release.** `v0.14.0`, Phase 14 (Test-Database Safety): tests only, no migration and no content import. Its phase PR waits for the owner ([release runbook](specs/phase-14-release-runbook.md)). Then `v0.15.0`, Phase 15 (Practice Types): migration 0011 before the label, and a content import only if the owner's worksheet review changes content ([release runbook](specs/phase-15-release-runbook.md)).
+**Next release.** `v0.16.0`, Phase 16 (Dark Mode): no migration and no content import. The owner decided on 23 December 2026 that it isn't `v1.0.0`.
 
 ---
 
@@ -604,9 +613,9 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 ---
 
-## Phase 14 — Test-Database Safety 🔜 (built, waiting for the owner)
+## Phase 14 — Test-Database Safety ✅ (approved, PR #170, `v0.14.0`)
 
-**Status:** built on `phase/14-test-db-safety` (23 December 2026); the phase PR into `main` waits for the owner's `owner-approved` label. The steps (P14.0–P14.4, PRs #165–#169) are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md).
+**Status:** complete on 23 December 2026, and released the same day. Integration branch `phase/14-test-db-safety`. The steps (P14.0–P14.4, PRs #165–#169) are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md).
 
 **Why:** 27 temporary test databases were found on the production Neon server on 22 December and dropped. They held no learner data, but they show the test suite ran against production at least once: the override that lets `content:import` reach production also unlocks the tests, and a test run leaves its temporary databases behind when cleanup times out.
 
@@ -619,15 +628,15 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 - Temporary test databases are made only on a local server and carry their creation time; each run first drops those an interrupted run left behind (P14.2).
 - Setup and teardown hooks get 60 s, a database whose migrations fail is dropped, and old test-learner mail is pruned from the outbox, which made the account-email teardown time out (P14.3).
 
-**Release:** `v0.14.0` once approved. No migration and no content import ([release runbook](specs/phase-14-release-runbook.md)).
+**Release:** `v0.14.0` (23 December 2026, PR #170, merge `4c13952`). No migration and no content import ([release runbook](specs/phase-14-release-runbook.md)).
 
-**Not in Phase 14:** product features, and whether a later release is `v1.0.0`, which is the owner's decision.
+**Not in Phase 14:** product features, and whether a later release is `v1.0.0`, which is the owner's decision. (Decided on 23 December 2026: the next release is `v0.16.0`.)
 
 ---
 
-## Phase 15 — Practice Types 🔜 (built, waiting for the owner)
+## Phase 15 — Practice Types ✅ (approved, PR #186, `v0.15.0`)
 
-**Status:** built on `phase/15-practice-types` (23 December 2026), cut from `phase/14-test-db-safety` while Phase 14 waits for the owner. The owner chose it from the outline "Practice: more exercise types". The phase PR into `main` waits for the owner: the worksheet review ([phase-15-worksheet.md](specs/phase-15-worksheet.md)), then Phase 14's release, then the `owner-approved` label. The steps (P15.0–P15.14) are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); the specification is [specs/phase-15-practice-types.md](specs/phase-15-practice-types.md).
+**Status:** complete on 23 December 2026, and released the same day. Integration branch `phase/15-practice-types`, cut from `phase/14-test-db-safety` before its release. The owner chose it from the outline "Practice: more exercise types". The owner's review of the worksheet ([phase-15-worksheet.md](specs/phase-15-worksheet.md)) is still open. The steps (P15.0–P15.14) are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); the specification is [specs/phase-15-practice-types.md](specs/phase-15-practice-types.md).
 
 **Goal:** deterministic exercises generated from the language data, beyond the three review exercises Phase 5 built (typed sentence completion, typed preposition, authored mistake choice):
 
@@ -648,15 +657,37 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 **Owner's decisions (23 December 2026):** migration `0011` adds enum values only (no new table); drills offer only due meanings (decision #93 stands); no typed collocate recall and no hand-written distractors; the register exercise asks only the authored formal direction; the owner reviews a worksheet of every generated option set before release.
 
-**Release:** `v0.15.0` once approved. Migration 0011 is applied before the label; content is imported only if the worksheet review changes it ([release runbook](specs/phase-15-release-runbook.md)).
+**Release:** `v0.15.0` (23 December 2026, PR #186, merge `05b8bb6`). Migration 0011 was applied after the deploy instead of before the label; there was no content import ([release runbook](specs/phase-15-release-runbook.md)).
 
-**Exit criteria:** practice sessions run end-to-end with every type and update personal learning data; CI passes; the owner has reviewed the worksheet.
+**Exit criteria:** practice sessions run end-to-end with every type and update personal learning data; CI passes; the owner has reviewed the worksheet (still open).
+
+---
+
+## Phase 16 — Dark Mode 🔜 (in progress)
+
+**Status:** started on 23 December 2026 on `phase/16-dark-mode`, cut from `main`. The owner chose it from the replan after Phase 15. The steps (P16.0–P16.6), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); the specification is [.devloop/SPEC.md](../.devloop/SPEC.md) → F. Dark mode.
+
+**Goal:** Lexora is as calm and readable at night as it is by day, on every page, without a second set of components.
+
+**Scope:**
+
+- a dark value for every colour token, with the same roles and the same contrast minimums as the light one;
+- an Appearance choice: match the device (the default), light or dark, kept in the browser;
+- no flash of the wrong theme when a page loads, and no weaker Content-Security-Policy;
+- a check of every page in both themes;
+- a read-only `counts` command in `scripts/production-db.sh`, for the owner's check of learners' data after a release.
+
+**Not in Phase 16:** saving the choice to the account, other themes or custom colours, dark account emails, and any change to features, content or the database.
+
+**Release:** `v0.16.0` once approved. No migration and no content import.
+
+**Exit criteria:** every page passes its contrast minimums in both themes; the choice survives a reload and is applied before the first paint; CI passes on the phase head.
 
 ---
 
 ## Planned, not yet scheduled
 
-These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Practice types is Phase 15. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)); their outlines below are kept for history.
+These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Practice types is Phase 15 and dark mode is Phase 16. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)); their outlines below are kept for history.
 
 ### Writing Lab ⬜
 
@@ -699,7 +730,7 @@ These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the 
 - Security review (auth, authorisation, rate limits, CSP, dependency audit)
 - Test coverage: unit (domain), integration (repositories), e2e (critical flows)
 - Error handling and observability
-- Dark mode (if not delivered earlier)
+- Dark mode: now [Phase 16](#phase-16--dark-mode--in-progress)
 - UX polish pass
 
 ---
@@ -726,4 +757,4 @@ These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the 
 | New discourse functions       | Phase 4 step 2                | ✅ comparison, decrease, opinion, hedging (owner, 17 October 2026; D11)                                                                  |
 | Content sourcing & licensing  | Phase 3                       | ✅ Mixed: Lexora's curated data is the source of truth; provenance kept                                                                  |
 | SRS algorithm                 | Phase 5                       | ✅ Leitner, five boxes (Phase 5 spec D1, built in Phase 5); FSRS and SM-2 considered and not chosen                                      |
-| Dark mode timing              | Any                           | Production QA outline (current plan)                                                                                                     |
+| Dark mode timing              | Phase 16                      | ✅ Phase 16 (owner, 23 December 2026)                                                                                                    |
