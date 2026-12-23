@@ -96,7 +96,17 @@ For a phase release, follow that phase's runbook, which is authoritative for the
 
    **Resend:** add the sending domain in Resend and publish its DNS records (SPF/DKIM) before deploying. Use that domain in `EMAIL_FROM`, and keep click and open tracking off for it (tracking would rewrite the links that carry account tokens). Production refuses to start without `RESEND_API_KEY` and `EMAIL_FROM`; email links are built from `BETTER_AUTH_URL`.
 
-3. **Migrations:** apply them to Neon before the new code goes live:
+3. **Migrations:** apply them to Neon before the new code goes live. The simplest way is the script, from Git Bash in the repository:
+
+   ```bash
+   bash scripts/production-db.sh status                          # read-only: applied and pending migrations
+   bash scripts/production-db.sh counts                          # read-only: totals of learners' data, to compare before and after a release
+   bash scripts/production-db.sh migrate --ref <commit or branch being deployed>   # default: origin/main
+   ```
+
+   It checks that code out into a temporary folder next to the repository (your working copy and `.env.local` play no part), asks once for Neon's **direct** connection string (hidden, never stored), and fixes or refuses what goes wrong by hand: it removes a `psql '…'` wrapper and `channel_binding=require`, and refuses a pooled string, any database but `neondb`, and code older than production. It shows the pending migrations and asks you to type `neondb` before it changes anything. Afterwards it shows what production has and removes the folder.
+
+   The same by hand:
 
    ```bash
    LEXORA_ALLOW_REMOTE_DB="<neon direct host>" DATABASE_URL_UNPOOLED="<neon direct url>" DATABASE_URL="<neon pooled url>" pnpm db:migrate
@@ -110,6 +120,8 @@ For a phase release, follow that phase's runbook, which is authoritative for the
    - The command's warning names the host and the database. Press Ctrl+C if it doesn't say `neondb`.
 
 4. **Content:** import the language content into Neon after migrating and before the new code goes live. Run it from the commit being deployed (for a phase release, the phase PR's head commit, before it's merged), with a clean `content/` folder:
+
+   With the script: `bash scripts/production-db.sh import --ref <commit being deployed>`. It refuses while production is missing a migration from that commit. By hand:
 
    ```bash
    git fetch origin && git checkout --detach <commit being deployed> && git status --short content   # must print nothing
