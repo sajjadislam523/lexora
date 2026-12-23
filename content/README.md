@@ -132,7 +132,7 @@ An answer is correct only if it's the expected answer, another of the item's `fo
   practice: # optional; most examples need none
     accept: [considerable, substantial] # also correct in the completion blank
     # accept_preposition: [into]        # also correct in the preposition blank
-    # exclude: [term]                   # don't make this blank: term | preposition
+    # exclude: [term]                   # don't make this exercise: term | preposition | term_choice | preposition_choice
 ```
 
 `pnpm content:check` checks that `practice` describes a blank the example makes, doesn't repeat the expected answer, doesn't accept an authored wrong answer, and isn't accepted for an excluded blank. It also prints how many exercises the content supports; `pnpm content:check --stats` prints exact counts of the published dataset (items by kind, senses by task, function and topic) for content PRs. `pnpm content:check --practice` lists every exercise with its expected and accepted answers, for review. A content change that changes those numbers updates `test/exercise-inventory.test.ts` and says why.
