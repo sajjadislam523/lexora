@@ -649,7 +649,8 @@ The learner's review session (Phase 5 Step 5): up to five due meanings, one exer
 - **Refusals:** an item already reviewed, no longer due, changed or retired shows an info `Callout` and is skipped, uncounted. A failed request, the rate limit ("You're going a little fast. Try again in a moment.") or an ended session keeps the answer and nothing advances.
 - **Focus and keyboard:** a typed exercise focuses its input (its label reads the sentence), a correction its field; a choice focuses the heading. Enter checks, then continues; 1–2 (up to 1–4, as many as there are options) choose. There are no time limits.
 - **Summary:** "You reviewed n · m correct", built from the server's answers: each item with its verdict and next review, linked to its language page. _Review 5 more_ when more is due, and _Open language bank_.
-- **States:** nothing saved → `EmptyState` "Nothing to review yet" with _Find language_; nothing due → "Nothing is due right now", with the next review when there is one, _Open language bank_ and _Find language_; unavailable → a danger `Callout` with _Try again_.
+- **Drills** (Phase 15): "All due · Prepositions · Collocations" as `FilterChipLink`s in a `nav` labelled "What to practise", above the session and under the header otherwise; the current one is marked with `aria-current`. A drill is `/practice?focus=prepositions` or `?focus=collocations`; _Review 5 more_, _Try again_ and the signed-out link keep it.
+- **States:** nothing saved → `EmptyState` "Nothing to review yet" with _Find language_; nothing due → "Nothing is due right now", with the next review when there is one, _Open language bank_ and _Find language_; nothing of a drill due → "No preposition practice is due right now" (or collocation), with "The next one is in 3 days." when there is one; unavailable → a danger `Callout` with _Try again_.
 - **No XP, streaks, hearts, points or confetti.**
 
 ### 10.3a Writing Lab (`/writing`)
