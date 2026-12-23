@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { Outcome } from "@/learning/scheduler";
 
+import { statementsOf } from "./statements";
+
 /**
  * Practice selection against PostgreSQL (Phase 7.3): what a review session takes first and why,
  * from answers recorded through the review loop's own `recordAnswer`. Selection agrees with
@@ -286,19 +288,7 @@ describe.skipIf(!hasDatabase)("practice selection (PostgreSQL)", () => {
 
   describe("batched reads", () => {
     it("selects in two statements whatever the pool's size, learning state in one", async () => {
-      const client = mod.db.$client as unknown as {
-        options: { debug?: (connection: number, query: string) => void };
-      };
-      const counted = async (fn: () => Promise<unknown>) => {
-        const statements: string[] = [];
-        client.options.debug = (_connection, query) => statements.push(query);
-        try {
-          await fn();
-          return statements;
-        } finally {
-          delete client.options.debug;
-        }
-      };
+      const counted = (fn: () => Promise<unknown>) => statementsOf(mod.db, fn);
       const small = await counted(() => mod.selection.selectPracticeCandidates(bob, far(), 5));
       const large = await counted(() => mod.selection.selectPracticeCandidates(alice, far(), 5));
       for (const statements of [small, large]) {
