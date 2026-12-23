@@ -35,7 +35,7 @@ export function ThemeChoice() {
           return (
             <label
               key={value}
-              className="flex h-control-md cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-transparent px-3 type-label whitespace-nowrap text-muted-foreground transition-[color,background-color,border-color,box-shadow] duration-120 ease-standard hover:text-foreground has-checked:border-input has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring max-sm:h-11 max-sm:px-2.5"
+              className="flex h-control-md cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-transparent px-3 type-label whitespace-nowrap text-muted-foreground transition-[color,background-color,border-color,box-shadow] duration-120 ease-standard hover:text-foreground has-checked:border-input has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring max-sm:h-11 max-sm:gap-1 max-sm:px-2"
             >
               <input
                 type="radio"
