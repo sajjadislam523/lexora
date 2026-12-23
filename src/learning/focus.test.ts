@@ -22,6 +22,7 @@ const material: PracticeMaterial = {
       text: "Many students rely on online dictionaries.",
       highlights: [{ start: 14, end: 21 }],
       patternId: "rely.need:p1",
+      collocationId: null,
       accept: [],
       acceptPreposition: [],
       exclude: [],
@@ -53,6 +54,7 @@ const material: PracticeMaterial = {
       explanation: "One l, no a.",
     },
   ],
+  register: [],
 };
 
 // In review order: term, preposition, then the two mistakes.

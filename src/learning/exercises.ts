@@ -4,24 +4,46 @@
  * same IDs. Nothing is inferred — no synonyms, similarity, fuzzy matching or models. When the
  * authored content doesn't establish an exercise and its answer, the exercise isn't generated.
  *
- * Three types, from three authored structures:
+ * Seven types, from authored structures (Phase 5, and Phase 15's specification §2):
  *
  * - `term` (complete the sentence): an example with the item's own form blanked;
  * - `preposition` (type the preposition): an example linked to a preposition pattern, with the
  *   pattern's preposition blanked;
- * - `mistake` (which is correct?): an authored mistake, its wrong and right versions as options.
+ * - `mistake` (which is correct?): an authored mistake, its wrong and right versions as options;
+ * - `correction` (correct the sentence): an authored mistake's wrong version, to fix by typing;
+ * - `term_choice` and `preposition_choice` (choose the word): a `term` or `preposition` blank
+ *   with its answer and the authored wrong answers for it as options;
+ * - `register` (which is more formal?): an authored `more_formal` relation's two headwords.
  *
  * Each exercise has a client-safe `prompt` and a server-only `key`, the authored answers that
  * `evaluateAnswer` (./answers.ts) checks against. Generating changes nothing: no card, log or
  * schedule.
  */
-import type { PracticeBlank } from "@/language/schema/vocabulary";
+import type { MistakeType, PracticeBlank } from "@/language/schema/vocabulary";
 
 import { normaliseAnswer } from "./answers";
 
-export const EXERCISE_TYPES = ["term", "preposition", "mistake"] as const;
+export const EXERCISE_TYPES = [
+  "term",
+  "preposition",
+  "mistake",
+  "correction",
+  "term_choice",
+  "preposition_choice",
+  "register",
+] as const;
 export type ExerciseType = (typeof EXERCISE_TYPES)[number];
 export type { PracticeBlank };
+
+/**
+ * The types a card's rotation asks, in order (Phase 15 specification §2.4). Phase 15's types join
+ * once the review page can show them (P15.7b); until then they are generated only when asked for.
+ */
+export const ROTATION: readonly ExerciseType[] = ["term", "preposition", "mistake"];
+
+/** Opaque option ids of a choice exercise, in the order shown. */
+export const OPTION_IDS = ["a", "b", "c", "d"] as const;
+export type OptionId = (typeof OPTION_IDS)[number];
 
 /** Everything the generator reads about one sense: authored rows, as imported. */
 export type PracticeMaterial = {
@@ -43,6 +65,8 @@ export type PracticeMaterial = {
     highlights: { start: number; end: number }[];
     /** Global ID of the preposition pattern the example shows, if any. */
     patternId: string | null;
+    /** Global ID of the collocation the example shows, if any (the collocation drill). */
+    collocationId: string | null;
     /** Authored `practice` data: also-correct answers and blanks not to generate. */
     accept: string[];
     acceptPreposition: string[];
@@ -58,6 +82,11 @@ export type PracticeMaterial = {
     mistakeId: string | null;
   }[];
   mistakes: { id: string; wrong: string; right: string; type: string; explanation: string }[];
+  /**
+   * Published senses an authored `more_formal` relation pairs with this one, either way round:
+   * `partnerIsFormal` when the partner is the more formal choice. Sorted by partner sense id.
+   */
+  register: { senseId: string; term: string; partnerIsFormal: boolean; note: string | null }[];
 };
 
 /** A sentence with one blank: text before it, the blank, text after it. */
@@ -70,14 +99,20 @@ export type ExercisePrompt = {
   senseId: string;
   term: string;
   senseLabel?: string;
-  /** `term` and `preposition`: the authored example with one blank. */
+  /** `term`, `preposition` and the choose-the-word types: the authored example with one blank. */
   sentence?: SentencePart[];
-  /** `term`: how many words the blank holds. */
+  /** `term`: how many words the blank holds (not `term_choice`: it could point to the answer). */
   blankWords?: number;
-  /** The meaning (`term`), the pattern with its preposition hidden (`preposition`), or the question (`mistake`). */
+  /**
+   * The meaning (`term`, `term_choice`), the pattern with its preposition hidden (`preposition`,
+   * `preposition_choice`), the kind of mistake (`correction`) or the question (`mistake`,
+   * `register`).
+   */
   cue: string;
-  /** `mistake`: the two versions, in this card's order, under opaque IDs. */
-  options?: { id: "a" | "b"; text: string }[];
+  /** `correction`: the sentence to correct, as the field starts. */
+  text?: string;
+  /** Choice types: the options, in this card's order, under opaque IDs. */
+  options?: { id: OptionId; text: string }[];
 };
 
 /** How an answer is checked: authored values only, normalised with `normaliseAnswer`. */
@@ -96,9 +131,9 @@ export type ExerciseKey =
   | {
       kind: "choice";
       expected: string;
-      correctOption: "a" | "b";
-      wrongOption: "a" | "b";
-      mistakeId: string;
+      correctOption: OptionId;
+      /** Every other option, with the authored mistake it shows (null: no mistake, `register`). */
+      wrong: { option: OptionId; mistakeId: string | null }[];
     };
 
 export type Exercise = {
@@ -330,8 +365,57 @@ function mistakeExercise(
       kind: "choice",
       expected: right,
       correctOption: rightFirst ? "a" : "b",
-      wrongOption: rightFirst ? "b" : "a",
-      mistakeId: mistake.id,
+      wrong: [{ option: rightFirst ? "b" : "a", mistakeId: mistake.id }],
+    },
+    source: mistake.id,
+    explanation: mistake.explanation,
+  };
+}
+
+/** The cue of a correction exercise: what kind of mistake the sentence has. */
+export const MISTAKE_KIND: Record<MistakeType, string> = {
+  preposition: "A preposition mistake",
+  collocation: "A collocation mistake",
+  word_form: "A word-form mistake",
+  countability: "A countable–uncountable mistake",
+  punctuation: "A punctuation mistake",
+  register: "A register mistake",
+  confusion: "Two words confused",
+  grammar: "A grammar mistake",
+};
+
+/** The longest an answer may be, here and in the request schema: a correction must fit it. */
+export const ANSWER_MAX_CHARS = 80;
+
+/**
+ * Correct the sentence (Phase 15 §2.2): an authored mistake's wrong version, prefilled, to fix by
+ * typing. The authored correction is the answer; the unchanged sentence is that mistake. Skipped
+ * when the two read the same after normalisation, or either is longer than an answer may be.
+ */
+function correctionExercise(
+  material: PracticeMaterial,
+  mistake: PracticeMaterial["mistakes"][number],
+): Exercise | null {
+  const right = mistake.right.trim();
+  const wrong = mistake.wrong.trim();
+  if (!right || !wrong || normaliseAnswer(right) === normaliseAnswer(wrong)) return null;
+  if (right.length > ANSWER_MAX_CHARS || wrong.length > ANSWER_MAX_CHARS) return null;
+  return {
+    prompt: {
+      id: `correction:${mistake.id}`,
+      type: "correction",
+      senseId: material.senseId,
+      term: material.term,
+      ...(material.senseLabel && { senseLabel: material.senseLabel }),
+      cue: MISTAKE_KIND[mistake.type as MistakeType] ?? "A mistake",
+      text: wrong,
+    },
+    key: {
+      kind: "typed",
+      expected: right,
+      forms: [],
+      accepted: [],
+      mistakes: [{ answer: normaliseAnswer(wrong), mistakeId: mistake.id }],
     },
     source: mistake.id,
     explanation: mistake.explanation,
@@ -339,18 +423,154 @@ function mistakeExercise(
 }
 
 /**
- * Every exercise the sense's authored content supports, in review order (§11.3): term,
- * preposition and mistake exercises taken in turn (t1, p1, m1, t2, …), each list in authored
- * order. `reviews` (the card's answers so far) only sets the option order of choice exercises.
+ * Choose the word (Phase 15 §2.1): a typed `term` or `preposition` blank, with its answer and up to
+ * three authored wrong answers for it as options. Every option is shown normalised (lower case),
+ * so the sentence's capitals can't give the answer away. Skipped for `exclude`, or when no
+ * authored wrong answer is left once those that are also correct are dropped. The options start
+ * at `(turn + position) mod n` (see `generateExercises` for `turn`), so the right one moves each
+ * time the card comes back to this exercise, without randomness.
  */
-export function generateExercises(material: PracticeMaterial, reviews = 0): Exercise[] {
-  const lists: Exercise[][] = [
-    material.examples.flatMap((example) => termExercise(material, example) ?? []),
-    material.examples.flatMap((example) => prepositionExercise(material, example) ?? []),
-    material.mistakes.flatMap(
+function choiceExercise(
+  material: PracticeMaterial,
+  typed: Exercise,
+  position: number,
+  turn: number,
+): Exercise | null {
+  if (typed.key.kind !== "typed" || typed.prompt.type === "correction") return null;
+  const type = typed.prompt.type === "term" ? "term_choice" : "preposition_choice";
+  const example = material.examples.find((e) => e.id === typed.source);
+  if (!example || example.exclude.includes(type)) return null;
+  const expected = normaliseAnswer(typed.key.expected);
+  const correct = new Set([expected, ...typed.key.forms, ...typed.key.accepted]);
+  const wrong: { answer: string; mistakeId: string }[] = [];
+  for (const mistake of typed.key.mistakes) {
+    if (correct.has(mistake.answer) || wrong.some((w) => w.answer === mistake.answer)) continue;
+    if (wrong.length < OPTION_IDS.length - 1) wrong.push(mistake);
+  }
+  if (wrong.length === 0) return null;
+  const list = [{ text: expected, mistakeId: null as string | null }].concat(
+    wrong.map((w) => ({ text: w.answer, mistakeId: w.mistakeId })),
+  );
+  const start = (turn + position) % list.length;
+  const shown = [...list.slice(start), ...list.slice(0, start)].map((option, i) => ({
+    ...option,
+    id: OPTION_IDS[i]!,
+  }));
+  const right = shown.find((option) => option.mistakeId === null)!;
+  // Not the typed prompt's `blankWords`: the right answer's word count could point to it.
+  const { blankWords: _hidden, ...prompt } = typed.prompt;
+  return {
+    prompt: {
+      ...prompt,
+      id: `${type}:${example.id}`,
+      type,
+      options: shown.map(({ id, text }) => ({ id, text })),
+    },
+    key: {
+      kind: "choice",
+      expected: typed.key.expected,
+      correctOption: right.id,
+      wrong: shown
+        .filter((option) => option !== right)
+        .map((option) => ({ option: option.id, mistakeId: option.mistakeId })),
+    },
+    source: typed.source,
+    ...(typed.explanation && { explanation: typed.explanation }),
+  };
+}
+
+/**
+ * Which is more formal? (Phase 15 §2.3): the two headwords of an authored `more_formal` relation,
+ * asked on either sense's card as the same question, so it states only the authored claim. The
+ * more formal one is right; the other is a wrong option that shows no authored mistake. Skipped
+ * when the two headwords read the same. Order: `(turn + position) mod 2`.
+ */
+function registerExercise(
+  material: PracticeMaterial,
+  partner: PracticeMaterial["register"][number],
+  position: number,
+  turn: number,
+): Exercise | null {
+  if (normaliseAnswer(partner.term) === normaliseAnswer(material.term)) return null;
+  const formal = partner.partnerIsFormal ? partner.term : material.term;
+  const informal = partner.partnerIsFormal ? material.term : partner.term;
+  const formalFirst = (turn + position) % 2 === 0;
+  return {
+    prompt: {
+      id: `register:${partner.senseId}`,
+      type: "register",
+      senseId: material.senseId,
+      term: material.term,
+      ...(material.senseLabel && { senseLabel: material.senseLabel }),
+      cue: "In formal writing, which is more formal?",
+      options: formalFirst
+        ? [
+            { id: "a", text: formal },
+            { id: "b", text: informal },
+          ]
+        : [
+            { id: "a", text: informal },
+            { id: "b", text: formal },
+          ],
+    },
+    key: {
+      kind: "choice",
+      expected: formal,
+      correctOption: formalFirst ? "a" : "b",
+      wrong: [{ option: formalFirst ? "b" : "a", mistakeId: null }],
+    },
+    source: partner.senseId,
+    ...(partner.note && { explanation: partner.note }),
+  };
+}
+
+/**
+ * Every exercise of each type the sense's authored content supports, each list in authored order.
+ * `reviews` sets Phase 5's `mistake` option order; `turn` sets Phase 15's choice types' order.
+ */
+function exerciseLists(material: PracticeMaterial, reviews: number, turn: number) {
+  const term = material.examples.flatMap((example) => termExercise(material, example) ?? []);
+  const preposition = material.examples.flatMap(
+    (example) => prepositionExercise(material, example) ?? [],
+  );
+  const choices = (typed: Exercise[]) =>
+    typed.flatMap((exercise, position) => choiceExercise(material, exercise, position, turn) ?? []);
+  return {
+    term,
+    preposition,
+    mistake: material.mistakes.flatMap(
       (mistake, position) => mistakeExercise(material, mistake, position, reviews) ?? [],
     ),
-  ];
+    correction: material.mistakes.flatMap((mistake) => correctionExercise(material, mistake) ?? []),
+    term_choice: choices(term),
+    preposition_choice: choices(preposition),
+    register: material.register.flatMap(
+      (partner, position) => registerExercise(material, partner, position, turn) ?? [],
+    ),
+  } satisfies Record<ExerciseType, Exercise[]>;
+}
+
+/**
+ * Every exercise the sense's authored content supports, in review order (§11.3): the lists of
+ * `types` (the rotation, by default) taken in turn (t1, p1, m1, t2, …), each in authored order.
+ * `reviews` (the card's answers so far) only sets the option order of choice exercises.
+ *
+ * A card asks exercise `reviews mod n`, so it comes back to the same exercise every `n` reviews,
+ * always with the same `reviews mod n`: an order set by `reviews` alone could then show the right
+ * option in the same place every time (with two options and an even `n`). Phase 15's choice types
+ * use `turn = ⌊reviews / n⌋` instead, the times round the list, which moves on each time. Phase 5's
+ * `mistake` keeps `reviews`, so a session open across a deploy never sees its options reordered.
+ */
+export function generateExercises(
+  material: PracticeMaterial,
+  reviews = 0,
+  types: readonly ExerciseType[] = ROTATION,
+): Exercise[] {
+  const counted = exerciseLists(material, reviews, 0);
+  const n = types.reduce((sum, type) => sum + counted[type].length, 0);
+  const turn = n === 0 ? 0 : Math.floor(reviews / n);
+  const all = turn === 0 ? counted : exerciseLists(material, reviews, turn);
+  const lists = types.map((type) => all[type]);
   const ordered: Exercise[] = [];
   for (let round = 0; lists.some((list) => round < list.length); round++) {
     for (const list of lists) if (round < list.length) ordered.push(list[round]!);
