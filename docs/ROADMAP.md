@@ -32,7 +32,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Next release.** `v0.14.0`, Phase 14 (Test-Database Safety): tests only, no migration and no content import. Its phase PR waits for the owner ([release runbook](specs/phase-14-release-runbook.md)). Then `v0.15.0`, Phase 15 (Practice Types), in progress.
+**Next release.** `v0.14.0`, Phase 14 (Test-Database Safety): tests only, no migration and no content import. Its phase PR waits for the owner ([release runbook](specs/phase-14-release-runbook.md)). Then `v0.15.0`, Phase 15 (Practice Types): migration 0011 before the label, and a content import only if the owner's worksheet review changes content ([release runbook](specs/phase-15-release-runbook.md)).
 
 ---
 
@@ -625,9 +625,9 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 ---
 
-## Phase 15 — Practice Types 🔄
+## Phase 15 — Practice Types 🔜 (built, waiting for the owner)
 
-**Status:** built on `phase/15-practice-types` (23 December 2026), cut from `phase/14-test-db-safety` while Phase 14 waits for the owner. The owner chose it from the outline "Practice: more exercise types". What remains is the owner's review of the generated options (P15.13) and the phase PR (P15.14). The steps (P15.0–P15.14) are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); the specification is [specs/phase-15-practice-types.md](specs/phase-15-practice-types.md).
+**Status:** built on `phase/15-practice-types` (23 December 2026), cut from `phase/14-test-db-safety` while Phase 14 waits for the owner. The owner chose it from the outline "Practice: more exercise types". The phase PR into `main` waits for the owner: the worksheet review ([phase-15-worksheet.md](specs/phase-15-worksheet.md)), then Phase 14's release, then the `owner-approved` label. The steps (P15.0–P15.14) are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); the specification is [specs/phase-15-practice-types.md](specs/phase-15-practice-types.md).
 
 **Goal:** deterministic exercises generated from the language data, beyond the three review exercises Phase 5 built (typed sentence completion, typed preposition, authored mistake choice):
 
@@ -647,6 +647,8 @@ Every answer is checked on the server and recorded on the existing review card, 
 - Each new type has its own heading, keyboard hint and accessible feedback, tested over HTTP and by keyboard in a browser at 390 px.
 
 **Owner's decisions (23 December 2026):** migration `0011` adds enum values only (no new table); drills offer only due meanings (decision #93 stands); no typed collocate recall and no hand-written distractors; the register exercise asks only the authored formal direction; the owner reviews a worksheet of every generated option set before release.
+
+**Release:** `v0.15.0` once approved. Migration 0011 is applied before the label; content is imported only if the worksheet review changes it ([release runbook](specs/phase-15-release-runbook.md)).
 
 **Exit criteria:** practice sessions run end-to-end with every type and update personal learning data; CI passes; the owner has reviewed the worksheet.
 
