@@ -47,7 +47,8 @@ export function SiteHeader() {
                   aria-current={pathname === link.href ? "page" : undefined}
                   className={cn(
                     "rounded-sm px-2.5 py-1.5 type-label text-muted-foreground transition-colors duration-120 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                    pathname === link.href && "text-foreground",
+                    pathname === link.href &&
+                      "text-foreground underline decoration-2 underline-offset-4",
                   )}
                 >
                   {link.label}
@@ -100,8 +101,12 @@ export function SiteHeader() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    aria-current={pathname === link.href ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
-                    className="block rounded-md px-3 py-2.5 type-label text-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                    className={cn(
+                      "block rounded-md px-3 py-2.5 type-label text-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+                      pathname === link.href && "underline decoration-2 underline-offset-4",
+                    )}
                   >
                     {link.label}
                   </Link>

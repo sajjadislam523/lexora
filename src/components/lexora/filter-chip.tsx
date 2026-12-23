@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
@@ -6,7 +7,7 @@ import { LANGUAGE_CATEGORIES, type LanguageCategory } from "./language-category"
 
 type FilterChipProps = Omit<React.ComponentProps<"button">, "type"> & {
   pressed: boolean;
-  /** Optional category: shows its colour dot so the chip links to result badges. */
+  /** Optional category: shows its colour dot (until pressed) so the chip links to result badges. */
   category?: LanguageCategory;
   count?: number;
 };
@@ -34,7 +35,8 @@ function ChipCount({ count, active }: { count: number; active: boolean }) {
 
 /**
  * Toggleable filter pill (e.g. Finder category filters). One of the few pill shapes in Lexora.
- * Inactive: hairline outline. Active: charcoal fill. State is exposed with aria-pressed.
+ * Inactive: hairline outline. Active: charcoal fill and a tick (in place of the category dot), so
+ * colour isn't the only signal. State is exposed with aria-pressed.
  */
 export function FilterChip({
   pressed,
@@ -54,11 +56,10 @@ export function FilterChip({
       className={cn(chipClass(pressed), className)}
       {...props}
     >
-      {config ? (
-        <span
-          aria-hidden
-          className={cn("size-1.5 rounded-full", pressed ? config.soft : config.dot)}
-        />
+      {pressed ? (
+        <Check aria-hidden className="size-3.5 shrink-0" />
+      ) : config ? (
+        <span aria-hidden className={cn("size-1.5 rounded-full", config.dot)} />
       ) : null}
       {children ?? config?.label}
       {count !== undefined ? <ChipCount count={count} active={pressed} /> : null}
@@ -69,7 +70,8 @@ export function FilterChip({
 /**
  * A filter pill that navigates: one of a single-select set of links that each show a filtered
  * view (the language bank's learning-state filters). It looks like a FilterChip; the current one
- * is marked with aria-current, since following a link is navigation, not a toggle.
+ * is marked with aria-current, since following a link is navigation, not a toggle, and shows a tick
+ * beside its charcoal fill.
  */
 export function FilterChipLink({
   current,
@@ -85,6 +87,7 @@ export function FilterChipLink({
       className={cn(chipClass(current), className)}
       {...props}
     >
+      {current ? <Check aria-hidden className="size-3.5 shrink-0" /> : null}
       {children}
       {count !== undefined ? <ChipCount count={count} active={current} /> : null}
     </Link>

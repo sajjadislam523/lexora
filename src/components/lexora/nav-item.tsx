@@ -18,7 +18,10 @@ type NavItemProps = {
   className?: string;
 };
 
-/** A sidebar navigation row. Compact, icon + label, with a quiet active state. */
+/**
+ * A sidebar navigation row. Compact, icon + label, with a quiet active state: the label turns
+ * semibold, and in the icon rail, where the label is hidden, a 2px ink bar marks the left edge.
+ */
 export function NavItem({
   href,
   label,
@@ -38,6 +41,9 @@ export function NavItem({
         "group/nav flex h-control-nav items-center gap-2.5 rounded-sm px-2 type-label text-muted-foreground transition-colors duration-120 ease-standard outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
         active && "bg-accent font-semibold text-foreground",
         collapsed && "justify-center px-0",
+        collapsed &&
+          active &&
+          "relative before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-ink",
         className,
       )}
     >

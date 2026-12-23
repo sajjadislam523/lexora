@@ -95,8 +95,6 @@ const MARKS: [string, string[]][] = [
     `cat-${name}`,
     ["card", "background", "accent"],
   ]),
-  // The category dot in a pressed filter chip.
-  ...TINTS.map((name): [string, string[]] => [name, ["primary"]]),
   ...CHARTS.map((name): [string, string[]] => [name, ["card", "background", "muted"]]),
 ];
 
