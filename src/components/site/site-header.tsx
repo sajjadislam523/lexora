@@ -35,7 +35,9 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-background/95 supports-backdrop-filter:bg-background/85 supports-backdrop-filter:backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-page items-center gap-6 px-4 sm:px-6 lg:px-10">
+      {/* Below `md` the links are in the menu, so the gap only separates the logo from the account
+          buttons; 8px lets the visitor's header fit a 320px screen (DESIGN §10.7). */}
+      <div className="mx-auto flex h-14 max-w-page items-center gap-2 px-4 sm:px-6 md:gap-6 lg:px-10">
         <Logo />
 
         <nav aria-label="Main" className="max-md:hidden">

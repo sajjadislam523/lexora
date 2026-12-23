@@ -38,6 +38,18 @@ export const PERSONAL = [
   "/settings",
 ];
 
+/**
+ * Waits for the page's data: no loading skeleton or busy region is left on screen. The design
+ * system shows some for good, so it is skipped there.
+ */
+export async function waitForData(page: Page, what: string) {
+  if (page.url().endsWith("/design-system")) return;
+  await expect(
+    page.locator("[data-slot='skeleton'], [aria-busy='true']").filter({ visible: true }),
+    what,
+  ).toHaveCount(0);
+}
+
 /** One saved meaning, one Writing attempt and one Speaking attempt; and their pages' paths. */
 export async function practise(page: Page): Promise<string[]> {
   const headers = { origin: new URL(test.info().project.use.baseURL!).origin };
