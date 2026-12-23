@@ -2,7 +2,7 @@
 
 Imported from `.devloop/chatgpt-plan.md` on 2026-12-14. The plan's Phases 1–6 continue the project's history as Phases 8–13 (Phase 7 is the last released phase, `v0.7.0`). Every change to the plan is logged in `.devloop/DECISIONS.md`.
 
-**Status (23 December 2026):** Phases 8–15 are complete and released; the latest release is `v0.15.0`. Phase 16, Dark Mode, is in progress on `phase/16-dark-mode` and will be `v0.16.0`.
+**Status (23 December 2026):** Phases 8–15 are complete and released; the latest release is `v0.15.0`. Phase 16, Dark Mode, is built on `phase/16-dark-mode` and waits for the owner’s release as `v0.16.0` ([release runbook](../docs/specs/phase-16-release-runbook.md)).
 
 **Open for the owner:** the review of the [Phase 15 worksheet](../docs/specs/phase-15-worksheet.md) (a rejection becomes a small content PR and an import), and one run of `scripts/production-db.sh counts` on the laptop (P16.1).
 
@@ -205,4 +205,4 @@ Goal: every page has a dark theme that is as calm and readable as the light one,
 - [x] P16.3 Theme choice, engine: device, light or dark in `localStorage`; applied before the first paint; follows the device and other tabs; signed-in pages allow the one inline script by its hash. Done when: tests cover the choice, the script and its hash, and the policy is otherwise unchanged
 - [x] P16.4 Appearance control: in Settings, and in the public footer for visitors. Done when: it works by keyboard, names its state, and the choice survives a reload
 - [x] P16.5 Every page in both themes: a look at each at 390 and 1280 px, fixes, and a browser test of the theme (no flash, choice kept, contrast on the real pages). Done when: the browser suite passes locally and in CI
-- [ ] P16.6 Close the phase: docs, release runbook (no migration, no content import) and the phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [x] P16.6 Close the phase: docs, release runbook (no migration, no content import) and the phase PR into `main` for the owner. Done when: CI passes on the phase PR

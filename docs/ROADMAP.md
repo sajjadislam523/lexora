@@ -41,7 +41,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Next release.** `v0.16.0`, Phase 16 (Dark Mode): no migration and no content import. The owner decided on 23 December 2026 that it isn't `v1.0.0`.
+**Next release.** `v0.16.0`, Phase 16 (Dark Mode): no migration and no content import. Its phase PR waits for the owner ([release runbook](specs/phase-16-release-runbook.md)). The owner decided on 23 December 2026 that it isn't `v1.0.0`.
 
 ---
 
@@ -663,9 +663,9 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ---
 
-## Phase 16 — Dark Mode 🔜 (in progress)
+## Phase 16 — Dark Mode 🔜 (built, waiting for the owner)
 
-**Status:** started on 23 December 2026 on `phase/16-dark-mode`, cut from `main`. The owner chose it from the replan after Phase 15. The steps (P16.0–P16.6), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); the specification is [.devloop/SPEC.md](../.devloop/SPEC.md) → F. Dark mode.
+**Status:** built on `phase/16-dark-mode` (23 December 2026), cut from `main`. The owner chose it from the replan after Phase 15. The phase PR into `main` waits for the `owner-approved` label. The steps (P16.0–P16.6), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); the specification is [.devloop/SPEC.md](../.devloop/SPEC.md) → F. Dark mode.
 
 **Goal:** Lexora is as calm and readable at night as it is by day, on every page, without a second set of components.
 
@@ -679,7 +679,7 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 **Not in Phase 16:** saving the choice to the account, other themes or custom colours, dark account emails, and any change to features, content or the database.
 
-**Release:** `v0.16.0` once approved. No migration and no content import.
+**Release:** `v0.16.0` once approved. No migration and no content import ([release runbook](specs/phase-16-release-runbook.md)).
 
 **Exit criteria:** every page passes its contrast minimums in both themes; the choice survives a reload and is applied before the first paint; CI passes on the phase head.
 
@@ -730,7 +730,7 @@ These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the 
 - Security review (auth, authorisation, rate limits, CSP, dependency audit)
 - Test coverage: unit (domain), integration (repositories), e2e (critical flows)
 - Error handling and observability
-- Dark mode: now [Phase 16](#phase-16--dark-mode--in-progress)
+- Dark mode: now [Phase 16](#phase-16--dark-mode--built-waiting-for-the-owner)
 - UX polish pass
 
 ---
