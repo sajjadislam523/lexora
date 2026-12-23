@@ -2,7 +2,7 @@
 
 Imported from `.devloop/chatgpt-plan.md` on 2026-12-14. The plan's Phases 1–6 continue the project's history as Phases 8–13 (Phase 7 is the last released phase, `v0.7.0`). Every change to the plan is logged in `.devloop/DECISIONS.md`.
 
-**Status (23 December 2026):** Phases 8–13 are complete and released (`v0.13.0`). Phase 14, a short safety phase for the test databases, is built on `phase/14-test-db-safety`; its phase PR into `main` waits for the owner ([release runbook](../docs/specs/phase-14-release-runbook.md)).
+**Status (23 December 2026):** Phases 8–13 are complete and released (`v0.13.0`). Phase 14, a short safety phase for the test databases, is built on `phase/14-test-db-safety`; its phase PR into `main` waits for the owner ([release runbook](../docs/specs/phase-14-release-runbook.md)). Phase 15, Practice Types, is in progress on `phase/15-practice-types`.
 
 **Target:** 4–6 weeks, with one releasable result at the end of every phase.
 
@@ -164,3 +164,31 @@ Goal: the test suite can never write to a production database, and test runs lea
 - [x] P14.2 Temporary databases: `createTempDatabase` refuses a non-local server itself, and a test run first drops `lexora_it_` databases older than the run, on the local database only. Done when: tests cover both, and a run that is interrupted leaves nothing behind for the next
 - [x] P14.3 Cleanup that finishes: the `afterAll` hooks that time out on a slow local database (`account-email.integration`, `language-page.integration`) get the time they need or do less. Done when: both suites pass locally three runs in a row, and CI passes
 - [x] P14.4 Close the phase: release runbook (no migration, no content import), the phase PR into `main` for the owner. Done when: CI passes on the phase PR
+
+## Phase 15: Practice Types
+
+Goal: Practice gains three new kinds of exercise generated deterministically from published content (choose the word for a blank, correct the sentence, which is more formal) and preposition and collocation drills over due meanings. Every answer is checked on the server and recorded through the existing review card and `review_log`, so it moves the Leitner schedule and feeds mistake evidence. No AI, no new table; one migration adds enum values. Chosen by the owner on 23 December 2026 from the outline "Practice: more exercise types"; the owner approved the migration, due-only drills, the formal-only register exercise and a review worksheet the same day.
+
+- [x] P15.0 Kickoff: Phase 15 in docs/ROADMAP.md (the outline moved out of "Planned"), CLAUDE.md, README and ARCHITECTURE status, this section, and DECISIONS. Done when: the docs name Phase 15 as current and `pnpm format:check` passes
+- [ ] P15.1a Coverage audit: count, with the real generator rules, the senses and exercises each proposed type can make from published content (blanks with an authored wrong answer, mistakes usable for typed correction, `more_formal` writing examples, collocation-linked blanks, single-type senses that gain a second type). Done when: `docs/specs/phase-15-practice-types.md` has the table
+- [ ] P15.1b Phase spec: for each type its source, id, blank, options and order, acceptance, recognised mistakes, feedback and skips; its place in the rotation; the drills; the migration; API, UI, keyboard and accessibility; tests; release order; what stays out (spec §40: hints, early review, test-date cap, intervals over 30 days, authored distractors, typed collocate recall). Done when: the spec is complete and consistent with the owner's decisions
+- [ ] P15.2 Migration `0011`: `review_exercise_type` gains `term_choice`, `preposition_choice`, `correction`, `register`; `answer_match` gains `option`; `PRACTICE_BLANKS` / `practice_blank` gain the new blank kinds. Done when: it applies to a fresh database and to one with review data, and a log row with each new value can be inserted
+- [ ] P15.3 Choice key: the `choice` exercise key carries 2–4 options (`a`–`d`) with an optional authored mistake per wrong option; `evaluateAnswer` handles them, a wrong option without a mistake is match `option`. Done when: existing `mistake` exercises are unchanged (their tests and the inventory pass without edits) and new unit tests cover 3–4 options and unknown ids
+- [ ] P15.4 Practice material: examples carry `skill`, `task` and `collocationId`; senses carry published `registerPartners`. Done when: database and content material are equal and the four-statement budget tests pass unchanged
+- [ ] P15.5a Generator, choose the word (`term_choice:` / `preposition_choice:`): the blank's answer plus 1–3 authored wrong answers in a deterministic order, skipped without one or when a distractor is accepted. Done when: unit tests cover option truth, order and skips
+- [ ] P15.5b Generator, correct the sentence (`correction:<mistake id>`): typed; `right` accepted with the usual normalisation, the unchanged `wrong` text is that authored mistake. Done when: unit tests cover acceptance, the authored mistake and unrecognised text
+- [ ] P15.5c Generator, which is more formal (`register:<example>:<partner>`): from authored `more_formal` relations and writing examples only, the formal sense always right, the relation's note as feedback. Done when: unit tests show only authored relations produce it
+- [ ] P15.6a UI, choose-the-word body (2–4 options, number keys). Done when: keyboard-only use works, 390 px fits, `/design-system` shows a labelled sample
+- [ ] P15.6b UI, correction body (prefilled field, Reset, Enter checks, wrong → right feedback). Done when: keyboard-only use works and Reset restores the text
+- [ ] P15.6c UI, register body and per-type heading, hint and error wording. Done when: every type has its wording and `/design-system` shows all six
+- [ ] P15.7a Server answer path: new `exerciseId` prefixes, prompts that don't give the answer away, feedback for each type. Done when: request and feedback tests cover each type and refuse unknown ids
+- [ ] P15.7b Turn the new types on in the rotation, the inventory and `content:check --practice`. Done when: the pinned inventory test passes with the new numbers
+- [ ] P15.7c Integration and e2e for the rotation. Done when: `pnpm test` and the HTTP e2e suite pass
+- [ ] P15.8 Mistake evidence and focus for the new types. Done when: a mistake made twice in a new type is surfaced, asked again and resolved
+- [ ] P15.9a Drills, server: optional `focus` (`prepositions` / `collocations`) over due senses only, in selection's order, checked on answer. Done when: integration tests show nothing that isn't due is offered and a mismatched focus is refused
+- [ ] P15.9b Drills, UI: `/practice?focus=` links, empty state, focus kept by "Review 5 more". Done when: keyboard and 390 px checks pass
+- [ ] P15.10 HTTP e2e for each new type and a drill. Done when: it passes twice in a row against a production build
+- [ ] P15.11 Browser tests: keyboard-only runs of each new type, announcements, focus, no sideways scroll. Done when: they pass locally and in CI
+- [ ] P15.12 Docs: DESIGN, ARCHITECTURE (exercise list, decision log), `content/README.md`, ROADMAP. Done when: the docs describe the built product
+- [ ] P15.13 Review worksheet of every generated choice set and register pair, for the owner to tick or reject; rejections become `practice.exclude` or mistake edits. Done when: the worksheet is ready (the owner's review gates the release)
+- [ ] P15.14 Close the phase: release runbook (release Phase 14 first; migration 0011 on Neon before the label; content import if P15.13 changed content; smoke test; data check) and the phase PR. Done when: CI passes on the phase PR
