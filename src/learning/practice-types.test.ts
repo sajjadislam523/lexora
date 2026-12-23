@@ -130,10 +130,18 @@ const choiceKey = (exercise: Exercise) => {
 };
 
 describe("the rotation", () => {
-  it("asks only Phase 5's types until the review page shows the new ones", () => {
-    expect(ROTATION).toEqual(["term", "preposition", "mistake"]);
+  it("asks every type, Phase 5's first (§2.4)", () => {
+    expect(ROTATION).toEqual([
+      "term",
+      "preposition",
+      "mistake",
+      "correction",
+      "term_choice",
+      "preposition_choice",
+      "register",
+    ]);
     const types = new Set(generateExercises(advice).map((e) => e.prompt.type));
-    expect([...types].sort()).toEqual(["mistake", "term"]);
+    expect([...types].sort()).toEqual(["correction", "mistake", "term", "term_choice"]);
   });
 
   it("orders the new lists after the old ones, so a round starts with typed recall", () => {

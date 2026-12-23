@@ -330,15 +330,23 @@ describe.skipIf(!hasDatabase)("practice selection (PostgreSQL)", () => {
         if (session.kind !== "session") throw new Error("no session");
         const item = session.items[0]!;
         const [material] = await mod.practice.loadPracticeMaterial(mod.db, [item.senseId]);
-        const exercise = mod.exercises.exerciseFor(material!, item.expectedReviews)!;
-        if (exercise.key.kind !== "choice") throw new Error("expected a choice");
+        // The sense's one mistake: "which is correct?", then its correction (Phase 15).
+        const { key } = mod.exercises.exerciseFor(material!, item.expectedReviews)!;
+        const answer =
+          key.kind === "choice"
+            ? right
+              ? key.correctOption
+              : key.wrong[0]!.option
+            : right
+              ? key.expected
+              : key.mistakes[0]!.answer;
         const result = await mod.review.answerReview(
           dave,
           {
             senseId: item.senseId,
             exerciseId: item.prompt.id,
             expectedReviews: item.expectedReviews,
-            answer: right ? exercise.key.correctOption : exercise.key.wrong[0]!.option,
+            answer,
           },
           now,
         );

@@ -406,7 +406,11 @@ describe("which is correct?", () => {
         },
       ],
     };
-    expect(ids(generateExercises(material))).toEqual(["mistake:however.contrast:no-comma"]);
+    // Its correction is kept too: the sentence to correct differs from the fix by the comma.
+    expect(ids(generateExercises(material))).toEqual([
+      "mistake:however.contrast:no-comma",
+      "correction:however.contrast:no-comma",
+    ]);
   });
 
   it("is skipped when both versions read the same", () => {
@@ -426,23 +430,35 @@ describe("order and selection", () => {
     expect(ids(generateExercises(significant))).toEqual([
       "term:significant.notable:ex1",
       "mistake:significant.notable:amount",
+      "correction:significant.notable:amount",
+      "term_choice:significant.notable:ex1",
       "term:significant.notable:ex2",
       "mistake:significant.notable:significance",
+      "correction:significant.notable:significance",
+      "term_choice:significant.notable:ex2",
     ]);
     expect(ids(generateExercises(responsible))).toEqual([
       "preposition:responsible-for.duty:ex1",
       "mistake:responsible-for.duty:of",
+      "correction:responsible-for.duty:of",
+      "preposition_choice:responsible-for.duty:ex1",
       "preposition:responsible-for.duty:ex4",
     ]);
   });
 
   it("moves to the next exercise with each review, and starts again at the end", () => {
-    const picked = [0, 1, 2, 3, 4].map((reviews) => exerciseFor(significant, reviews)?.prompt.id);
+    const picked = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(
+      (reviews) => exerciseFor(significant, reviews)?.prompt.id,
+    );
     expect(picked).toEqual([
       "term:significant.notable:ex1",
       "mistake:significant.notable:amount",
+      "correction:significant.notable:amount",
+      "term_choice:significant.notable:ex1",
       "term:significant.notable:ex2",
       "mistake:significant.notable:significance",
+      "correction:significant.notable:significance",
+      "term_choice:significant.notable:ex2",
       "term:significant.notable:ex1",
     ]);
   });

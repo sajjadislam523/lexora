@@ -1,6 +1,6 @@
 import "server-only";
 
-import { generateExercises, type PracticeMaterial } from "@/learning/exercises";
+import { EXERCISE_TYPES, generateExercises, type PracticeMaterial } from "@/learning/exercises";
 import type { PracticeBlank } from "@/language/schema/vocabulary";
 
 import type { ContentRows } from "./build";
@@ -245,8 +245,8 @@ export type PracticeInventory = {
   total: number;
   /** Senses by how many exercises they have: none, one, two or more. */
   sensesWithExercises: { none: number; one: number; twoOrMore: number };
-  /** Senses by how many exercise types they have. */
-  sensesWithTypes: Record<0 | 1 | 2 | 3, number>;
+  /** Senses by how many exercise types they have, from none to every type. */
+  sensesWithTypes: Record<number, number>;
   /** Senses whose content supports no exercise (they read as "no exercise yet"). */
   withoutExercises: string[];
   /** Examples that could carry a blank but make none, by blank (for the content review). */
@@ -266,7 +266,9 @@ export function practiceInventory(materials: readonly PracticeMaterial[]): Pract
     register: 0,
     total: 0,
     sensesWithExercises: { none: 0, one: 0, twoOrMore: 0 },
-    sensesWithTypes: { 0: 0, 1: 0, 2: 0, 3: 0 },
+    sensesWithTypes: Object.fromEntries(
+      Array.from({ length: EXERCISE_TYPES.length + 1 }, (_, types) => [types, 0]),
+    ),
     withoutExercises: [],
     unusedExamples: { term: [], preposition: [] },
   };
@@ -275,8 +277,8 @@ export function practiceInventory(materials: readonly PracticeMaterial[]): Pract
     const ids = new Set(exercises.map((e) => e.prompt.id));
     for (const exercise of exercises) inventory[exercise.prompt.type]++;
     inventory.total += exercises.length;
-    const types = new Set(exercises.map((e) => e.prompt.type)).size as 0 | 1 | 2 | 3;
-    inventory.sensesWithTypes[types]++;
+    const types = new Set(exercises.map((e) => e.prompt.type)).size;
+    inventory.sensesWithTypes[types]!++;
     if (exercises.length === 0) {
       inventory.sensesWithExercises.none++;
       inventory.withoutExercises.push(material.senseId);

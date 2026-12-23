@@ -57,7 +57,8 @@ const material: PracticeMaterial = {
   register: [],
 };
 
-// In review order: term, preposition, then the two mistakes.
+// Phase 5's exercises, in review order: term, preposition, then the two mistakes. (Phase 15's
+// come between them in the rotation: see the first mistakeFocus test.)
 const TERM = "term:rely.need:ex1";
 const PREPOSITION = "preposition:rely.need:ex1";
 const OF = "mistake:rely.need:of";
@@ -81,10 +82,14 @@ describe("mistakeFocus", () => {
       TERM,
       PREPOSITION,
       OF,
+      "correction:rely.need:of",
+      "term_choice:rely.need:ex1",
+      "preposition_choice:rely.need:ex1",
       SPELLING,
+      "correction:rely.need:spelling",
     ]);
-    // Review 5's rotation is the preposition; the mistake was last made in the completion.
-    expect(id(exerciseFor(material, 5))).toBe(PREPOSITION);
+    // Review 5's rotation is choose the preposition; the mistake was last made in the completion.
+    expect(id(exerciseFor(material, 5))).toBe("preposition_choice:rely.need:ex1");
     const typed = mistake({ mistakeId: "rely.need:spelling", lastExerciseId: TERM });
     expect(id(mistakeFocus(material, card(5), [typed]))).toBe(TERM);
     // An unrecognised typed answer is re-asked in its own exercise too.

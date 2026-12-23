@@ -7,8 +7,10 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
  * feedback and in the bank, and a retry doesn't count it twice. Only its learner sees it. Uses
  * the second E2E learner; time moves by making the card due, never by waiting.
  *
- * `significant.notable` serves `term:…:ex1`, `mistake:…:amount`, then `term:…:ex2`. Typing
- * "significance" in either completion is the authored mistake `significant.notable:significance`.
+ * `significant.notable` serves `term:…:ex1`, `mistake:…:amount`, `correction:…:amount`, then
+ * `term_choice:…:ex1` (on its first turn `a` "significant", `b` "significance"). Typing
+ * "significance" in a completion, or choosing it, is the authored mistake
+ * `significant.notable:significance`.
  */
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const ORIGIN = new URL(BASE_URL).origin;
@@ -16,6 +18,8 @@ const [other, learner] = inject("learners");
 
 const NOTABLE = "significant.notable";
 const NOTE = "You’ve made this mistake 2 times in the last 30 days.";
+const FIXED = "a significant number of people";
+const CHOSEN = "term_choice:significant.notable:ex1";
 
 function answer(exerciseId: string, expectedReviews: number, given: string) {
   return fetch(`${BASE_URL}/api/review/answers`, {
@@ -79,9 +83,12 @@ describe("personal mistake evidence", () => {
     await makeDue();
     const between = await answer("mistake:significant.notable:amount", 1, "b");
     expect(await between.json()).toMatchObject({ outcome: "correct", evidence: null });
+    await makeDue();
+    const fixed = await answer("correction:significant.notable:amount", 2, FIXED);
+    expect(await fixed.json()).toMatchObject({ outcome: "correct", evidence: null });
 
     await makeDue();
-    const again = await answer("term:significant.notable:ex2", 2, "significance");
+    const again = await answer(CHOSEN, 3, "b");
     expect(again.status).toBe(200);
     const evidence = {
       kind: "authored",
@@ -91,14 +98,14 @@ describe("personal mistake evidence", () => {
     };
     expect(await again.json()).toMatchObject({ outcome: "incorrect", evidence });
 
-    // A retry returns the same result: still two times, still three answers.
-    const retry = await answer("term:significant.notable:ex2", 2, "significance");
+    // A retry returns the same result: still two times, still four answers.
+    const retry = await answer(CHOSEN, 3, "b");
     expect(await retry.json()).toMatchObject({ duplicate: true, evidence });
     const [{ n }] =
       (await sql`select count(*)::int as n from review_log where user_id = ${userId}`) as [
         { n: number },
       ];
-    expect(n).toBe(3);
+    expect(n).toBe(4);
   });
 
   it("shows in the learner's bank, and nobody else's", async () => {

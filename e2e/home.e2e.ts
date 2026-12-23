@@ -119,7 +119,11 @@ describe("home", () => {
     await makeDue();
     expect((await answer("mistake:significant.notable:amount", 1, "b")).status).toBe(200);
     await makeDue();
-    expect((await answer("term:significant.notable:ex2", 2, "significance")).status).toBe(200);
+    const fixed = "a significant number of people";
+    expect((await answer("correction:significant.notable:amount", 2, fixed)).status).toBe(200);
+    await makeDue();
+    // Choose the word, with "significance" as option `b`: the same mistake again.
+    expect((await answer("term_choice:significant.notable:ex1", 3, "b")).status).toBe(200);
 
     const page = await home();
     expect(page).toContain("Recurring mistakes");
