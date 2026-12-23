@@ -61,6 +61,15 @@ On the production site, with the browser's console open: no message may mention 
 
 Use Vercel Instant Rollback to the `v0.15.0` deployment. Until you undo the rollback or promote a deployment, Vercel doesn’t put new production deployments on the domain. There is nothing to undo in the database. The choice left in learners' browsers is ignored by `v0.15.0`, and applies again when Phase 16 returns.
 
-## 7. Release record
+## 7. Release record (23 December 2026)
 
-To be filled in after the release.
+Recorded from GitHub and Vercel by Claude Code on 24 December 2026, in the replan after Phase 16.
+
+- **Label and merge.** The owner added `owner-approved` to PR #195 (head `7ef4302`). CI ran every check, merged it as `6eae256` at 18:18 UTC and tagged `v0.16.0`, which points at the merge commit.
+- **PR #187** showed as merged three seconds later (`0beb237`): its commit was already in the phase branch, so nothing was left to merge.
+- **Deploy.** Vercel reported its production deployment of `6eae256` as successful at 18:19 UTC.
+- **Database.** Nothing ran: no migration and no content import. `main` has 12 migrations, as before.
+- **Default theme.** Released as built: _Match device_, so learners whose device is dark see the dark theme (section 1).
+- **Not recorded yet:** the smoke test (section 5) and the optional count of learners' data (section 3). Both are the owner's; add the results here.
+
+Known limits carried into Phase 17: the white instant on a signed-in "page not found" and on the page shown when the whole app fails (section 1); the Focus choice in Settings and the segmented tabs show their selected option by colour only; at 320px the signed-out header is wider than the screen.
