@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, LoaderCircle } from "lucide-react";
+import { Check, CircleCheck, LoaderCircle } from "lucide-react";
 import { startTransition, useActionState, useEffect, useRef } from "react";
 
 import { Callout } from "@/components/lexora/callout";
@@ -193,7 +193,9 @@ export function LearnerProfileForm({
               {[...FOCUS_SKILLS, ""].map((skill) => (
                 <label
                   key={skill || "none"}
-                  className="flex h-control-md cursor-pointer items-center justify-center rounded-sm px-3 type-label whitespace-nowrap text-muted-foreground transition-colors duration-120 ease-standard hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring max-sm:h-11"
+                  // The chosen one is outlined and ticked, as in ThemeChoice: not colour alone. The tick
+                  // follows the checked radio, so it moves before the form is saved.
+                  className="group/segment flex h-control-md cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-transparent px-3 type-label whitespace-nowrap text-muted-foreground transition-[color,background-color,border-color,box-shadow] duration-120 ease-standard hover:text-foreground has-checked:border-input has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring max-sm:h-11"
                 >
                   <input
                     type="radio"
@@ -201,6 +203,10 @@ export function LearnerProfileForm({
                     value={skill}
                     defaultChecked={(focusSkill ?? "") === skill}
                     className="sr-only"
+                  />
+                  <Check
+                    aria-hidden
+                    className="hidden size-4 shrink-0 group-has-checked/segment:block"
                   />
                   {skill ? SKILL_LABELS[skill as keyof typeof SKILL_LABELS] : "Not set"}
                 </label>

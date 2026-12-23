@@ -107,7 +107,7 @@ export function LearningSection() {
 
       <Specimen
         title="Choice option"
-        note="Answer rows for practice and context choices. Verdicts use colour, an icon and hidden text."
+        note="Answer rows for practice and context choices. Selected adds a dot mark and hidden text; verdicts use colour, an icon and hidden text."
       >
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
           {CHOICE_STATES.map(({ state, label }, i) => (

@@ -1,4 +1,4 @@
-import { CircleCheck, CircleX } from "lucide-react";
+import { CircleCheck, CircleDot, CircleX } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -26,6 +26,7 @@ const STATE_CLASSES: Record<ChoiceState, string> = {
 };
 
 const STATE_TEXT: Partial<Record<ChoiceState, string>> = {
+  selected: "Your choice",
   correct: "Your answer — correct",
   acceptable: "Your answer — also natural",
   incorrect: "Your answer — not quite",
@@ -44,7 +45,8 @@ type ChoiceOptionProps = Omit<React.ComponentProps<"button">, "type"> & {
 
 /**
  * A full-width answer row for practice and contextual choices. The verdict is shown with
- * colour, an icon and visually hidden text — never colour alone.
+ * colour, an icon and visually hidden text — never colour alone. A chosen answer awaiting its
+ * verdict has a dot mark and hidden text; ticks are kept for verdicts.
  */
 export function ChoiceOption({
   state = "idle",
@@ -80,6 +82,9 @@ export function ChoiceOption({
         {children}
       </span>
       {verdictText ? <span className="sr-only">{verdictText}</span> : null}
+      {state === "selected" ? (
+        <CircleDot aria-hidden className="size-4.5 shrink-0 text-ink" />
+      ) : null}
       {isPositive ? (
         <CircleCheck
           aria-hidden
