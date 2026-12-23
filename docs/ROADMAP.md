@@ -627,7 +627,7 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 
 ## Phase 15 — Practice Types 🔄
 
-**Status:** in progress since 23 December 2026 on `phase/15-practice-types`, cut from `phase/14-test-db-safety` while Phase 14 waits for the owner. The owner chose it from the outline "Practice: more exercise types". The steps (P15.0–P15.14) are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); the specification will be [specs/phase-15-practice-types.md](specs/phase-15-practice-types.md).
+**Status:** built on `phase/15-practice-types` (23 December 2026), cut from `phase/14-test-db-safety` while Phase 14 waits for the owner. The owner chose it from the outline "Practice: more exercise types". What remains is the owner's review of the generated options (P15.13) and the phase PR (P15.14). The steps (P15.0–P15.14) are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); the specification is [specs/phase-15-practice-types.md](specs/phase-15-practice-types.md).
 
 **Goal:** deterministic exercises generated from the language data, beyond the three review exercises Phase 5 built (typed sentence completion, typed preposition, authored mistake choice):
 
@@ -637,6 +637,14 @@ The production steps are in the [Phase 7 release runbook](specs/phase-7-release-
 - **Preposition and collocation drills** over the meanings that are due.
 
 Every answer is checked on the server and recorded on the existing review card, so it moves the schedule and feeds mistake evidence.
+
+**What it does:**
+
+- Each card rotates through the exercise types its content supports, seven in all, in a fixed order, with no randomness: the published content gives 1,889 exercises, up from 1,364 (decisions #116, #117).
+- Choice options are the expected answer and the authored mistakes for that blank; a wrong option counts as that mistake. A wrong "which is more formal?" is never mistake evidence (#118).
+- A recurring mistake is re-asked where it was last made, else as its correction, else as its "which is correct?".
+- `/practice?focus=prepositions` and `?focus=collocations` drill the due meanings that have such exercises; the answer carries the focus, and the server checks it within the same list (#119).
+- Each new type has its own heading, keyboard hint and accessible feedback, tested over HTTP and by keyboard in a browser at 390 px.
 
 **Owner's decisions (23 December 2026):** migration `0011` adds enum values only (no new table); drills offer only due meanings (decision #93 stands); no typed collocate recall and no hand-written distractors; the register exercise asks only the authored formal direction; the owner reviews a worksheet of every generated option set before release.
 

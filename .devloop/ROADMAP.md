@@ -189,6 +189,6 @@ Goal: Practice gains three new kinds of exercise generated deterministically fro
 - [x] P15.9b Drills, UI: `/practice?focus=` links, empty state, focus kept by "Review 5 more". Done when: keyboard and 390 px checks pass
 - [x] P15.10 HTTP e2e for each new type and a drill. Done when: it passes twice in a row against a production build
 - [x] P15.11 Browser tests: keyboard-only runs of each new type, announcements, focus, no sideways scroll. Done when: they pass locally and in CI
-- [ ] P15.12 Docs: DESIGN, ARCHITECTURE (exercise list, decision log), `content/README.md`, ROADMAP. Done when: the docs describe the built product
+- [x] P15.12 Docs: DESIGN, ARCHITECTURE (exercise list, decision log), `content/README.md`, ROADMAP. Done when: the docs describe the built product
 - [ ] P15.13 Review worksheet of every generated choice set and register pair, for the owner to tick or reject; rejections become `practice.exclude` or mistake edits. Done when: the worksheet is ready (the owner's review gates the release)
 - [ ] P15.14 Close the phase: release runbook (release Phase 14 first; migration 0011 on Neon before the label; content import if P15.13 changed content; smoke test; data check) and the phase PR. Done when: CI passes on the phase PR

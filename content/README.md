@@ -122,6 +122,14 @@ Learners review what they save with exercises built only from this content (Phas
 - **Type the preposition:** an example linked to a `pattern` whose highlight ends with that pattern's preposition, with the preposition blanked.
 - **Which is correct?:** each mistake's `wrong` and `right`, side by side.
 
+Phase 15 added four more, from the same content and nothing else:
+
+- **Correct the sentence:** a mistake's `wrong` version, which the learner edits into its `right` one. Skipped when either is over 80 characters, or when the two read the same once normalised as answers are (case, apostrophes, spaces, end punctuation).
+- **Choose the word / Choose the preposition:** the completion or preposition blank, with the expected answer and up to three wrong options from this sense's mistakes. A mistake gives an option when the words where its `wrong` and `right` sentences differ are, on the `right` side, exactly the blank's answer; the `wrong` side's words become the option, shown in lower case. An option that is also an accepted answer or another form of the item is dropped, and a blank left with no wrong option gets no exercise. There are no hand-written distractors, so a useful option comes from writing the mistake learners really make.
+- **Which is more formal?:** each `more_formal` relation between two published senses, asked on both senses' cards with the two headwords. Its `note` is the feedback, so write it for a learner who chose the wrong one.
+
+Practice also offers two drills over what is due: **prepositions** (preposition blanks, typed or chosen, and `preposition` mistakes) and **collocations** (completion blanks in examples linked to a `collocation`, and `collocation` mistakes). Linking an example to its collocation (`collocation:` on the example) is what puts it in the collocation drill.
+
 An answer is correct only if it's the expected answer, another of the item's `forms`, or an answer listed here. Nothing is derived from relations, so where another answer is genuinely right in a sentence, say so:
 
 ```yaml
@@ -135,7 +143,7 @@ An answer is correct only if it's the expected answer, another of the item's `fo
     # exclude: [term]                   # don't make this exercise: term | preposition | term_choice | preposition_choice
 ```
 
-`pnpm content:check` checks that `practice` describes a blank the example makes, doesn't repeat the expected answer, doesn't accept an authored wrong answer, and isn't accepted for an excluded blank. It also prints how many exercises the content supports; `pnpm content:check --stats` prints exact counts of the published dataset (items by kind, senses by task, function and topic) for content PRs. `pnpm content:check --practice` lists every exercise with its expected and accepted answers, for review. A content change that changes those numbers updates `test/exercise-inventory.test.ts` and says why.
+`pnpm content:check` checks that `practice` describes a blank the example makes, doesn't repeat the expected answer, doesn't accept an authored wrong answer, and isn't accepted for an excluded blank. It also prints how many exercises the content supports; `pnpm content:check --stats` prints exact counts of the published dataset (items by kind, senses by task, function and topic) for content PRs. `pnpm content:check --practice` lists every exercise with its expected and accepted answers, its options and their ids, each correction, and which authored mistake each wrong option is, for review. A content change that changes those numbers updates `test/exercise-inventory.test.ts` and says why.
 
 ### Collocations and preposition patterns
 
