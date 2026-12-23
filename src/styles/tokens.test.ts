@@ -128,6 +128,6 @@ it("leaves the theme to the tokens: no component uses `dark:`", () => {
   const src = path.join(import.meta.dirname, "..");
   const using = readdirSync(src, { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".tsx"))
-    .filter((file) => /[\s"'`]dark:/.test(readFileSync(path.join(src, file), "utf8")));
+    .filter((file) => /[\s"'`:]dark:[^\s]/.test(readFileSync(path.join(src, file), "utf8")));
   expect(using).toEqual([]);
 });

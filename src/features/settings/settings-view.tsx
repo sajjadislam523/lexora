@@ -1,6 +1,7 @@
 import { CircleCheck } from "lucide-react";
 
 import { PageHeader } from "@/components/lexora/page-header";
+import { ThemeChoice } from "@/components/lexora/theme-choice";
 import { PageContainer } from "@/components/shell/page-container";
 import { cn } from "@/lib/utils";
 
@@ -78,7 +79,7 @@ export function SettingsView({ user, profile }: SettingsViewProps) {
       <div className="max-w-3xl">
         <PageHeader
           title="Settings"
-          description="Manage your profile, learning goals and account."
+          description="Manage your profile, learning goals, appearance and account."
         />
 
         <div className="mt-10 divide-y divide-border">
@@ -96,6 +97,14 @@ export function SettingsView({ user, profile }: SettingsViewProps) {
               testDate={profile?.testDate ?? null}
               focusSkill={profile?.focusSkill ?? null}
             />
+          </Section>
+
+          <Section
+            id="appearance-title"
+            title="Appearance"
+            description="Light, dark, or the same as your device. Lexora remembers your choice in this browser only."
+          >
+            <ThemeChoice />
           </Section>
 
           <Section id="account-title" title="Account" description="Your sign-in details.">
