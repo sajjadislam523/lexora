@@ -200,7 +200,7 @@ It is the same desk with the lamp turned down: warm near-black, never pure black
 | `--chart-5` | `#A99CCB`  | 6.21 / 6.88 / 7.34       |
 | `--chart-6` | `#E4E0D7`  | 11.93 / 13.20 / 14.09    |
 
-- **Which theme shows** is the learner's choice (`src/lib/theme.ts`): match the device (the default), light or dark. It is kept in the browser, applied before the first paint, and followed by every open tab.
+- **Which theme shows** is the learner's choice, made with `ThemeChoice` in Settings or in the public footer (`src/lib/theme.ts`): match the device (the default), light or dark. It is kept in the browser, applied before the first paint, and followed by every open tab.
 - **Native controls** (date and select pickers, the audio player, scrollbars) follow through `color-scheme`, set beside the values.
 - **On the highlighter,** use `foreground` or `muted-foreground`, never `subtle-foreground` (3.7:1 there in the dark theme).
 - **Paper stays light:** the dark values are inside `@media screen`. Account emails stay light too (§10.8).
@@ -407,12 +407,13 @@ All have an accessible label. Placeholders are prompts ("What do you want to say
 
 ### 9.5 Tabs, segments & filter chips ✅
 
-| Pattern               | Component                  | Use                                                                                                                                                                      |
-| --------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **FilterChip**        | `lexora/filter-chip`       | Multi-select filters (Finder categories). Pill, 28px (32 on mobile). Inactive: hairline outline. Active: charcoal fill. Optional category dot and count. `aria-pressed`. |
-| **FilterChipLink**    | `lexora/filter-chip`       | The same pill as a link, for single-select views with their own URL (language bank filters). The current one has the charcoal fill and `aria-current="page"`.            |
-| **Underline tabs**    | `ui/tabs` `variant="line"` | Page sections (Overview / Examples / Mistakes). Full-width hairline with a 2px foreground bar on the active tab.                                                         |
-| **Segmented control** | `ui/tabs` (default)        | Two or three views of the same content (Writing / Speaking). Recessed track; the active segment is raised white with `shadow-xs`.                                        |
+| Pattern               | Component                  | Use                                                                                                                                                                                                                                                          |
+| --------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **FilterChip**        | `lexora/filter-chip`       | Multi-select filters (Finder categories). Pill, 28px (32 on mobile). Inactive: hairline outline. Active: charcoal fill. Optional category dot and count. `aria-pressed`.                                                                                     |
+| **FilterChipLink**    | `lexora/filter-chip`       | The same pill as a link, for single-select views with their own URL (language bank filters). The current one has the charcoal fill and `aria-current="page"`.                                                                                                |
+| **Underline tabs**    | `ui/tabs` `variant="line"` | Page sections (Overview / Examples / Mistakes). Full-width hairline with a 2px foreground bar on the active tab.                                                                                                                                             |
+| **Segmented control** | `ui/tabs` (default)        | Two or three views of the same content (Writing / Speaking). Recessed track; the active segment is raised white with `shadow-xs`.                                                                                                                            |
+| **ThemeChoice**       | `lexora/theme-choice`      | Match device / Light / Dark: a radio group on the segmented track, each with an icon and a label, and a tick in place of the icon on the chosen one; 36px, 44px on phones. The legend "Theme" is for screen readers. Used in Settings and the public footer. |
 
 ### 9.6 Badges ✅
 
@@ -886,11 +887,12 @@ Authentication should be calm and quick, and should look like Lexora rather than
 
 ### 10.6 Settings (`/settings`)
 
-One column, at most `max-w-3xl` (768px), inside the standard page frame and left-aligned with other pages' headers. `PageHeader` "Settings", "Manage your profile, learning goals and account.", then three sections divided by `border` hairlines (`py-10`). Each section stacks its `type-heading` title and one muted line directly above its controls; there's no side column.
+One column, at most `max-w-3xl` (768px), inside the standard page frame and left-aligned with other pages' headers. `PageHeader` "Settings", "Manage your profile, learning goals, appearance and account.", then four sections divided by `border` hairlines (`py-10`). Each section stacks its `type-heading` title and one muted line directly above its controls; there's no side column.
 
 1. **Profile:** the name (`max-w-md`), with an outline _Save name_ on the same row at the input's 40px height. A hint says where the name appears.
 2. **Learning goals:** the one panel on the page (`ui/card`), so it reads as the main section. Target band (`NativeSelect`, the empty option "Choose your target band") and test date (`Input type="date"`, hinted "Optional…") side by side from `sm`. Focus (a segmented radio group: Writing / Speaking / Both / Not set) has its own row: one row from `sm`, a 2 × 2 grid of 44px segments on phones. The card footer holds the status line and the page's one primary button, _Save goals_. The description says truthfully that nothing uses these values yet.
-3. **Account:** a definition list between `border-subtle` hairlines: email with a verification pill (_Verified_: success with a check; _Not verified_: muted with a dot — text, never colour alone), and member since. While unverified, an info `Callout` follows: "Your email isn’t verified yet", "Verify it to help keep your account secure. Lexora works fully either way.", an outline _Send verification email_ and a polite status line: sent (with the address and the 24-hour validity), already verified, rate limited, or not sent. Then _Sign out_.
+3. **Appearance:** the `ThemeChoice` control (§9.5). It applies at once, so it has no save button and no status line; the description says the choice stays in this browser.
+4. **Account:** a definition list between `border-subtle` hairlines: email with a verification pill (_Verified_: success with a check; _Not verified_: muted with a dot — text, never colour alone), and member since. While unverified, an info `Callout` follows: "Your email isn’t verified yet", "Verify it to help keep your account secure. Lexora works fully either way.", an outline _Send verification email_ and a polite status line: sent (with the address and the 24-hour validity), already verified, rate limited, or not sent. Then _Sign out_.
 
 Each form saves on its own. Its button shows a spinner and "Saving…" while pending, then a polite success line with a check ("Name updated.", "Learning goals saved."). Values stay as saved (no form reset), server validation errors appear inline and take focus, and a failed save shows a danger `Callout` (`role="alert"`) in that section. Prompts and empty options are never stored: empty saves as "not set". The Account heading keeps `id="account-title"` (Home links to it) and clears the sticky top bar with `scroll-mt-20`.
 
@@ -899,7 +901,7 @@ Each form saves on its own. Its button shows a spinner and "Saving…" while pen
 The first thing a visitor sees is the product working, not a sign-up form (UX principle 11).
 
 - **Site header:** 56px, sticky, hairline bottom, `bg-background/95` with blur — the public sibling of the app top bar. Logo · _Explore_ · _How it works_ on the left; _Sign in_ (ghost) and _Get started_ (primary) on the right. Signed-in learners see _Open Lexora_ instead. Below `md` the two links move into a right-hand `Sheet` behind a menu button; the account buttons stay visible. One row at every width from 375px.
-- **Site footer:** `bg-sidebar`, logo, the product promise, a short link row.
+- **Site footer:** `bg-sidebar`, logo, the product promise, a short link row and the `ThemeChoice` control.
 - **Landing page, in order:**
   1. **Hero:** overline, `type-display` "Find the English you mean.", one `type-reading` line, the hero `SearchField` (placeholder "What are you trying to say?"; the submit button is icon-only below `sm` so the placeholder fits), and the six example searches as pills linking into Explore.
   2. **Showcase:** a real result — the fit guide plus two saveable result cards for "better word for important".
