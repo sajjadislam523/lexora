@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PROTECTED_ROUTES } from "../src/lib/auth-constants";
+import { THEME_SCRIPT, THEME_SCRIPT_HASH } from "../src/lib/theme-script";
 import { deleteLearners, type Learner, signUp, someIp, withDatabase } from "./learners";
 
 /**
@@ -91,7 +92,7 @@ describe("every endpoint", () => {
 describe("Content-Security-Policy", () => {
   const nonceOf = (policy: string | null) => /'nonce-([^']+)'/.exec(policy ?? "")?.[1];
 
-  it("gives each signed-in page its own nonce, on every script, 404s too", async () => {
+  it("gives each signed-in page its own nonce, on every script but the theme's, 404s too", async () => {
     const seen = new Set<string>();
     const paths = [
       ...PROTECTED_ROUTES,
@@ -104,7 +105,13 @@ describe("Content-Security-Policy", () => {
       expect(nonce, path).toBeTruthy();
       expect(policy, path).not.toMatch(/script-src[^;]*unsafe/);
       seen.add(nonce!);
-      const scripts = (await response.text()).match(/<script\b[^>]*>/g) ?? [];
+      const html = await response.text();
+      // The theme script is allowed by its hash instead: exactly one, unchanged on its way here.
+      // A 404's document is an empty shell that React fills in, without it (`ThemeSync` does it).
+      const theme = `<script>${THEME_SCRIPT}</script>`;
+      expect(html.split(theme).length - 1, path).toBe(path.endsWith("/no-such-page") ? 0 : 1);
+      expect(policy, path).toContain(`'${THEME_SCRIPT_HASH}'`);
+      const scripts = html.replace(theme, "").match(/<script\b[^>]*>/g) ?? [];
       expect(scripts.length, path).toBeGreaterThan(0);
       for (const script of scripts) expect(script, path).toContain(`nonce="${nonce}"`);
     }
@@ -117,6 +124,8 @@ describe("Content-Security-Policy", () => {
       const policy = response.headers.get("content-security-policy");
       expect(policy, path).toContain("default-src 'self'");
       expect(nonceOf(policy), path).toBeUndefined();
+      expect(policy, path).not.toContain("sha256-");
+      expect(await response.text(), path).toContain(`<script>${THEME_SCRIPT}</script>`);
     }
     const cache = (await fetch(BASE_URL + "/")).headers.get("x-nextjs-cache");
     expect(cache).toMatch(/HIT|STALE|PRERENDER/);
