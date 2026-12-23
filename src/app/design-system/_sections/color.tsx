@@ -48,6 +48,7 @@ const GROUPS: { title: string; note: string; rows: Row[] }[] = [
         role: "Hover and selected rows",
         check: ["--foreground", "--accent", 7],
       },
+      { token: "overlay", swatch: "bg-overlay", role: "Behind dialogs and sheets" },
     ],
   },
   {
@@ -105,7 +106,7 @@ const GROUPS: { title: string; note: string; rows: Row[] }[] = [
       {
         token: "primary",
         swatch: "bg-primary",
-        role: "Primary action (charcoal)",
+        role: "Primary action (charcoal; off-white in dark)",
         check: ["--primary-foreground", "--primary", 7],
       },
       {

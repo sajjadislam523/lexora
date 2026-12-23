@@ -4,7 +4,8 @@
 @import "../styles/tokens.css";
 @import "../styles/typography.css";
 
-/* Dark mode is not shipped yet; the variant exists so shadcn primitives compile. See tokens.css. */
+/* `dark:` follows the learner's choice, not the device. Lexora's components don't use it: tokens.css
+   gives both themes. It stays so that a newly added shadcn primitive can't follow the device. */
 @custom-variant dark (&:is(.dark *));
 
 @layer base {

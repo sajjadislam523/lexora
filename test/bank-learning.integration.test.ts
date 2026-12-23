@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { Outcome } from "@/learning/scheduler";
 
+import { statementsOf } from "./statements";
+
 /**
  * The learning-aware language bank against PostgreSQL (Phase 7.2): every row's stage, due, next
  * review, reason and status are the learning state Phase 7.1 computes (and the status Review
@@ -307,18 +309,12 @@ describe.skipIf(!hasDatabase)("learning-aware language bank (PostgreSQL)", () =>
 
   describe("batched reads", () => {
     it("reads a page in the same statements whatever its size, learning state in one", async () => {
-      const client = mod.db.$client as unknown as {
-        options: { debug?: (connection: number, query: string) => void };
-      };
       const counted = async (filter: import("@/server/learning/bank").BankFilter) => {
-        const statements: string[] = [];
-        client.options.debug = (_connection, query) => statements.push(query);
-        try {
-          const page = await mod.bank.loadBankPage(alice, 1, soon(), undefined, filter);
-          return { rows: page.rows.length, statements };
-        } finally {
-          delete client.options.debug;
-        }
+        let rows = 0;
+        const statements = await statementsOf(mod.db, async () => {
+          rows = (await mod.bank.loadBankPage(alice, 1, soon(), undefined, filter)).rows.length;
+        });
+        return { rows, statements };
       };
       const known = await counted("known");
       const due = await counted("due");
