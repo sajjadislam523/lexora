@@ -100,6 +100,7 @@ For a phase release, follow that phase's runbook, which is authoritative for the
 
    ```bash
    bash scripts/production-db.sh status                          # read-only: applied and pending migrations
+   bash scripts/production-db.sh counts                          # read-only: totals of learners' data, to compare before and after a release
    bash scripts/production-db.sh migrate --ref <commit or branch being deployed>   # default: origin/main
    ```
 

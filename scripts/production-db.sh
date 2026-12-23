@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Production database commands in one step: check, migrate, or import content into Neon.
+# Production database commands in one step: check, count, migrate, or import content into Neon.
 #
 #   bash scripts/production-db.sh status                 read-only: what production has, what's pending
+#   bash scripts/production-db.sh counts                 read-only: how much learner data there is
 #   bash scripts/production-db.sh migrate                apply the pending migrations
 #   bash scripts/production-db.sh import                 import content/ (after migrating)
 #   bash scripts/production-db.sh migrate --ref <ref>    use the code at <ref> (default: origin/main)
@@ -12,17 +13,19 @@
 #   2. asks once for Neon's direct connection string, hidden, never stored or written to history,
 #      and fixes what Neon's Connect dialog adds (a `psql '…'` wrapper, `channel_binding=require`);
 #   3. refuses a pooled string or any database other than `neondb` (LEXORA_PROD_DATABASE overrides);
-#   4. shows production's applied and pending migrations, and asks you to type the database name;
-#   5. runs `pnpm db:migrate` or `pnpm content:import` with LEXORA_ALLOW_REMOTE_DB set for that
+#   4. shows production's applied and pending migrations; `status` stops here, and `counts` prints
+#      its totals, in a read-only transaction, and stops;
+#   5. asks you to type the database name;
+#   6. runs `pnpm db:migrate` or `pnpm content:import` with LEXORA_ALLOW_REMOTE_DB set for that
 #      command only (README → Local-database guard), shows the result, and removes the folder.
 #
 # Get the string from Neon → Connect: the production branch, database `neondb`, "Connection
-# pooling" off. Both commands only ever add to production: a migration either applies whole or not
+# pooling" off. `migrate` and `import` only ever add to production: a migration either applies whole or not
 # at all, and the import writes in one transaction (README → Production).
 set -euo pipefail
 
 usage() {
-  sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
   exit "${1:-0}"
 }
 
@@ -34,7 +37,7 @@ fail() {
 
 command="${1:-}"
 [[ "$command" == "-h" || "$command" == "--help" ]] && usage 0
-[[ "$command" =~ ^(status|migrate|import)$ ]] || usage 1
+[[ "$command" =~ ^(status|counts|migrate|import)$ ]] || usage 1
 shift
 ref="origin/main"
 while (($#)); do
@@ -146,12 +149,53 @@ status() {
   '
 }
 
+# Totals only, never a learner's own data. Compare them before and after a release: they stay the
+# same or grow with use. The transaction is read-only, so Postgres itself refuses any write.
+counts() {
+  PROD_DB_URL="$url" node --input-type=module -e '
+    import postgres from "postgres";
+    const sql = postgres(process.env.PROD_DB_URL, { max: 1, connect_timeout: 30, onnotice: () => {} });
+    try {
+      const [row] = await sql.begin("read only", (tx) => tx`
+        select now() as at,
+          (select count(*)::int from users) as users,
+          (select count(*)::int from saved_senses) as saved,
+          (select count(*)::int from review_cards) as cards,
+          (select count(*)::int from review_log) as answers,
+          (select count(*)::int from writing_attempts) as writing,
+          (select count(*)::int from speaking_attempts) as speaking,
+          (select count(*)::int from drizzle.__drizzle_migrations) as migrations`);
+      const line = (label, value) => console.log(`  ${label.padEnd(18)} ${String(value).padStart(8)}`);
+      console.log(`  Counted at ${row.at.toISOString()}`);
+      line("Learners", row.users);
+      line("Saved meanings", row.saved);
+      line("Review cards", row.cards);
+      line("Review answers", row.answers);
+      line("Writing attempts", row.writing);
+      line("Speaking attempts", row.speaking);
+      line("Migrations", row.migrations);
+    } catch (error) {
+      console.error(`  ✗ Could not count: ${error.message}`);
+      process.exitCode = 1;
+    } finally {
+      await sql.end({ timeout: 5 });
+    }
+  '
+}
+
 say "→ Production: $host (database \"$db\"), code: $ref ($short)"
 set +e
 status
 state=$?
 set -e
 ((state == 1)) && fail "Nothing was changed."
+# Counting needs no matching code, so an older --ref is fine for it.
+if [[ "$command" == "counts" ]]; then
+  say ""
+  say "→ Learner data (totals only, read-only):"
+  counts || fail "Nothing was changed."
+  exit 0
+fi
 ((state == 3)) && fail "Use a newer --ref. Nothing was changed."
 
 case "$command" in
