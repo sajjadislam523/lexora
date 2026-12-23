@@ -187,7 +187,7 @@ Goal: Practice gains three new kinds of exercise generated deterministically fro
 - [x] P15.8 Mistake evidence and focus for the new types. Done when: a mistake made twice in a new type is surfaced, asked again and resolved
 - [x] P15.9a Drills, server: optional `focus` (`prepositions` / `collocations`) over due senses only, in selection's order, checked on answer. The drill list is built by `generateExercises` with a filter, so `turn` comes from the drill list's own length, and the answer path rebuilds exactly the same list from the request's `focus` (falling back to the default rotation would grade an option id against a different text); the same holds for `mistakeFocus` in P15.8. Done when: integration tests show nothing that isn't due is offered and a mismatched focus is refused
 - [x] P15.9b Drills, UI: `/practice?focus=` links, empty state, focus kept by "Review 5 more". Done when: keyboard and 390 px checks pass
-- [ ] P15.10 HTTP e2e for each new type and a drill. Done when: it passes twice in a row against a production build
+- [x] P15.10 HTTP e2e for each new type and a drill. Done when: it passes twice in a row against a production build
 - [ ] P15.11 Browser tests: keyboard-only runs of each new type, announcements, focus, no sideways scroll. Done when: they pass locally and in CI
 - [ ] P15.12 Docs: DESIGN, ARCHITECTURE (exercise list, decision log), `content/README.md`, ROADMAP. Done when: the docs describe the built product
 - [ ] P15.13 Review worksheet of every generated choice set and register pair, for the owner to tick or reject; rejections become `practice.exclude` or mistake edits. Done when: the worksheet is ready (the owner's review gates the release)
