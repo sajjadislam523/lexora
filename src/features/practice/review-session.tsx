@@ -21,10 +21,12 @@ import {
   expectedLead,
   invalidAnswerText,
 } from "@/learning/exercise-text";
-import { ANSWER_MAX_CHARS } from "@/learning/exercises";
+import { ANSWER_MAX_CHARS, type PracticeFocus } from "@/learning/exercises";
 import { practiceReasonText } from "@/learning/selection";
 import { evidenceText, nextReviewText } from "@/learning/status";
 import type { ReviewFeedback, ReviewItem, ReviewPrompt } from "@/server/learning/review";
+
+import { practicePath } from "./practice-path";
 
 /** Why an answer was skipped (a 409): shown, then the next item. Never counted. */
 const NOTICES: Record<string, string> = {
@@ -55,7 +57,7 @@ type Sent =
   | { ok: true; feedback: ReviewFeedback }
   | { ok: false; skip?: string; error?: string; signedOut?: boolean };
 
-async function send(item: ReviewItem, answer: string): Promise<Sent> {
+async function send(item: ReviewItem, answer: string, focus?: PracticeFocus): Promise<Sent> {
   let response: Response;
   try {
     response = await fetch("/api/review/answers", {
@@ -66,6 +68,8 @@ async function send(item: ReviewItem, answer: string): Promise<Sent> {
         exerciseId: item.prompt.id,
         expectedReviews: item.expectedReviews,
         answer,
+        // A drill's exercise is checked within the drill (Phase 15 §3); absent otherwise.
+        focus,
       }),
     });
   } catch {
@@ -468,7 +472,16 @@ function Summary({ results, more }: { results: Result[]; more: boolean }) {
  * options), Enter checks or continues. A refresh reselects: answered cards aren't due any more,
  * so nothing repeats.
  */
-export function ReviewSession({ items, more }: { items: ReviewItem[]; more: boolean }) {
+export function ReviewSession({
+  items,
+  more,
+  focus,
+}: {
+  items: ReviewItem[];
+  more: boolean;
+  /** The drill the session is for, sent with each answer; absent for the default session. */
+  focus?: PracticeFocus;
+}) {
   const [index, setIndex] = useState(0);
   const [step, setStep] = useState<Step>({ phase: "answering" });
   const [chosen, setChosen] = useState<string | null>(null);
@@ -487,7 +500,7 @@ export function ReviewSession({ items, more }: { items: ReviewItem[]; more: bool
   const submit = useCallback(
     async (answer: string) => {
       setStep({ phase: "pending" });
-      const sent = await send(item, answer);
+      const sent = await send(item, answer, focus);
       if (sent.ok) {
         setStep({ phase: "answered", answer, feedback: sent.feedback });
         setResults((current) => [...current, { item, feedback: sent.feedback }]);
@@ -497,7 +510,7 @@ export function ReviewSession({ items, more }: { items: ReviewItem[]; more: bool
         setStep({ phase: "answering", error: sent.error, signedOut: sent.signedOut });
       }
     },
-    [item],
+    [item, focus],
   );
 
   const choose = useCallback(
@@ -616,7 +629,10 @@ export function ReviewSession({ items, more }: { items: ReviewItem[]; more: bool
         {step.phase === "answering" && step.error ? (
           <Callout role="alert" tone="danger" title={step.error}>
             {step.signedOut ? (
-              <Link href="/sign-in?next=/practice" className="type-label text-ink hover:underline">
+              <Link
+                href={`/sign-in?next=${encodeURIComponent(practicePath(focus))}`}
+                className="type-label text-ink hover:underline"
+              >
                 Sign in
               </Link>
             ) : null}
