@@ -45,7 +45,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Latest release.** `v0.18.0`, Phase 18 (More Task 2 Practice), on 24 December 2026 ([release record](specs/phase-18-release-runbook.md#7-release-record-24-december-2026)). Phase 19 (Word Order) is being built.
+**Latest release.** `v0.18.0`, Phase 18 (More Task 2 Practice), on 24 December 2026 ([release record](specs/phase-18-release-runbook.md#7-release-record-24-december-2026)). Phase 19 (Word Order) is built and waits for the owner ([runbook](specs/phase-19-release-runbook.md)).
 
 ---
 
@@ -729,7 +729,7 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ---
 
-## Phase 19 — Word Order 🔜 (in progress)
+## Phase 19 — Word Order 🔜 (built, waiting for release)
 
 **Status:** being built on `phase/19-word-order`, cut from `main` on 24 December 2026. The owner chose it, together with Task 1 maps (Phase 20), after Phase 18. The steps are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md) and the specification is [phase-19-word-order.md](specs/phase-19-word-order.md).
 
