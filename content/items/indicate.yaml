@@ -34,6 +34,7 @@ senses:
         task: writing-2
         practice:
           accept: [show, suggest, reveal]
+          order: indicate a growing interest
     relations:
       - type: synonym
         to: suggest.indicate

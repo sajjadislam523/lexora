@@ -22,6 +22,8 @@ senses:
         highlight: Automation
         skill: writing
         task: writing-2
+        practice:
+          order: is likely to replace many
       - id: ex2
         text: Automation has already changed a lot of jobs in banking, like cashiers.
         highlight: Automation

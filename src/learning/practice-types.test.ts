@@ -26,6 +26,7 @@ const example = (id: string, text: string, highlight: string, extra: Partial<Exa
     accept: [],
     acceptPreposition: [],
     exclude: [],
+    order: null,
     ...extra,
   } satisfies Example;
 };
@@ -139,6 +140,7 @@ describe("the rotation", () => {
       "term_choice",
       "preposition_choice",
       "register",
+      "word_order",
     ]);
     const types = new Set(generateExercises(advice).map((e) => e.prompt.type));
     expect([...types].sort()).toEqual(["correction", "mistake", "term", "term_choice"]);

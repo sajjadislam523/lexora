@@ -432,7 +432,7 @@ The goal is `idea → language → context → pattern → practice`, so the mod
 
 IDs are authored and permanent; published content is retired, never deleted (decision #40).
 
-**Practice (Phase 5, Step 3):** examples carry optional authored `practice` data — `practice_accept`, `practice_accept_preposition` and `practice_exclude` (arrays, empty by default; migration 0007) — for review exercises; search never reads them.
+**Practice (Phase 5, Step 3):** examples carry optional authored `practice` data — `practice_accept`, `practice_accept_preposition` and `practice_exclude` (arrays, empty by default; migration 0007), and `practice_order` (the words to put in order, or null; migration 0013) — for review exercises; search never reads them.
 
 **Exercise availability (Phase 7.4):** `senses.has_exercise` (migration 0008) records whether Practice can offer the sense: it is published and its content generates at least one exercise (`generateExercises`). The importer sets it from the same material Practice reads (`practiceMaterialFromContent`, since `IMPORTER_VERSION` 3, now 5; a new version makes the next import run even if content didn't change); an integration test checks it against the exercises generated from the database for every sense. It is null until that import, and readers then use the practice material instead (decision #95).
 
@@ -543,9 +543,10 @@ _As built in Phase 5 ([Retrieval Loop specification](specs/phase-5-retrieval-loo
   - which is correct (`mistake`): an authored mistake's two versions;
   - correct the sentence (`correction`): an authored mistake's wrong version, edited and checked against its right one (skipped when a version is over 80 characters or the two read the same);
   - choose the word / choose the preposition (`term_choice`, `preposition_choice`): the typed blank with 2–4 options, the expected answer and, as wrong options, the words an authored mistake has where its correction has the blank's answer; no hand-written distractors;
-  - which is more formal (`register`): the two headwords of an authored `more_formal` relation, asked on both senses' cards, in the formal direction only.
+  - which is more formal (`register`): the two headwords of an authored `more_formal` relation, asked on both senses' cards, in the formal direction only;
+  - put the words in order (`word_order`, Phase 19): the words an example names in `practice.order`, shuffled in their place in the sentence. Only the sentence's order is right; another order of the same words is `unrecognised`, and anything else isn't an answer.
 
-  IDs are stable (`term:`, `preposition:`, `term_choice:` or `preposition_choice:<example id>`; `mistake:` or `correction:<mistake id>`; `register:<partner sense id>`). A sense's exercises take the types in turn, in that order (`ROTATION`), and the card's `reviews` picks `list[reviews mod n]`. Options are ids `a`–`d`: `mistake` orders them by `reviews`, and the Phase 15 choices by `turn = ⌊reviews / n⌋`, so the right option moves each time round. There's no randomness. Each exercise has a client-safe prompt and a server-only key. A wrong register choice is recorded with match `option` and no mistake, so it is never mistake evidence.
+  IDs are stable (`term:`, `preposition:`, `term_choice:` or `preposition_choice:<example id>`; `mistake:` or `correction:<mistake id>`; `register:<partner sense id>`; `word_order:<example id>`). A sense's exercises take the types in turn, in that order (`ROTATION`), and the card's `reviews` picks `list[reviews mod n]`. Options are ids `a`–`d`: `mistake` orders them by `reviews`, and the Phase 15 choices by `turn = ⌊reviews / n⌋`, so the right option moves each time round. There's no randomness. Each exercise has a client-safe prompt and a server-only key. A wrong register choice is recorded with match `option` and no mistake, so it is never mistake evidence.
 
   An answer is correct only as the expected answer, another authored form of the item, or an authored `practice.accept` value. Normalisation covers only case, apostrophes, spaces and end punctuation: no fuzzy matching, stemming or synonyms. Material comes from the content rows (`src/server/content/practice.ts`) or PostgreSQL (`loadPracticeMaterial`, four statements), which are asserted equal. Generating never touches cards, logs or schedules.
 

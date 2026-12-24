@@ -75,6 +75,8 @@ senses:
         skill: writing
         task: writing-2
         pattern: of
+        practice:
+          order: diet is a leading cause of
       - id: ex2
         text: I think the main cause of stress for students is exams.
         highlight: cause of

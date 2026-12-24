@@ -30,6 +30,8 @@ senses:
         skill: speaking
         task: speaking-3
         collocation: food
+        practice:
+          order: should do more to reduce
     collocations:
       - id: food
         phrase: food waste

@@ -493,6 +493,13 @@ describe("validateContent", () => {
         'examples[1].practice.accept_preposition[0]: "for" is an authored mistake for this blank',
       ],
       [
+        "order isn't words of the sentence",
+        (c: FixtureContent) => {
+          examples(c)[0]!.practice = { order: "four words not here" };
+        },
+        "examples[0].practice.order: can't be put in order: it must be 4–8 words",
+      ],
+      [
         "accept is given for a blank that is excluded",
         (c: FixtureContent) => {
           examples(c)[0]!.practice = { accept: ["vital"], exclude: ["term"] };

@@ -23,6 +23,8 @@ senses:
         highlight: Artificial intelligence
         skill: writing
         task: writing-2
+        practice:
+          order: intelligence could transform the way doctors diagnose illness
       - id: ex2
         text: Lots of students use AI to help them revise these days.
         highlight: AI

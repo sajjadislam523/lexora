@@ -27,6 +27,7 @@ senses:
         task: writing-2
         practice:
           accept: [protect, conserve]
+          order: should do more to preserve
       - id: ex2
         text: Many indigenous communities are working to preserve their languages.
         highlight: preserve

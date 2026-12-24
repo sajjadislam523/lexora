@@ -10,6 +10,7 @@ import { GapSentence } from "@/components/lexora/gap-sentence";
 import { HighlightedText } from "@/components/lexora/highlighted-text";
 import { LanguageRow } from "@/components/lexora/language-row";
 import { MistakeRow } from "@/components/lexora/mistake-row";
+import { OrderField } from "@/components/lexora/order-field";
 import { ProgressTrack } from "@/components/lexora/progress-track";
 import { RecallTrend } from "@/components/lexora/recall-trend";
 import { SkillComparison } from "@/components/lexora/skill-comparison";
@@ -44,11 +45,13 @@ const CORRECTION_SAMPLE = "The results were similar with the previous year.";
 const SAMPLE_OPTIONS: Partial<Record<ExerciseType, number>> = {
   term_choice: 3,
   preposition_choice: 3,
+  word_order: 4,
 };
 
 export function LearningSection() {
   const [filled, setFilled] = useState(false);
   const [correction, setCorrection] = useState(CORRECTION_SAMPLE);
+  const [placed, setPlaced] = useState<number[]>([2]);
 
   return (
     <Section
@@ -182,6 +185,26 @@ export function LearningSection() {
                 obtain
               </ChoiceOption>
             </div>
+          </div>
+        </Specimen>
+
+        <Specimen
+          title="Practice: put the words in order"
+          note="Words are toggles that keep their place. A placed word has a tick and a dashed outline; it can be taken out from the sentence too."
+        >
+          <div className="space-y-4">
+            <p className="type-body text-muted-foreground">to need something</p>
+            <OrderField
+              before="Many students"
+              words={["on", "dictionaries", "rely", "online"]}
+              after="every day."
+              placed={placed}
+              onPlacedChange={setPlaced}
+            >
+              <Button type="button" size="lg" disabled={placed.length < 4}>
+                Check
+              </Button>
+            </OrderField>
           </div>
         </Specimen>
 

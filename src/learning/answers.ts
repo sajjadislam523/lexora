@@ -1,7 +1,8 @@
 /**
  * Checking a review answer against an exercise's authored key (specification §13). Deterministic
  * and deliberately narrow: an answer counts only if it is the expected answer, another authored
- * form of the item, an authored accepted answer, or — for a choice — the right option. There is
+ * form of the item, an authored accepted answer, the sentence's word order, or — for a
+ * choice — the right option. There is
  * no fuzzy matching, stemming, spelling correction or synonym lookup.
  */
 import type { ExerciseKey } from "./exercises";
@@ -33,7 +34,7 @@ export type AnswerResult =
       /** The normalised typed answer (null for a choice), as the review log stores it. */
       answer: string | null;
     }
-  /** Empty after normalisation, or not an option: not an answer at all. */
+  /** Empty after normalisation, not an option, or not the words to order: not an answer at all. */
   | { valid: false };
 
 export function evaluateAnswer(key: ExerciseKey, given: string): AnswerResult {
@@ -54,6 +55,20 @@ export function evaluateAnswer(key: ExerciseKey, given: string): AnswerResult {
 
   const answer = normaliseAnswer(given);
   if (!answer) return { valid: false };
+  if (key.kind === "order") {
+    // Only an order of exactly these words is an answer; any but the sentence's is wrong.
+    const sorted = (text: string) => text.split(" ").sort().join(" ");
+    const expected = normaliseAnswer(key.expected);
+    if (sorted(answer) !== sorted(expected)) return { valid: false };
+    const right = answer === expected;
+    return {
+      valid: true,
+      outcome: right ? "correct" : "incorrect",
+      match: right ? "expected" : "unrecognised",
+      mistakeId: null,
+      answer,
+    };
+  }
   const correct = (match: "expected" | "form" | "accepted") =>
     ({ valid: true, outcome: "correct", match, mistakeId: null, answer }) as const;
   if (answer === normaliseAnswer(key.expected)) return correct("expected");

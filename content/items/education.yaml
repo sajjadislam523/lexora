@@ -23,6 +23,8 @@ senses:
         highlight: education
         skill: writing
         task: writing-2
+        practice:
+          order: has the right to
       - id: ex2
         text: Governments should spend more on primary education than on universities.
         highlight: primary education

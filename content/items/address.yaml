@@ -34,6 +34,7 @@ senses:
         task: writing-2
         practice:
           accept: [tackle, deal with]
+          order: must address the root causes
     mistakes:
       - id: to
         wrong: The plan does not address to the problem.

@@ -22,6 +22,8 @@ senses:
         highlight: screen time
         skill: writing
         task: writing-2
+        practice:
+          order: limit their children's screen
       - id: ex2
         text: My phone tells me my screen time every week, and it's quite scary.
         highlight: screen time

@@ -9,6 +9,7 @@ import { Callout } from "@/components/lexora/callout";
 import { ChoiceOption, type ChoiceState } from "@/components/lexora/choice-option";
 import { CorrectionField } from "@/components/lexora/correction-field";
 import { GapSentence, type GapPart } from "@/components/lexora/gap-sentence";
+import { OrderField } from "@/components/lexora/order-field";
 import { PageHeader } from "@/components/lexora/page-header";
 import { ProgressTrack } from "@/components/lexora/progress-track";
 import { Button } from "@/components/ui/button";
@@ -94,8 +95,19 @@ async function send(item: ReviewItem, answer: string, focus?: PracticeFocus): Pr
 
 /* ── Feedback ──────────────────────────────────────────────────── */
 
-function Feedback({ feedback, prompt }: { feedback: ReviewFeedback; prompt: ReviewPrompt }) {
+function Feedback({
+  feedback,
+  prompt,
+  answer,
+}: {
+  feedback: ReviewFeedback;
+  prompt: ReviewPrompt;
+  answer: string;
+}) {
   const correct = feedback.outcome === "correct";
+  // What was wrong: the sentence to correct, or the learner's own order of the words.
+  const struck =
+    prompt.type === "correction" ? prompt.text : prompt.type === "word_order" ? answer : undefined;
   return (
     <Callout
       role="status"
@@ -113,11 +125,11 @@ function Feedback({ feedback, prompt }: { feedback: ReviewFeedback; prompt: Revi
             Also natural here. You saved <span className="font-semibold">“{feedback.term}”</span>.
           </p>
         ) : null}
-        {!correct && prompt.type === "correction" && prompt.text ? (
+        {!correct && struck ? (
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <s className="text-muted-foreground decoration-subtle-foreground">
               <span className="sr-only">Instead of </span>
-              {prompt.text}
+              {struck}
             </s>
             {/* Read as words, "… people write …"; a flex row shows no space for it. */}{" "}
             <ArrowRight aria-hidden className="size-3.5 shrink-0 text-subtle-foreground" />
@@ -140,7 +152,9 @@ function Feedback({ feedback, prompt }: { feedback: ReviewFeedback; prompt: Revi
         ) : null}
         {feedback.match === "unrecognised" ? (
           <p className="text-muted-foreground">
-            Lexora checks answers only against the language it has written down.
+            {prompt.type === "word_order"
+              ? "Lexora checks the order only against the sentence it has written down."
+              : "Lexora checks answers only against the language it has written down."}
           </p>
         ) : null}
         {feedback.accepted.length > 0 && feedback.match !== "accepted" ? (
@@ -174,7 +188,8 @@ function Cue({ prompt, id }: { prompt: ReviewPrompt; id?: string }) {
       </p>
     );
   }
-  const labelled = prompt.type === "term" || prompt.type === "term_choice";
+  const labelled =
+    prompt.type === "term" || prompt.type === "term_choice" || prompt.type === "word_order";
   return (
     <p id={id} className="type-body text-muted-foreground">
       {labelled && prompt.senseLabel ? (
@@ -301,6 +316,68 @@ function CorrectionBody({
           </Button>
         </CorrectionField>
       </form>
+    </div>
+  );
+}
+
+/**
+ * Put the words in order (Phase 19): the meaning, the sentence as built so far, and the words.
+ * The number keys, Backspace and Enter work from anywhere outside a control, so the exercise can
+ * be answered without moving focus from its heading.
+ */
+function OrderBody({
+  prompt,
+  step,
+  onSubmit,
+}: {
+  prompt: ReviewPrompt;
+  step: Step;
+  onSubmit: (answer: string) => void;
+}) {
+  const { before, words, after } = prompt.order!;
+  const [placed, setPlaced] = useState<number[]>([]);
+  const locked = step.phase !== "answering";
+  const complete = placed.length === words.length;
+
+  const check = useCallback(() => {
+    if (!locked && complete) onSubmit(placed.map((i) => words[i]!).join(" "));
+  }, [locked, complete, onSubmit, placed, words]);
+
+  useEffect(() => {
+    if (locked) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      const number = Number(event.key);
+      if (number >= 1 && number <= words.length) {
+        const word = number - 1;
+        setPlaced((now) => (now.includes(word) ? now.filter((i) => i !== word) : [...now, word]));
+      } else if (event.key === "Backspace") {
+        event.preventDefault();
+        setPlaced((now) => now.slice(0, -1));
+      } else if (event.key === "Enter" && !(event.target as HTMLElement).closest("button, a")) {
+        event.preventDefault();
+        check();
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [locked, words.length, check]);
+
+  return (
+    <div className="space-y-5">
+      <Cue prompt={prompt} />
+      <OrderField
+        before={before}
+        words={words}
+        after={after}
+        placed={placed}
+        onPlacedChange={setPlaced}
+        disabled={locked}
+      >
+        <Button type="button" size="lg" disabled={locked || !complete} onClick={check}>
+          {step.phase === "pending" ? "Checking…" : "Check"}
+        </Button>
+      </OrderField>
     </div>
   );
 }
@@ -470,8 +547,8 @@ function Summary({ results, more }: { results: Result[]; more: boolean }) {
 /**
  * A review session (Phase 5 specification §15): one exercise at a time, checked and recorded by
  * the server, whose answer is the only feedback shown. Keyboard: 1–4 choose (as many as there are
- * options), Enter checks or continues. A refresh reselects: answered cards aren't due any more,
- * so nothing repeats.
+ * options), 1–8 place a word, Enter checks or continues. A refresh reselects: answered cards
+ * aren't due any more, so nothing repeats.
  */
 export function ReviewSession({
   items,
@@ -495,7 +572,7 @@ export function ReviewSession({
 
   const item = items[index]!;
   const mode = ANSWER_MODE[item.prompt.type];
-  const optionCount = item.prompt.options?.length ?? 0;
+  const optionCount = item.prompt.options?.length ?? item.prompt.order?.words.length ?? 0;
   const settled = step.phase === "answered" || step.phase === "skipped";
 
   const submit = useCallback(
@@ -620,11 +697,18 @@ export function ReviewSession({
             fieldRef={fieldRef}
             onSubmit={(answer) => void submit(answer)}
           />
+        ) : mode === "order" ? (
+          <OrderBody
+            key={item.prompt.id}
+            prompt={item.prompt}
+            step={step}
+            onSubmit={(answer) => void submit(answer)}
+          />
         ) : (
           <ChoiceBody prompt={item.prompt} step={step} chosen={chosen} onChoose={choose} />
         )}
         {step.phase === "answered" ? (
-          <Feedback feedback={step.feedback} prompt={item.prompt} />
+          <Feedback feedback={step.feedback} prompt={item.prompt} answer={step.answer} />
         ) : null}
         {step.phase === "skipped" ? <Callout role="status" title={step.notice} /> : null}
         {step.phase === "answering" && step.error ? (

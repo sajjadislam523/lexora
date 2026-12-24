@@ -23,6 +23,8 @@ senses:
         highlight: International students
         skill: writing
         task: writing-2
+        practice:
+          order: students make a significant
       - id: ex2
         text: I'm a student, so I'm on a tight budget.
         highlight: student

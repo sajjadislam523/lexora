@@ -19,7 +19,12 @@ import {
   type SourceUse,
 } from "@/language/schema/vocabulary";
 
-import { EXERCISE_TYPES, generateExercises, type PracticeMaterial } from "@/learning/exercises";
+import {
+  EXERCISE_TYPES,
+  generateExercises,
+  ORDER_RULE,
+  type PracticeMaterial,
+} from "@/learning/exercises";
 import { normaliseAnswer } from "@/learning/answers";
 import type { PracticeBlank } from "@/language/schema/vocabulary";
 import { speakingQuestionSchema, type SpeakingQuestionFile } from "@/speaking/schema/content";
@@ -912,7 +917,7 @@ function containsPhrase(haystack: string, needle: string) {
  * `practice` on an example must describe a blank the example makes, and mustn't contradict the
  * content (specification §13): `accept` and `accept_preposition` only where that blank exists,
  * never repeating its expected answer or an authored wrong answer; `exclude` only for a blank the
- * example would otherwise make. Checked with the generator itself, on published senses.
+ * example would otherwise make; `order` only words the exercise can show. Checked with the generator itself, on published senses.
  */
 function checkPractice(sources: SourceFile[], items: Entry<ItemFile>[], issues: Issues) {
   for (const { data: item, map } of items) {
@@ -971,6 +976,9 @@ function checkPractice(sources: SourceFile[], items: Entry<ItemFile>[], issues: 
         for (const [i, type] of (practice.exclude ?? []).entries()) {
           if (!blank(type))
             issues.add(map, at("exclude", i), `this example makes no ${type} blank`);
+        }
+        if (practice.order && !made.some((x) => x.prompt.type === "word_order")) {
+          issues.add(map, at("order"), `can't be put in order: ${ORDER_RULE}`);
         }
       }
     }

@@ -39,6 +39,7 @@ senses:
         task: speaking-1
         practice:
           accept: [because of]
+          order: was cancelled due to
     mistakes:
       - id: clause
         wrong: Due to prices are high, people buy less.

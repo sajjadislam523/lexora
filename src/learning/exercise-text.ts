@@ -13,10 +13,11 @@ export const EXERCISE_HEADING: Record<ExerciseType, string> = {
   term_choice: "Choose the word",
   preposition_choice: "Choose the preposition",
   register: "Which is more formal?",
+  word_order: "Put the words in order",
 };
 
-/** How each type is answered: by choosing an option, or by typing. */
-export type AnswerMode = "choice" | "word" | "sentence";
+/** How each type is answered: by choosing an option, typing, or ordering words. */
+export type AnswerMode = "choice" | "word" | "sentence" | "order";
 
 export const ANSWER_MODE: Record<ExerciseType, AnswerMode> = {
   term: "word",
@@ -26,9 +27,10 @@ export const ANSWER_MODE: Record<ExerciseType, AnswerMode> = {
   term_choice: "choice",
   preposition_choice: "choice",
   register: "choice",
+  word_order: "order",
 };
 
-/** The keyboard hint under the card (hidden below `sm`). */
+/** The keyboard hint under the card (hidden below `sm`); `options` counts options or words. */
 export function exerciseHint(type: ExerciseType, options = 2): string {
   switch (ANSWER_MODE[type]) {
     case "choice":
@@ -37,6 +39,8 @@ export function exerciseHint(type: ExerciseType, options = 2): string {
       return "Edit the sentence · Enter to check, then to continue";
     case "word":
       return "Type your answer · Enter to check, then to continue";
+    case "order":
+      return `Press 1–${options} to place a word, Backspace to take one out · Enter to check, then to continue`;
   }
 }
 
@@ -49,6 +53,8 @@ export function invalidAnswerText(type: ExerciseType): string {
       return "Type the sentence to check it.";
     case "word":
       return "Type a word to check it.";
+    case "order":
+      return "Place every word to check the order.";
   }
 }
 
@@ -61,6 +67,8 @@ export function expectedLead(type: ExerciseType): string {
       return "The correction: ";
     case "register":
       return "The more formal one: ";
+    case "word_order":
+      return "Lexora’s order: ";
     default:
       return "Lexora was looking for ";
   }

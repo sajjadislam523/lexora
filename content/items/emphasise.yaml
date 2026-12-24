@@ -33,6 +33,7 @@ senses:
         task: writing-2
         practice:
           accept: [stresses, highlights, underlines]
+          order: emphasises the need for
       - id: ex2
         text: My teachers always emphasised the importance of reading.
         highlight: emphasised

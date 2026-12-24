@@ -4,7 +4,7 @@
  * same IDs. Nothing is inferred — no synonyms, similarity, fuzzy matching or models. When the
  * authored content doesn't establish an exercise and its answer, the exercise isn't generated.
  *
- * Seven types, from authored structures (Phase 5, and Phase 15's specification §2):
+ * Eight types, from authored structures (Phase 5, Phase 15's specification §2 and Phase 19's):
  *
  * - `term` (complete the sentence): an example with the item's own form blanked;
  * - `preposition` (type the preposition): an example linked to a preposition pattern, with the
@@ -13,7 +13,8 @@
  * - `correction` (correct the sentence): an authored mistake's wrong version, to fix by typing;
  * - `term_choice` and `preposition_choice` (choose the word): a `term` or `preposition` blank
  *   with its answer and the authored wrong answers for it as options;
- * - `register` (which is more formal?): an authored `more_formal` relation's two headwords.
+ * - `register` (which is more formal?): an authored `more_formal` relation's two headwords;
+ * - `word_order` (put the words in order): the words an example names as having one natural order.
  *
  * Each exercise has a client-safe `prompt` and a server-only `key`, the authored answers that
  * `evaluateAnswer` (./answers.ts) checks against. Generating changes nothing: no card, log or
@@ -31,13 +32,14 @@ export const EXERCISE_TYPES = [
   "term_choice",
   "preposition_choice",
   "register",
+  "word_order",
 ] as const;
 export type ExerciseType = (typeof EXERCISE_TYPES)[number];
 export type { PracticeBlank };
 
 /**
  * The types a card's rotation asks, in order (Phase 15 specification §2.4): Phase 5's three, then
- * Phase 15's, so each round still starts with typed recall.
+ * Phase 15's, then Phase 19's, so each round still starts with typed recall.
  */
 export const ROTATION: readonly ExerciseType[] = EXERCISE_TYPES;
 
@@ -75,6 +77,8 @@ export type PracticeMaterial = {
     accept: string[];
     acceptPreposition: string[];
     exclude: PracticeBlank[];
+    /** Authored `practice.order`: words of the sentence that have one natural order. */
+    order: string | null;
   }[];
   patterns: {
     id: string;
@@ -108,7 +112,7 @@ export type ExercisePrompt = {
   /** `term`: how many words the blank holds (not `term_choice`: it could point to the answer). */
   blankWords?: number;
   /**
-   * The meaning (`term`, `term_choice`), the pattern with its preposition hidden (`preposition`,
+   * The meaning (`term`, `term_choice`, `word_order`), the pattern with its preposition hidden (`preposition`,
    * `preposition_choice`), the kind of mistake (`correction`) or the question (`mistake`,
    * `register`).
    */
@@ -117,6 +121,8 @@ export type ExercisePrompt = {
   text?: string;
   /** Choice types: the options, in this card's order, under opaque IDs. */
   options?: { id: OptionId; text: string }[];
+  /** `word_order`: the words to order, shuffled, and the sentence before and after them. */
+  order?: { before: string; words: string[]; after: string };
 };
 
 /** How an answer is checked: authored values only, normalised with `normaliseAnswer`. */
@@ -138,6 +144,11 @@ export type ExerciseKey =
       correctOption: OptionId;
       /** Every other option, with the authored mistake it shows (null: no mistake, `register`). */
       wrong: { option: OptionId; mistakeId: string | null }[];
+    }
+  | {
+      kind: "order";
+      /** The words, in the sentence's order. */
+      expected: string;
     };
 
 export type Exercise = {
@@ -528,6 +539,74 @@ function registerExercise(
   };
 }
 
+/** What `practice.order` must be; `content:check` says it when it isn't. */
+export const ORDER_RULE =
+  "it must be 4–8 words found once in the sentence, after its first word, with only single spaces between them";
+const ORDER_WORD = "[\\p{L}\\p{N}]+(?:['’-][\\p{L}\\p{N}]+)*";
+const ORDER_WORDS = new RegExp(`^${ORDER_WORD}(?: ${ORDER_WORD}){3,7}$`, "u");
+
+/** A stable number from a string (FNV-1a, mixed), so an order can vary by example without randomness. */
+function hash(value: string) {
+  let h = 2166136261;
+  for (const char of value) h = Math.imul(h ^ char.codePointAt(0)!, 16777619);
+  // Mixed once more: without this, values that differ only at the end keep nearly the same order.
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/**
+ * The words in an order that depends only on them, the example and `turn`, and is never the
+ * right one: sorted by a hash, then turned by one when that happens to give the right order.
+ */
+function shuffled(words: string[], id: string, turn: number) {
+  const order = words
+    .map((word, i) => ({ word, i, by: hash(`${id}|${turn}|${i}`) }))
+    .sort((a, b) => a.by - b.by || a.i - b.i)
+    .map(({ word }) => word);
+  const own = (list: string[]) => list.every((word, i) => word === words[i]);
+  while (own(order) && new Set(order).size > 1) order.push(order.shift()!);
+  return order;
+}
+
+/**
+ * Put the words in order (Phase 19 §2): the words an example's author named as having one natural
+ * order in their place; the rest of the sentence is given. The order they are shown in plays no
+ * part in checking. Skipped when they don't have the form `ORDER_RULE` describes.
+ */
+function orderExercise(
+  material: PracticeMaterial,
+  example: PracticeMaterial["examples"][number],
+  turn: number,
+): Exercise | null {
+  const { order, text } = example;
+  if (!order || !ORDER_WORDS.test(order) || order.length > ANSWER_MAX_CHARS) return null;
+  const words = wordsOf(order);
+  const tokens = tokenise(text);
+  const at = occurrences(tokens, words);
+  if (at.length !== 1 || at[0] === 0) return null;
+  const start = tokens[at[0]!]!.start;
+  const end = tokens[at[0]! + words.length - 1]!.end;
+  if (text.slice(start, end) !== order) return null;
+  return {
+    prompt: {
+      id: `word_order:${example.id}`,
+      type: "word_order",
+      senseId: material.senseId,
+      term: material.term,
+      ...(material.senseLabel && { senseLabel: material.senseLabel }),
+      cue: material.definition,
+      order: {
+        before: text.slice(0, start).trimEnd(),
+        words: shuffled(order.split(" "), example.id, turn),
+        after: text.slice(end).trimStart(),
+      },
+    },
+    key: { kind: "order", expected: order },
+    source: example.id,
+  };
+}
+
 /**
  * Every exercise of each type the sense's authored content supports, each list in authored order.
  * `reviews` sets Phase 5's `mistake` option order; `turn` sets Phase 15's choice types' order.
@@ -550,6 +629,9 @@ function exerciseLists(material: PracticeMaterial, reviews: number, turn: number
     preposition_choice: choices(preposition),
     register: material.register.flatMap(
       (partner, position) => registerExercise(material, partner, position, turn) ?? [],
+    ),
+    word_order: material.examples.flatMap(
+      (example) => orderExercise(material, example, turn) ?? [],
     ),
   } satisfies Record<ExerciseType, Exercise[]>;
 }
@@ -620,6 +702,7 @@ export function inFocus(
       case "term_choice":
         return focus === "collocations" && linked.has(source);
       case "register":
+      case "word_order":
         return false;
     }
   };

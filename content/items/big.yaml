@@ -25,6 +25,8 @@ senses:
         highlight: biggest
         skill: speaking
         task: speaking-2
+        practice:
+          order: the biggest decision I've
       - id: ex2
         text: There is a big difference between the two age groups.
         highlight: big difference

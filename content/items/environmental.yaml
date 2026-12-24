@@ -30,6 +30,8 @@ senses:
         skill: writing
         task: writing-2
         collocation: issues
+        practice:
+          order: should do more to tackle
       - id: ex3
         text: I try to buy environmentally friendly products when I can.
         highlight: environmentally friendly

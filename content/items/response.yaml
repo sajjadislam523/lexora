@@ -23,6 +23,8 @@ senses:
         skill: writing
         task: writing-2
         pattern: to
+        practice:
+          order: introduced in response to
       - id: ex2
         text: The government's response to the floods was far too slow.
         highlight: response to

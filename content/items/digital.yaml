@@ -29,6 +29,8 @@ senses:
         skill: speaking
         task: speaking-3
         collocation: skills
+        practice:
+          order: teach digital skills from
     collocations:
       - id: divide
         phrase: the digital divide

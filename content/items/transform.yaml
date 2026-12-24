@@ -28,6 +28,7 @@ senses:
         task: writing-2
         practice:
           accept: [revolutionised, revolutionized, changed]
+          order: have transformed the way people communicate
       - id: ex2
         text: The new metro has transformed my city — it's so much easier to get around.
         highlight: transformed
