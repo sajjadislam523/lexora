@@ -26,6 +26,8 @@ senses:
         skill: writing
         task: writing-2
         pattern: with
+        practice:
+          order: struggling to cope with
       - id: ex2
         text: I cope with stress by going for long walks.
         highlight: cope with

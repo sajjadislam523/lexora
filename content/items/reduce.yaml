@@ -27,6 +27,7 @@ senses:
         task: writing-2
         practice:
           accept: [lower, cut, decrease]
+          order: could reduce obesity among
       - id: ex2
         text: Working from home reduces the time people spend commuting.
         highlight: reduces

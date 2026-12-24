@@ -14,6 +14,8 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
  * `mistake:…:with` (right: b), `correction:…:with`, `preposition_choice:…:ex1` (a: to, b: with).
  * `benefit.noun` has collocation blanks and nothing for prepositions; `significant.notable`'s
  * `ex1` shows a collocation too, so it is in that drill as well.
+ *
+ * Phase 19: `disease.condition` rotates `term:…:ex1`, then `word_order:…:ex1`.
  */
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const ORIGIN = new URL(BASE_URL).origin;
@@ -22,6 +24,7 @@ const [, learner] = inject("learners");
 const NOTABLE = "significant.notable";
 const ADAPT = "adapt-to.adjust";
 const BENEFIT = "benefit.noun";
+const DISEASE = "disease.condition";
 type Focus = "prepositions" | "collocations";
 
 function answer(
@@ -257,6 +260,43 @@ describe("a drill whose list differs from the rotation", () => {
     const inDrill = await answer(NOTABLE, id, 1, "a", "collocations");
     expect(inDrill.status).toBe(200);
     expect(await inDrill.json()).toMatchObject({ outcome: "correct", expected: "significant" });
+    expect(await logCount()).toBe(2);
+  });
+});
+
+describe("putting the words in order (Phase 19)", () => {
+  const id = `word_order:${DISEASE}:ex1`;
+  const right = "increases the risk of";
+
+  beforeAll(async () => {
+    await reset();
+    await save(DISEASE);
+    expect((await answer(DISEASE, `term:${DISEASE}:ex1`, 0, "disease")).status).toBe(200);
+    await due();
+  });
+
+  it("shows the words without their order, and refuses other words", async () => {
+    const html = await page("/practice");
+    expect(heading(html)).toBe("Put the words in order");
+    shownWithoutKey(html, id);
+    expect(html).not.toContain(right);
+    const refused = await answer(DISEASE, id, 1, "increases the risk");
+    expect(await refused.json()).toMatchObject({ error: "invalid_answer" });
+    expect(await logCount()).toBe(1);
+  });
+
+  it("marks another order wrong with the right one, once", async () => {
+    const wrong = "the increases risk of";
+    const first = await answer(DISEASE, id, 1, wrong);
+    expect(await first.json()).toMatchObject({
+      outcome: "incorrect",
+      match: "unrecognised",
+      expected: right,
+      duplicate: false,
+    });
+    expect(await (await answer(DISEASE, id, 1, wrong)).json()).toMatchObject({
+      duplicate: true,
+    });
     expect(await logCount()).toBe(2);
   });
 });

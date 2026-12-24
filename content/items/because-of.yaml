@@ -31,6 +31,7 @@ senses:
         task: writing-2
         practice:
           accept: [due to, owing to, as a result of]
+          order: were cancelled because of
     relations:
       - type: more_formal
         to: due-to.cause

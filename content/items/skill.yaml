@@ -29,6 +29,8 @@ senses:
         highlight: cooking skills
         skill: speaking
         task: speaking-1
+        practice:
+          order: like to improve my
     collocations:
       - id: communication
         phrase: communication skills

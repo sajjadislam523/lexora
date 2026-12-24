@@ -36,6 +36,7 @@ senses:
         task: writing-2
         practice:
           accept: [plunged, collapsed]
+          order: plummeted after decades of
     relations:
       - type: alternative
         to: fall.verb

@@ -29,6 +29,8 @@ senses:
         skill: writing
         task: writing-2
         collocation: system
+        practice:
+          order: puts pressure on the
       - id: ex3
         text: Healthcare is free in my country, which I think is fantastic.
         highlight: Healthcare

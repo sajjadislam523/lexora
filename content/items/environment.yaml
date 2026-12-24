@@ -25,6 +25,7 @@ senses:
         task: writing-2
         practice:
           accept: [nature]
+          order: tourism can do serious
       - id: ex2
         text: I try to protect the environment by cycling instead of driving.
         highlight: protect the environment

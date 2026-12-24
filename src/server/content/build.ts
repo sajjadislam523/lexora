@@ -26,9 +26,9 @@ import type { ValidatedContent } from "./validate";
  * Bump when the row-building rules change, so the next import runs even if content didn't.
  * 2: examples carry `practice` (Phase 5 Step 3). 3: senses carry `has_exercise` (Phase 7.4).
  * 4: Writing prompts and model answers (P8.10a). 5: Speaking questions (P8.10b).
- * 6: Writing prompts carry `essay_type` (P18.2).
+ * 6: Writing prompts carry `essay_type` (P18.2). 7: examples carry `practice.order` (P19.1).
  */
-export const IMPORTER_VERSION = 6;
+export const IMPORTER_VERSION = 7;
 
 type Insert<T extends { $inferInsert: unknown }> = T["$inferInsert"];
 
@@ -323,6 +323,7 @@ function buildSense(rows: ContentRows, item: ItemFile, sense: SenseFile, positio
       practiceAccept: example.practice?.accept ?? [],
       practiceAcceptPreposition: example.practice?.accept_preposition ?? [],
       practiceExclude: example.practice?.exclude ?? [],
+      practiceOrder: example.practice?.order ?? null,
     }),
   );
 

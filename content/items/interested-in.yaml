@@ -29,6 +29,8 @@ senses:
         skill: writing
         task: writing-2
         pattern: in
+        practice:
+          order: are interested in following
       - id: ex3
         text: I'm not really interested in sport, to be honest.
         highlight: interested in

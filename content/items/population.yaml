@@ -29,6 +29,8 @@ senses:
         skill: writing
         task: writing-2
         collocation: ageing
+        practice:
+          order: population will put pressure on
       - id: ex3
         text: My hometown has a population of about fifty thousand.
         highlight: population of

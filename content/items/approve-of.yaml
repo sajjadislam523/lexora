@@ -32,6 +32,8 @@ senses:
         skill: speaking
         task: speaking-2
         pattern: of
+        practice:
+          order: didn't approve of me
     preposition_patterns:
       - id: of
         base: approve

@@ -62,6 +62,8 @@ senses:
         highlight: suggest introducing
         skill: writing
         task: writing-2
+        practice:
+          order: suggest introducing a four-day
       - id: ex2
         text: I'd suggest that the council builds more cycle lanes.
         highlight: suggest that

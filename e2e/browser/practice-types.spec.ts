@@ -14,6 +14,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 
 const NOTABLE = "significant.notable";
 const ADAPT = "adapt-to.adjust";
+const DISEASE = "disease.condition";
 
 /** Saves a meaning and answers its first reviews over HTTP, then makes it due again. */
 async function reach(
@@ -179,4 +180,82 @@ test("a preposition drill by keyboard: chosen from the links, answered with its 
   await expect(page.getByText("No preposition practice is due right now")).toBeVisible();
   await expect(page.getByText(/The next one is in \d+ days?\./)).toBeVisible();
   await noSidewaysScroll(page);
+});
+
+test.describe("put the words in order (Phase 19), at 320px", () => {
+  test.use({ viewport: { width: 320, height: 720 } });
+  const RIGHT = ["increases", "the", "risk", "of"];
+
+  const open = async (page: Page, email: string) => {
+    await reach(page, email, DISEASE, [[`term:${DISEASE}:ex1`, "disease"]]);
+    await page.goto("/practice");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Put the words in order");
+    await expect.poll(() => focused(page)).toMatchObject({ tag: "h1" });
+  };
+  const bank = (page: Page) => page.getByRole("group", { name: "Words to place" });
+  const sentence = (page: Page) => page.getByRole("group", { name: "Your sentence" });
+  const soFar = (page: Page) => page.getByRole("log", { name: "Sentence so far" });
+  /** The number key of each word, from the order the page shows them in. */
+  const keys = async (page: Page) => {
+    const shown = await bank(page)
+      .getByRole("button")
+      .evaluateAll((buttons) => buttons.map((b) => b.lastChild!.textContent));
+    return RIGHT.map((word) => String(shown.indexOf(word) + 1));
+  };
+
+  test("by keyboard: placed, taken out, checked once complete", async ({ page, learner }) => {
+    await open(page, learner.email);
+    await noSidewaysScroll(page);
+    const order = await keys(page);
+    const check = page.getByRole("button", { name: "Check" });
+
+    await page.keyboard.press(order[1]!);
+    await page.keyboard.press(order[0]!);
+    await expect(soFar(page)).toContainText("the increases …");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press(order[1]!);
+    await expect(soFar(page)).toHaveText("");
+
+    for (const key of order.slice(0, 3)) await page.keyboard.press(key);
+    // Not complete: Enter does nothing.
+    await page.keyboard.press("Enter");
+    await expect(check).toBeDisabled();
+    await page.keyboard.press(order[3]!);
+    await expect(check).toBeEnabled();
+    await noSidewaysScroll(page);
+    await page.keyboard.press("Enter");
+    await expect(feedback(page)).toContainText("Correct");
+    await expect.poll(() => focused(page)).toMatchObject({ tag: "button", text: "Finish" });
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Session complete")).toBeVisible();
+  });
+
+  test("by touch: a word goes in and out, focus is kept, and a wrong order is explained", async ({
+    page,
+    learner,
+  }) => {
+    await open(page, learner.email);
+    const word = (name: string) => bank(page).getByRole("button", { name });
+    await word("increases").click();
+    await expect(word("increases")).toHaveAttribute("aria-pressed", "true");
+    await sentence(page).getByRole("button", { name: "Take out increases" }).click();
+    await expect(word("increases")).toHaveAttribute("aria-pressed", "false");
+    await expect(word("increases")).toBeFocused();
+    // The same when a key takes out the word in the sentence that has focus.
+    await word("increases").click();
+    await sentence(page).getByRole("button", { name: "Take out increases" }).focus();
+    await page.keyboard.press("Backspace");
+    await expect(word("increases")).toHaveAttribute("aria-pressed", "false");
+    await expect(word("increases")).toBeFocused();
+
+    for (const name of ["the", "increases", "risk", "of"]) {
+      await word(name).click();
+    }
+    await page.getByRole("button", { name: "Check" }).click();
+    await expect(feedback(page)).toContainText("Not quite");
+    await expect(feedback(page)).toContainText(
+      "Instead of the increases risk of write increases the risk of",
+    );
+    await noSidewaysScroll(page);
+  });
 });

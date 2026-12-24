@@ -26,6 +26,7 @@ senses:
         task: writing-2
         practice:
           accept: [syllabus]
+          order: skills should be part of
       - id: ex2
         text: Art was hardly on the curriculum at my secondary school.
         highlight: on the curriculum

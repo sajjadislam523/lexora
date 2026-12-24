@@ -63,6 +63,7 @@ senses:
         task: writing-1
         practice:
           accept: [stabilised, stabilized]
+          order: plateaued at around 500
       - id: ex2
         text: The number of members has plateaued since 2018.
         highlight: plateaued

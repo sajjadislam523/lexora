@@ -87,6 +87,7 @@ describe.skipIf(!hasDatabase)("migration 0011: practice types (PostgreSQL)", () 
       "term_choice",
       "preposition_choice",
       "register",
+      "word_order", // migration 0013
     ]);
     expect(await enumValues("answer_match")).toEqual([
       "expected",

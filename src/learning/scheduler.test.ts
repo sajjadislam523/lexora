@@ -199,7 +199,7 @@ describe("review wording", () => {
       "You’ve made this mistake 2 times in the last 30 days.",
     );
     expect(evidenceText({ kind: "typed", wrong: "at", times: 3 })).toBe(
-      "You typed “at” 3 times in the last 30 days.",
+      "You answered “at” 3 times in the last 30 days.",
     );
   });
 });

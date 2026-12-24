@@ -36,6 +36,7 @@ senses:
         task: writing-2
         practice:
           accept: [fell, dropped, decreased, declined]
+          order: went down when the
     relations:
       - type: more_formal
         to: decrease.verb

@@ -32,6 +32,8 @@ senses:
         highlight: Recycling
         skill: writing
         task: writing-2
+        practice:
+          order: be made compulsory for
       - id: ex3
         text: We recycle almost everything at home — paper, glass, plastic.
         highlight: recycle

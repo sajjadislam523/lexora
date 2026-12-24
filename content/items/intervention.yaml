@@ -32,6 +32,7 @@ senses:
         collocation: early
         practice:
           accept: [treatment, action]
+          order: stop minor health problems
     collocations:
       - id: government
         phrase: government intervention

@@ -25,6 +25,7 @@ senses:
         pattern: to
         practice:
           accept: [attitude]
+          order: takes a very different approach
       - id: ex2
         text: My teacher's approach to grammar made it much easier to understand.
         highlight: approach to
