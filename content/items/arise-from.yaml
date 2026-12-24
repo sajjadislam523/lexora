@@ -27,6 +27,8 @@ senses:
         skill: writing
         task: writing-2
         pattern: from
+        practice:
+          order: arise from the rapid
       - id: ex2
         text: Conflicts often arise from misunderstandings between cultures.
         highlight: arise from

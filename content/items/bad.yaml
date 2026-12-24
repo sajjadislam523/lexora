@@ -32,6 +32,8 @@ senses:
         skill: writing
         task: writing-2
         pattern: for
+        practice:
+          order: pollution is bad for children's lungs
     preposition_patterns:
       - id: for
         base: bad

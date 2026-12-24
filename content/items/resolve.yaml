@@ -26,6 +26,7 @@ senses:
         task: writing-2
         practice:
           accept: [settled]
+          order: resolved after months of
       - id: ex2
         text: Better communication could resolve many conflicts at work.
         highlight: resolve

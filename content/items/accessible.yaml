@@ -33,6 +33,8 @@ senses:
         skill: writing
         task: writing-2
         pattern: to
+        practice:
+          order: should be accessible to wheelchair
       - id: ex3
         text: The city centre is very accessible by public transport.
         highlight: accessible

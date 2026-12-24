@@ -34,6 +34,8 @@ senses:
         skill: speaking
         task: speaking-2
         pattern: to
+        practice:
+          order: most of my weekends
     preposition_patterns:
       - id: to
         base: devote

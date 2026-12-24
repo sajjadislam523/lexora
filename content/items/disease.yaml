@@ -23,6 +23,8 @@ senses:
         highlight: heart disease
         skill: writing
         task: writing-2
+        practice:
+          order: increases the risk of
       - id: ex2
         text: Vaccines have helped stop the spread of many diseases.
         highlight: spread of many diseases

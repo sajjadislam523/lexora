@@ -32,6 +32,8 @@ senses:
         highlight: considering doing
         skill: speaking
         task: speaking-1
+        practice:
+          order: considering doing a master's
     mistakes:
       - id: to-do
         wrong: Many people consider to move abroad.

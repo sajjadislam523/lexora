@@ -23,6 +23,8 @@ senses:
         skill: writing
         task: writing-2
         collocation: concerns
+        practice:
+          order: recognition cameras raise serious privacy concerns
       - id: ex2
         text: I think posting photos of children online is an invasion of privacy.
         highlight: invasion of privacy

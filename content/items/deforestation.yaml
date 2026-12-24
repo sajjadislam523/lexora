@@ -27,6 +27,8 @@ senses:
         highlight: Large-scale deforestation
         skill: writing
         task: writing-2
+        practice:
+          order: deforestation releases huge amounts of
     relations:
       - type: related
         to: habitat.home

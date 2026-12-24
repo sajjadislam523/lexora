@@ -88,7 +88,7 @@ describe.skipIf(!hasDatabase)("review sessions and answers (PostgreSQL)", () => 
     const { db, schema } = mod;
     for (const key of [
       ...["empty", "order", "limit", "a", "b", "c", "d", "e", "f", "g", "h", "i"],
-      ...["ev1", "ev2", "ev3", "ev4", "ev5", "ev6", "ev7", "flow"],
+      ...["words", "ev1", "ev2", "ev3", "ev4", "ev5", "ev6", "ev7", "flow"],
     ]) {
       user(key);
     }
@@ -151,6 +151,14 @@ describe.skipIf(!hasDatabase)("review sessions and answers (PostgreSQL)", () => 
         definition: `Bulk ${key}.`,
         bestWhen: "-",
       })),
+      {
+        ...base,
+        id: sense("words"),
+        position: 10,
+        label: "words",
+        definition: "Word order.",
+        bestWhen: "-",
+      },
       {
         ...base,
         id: sense("retired"),
@@ -217,12 +225,24 @@ describe.skipIf(!hasDatabase)("review sessions and answers (PostgreSQL)", () => 
       practiceAccept: ["depend"],
       practiceAcceptPreposition: ["upon"],
     });
+    // Only words to put in order (Phase 19): its other blanks are excluded.
+    await db.insert(schema.examples).values({
+      id: `${sense("words")}:ex1`,
+      senseId: sense("words"),
+      text: "Many students rely on online dictionaries.",
+      highlights: [{ start: 14, end: 18 }],
+      skill: "writing",
+      position: 0,
+      sourceId,
+      practiceExclude: ["term"],
+      practiceOrder: "students rely on online dictionaries",
+    });
   });
 
   afterAll(async () => {
     if (!mod) return;
     const { db, schema } = mod;
-    const ids = ["main", "bare", "retired", ...BULK].map(sense);
+    const ids = ["main", "bare", "words", "retired", ...BULK].map(sense);
     await db.delete(schema.users).where(inArray(schema.users.id, users));
     await db.delete(schema.examples).where(inArray(schema.examples.senseId, ids));
     await db
@@ -304,6 +324,60 @@ describe.skipIf(!hasDatabase)("review sessions and answers (PostgreSQL)", () => 
       expect(next).toMatchObject({
         kind: "session",
         items: [{ senseId: sense("main"), expectedReviews: 1, prompt: { id: PREPOSITION } }],
+      });
+    });
+  });
+
+  describe("putting words in order (Phase 19)", () => {
+    const ORDER = `word_order:${sense("words")}:ex1`;
+    const reply = (answer: string, expectedReviews: number, now: Date) =>
+      mod.review.answerReview(
+        user("words"),
+        { senseId: sense("words"), exerciseId: ORDER, expectedReviews, answer },
+        now,
+      );
+
+    it("shows the words shuffled, without the sentence", async () => {
+      await save(user("words"), "words");
+      const session = await mod.review.loadReviewSession(user("words"), NOW);
+      if (session.kind !== "session") throw new Error(session.kind);
+      const { prompt } = session.items[0]!;
+      expect(prompt).toMatchObject({ id: ORDER, order: { before: "Many", after: "." } });
+      expect(prompt.order!.words).toHaveLength(5);
+      expect(JSON.stringify(session)).not.toContain("rely on online");
+    });
+
+    it("records nothing for anything but these words", async () => {
+      expect((await reply("students rely on dictionaries", 0, NOW)).status).toBe("invalid_answer");
+      expect(await logs(user("words"))).toBe(0);
+    });
+
+    it("stores a wrong order, and says when it is made again", async () => {
+      const wrong = "students on rely online dictionaries";
+      const first = await reply(wrong, 0, NOW);
+      expect(first).toMatchObject({
+        status: "recorded",
+        feedback: {
+          outcome: "incorrect",
+          match: "unrecognised",
+          expected: "students rely on online dictionaries",
+          explanation: null,
+          evidence: null,
+        },
+      });
+      const second = await reply(wrong, 1, at(3));
+      expect(second).toMatchObject({ status: "recorded", feedback: { evidence: { times: 2 } } });
+      const [row] = await mod.db
+        .select()
+        .from(mod.schema.reviewLog)
+        .where(eq(mod.schema.reviewLog.userId, user("words")));
+      expect(row).toMatchObject({ exerciseType: "word_order", answer: wrong });
+    });
+
+    it("accepts the sentence's order", async () => {
+      expect(await reply("students rely on online dictionaries", 2, at(10))).toMatchObject({
+        status: "recorded",
+        feedback: { outcome: "correct", match: "expected" },
       });
     });
   });

@@ -166,6 +166,7 @@ const exampleSchema = z.strictObject({
       accept: uniqueList(text).optional(),
       accept_preposition: uniqueList(text).optional(),
       exclude: uniqueList(z.enum(PRACTICE_BLANKS)).optional(),
+      order: text.optional(),
     })
     .optional(),
   /** Defaults to the item's source. */

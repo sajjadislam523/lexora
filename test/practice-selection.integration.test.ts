@@ -329,7 +329,9 @@ describe.skipIf(!hasDatabase)("practice selection (PostgreSQL)", () => {
               : key.wrong[0]!.option
             : right
               ? key.expected
-              : key.mistakes[0]!.answer;
+              : key.kind === "typed"
+                ? key.mistakes[0]!.answer
+                : "";
         const result = await mod.review.answerReview(
           dave,
           {

@@ -36,6 +36,7 @@ const example = (
   accept: [],
   acceptPreposition: [],
   exclude: [],
+  order: null,
   ...extra,
 });
 

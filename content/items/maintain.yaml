@@ -34,6 +34,7 @@ senses:
         task: writing-2
         practice:
           accept: [keep, preserve, retain]
+          order: helps older people maintain
       - id: ex3
         text: It's hard to maintain a healthy diet when you work long hours.
         highlight: maintain

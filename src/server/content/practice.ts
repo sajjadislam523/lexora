@@ -39,6 +39,7 @@ export type PracticeRows = {
     practiceAccept?: string[] | null;
     practiceAcceptPreposition?: string[] | null;
     practiceExclude?: PracticeBlank[] | null;
+    practiceOrder?: string | null;
   }[];
   patterns: {
     id: string;
@@ -118,6 +119,7 @@ export function assemblePracticeMaterial(
           accept: e.practiceAccept ?? [],
           acceptPreposition: e.practiceAcceptPreposition ?? [],
           exclude: e.practiceExclude ?? [],
+          order: e.practiceOrder ?? null,
         })),
       patterns: rows.patterns
         .filter((p) => p.senseId === sense.id)
@@ -185,6 +187,7 @@ export function practiceMaterialFromContent(rows: ContentRows): PracticeMaterial
       practiceAccept: e.practiceAccept,
       practiceAcceptPreposition: e.practiceAcceptPreposition,
       practiceExclude: e.practiceExclude,
+      practiceOrder: e.practiceOrder,
     })),
     patterns: rows.prepositionPatterns.map((p) => ({
       id: p.id,
@@ -242,6 +245,7 @@ export type PracticeInventory = {
   term_choice: number;
   preposition_choice: number;
   register: number;
+  word_order: number;
   total: number;
   /** Senses by how many exercises they have: none, one, two or more. */
   sensesWithExercises: { none: number; one: number; twoOrMore: number };
@@ -264,6 +268,7 @@ export function practiceInventory(materials: readonly PracticeMaterial[]): Pract
     term_choice: 0,
     preposition_choice: 0,
     register: 0,
+    word_order: 0,
     total: 0,
     sensesWithExercises: { none: 0, one: 0, twoOrMore: 0 },
     sensesWithTypes: Object.fromEntries(

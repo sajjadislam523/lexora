@@ -342,6 +342,8 @@ export const examples = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::practice_blank[]`),
+    /** Authored `practice.order`: the words to put in order, with one natural order (Phase 19). */
+    practiceOrder: text(),
   },
   (table) => [index("examples_sense_position_idx").on(table.senseId, table.position)],
 );

@@ -31,6 +31,8 @@ senses:
         skill: writing
         task: writing-2
         pattern: in
+        practice:
+          order: students should participate in
       - id: ex3
         text: I used to participate in a lot of school debates.
         highlight: participate in

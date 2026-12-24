@@ -26,6 +26,7 @@ senses:
         task: writing-2
         practice:
           accept: [consider, examine, explore]
+          order: discuss both sides of
       - id: ex2
         text: My friends and I often discuss politics.
         highlight: discuss

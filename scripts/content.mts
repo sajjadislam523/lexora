@@ -64,7 +64,10 @@ function reportPractice(content: ValidatedContent) {
         ?.map((part) => (typeof part === "string" ? part : "___"))
         .join("");
       const options = prompt.options?.map((option) => `${option.id}) ${option.text}`).join("  |  ");
-      const shown = [sentence ?? prompt.text, options].filter(Boolean).join("\n  ");
+      const order =
+        prompt.order &&
+        `${prompt.order.before} [${prompt.order.words.join(" / ")}] ${prompt.order.after}`;
+      const shown = [sentence ?? prompt.text ?? order, options].filter(Boolean).join("\n  ");
       const answers =
         key.kind === "typed"
           ? [
@@ -73,10 +76,12 @@ function reportPractice(content: ValidatedContent) {
               key.accepted.length ? `accepted ${key.accepted.join(", ")}` : "",
               key.mistakes.length ? `mistakes ${key.mistakes.map((m) => m.answer).join(", ")}` : "",
             ]
-          : [
-              `correct ${key.correctOption}) "${key.expected}"`,
-              ...key.wrong.map((w) => `${w.option}) ${w.mistakeId ?? "not an authored mistake"}`),
-            ];
+          : key.kind === "order"
+            ? [`expected "${key.expected}"`]
+            : [
+                `correct ${key.correctOption}) "${key.expected}"`,
+                ...key.wrong.map((w) => `${w.option}) ${w.mistakeId ?? "not an authored mistake"}`),
+              ];
       console.log(`\n${prompt.id}\n  ${shown}\n  ${answers.filter(Boolean).join(" · ")}`);
     }
   }

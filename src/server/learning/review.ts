@@ -195,8 +195,8 @@ const QUEUE_LIMIT = 10;
 
 /**
  * A prompt as the browser gets it. Every type but "which is correct?" leaves out the headword: in
- * a typed or choose-the-word exercise it would be the answer, and a correction or "which is more
- * formal?" doesn't need it. A "which is correct?" shows it, since both options contain it. Choice
+ * a typed or choose-the-word exercise it would be the answer, and a correction, "which is more
+ * formal?" or a sentence to put in order doesn't need it. A "which is correct?" shows it, since both options contain it. Choice
  * options are `{ id, text }` only: nothing marks the right one.
  */
 export type ReviewPrompt = Omit<ExercisePrompt, "term"> & { term?: string };
@@ -503,6 +503,9 @@ function explanationFor(
     case "term":
     case "term_choice":
       return answer.outcome === "correct" ? null : (mistake ?? bestWhen);
+    // The two orders say it: no authored text is about word order.
+    case "word_order":
+      return null;
   }
 }
 

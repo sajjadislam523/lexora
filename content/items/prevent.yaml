@@ -41,6 +41,7 @@ senses:
         task: speaking-3
         practice:
           accept: [stop]
+          order: a helmet can prevent
     preposition_patterns:
       - id: from
         base: prevent

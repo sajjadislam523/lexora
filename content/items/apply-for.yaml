@@ -26,6 +26,8 @@ senses:
         skill: writing
         task: writing-2
         pattern: for
+        practice:
+          order: apply for the same
       - id: ex2
         text: I applied to three universities in the end.
         highlight: applied to

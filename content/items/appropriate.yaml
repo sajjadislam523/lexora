@@ -32,6 +32,7 @@ senses:
         task: writing-2
         practice:
           accept: [suitable, necessary]
+          order: must take appropriate action to
       - id: ex3
         text: I don't think it's appropriate to use your phone during a meal.
         highlight: appropriate

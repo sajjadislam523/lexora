@@ -30,6 +30,8 @@ senses:
         skill: speaking
         task: speaking-1
         pattern: in
+        practice:
+          order: like a career in
     preposition_patterns:
       - id: in
         base: career

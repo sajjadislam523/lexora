@@ -30,6 +30,8 @@ senses:
         skill: speaking
         task: speaking-2
         collocation: go-on
+        practice:
+          order: went on a diet
     collocations:
       - id: balanced
         phrase: a balanced diet

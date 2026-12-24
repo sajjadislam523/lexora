@@ -38,6 +38,7 @@ senses:
         pattern: in
         practice:
           accept: [plays a vital role]
+          order: plays a crucial role in
       - id: ex3
         text: My grandmother played a crucial role in bringing me up.
         highlight: played a crucial role in

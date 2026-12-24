@@ -34,6 +34,8 @@ senses:
         skill: writing
         task: writing-2
         pattern: to
+        practice:
+          order: poses a threat to
     preposition_patterns:
       - id: to
         base: pose a threat

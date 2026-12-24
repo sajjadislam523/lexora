@@ -25,6 +25,7 @@ senses:
         task: writing-2
         practice:
           accept: [job, career]
+          order: a demanding profession that
       - id: ex2
         text: Lots of people in my family are in the medical profession.
         highlight: medical profession

@@ -21,6 +21,8 @@ senses:
         highlight: information
         skill: writing
         task: writing-2
+        practice:
+          order: gives people instant access
       - id: ex2
         text: I usually get information about local events from social media.
         highlight: information about

@@ -25,6 +25,7 @@ senses:
         task: writing-2
         practice:
           accept: [nature]
+          order: can do serious damage to
       - id: ex2
         text: I try to protect the environment by cycling instead of driving.
         highlight: protect the environment

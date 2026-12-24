@@ -27,6 +27,7 @@ senses:
         task: writing-2
         practice:
           accept: [support, recommend, favour, favor]
+          order: doctors advocate a tax on
       - id: ex2
         text: Some educators advocate replacing exams with continuous assessment.
         highlight: advocate replacing

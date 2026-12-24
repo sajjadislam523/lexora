@@ -34,6 +34,7 @@ senses:
         pattern: on
         practice:
           accept: [reliance]
+          order: must reduce its dependence
     preposition_patterns:
       - id: on
         base: dependence

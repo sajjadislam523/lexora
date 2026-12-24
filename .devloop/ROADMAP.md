@@ -235,8 +235,8 @@ Goal: a learner who writes regularly doesn't run out of Task 2 questions, and ca
 Goal: Practice gains an exercise that puts the words of a published example in order. It is asked only for examples marked as having one natural order, checked on the server and recorded like every other type. No AI and no new sentences; one migration and one content import. Chosen by the owner on 24 December 2026. Specification: [phase-19-word-order.md](../docs/specs/phase-19-word-order.md).
 
 - [x] P19.0 Kickoff: Phase 18's release recorded, this section, the specification and the status lines. Done when: the docs name Phase 19 as current and `pnpm format:check` passes
-- [ ] P19.1 Data: migration `0013` (`word_order`, `examples.practice_order`), `practice.order` in the content schema with its checks, the importer, and the sentences marked, with their worksheet. Done when: the migration applies to a fresh database and to one with review data, and `content:check` refuses a sentence the exercise can't show
-- [ ] P19.2 Exercise: generator, answer check, feedback, screen and wording, in the rotation. Done when: unit, integration, HTTP and browser tests cover it, it works by keyboard alone and at 320px, and the inventory is pinned
+- [x] P19.1 Data: migration `0013` (`word_order`, `examples.practice_order`), `practice.order` in the content schema with its checks, the importer, and the sentences marked, with their worksheet. Done when: the migration applies to a fresh database and to one with review data, and `content:check` refuses a sentence the exercise can't show
+- [x] P19.2 Exercise: generator, answer check, feedback, screen and wording, in the rotation. Done when: unit, integration, HTTP and browser tests cover it, it works by keyboard alone and at 320px, and the inventory is pinned
 - [ ] P19.3 Close the phase: docs, release runbook and the phase PR into `main` for the owner. Done when: CI passes on the phase PR
 
 ## Phase 20: Task 1 Maps

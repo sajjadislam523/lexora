@@ -60,7 +60,7 @@ export const reviewCards = pgTable(
   ],
 );
 
-// Phase 15 added the last four (migration 0011): new values go at the end.
+// Phase 15 added four (migration 0011), Phase 19 `word_order` (0013): new values go at the end.
 export const reviewExerciseType = pgEnum("review_exercise_type", [
   "term",
   "preposition",
@@ -69,6 +69,7 @@ export const reviewExerciseType = pgEnum("review_exercise_type", [
   "term_choice",
   "preposition_choice",
   "register",
+  "word_order",
 ]);
 export const reviewOutcome = pgEnum("review_outcome", ["correct", "incorrect"]);
 export const answerMatch = pgEnum("answer_match", [

@@ -25,6 +25,8 @@ senses:
         skill: writing
         task: writing-2
         pattern: with
+        practice:
+          order: provide young people with
       - id: ex2
         text: Libraries provide free access to books and the internet.
         highlight: provide

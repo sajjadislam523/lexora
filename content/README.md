@@ -128,6 +128,10 @@ Phase 15 added four more, from the same content and nothing else:
 - **Choose the word / Choose the preposition:** the completion or preposition blank, with the expected answer and up to three wrong options from this sense's mistakes. A mistake gives an option when the words where its `wrong` and `right` sentences differ are, on the `right` side, exactly the blank's answer; the `wrong` side's words become the option, shown in lower case. An option that is also an accepted answer or another form of the item is dropped, and a blank left with no wrong option gets no exercise. There are no hand-written distractors, so a useful option comes from writing the mistake learners really make.
 - **Which is more formal?:** each `more_formal` relation between two published senses, asked on both senses' cards with the two headwords. Its `note` is the feedback, so write it for a learner who chose the wrong one.
 
+Phase 19 added one more:
+
+- **Put the words in order:** words of an example, shown shuffled, with the rest of the sentence in its place. Only an example that names them in `practice.order` makes it, because most sentences have a second natural order. Name 4–8 words that stand together in the sentence, after its first word and with no punctuation between them. Before you do, try to break them: move an adjective to another noun, move an adverb or an "in …" phrase, swap two nouns or _a_ and _the_. If another order is grammatical and someone could mean it, name fewer words or leave it out. At most one example for each sense has one now.
+
 Practice also offers two drills over what is due: **prepositions** (preposition blanks, typed or chosen, and `preposition` mistakes) and **collocations** (completion blanks in examples linked to a `collocation`, and `collocation` mistakes). Linking an example to its collocation (`collocation:` on the example) is what puts it in the collocation drill.
 
 An answer is correct only if it's the expected answer, another of the item's `forms`, or an answer listed here. Nothing is derived from relations, so where another answer is genuinely right in a sentence, say so:
@@ -141,9 +145,10 @@ An answer is correct only if it's the expected answer, another of the item's `fo
     accept: [considerable, substantial] # also correct in the completion blank
     # accept_preposition: [into]        # also correct in the preposition blank
     # exclude: [term]                   # don't make this exercise: term | preposition | term_choice | preposition_choice
+    # order: in the number of cyclists  # words to put in order: they have one natural order here
 ```
 
-`pnpm content:check` checks that `practice` describes a blank the example makes, doesn't repeat the expected answer, doesn't accept an authored wrong answer, and isn't accepted for an excluded blank. It also prints how many exercises the content supports; `pnpm content:check --stats` prints exact counts of the published dataset (items by kind, senses by task, function and topic) for content PRs. `pnpm content:check --practice` lists every exercise with its expected and accepted answers, its options and their ids, each correction, and which authored mistake each wrong option is, for review. A content change that changes those numbers updates `test/exercise-inventory.test.ts` and says why.
+`pnpm content:check` checks that `practice` describes a blank the example makes, doesn't repeat the expected answer, doesn't accept an authored wrong answer, isn't accepted for an excluded blank, and names words to put in order that the exercise can show. It also prints how many exercises the content supports; `pnpm content:check --stats` prints exact counts of the published dataset (items by kind, senses by task, function and topic) for content PRs. `pnpm content:check --practice` lists every exercise with its expected and accepted answers, its options and their ids, each correction, and which authored mistake each wrong option is, for review. A content change that changes those numbers updates `test/exercise-inventory.test.ts` and says why.
 
 ### Collocations and preposition patterns
 
