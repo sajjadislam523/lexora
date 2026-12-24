@@ -1,0 +1,16 @@
+id: task-2-hired-electric-bicycles
+task_type: task_2
+essay_type: benefits_drawbacks
+title: Electric bicycles for hire
+topic: transport
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  In a growing number of towns, people can hire an electric bicycle through an app, ride it for a
+  few minutes and leave it at the side of almost any street. For the town as a whole, are the
+  benefits of this service greater than the drawbacks?
+instructions: >-
+  Cover both the benefits and the drawbacks, explaining each main point with a reason or example.
+  Then weigh them against each other and state clearly which side you think is stronger, and why.

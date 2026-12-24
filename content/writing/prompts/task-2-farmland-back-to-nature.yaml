@@ -1,0 +1,18 @@
+id: task-2-farmland-back-to-nature
+task_type: task_2
+essay_type: discussion
+title: Giving farmland back to nature
+topic: environment
+difficulty: advanced
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  Some believe that the least productive farmland should be left to return to its natural state,
+  so that forests, wetlands and wildlife can recover. Others argue that any land capable of
+  producing food should continue to be farmed, however modest the harvest. Consider both
+  positions. Which do you find more convincing?
+instructions: >-
+  Explain each position fairly in its own paragraph, including why people hold it. Make your own
+  view clear in the introduction and conclusion, and show why you find one position more
+  convincing than the other.

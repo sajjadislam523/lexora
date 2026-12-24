@@ -1,0 +1,17 @@
+id: task-2-homes-for-short-stays
+task_type: task_2
+essay_type: problems_solutions
+title: Homes rented to visitors
+topic: cities
+difficulty: advanced
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  In the centres of some popular cities, so many flats are now rented to visitors for a few nights
+  at a time that the number of permanent residents is falling sharply. What problems does this
+  cause for the people who remain, and how could these problems be solved?
+instructions: >-
+  Answer each part of the question in its own paragraph. Explain why each cause or problem matters
+  instead of only listing it, and make every solution practical and clearly linked to a problem
+  you have described.

@@ -1,0 +1,17 @@
+id: task-2-missed-appointments
+task_type: task_2
+essay_type: problems_solutions
+title: Missed medical appointments
+topic: health
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  In many places, large numbers of patients book an appointment with a doctor or dentist and then
+  do not attend, often without letting anyone know. What problems does this cause for clinics and
+  for other patients, and how could these problems be solved?
+instructions: >-
+  Answer each part of the question in its own paragraph. Explain why each cause or problem matters
+  instead of only listing it, and make every solution practical and clearly linked to a problem
+  you have described.

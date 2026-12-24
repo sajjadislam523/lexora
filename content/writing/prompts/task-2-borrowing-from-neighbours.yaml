@@ -1,0 +1,16 @@
+id: task-2-borrowing-from-neighbours
+task_type: task_2
+essay_type: two_part
+title: Borrowing from the neighbours
+topic: society
+difficulty: beginner
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  Some people buy tools and other things that they use only once or twice a year, although a
+  neighbour could easily lend them one. Why do some people prefer not to borrow from their
+  neighbours? Is it a good idea for neighbours to share things like these?
+instructions: >-
+  Answer both questions directly, giving each its own paragraph. Support each answer with reasons
+  and an example, and make sure your introduction and conclusion cover both answers.
