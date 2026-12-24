@@ -46,6 +46,12 @@ On the production site, with the browser's console open: no message may mention 
 
 Use Vercel Instant Rollback to the `v0.16.0` deployment. Until you undo the rollback or promote a deployment, Vercel doesn’t put new production deployments on the domain. There is nothing to undo in the database or in learners' browsers.
 
-## 6. Release record
+## 6. Release record (24 December 2026)
 
-To be filled in after the release: the label and merge, the tag, the deployment and the smoke test.
+Recorded from GitHub, Vercel's deployment status and the live site by Claude Code on 24 December 2026, in the replan after Phase 17.
+
+- **Label and merge.** The owner added `owner-approved` to PR #201 (head `3e66618`) at 04:50 UTC. CI ran every check, merged it as `6fa506c` at 04:59 UTC and tagged `v0.17.0`, which points at the merge commit.
+- **Deploy.** Vercel reported its production deployment of `6fa506c` as successful at 05:00 UTC.
+- **Database.** Nothing ran: no migration and no content import.
+- **Smoke test.** Run on 24 December for the owner by another Claude session, signed in on a desktop browser, for Phases 16 and 17 together: themes, no white flash, the marks on selected options, the 320px width, a review and a saved word all passed. A real phone and the recording player weren't tested.
+- **One check failed:** no console message may mention the Content-Security-Policy, but five pages report a blocked `eval`. Zod tests once whether the browser allows `eval`, and the Content-Security-Policy refuses and reports it on Sign-in, Sign-up, Explore, Finder and Settings. Confirmed on the live site on the three signed-out pages. Zod catches the refusal and works without it, so nothing is broken for learners. The browser tests missed it because they read console errors, not policy violations. The fix is proposed for Phase 18.
