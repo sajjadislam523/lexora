@@ -45,7 +45,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Latest release.** `v0.18.0`, Phase 18 (More Task 2 Practice), on 24 December 2026 ([release record](specs/phase-18-release-runbook.md#7-release-record-24-december-2026)). The owner chooses Phase 19.
+**Latest release.** `v0.18.0`, Phase 18 (More Task 2 Practice), on 24 December 2026 ([release record](specs/phase-18-release-runbook.md#7-release-record-24-december-2026)). Phase 19 (Word Order) is being built.
 
 ---
 
@@ -726,6 +726,30 @@ Every answer is checked on the server and recorded on the existing review card, 
 **Release:** `v0.18.0` (24 December 2026, PR #208, merge `5f2cb54`). Migration `0012` and a content import ([release runbook](specs/phase-18-release-runbook.md)).
 
 **Exit criteria:** the owner has approved every new prompt that is published, learners can filter Task 2 by essay type, no page triggers a policy violation, and CI passes on the phase head.
+
+---
+
+## Phase 19 — Word Order 🔜 (in progress)
+
+**Status:** being built on `phase/19-word-order`, cut from `main` on 24 December 2026. The owner chose it, together with Task 1 maps (Phase 20), after Phase 18. The steps are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md) and the specification is [phase-19-word-order.md](specs/phase-19-word-order.md).
+
+**Goal:** learners practise building a sentence: they put the words of a published example back in order.
+
+**Scope:** one new exercise in the review rotation, only for examples marked as having a single natural order; one migration and one content import.
+
+**Not in Phase 19:** rewriting sentences, several accepted orders, new example sentences.
+
+**Exit criteria:** every sentence asked has one natural order, the exercise works by keyboard and at 320px, answers are checked and recorded on the server like every other type, and CI passes on the phase head.
+
+---
+
+## Phase 20 — Task 1 Maps ⬜ (chosen, next)
+
+**Status:** chosen by the owner on 24 December 2026; starts when Phase 19 is built. Its branch is cut from Phase 19's, so Phase 19 is released first.
+
+**Goal:** learners can practise the Task 1 question type Lexora doesn't have: describing how a place changed, from two maps.
+
+**Scope:** a map visual drawn from data with a text version, new original prompts that stay drafts until the owner reviews them, and whatever migration the data needs.
 
 ---
 
