@@ -18,7 +18,7 @@ Labels are printed on the features, so there is no key and colour is never the o
 
 ## 3. The prompts
 
-Four original prompts, as drafts: an office roof, an airfield that became a film studio, a cinema that became a climbing centre, and a quarry with planned changes. The owner reads them in the [worksheet](phase-20-content-review.md). Only the approved ones are published.
+Four original prompts: an office roof, an airfield that became a film studio, a cinema that became a climbing centre, and a quarry with planned changes. The owner approved all four on 24 December 2026 ([worksheet](phase-20-content-review.md)).
 
 ## 4. Release order: deploy first, then import
 

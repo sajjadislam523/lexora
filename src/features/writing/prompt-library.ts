@@ -74,11 +74,11 @@ export function essayTypeFilters(
 }
 
 const TASK_SUMMARIES: Record<WritingTaskType, string> = {
-  task_1: "Describe a chart, table or process",
+  task_1: "Describe a chart, table, process or map",
   task_2: "Write an essay on a question",
 };
 
-/** "Describe a chart, table or process in at least 150 words. About 20 minutes." */
+/** "Describe a chart, table, process or map in at least 150 words. About 20 minutes." */
 export function taskDescription(taskType: WritingTaskType) {
   const { minimumWords, suggestedMinutes } = WRITING_TASK_DEFAULTS[taskType];
   return `${TASK_SUMMARIES[taskType]} in at least ${minimumWords} words. About ${suggestedMinutes} minutes.`;
