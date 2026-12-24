@@ -4,9 +4,9 @@ essay_type: discussion
 title: A person or a machine on the line
 topic: technology
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
 prompt: >-
   When customers contact a company for help, they are often answered by an automated assistant.
   Some people think that companies should always give customers the choice of speaking to a

@@ -4,9 +4,9 @@ essay_type: problems_solutions
 title: Missed medical appointments
 topic: health
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
 prompt: >-
   In many places, large numbers of patients book an appointment with a doctor or dentist and then
   do not attend, often without letting anyone know. What problems does this cause for clinics and

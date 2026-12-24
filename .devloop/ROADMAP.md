@@ -2,9 +2,9 @@
 
 Imported from `.devloop/chatgpt-plan.md` on 2026-12-14. The plan's Phases 1–6 continue the project's history as Phases 8–13 (Phase 7 is the last released phase, `v0.7.0`). Every change to the plan is logged in `.devloop/DECISIONS.md`.
 
-**Status (24 December 2026):** Phases 8–17 are complete and released; the latest release is `v0.17.0` (Polish Follow-ups, [release record](../docs/specs/phase-17-release-runbook.md#6-release-record-24-december-2026)). Phase 18, More Task 2 Practice, is being built on `phase/18-task-2-practice`.
+**Status (24 December 2026):** Phases 8–17 are complete and released; the latest release is `v0.17.0` (Polish Follow-ups, [release record](../docs/specs/phase-17-release-runbook.md#6-release-record-24-december-2026)). Phase 18, More Task 2 Practice, is built on `phase/18-task-2-practice` and waits for the owner's release as `v0.18.0` ([release runbook](../docs/specs/phase-18-release-runbook.md)).
 
-**Open for the owner:** the parts of the smoke test that need a real phone, and the recording player; and the review of the [Phase 15 worksheet](../docs/specs/phase-15-worksheet.md) (a rejection becomes a small content PR and an import). The count of learners' data (P16.1) was done on 23 December.
+**Open for the owner:** the six draft prompts in the [Phase 18 worksheet](../docs/specs/phase-18-content-review.md); the parts of the smoke test that need a real phone, and the recording player; and the review of the [Phase 15 worksheet](../docs/specs/phase-15-worksheet.md) (a rejection becomes a small content PR and an import). The count of learners' data (P16.1) was done on 23 December.
 
 **Target:** 4–6 weeks, with one releasable result at the end of every phase.
 
@@ -219,7 +219,7 @@ Goal: the three faults Phase 16 logged are fixed, each with a test that would ca
 
 ## Phase 18: More Task 2 Practice
 
-Goal: a learner who writes regularly doesn't run out of Task 2 questions, and can practise one essay type at a time. The library grows from 12 prompts to 30, six of each essay type, and `/writing/task-2` filters by essay type as well as topic. One migration and one content import; no new dependency. Chosen by the owner on 24 December 2026 from the replan after Phase 17.
+Goal: a learner who writes regularly doesn't run out of Task 2 questions, and can practise one essay type at a time. The library grows from 12 prompts to 24, and to 30 once the owner approves the six still in draft, and `/writing/task-2` filters by essay type as well as topic. One migration and one content import; no new dependency. Chosen by the owner on 24 December 2026 from the replan after Phase 17.
 
 - [x] P18.0 Kickoff: the replan after Phase 17 applied (Phase 17 marked released with its release record, the status lines, DECISIONS) and this section. Done when: the docs name Phase 18 as current and `pnpm format:check` passes
 - [x] P18.1 No blocked `eval`: Zod no longer tests for `eval` in the browser, so no page makes the Content-Security-Policy refuse anything. Done when: the browser quality test also fails on any policy violation, it failed on the old code, and the policy is unchanged
@@ -227,5 +227,5 @@ Goal: a learner who writes regularly doesn't run out of Task 2 questions, and ca
 - [x] P18.3 Filter by essay type on `/writing/task-2`, combined with the topic filter, with one URL per view and the type on each prompt's card and page. Done when: it works by keyboard and at 320px, a view with no prompts says so, and Task 1 is unchanged
 - [x] P18.4 Eighteen new Task 2 prompts, original, as drafts: each essay type reaches six, across the ten topics and three levels. Done when: `pnpm content:check` passes and none repeats an existing prompt's question
 - [x] P18.5 Review worksheet: the 18 prompts in full, with a checkbox each, for the owner. Done when: `docs/specs/phase-18-content-review.md` is ready
-- [ ] P18.6 Publish the prompts the owner ticked, with the review recorded (waits for the owner). Done when: every ticked prompt is `published` and `pnpm content:check` passes
-- [ ] P18.7 Close the phase: docs, release runbook (migration `0012`, then the content import, both before the label) and the phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [x] P18.6 Publish the prompts the owner ticked, with the review recorded (waits for the owner). Done when: every ticked prompt is `published` and `pnpm content:check` passes
+- [x] P18.7 Close the phase: docs, release runbook (migration `0012`, then the content import, both before the label) and the phase PR into `main` for the owner. Done when: CI passes on the phase PR

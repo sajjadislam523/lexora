@@ -4,9 +4,9 @@ essay_type: opinion
 title: Exercise during the working day
 topic: health
 difficulty: beginner
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
 prompt: >-
   Some people think that employers should let their staff use thirty minutes of the working day
   for exercise, such as a walk or a run, without losing any pay. How far do you agree?

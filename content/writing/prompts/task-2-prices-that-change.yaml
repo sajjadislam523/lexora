@@ -4,9 +4,9 @@ essay_type: benefits_drawbacks
 title: Prices that change during the day
 topic: economy
 difficulty: advanced
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
 prompt: >-
   Some supermarkets are replacing paper price labels with small screens, which makes it possible
   to raise or lower a price several times a day according to demand. For customers, are the

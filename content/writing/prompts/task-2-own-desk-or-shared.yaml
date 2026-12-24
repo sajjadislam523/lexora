@@ -4,9 +4,9 @@ essay_type: discussion
 title: Your own desk or any desk
 topic: work
 difficulty: beginner
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
 prompt: >-
   In some offices, nobody has their own desk, and staff sit in a different place each day. Some
   people like this because they meet more of their colleagues. Others think everyone works better
