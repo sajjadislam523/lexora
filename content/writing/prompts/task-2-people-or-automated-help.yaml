@@ -1,0 +1,18 @@
+id: task-2-people-or-automated-help
+task_type: task_2
+essay_type: discussion
+title: A person or a machine on the line
+topic: technology
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  When customers contact a company for help, they are often answered by an automated assistant.
+  Some people think that companies should always give customers the choice of speaking to a
+  person. Others feel that this is unnecessary, because automated help is quicker and good enough
+  for most problems. Consider both positions. Which do you find more convincing?
+instructions: >-
+  Explain each position fairly in its own paragraph, including why people hold it. Make your own
+  view clear in the introduction and conclusion, and show why you find one position more
+  convincing than the other.

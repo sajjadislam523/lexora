@@ -1,0 +1,16 @@
+id: task-2-empty-public-meetings
+task_type: task_2
+essay_type: two_part
+title: Empty seats at public meetings
+topic: government
+difficulty: advanced
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  Local authorities often hold public meetings before making a decision, yet very few residents
+  attend, even when the outcome will affect their daily lives. Why do so many people stay away?
+  Does it matter if only a small number of residents take part?
+instructions: >-
+  Answer both questions directly, giving each its own paragraph. Support each answer with reasons
+  and an example, and make sure your introduction and conclusion cover both answers.

@@ -1,0 +1,16 @@
+id: task-2-unpaid-job-tasks
+task_type: task_2
+essay_type: two_part
+title: Unpaid tasks for job applicants
+topic: work
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  Before offering someone a job, some employers ask applicants to complete a piece of work, such
+  as a design or a short report, without being paid for it. Why do employers do this? Is it a fair
+  way to choose between applicants?
+instructions: >-
+  Answer both questions directly, giving each its own paragraph. Support each answer with reasons
+  and an example, and make sure your introduction and conclusion cover both answers.

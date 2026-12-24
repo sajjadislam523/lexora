@@ -1,0 +1,18 @@
+id: task-2-one-mark-for-the-group
+task_type: task_2
+essay_type: discussion
+title: One mark for the whole group
+topic: education
+difficulty: beginner
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  When students do a project together, some teachers give everyone in the group the same mark.
+  Some people think this is fair because it teaches students to work as a team. Others think each
+  student should get a mark for their own part of the work. Consider both positions. Which do you
+  find more convincing?
+instructions: >-
+  Explain each position fairly in its own paragraph, including why people hold it. Make your own
+  view clear in the introduction and conclusion, and show why you find one position more
+  convincing than the other.
