@@ -104,6 +104,12 @@
   --chart-5: #8578a8;
   --chart-6: #2b2a27;
 
+  /* ── Maps ────────────────────────────────────────────────────── */
+  /* Areas on an IELTS Task 1 map. Every area has its name on it, in foreground (≥7:1). */
+  --map-green: #dcead6;
+  --map-water: #d3e4f0;
+  --map-road: #e0dbd0;
+
   /* ── Elevation ───────────────────────────────────────────────── */
   --elevation-xs: 0 1px 2px 0 rgb(31 30 27 / 0.05);
   --elevation-sm: 0 1px 3px 0 rgb(31 30 27 / 0.06), 0 1px 2px -1px rgb(31 30 27 / 0.05);
@@ -204,6 +210,11 @@
     --chart-5: #a99ccb;
     --chart-6: #e4e0d7;
 
+    /* ── Maps ────────────────────────────────────────────────────── */
+    --map-green: #2f4030;
+    --map-water: #24394b;
+    --map-road: #47443d;
+
     /* ── Elevation ───────────────────────────────────────────────── */
     --elevation-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
     --elevation-sm: 0 1px 3px 0 rgb(0 0 0 / 0.35), 0 1px 2px -1px rgb(0 0 0 / 0.3);
@@ -294,6 +305,10 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-chart-6: var(--chart-6);
+
+  --color-map-green: var(--map-green);
+  --color-map-water: var(--map-water);
+  --color-map-road: var(--map-road);
 
   /* Radius — rectangular, never bubbly. rounded-full only for filter chips, status pills, avatars. */
   --radius-xs: 4px; /* tags, kbd, inline marks */

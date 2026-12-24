@@ -291,7 +291,7 @@ id: task-1-commuting-linton
 task_type: task_1
 # … the fields above …
 visual:
-  kind: line # line · bar · pie · table · process (maps are not in the MVP)
+  kind: line # line · bar · pie · table · process · map
   title: Commuters in Linton by mode, 2000–2020 # at most 100 characters
   text_alternative: >- # required, at most 120 words: what the visual shows, in prose
     Car use fell from 52% to 35%. Cycling rose steadily from 8% to 24%. Bus use stayed close
@@ -305,19 +305,22 @@ visual:
 
 The text alternative is read by screen readers and describes the main features; the full data is also available as a table generated from the same fields.
 
-| Kind      | Fields (besides `kind`, `title`, `text_alternative`)                                                                | Limits                                        |
-| --------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `line`    | `category_axis {label, categories}`, `value_axis {label, unit, min?, max?}`, `series [{id, label, values}]`         | 2–12 categories, 1–6 series                   |
-| `bar`     | as `line`, plus `orientation: vertical` (default) or `horizontal`; bars are grouped, never stacked                  | 2–12 categories, 1–5 series                   |
-| `pie`     | `segments [{id, label}]`, shared by every chart in drawing order; `charts [{label, values}]`                        | 2–8 segments, 1–4 charts; sums 100 ± 0.5      |
-| `table`   | `row_header`, `columns`, `rows [{label, values}]`, `unit?`; a cell is a number or short text (`closed`)             | 1–6 columns, 2–10 rows; text cells ≤ 30 chars |
-| `process` | `stages [{id, label, description?}]`, `cycle` (default `false`; `true` when the last stage leads back to the first) | 3–12 stages; descriptions ≤ 25 words          |
+| Kind      | Fields (besides `kind`, `title`, `text_alternative`)                                                                       | Limits                                        |
+| --------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `line`    | `category_axis {label, categories}`, `value_axis {label, unit, min?, max?}`, `series [{id, label, values}]`                | 2–12 categories, 1–6 series                   |
+| `bar`     | as `line`, plus `orientation: vertical` (default) or `horizontal`; bars are grouped, never stacked                         | 2–12 categories, 1–5 series                   |
+| `pie`     | `segments [{id, label}]`, shared by every chart in drawing order; `charts [{label, values}]`                               | 2–8 segments, 1–4 charts; sums 100 ± 0.5      |
+| `table`   | `row_header`, `columns`, `rows [{label, values}]`, `unit?`; a cell is a number or short text (`closed`)                    | 1–6 columns, 2–10 rows; text cells ≤ 30 chars |
+| `process` | `stages [{id, label, description?}]`, `cycle` (default `false`; `true` when the last stage leads back to the first)        | 3–12 stages; descriptions ≤ 25 words          |
+| `map`     | `maps [{label, features [{kind, label, x, y, w, h, label_at?}]}]`: one place at two times, earlier first, north at the top | exactly 2 maps, 3–14 features each            |
+
+A **map** (Phase 20) is a grid 16 units wide and 12 high, with `x` counted from the west and `y` from the north. A feature is a rectangle on whole or half units: a `building`, `green` (park, field, wood), `water`, `road` (also a path or railway) or `open` (car park, beach, waste ground). Its `label`, at most 20 characters, is printed inside it, and the same label on both maps means the same feature. `pnpm content:check` refuses a map whose features run off the grid or overlap, whose labels don't fit, or where one name is written two ways ("Car park", "Car Park"). Only a road may cross something, another road or water, and then neither label may be under the crossing: `label_at: start` or `end` moves a label along the feature's longer side. The table under the maps ("north-west", "larger") is worked out from the same numbers. It divides a map into nine areas, so a move within one area doesn't show: say it in `text_alternative`.
 
 Categories, columns, segment labels and chart labels are at most 20 characters; axis labels, units, and series, row and stage labels at most 40; titles at most 100. A year can be written as a bare number. Within a visual, categories, columns, series, row labels, segments, chart labels and stage IDs are each unique (case is ignored).
 
 - **IDs never change**, as for items. A prompt is never deleted: set `status: retired`, optionally with `replaced_by: <published prompt of the same task>`.
 - **Originality.** Prompts, instructions and Task 1 data are written by Lexora, never copied or adapted from official IELTS materials or other test books. The source must be an editorial entry in `sources.yaml`. Prompts drafted by Claude have `author: claude` and stay `status: draft` until the owner reviews and publishes them.
-- **Standard Task 1 instructions.** Every Task 1 prompt uses one of two instructions, word for word, so learners always see the same wording. They are Lexora's own, not the official rubric. Charts and tables: "Open with an overview of the clearest patterns. Then support it with key figures, pointing out the biggest differences and changes. Describe only what the data shows, without explaining causes or giving opinions." Processes: "Open with an overview of where the process starts and ends and how many stages it has. Then describe each stage in order, showing clearly how one leads to the next. Describe only what the diagram shows." The `prompt` itself says what the visual shows (its type, what is measured, the place and the period) and never states a word count or time: those come from `minimum_words` and `suggested_minutes`.
+- **Standard Task 1 instructions.** Every Task 1 prompt uses one of three instructions, word for word, so learners always see the same wording. They are Lexora's own, not the official rubric. Charts and tables: "Open with an overview of the clearest patterns. Then support it with key figures, pointing out the biggest differences and changes. Describe only what the data shows, without explaining causes or giving opinions." Processes: "Open with an overview of where the process starts and ends and how many stages it has. Then describe each stage in order, showing clearly how one leads to the next. Describe only what the diagram shows." Maps: "Open with an overview of the most important changes. Then describe what was there before and what replaced, moved or joined it, grouping the parts that belong together. Describe only what is shown, without giving reasons or opinions." The `prompt` itself says what the visual shows (its type, what is measured, the place and the period) and never states a word count or time: those come from `minimum_words` and `suggested_minutes`.
 - **Standard Task 2 instructions.** Every Task 2 prompt uses the instruction for its essay type, word for word. They are Lexora's own, not the official rubric. `essay_type` names the type, and `pnpm content:check` refuses any other instruction.
   - Opinion (`opinion`): "State your position clearly in the introduction and keep to it throughout. Develop two or three main reasons in separate paragraphs, support each one with an explanation or example, and end by summing up your view."
   - Discussion of two views (`discussion`): "Explain each position fairly in its own paragraph, including why people hold it. Make your own view clear in the introduction and conclusion, and show why you find one position more convincing than the other."

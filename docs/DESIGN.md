@@ -162,6 +162,14 @@ Rules:
 - A pie can have eight segments. The seventh and eighth repeat `chart-1` and `chart-2` with a diagonal hatch; the other slices are solid.
 - Only inside Task 1 charts. Progress and statistics stay in ink and neutrals.
 
+**Maps.** Three tints for the areas on a Task 1 map (§9.16). Names are printed on them in `foreground`, at 7:1 or better in both themes.
+
+| Token         | Light     | Dark      | For                       |
+| ------------- | --------- | --------- | ------------------------- |
+| `--map-green` | `#DCEAD6` | `#2F4030` | Parks, fields and woods   |
+| `--map-water` | `#D3E4F0` | `#24394B` | Rivers, lakes and the sea |
+| `--map-road`  | `#E0DBD0` | `#47443D` | Roads, paths and railways |
+
 ### 3.9 Dark mode
 
 Every token has a second value under `.dark` in `tokens.css`; components are the same in both themes and never use `dark:`. `src/styles/tokens.test.ts` checks that both themes have every token and that every pair in use meets its minimum in both. Sections 3.1–3.8 give the light values; these are the dark ones.
@@ -524,9 +532,9 @@ Components for language and practice. They are presentational and take data as p
 
 ### 9.16 Task 1 visual ✅ `lexora/task-one-visual`
 
-An IELTS Academic Writing Task 1 figure, drawn from a prompt's data: a line graph, bar chart, pie chart, table or process diagram. It is a server component: no client JavaScript, hover values, tooltips or animation.
+An IELTS Academic Writing Task 1 figure, drawn from a prompt's data: a line graph, bar chart, pie chart, table, process diagram or pair of maps. It is a server component: no client JavaScript, hover values, tooltips or animation.
 
-- **Frame:** a `<figure>` with the visual's title as its caption (`type-subheading`), then the drawing. Line graphs, bar charts and pie charts end with _Show the data as a table_.
+- **Frame:** a `<figure>` with the visual's title as its caption (`type-subheading`), then the drawing. Line graphs, bar charts, pie charts and maps end with _Show the data as a table_.
 - **Text alternative:** the authored summary is for screen readers only, because it gives away part of the answer. The exact figures of a chart are in a native `<details>`, closed at first and open to everyone, as a table with row and column headers. A table and a process are already text, so they have no second one.
 
 **Line graphs and bar charts**
@@ -555,6 +563,13 @@ An IELTS Academic Writing Task 1 figure, drawn from a prompt's data: a line grap
 - One column of numbered boxes at every width (`bg-muted`, `border-strong`, `rounded-md`): the stage's name in `type-label`, then its description in `type-body`, with an arrow down between boxes. It is an ordered list, so screen readers get each stage and its number.
 - A process that repeats has a line up the right side, from the last box to the first, and its last box says so: "Then back to stage 1: …".
 - There are no branches. The content format has none, so a side path is described in its stage.
+
+**Maps** (Phase 20)
+
+- Two maps of one place, one above the other at every width, each with its date or name (`type-label`) and a small "↑ N": north is always at the top.
+- **Features** are rectangles on a 16 by 12 grid (4:3), each with its name inside it in `type-micro`, so colour is never the only signal and there is no key. A building is `card`; green space, water and roads use the map tokens (§3.8); open ground is the canvas with a dashed edge. Edges are `input` (3:1 against the canvas and card, less against the tints; the name carries the meaning). Roads are drawn over water, without an edge across a junction.
+- The content check refuses a label that wouldn't fit at 320px, so nothing is scaled down, cut off or scrolled.
+- **Screen readers:** the maps are one image, "Maps: …". _Show the data as a table_ says where each feature is on each map, in words worked out from the grid: "north-west", "south, from west to east", "north-east (smaller)", "not there".
 
 ### 9.17 Writing check
 

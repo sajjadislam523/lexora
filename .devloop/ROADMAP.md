@@ -243,7 +243,7 @@ Goal: Practice gains an exercise that puts the words of a published example in o
 
 Goal: Task 1 gains map prompts: two maps of one place at two times, drawn from data. Chosen by the owner on 24 December 2026, after Phase 19. Built on a branch cut from Phase 19's, so it is released after it.
 
-- [ ] P20.0 Kickoff: specification (map data, drawing, text version, prompts, migration) and the steps below refined
-- [ ] P20.1 Map data and its drawing
-- [ ] P20.2 Original map prompts as drafts, with a worksheet for the owner
+- [x] P20.0 Kickoff: the [specification](../docs/specs/phase-20-task-1-maps.md) and the steps below. No migration is needed
+- [x] P20.1 Map data and its drawing: the `map` visual, its content checks, the table in words, tokens and docs. Done when: every name fits at 320px in both themes and tests cover the checks
+- [x] P20.2 Four original map prompts as drafts, with a [worksheet](../docs/specs/phase-20-content-review.md) for the owner. Done when: `pnpm content:check` passes and the pictures match the summaries
 - [ ] P20.3 Publish what the owner approves (waits for the owner), and close the phase

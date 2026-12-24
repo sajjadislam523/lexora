@@ -743,13 +743,13 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ---
 
-## Phase 20 — Task 1 Maps ⬜ (chosen, next)
+## Phase 20 — Task 1 Maps 🔜 (built, prompts waiting for the owner)
 
-**Status:** chosen by the owner on 24 December 2026; starts when Phase 19 is built. Its branch is cut from Phase 19's, so Phase 19 is released first.
+**Status:** built on `phase/20-task-1-maps`, cut from Phase 19's, so Phase 19 is released first ([specification](specs/phase-20-task-1-maps.md)). Its four prompts are drafts until the owner has read the [worksheet](specs/phase-20-content-review.md).
 
 **Goal:** learners can practise the Task 1 question type Lexora doesn't have: describing how a place changed, from two maps.
 
-**Scope:** a map visual drawn from data with a text version, new original prompts that stay drafts until the owner reviews them, and whatever migration the data needs.
+**Scope:** a map visual drawn from data with a text version, new original prompts that stay drafts until the owner reviews them. No migration.
 
 ---
 

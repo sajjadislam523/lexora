@@ -10,6 +10,7 @@ export const TASK_ONE_VISUAL_LABEL: Record<TaskOneVisualKind, string> = {
   pie: "Pie chart",
   table: "Table",
   process: "Process diagram",
+  map: "Maps",
 };
 
 export const ESSAY_TYPE_LABEL: Record<EssayType, string> = {
