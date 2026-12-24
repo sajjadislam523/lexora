@@ -184,6 +184,7 @@ export function promptRow(id: string, overrides: Partial<WritingPrompt> = {}): W
   return {
     id: prompt.id,
     taskType: prompt.task_type,
+    essayType: prompt.task_type === "task_2" ? prompt.essay_type : null,
     title: prompt.title,
     topic: prompt.topic,
     difficulty: prompt.difficulty,

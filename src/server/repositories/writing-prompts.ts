@@ -21,7 +21,14 @@ type PromptRow = typeof writingPrompts.$inferSelect;
 /** A prompt as the libraries list it: never its question text or chart data. */
 export type WritingPromptSummary = Pick<
   PromptRow,
-  "id" | "title" | "topic" | "difficulty" | "minimumWords" | "suggestedMinutes" | "status"
+  | "id"
+  | "essayType"
+  | "title"
+  | "topic"
+  | "difficulty"
+  | "minimumWords"
+  | "suggestedMinutes"
+  | "status"
 > & {
   /** What a Task 1 prompt shows; null for Task 2. */
   visualKind: TaskOneVisualKind | null;
@@ -32,6 +39,7 @@ export type WritingPrompt = Pick<
   PromptRow,
   | "id"
   | "taskType"
+  | "essayType"
   | "title"
   | "topic"
   | "difficulty"
@@ -47,6 +55,7 @@ export type WritingPrompt = Pick<
 export const writingPromptColumns = {
   id: writingPrompts.id,
   taskType: writingPrompts.taskType,
+  essayType: writingPrompts.essayType,
   title: writingPrompts.title,
   topic: writingPrompts.topic,
   difficulty: writingPrompts.difficulty,
@@ -69,6 +78,7 @@ export function listWritingPrompts(
   return db
     .select({
       id: writingPrompts.id,
+      essayType: writingPrompts.essayType,
       title: writingPrompts.title,
       topic: writingPrompts.topic,
       difficulty: writingPrompts.difficulty,

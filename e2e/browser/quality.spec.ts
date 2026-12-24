@@ -154,7 +154,15 @@ test("the keyboard reaches every control, and each shows its focus", async ({ pa
   test.setTimeout(120_000);
   const own = await practise(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of ["/", "/explore?q=important", "/sign-up", "/home", "/progress", ...own]) {
+  for (const path of [
+    "/",
+    "/explore?q=important",
+    "/sign-up",
+    "/home",
+    "/progress",
+    "/writing/task-2?type=opinion&topic=work",
+    ...own,
+  ]) {
     await page.goto(path);
     const reachable = await page
       .locator(

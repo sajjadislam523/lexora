@@ -174,6 +174,7 @@ describe("the attempt page", () => {
   it("opens on a retired prompt, still to be written, without a link to the prompt's page", () => {
     const html = render(found({}, promptRow("task-2-remote-work", { status: "retired" })));
     expect(html).toContain("Writing Task 2");
+    expect(html).toContain("Benefits and drawbacks · Work and careers · Intermediate");
     expect(html).toContain("<textarea");
     expect(html).not.toContain("/writing/prompts/");
     expect(html).not.toContain("draft-badge");

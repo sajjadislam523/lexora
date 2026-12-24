@@ -151,7 +151,9 @@ describe("the prompt page", () => {
     const prompt = row(ESSAY);
     const html = render(prompt);
     expect(html).toContain(prompt.prompt);
-    expect(html).toContain("Work and careers · Intermediate");
+    expect(html).toContain(">Benefits and drawbacks · Work and careers · Intermediate<");
+    // A prompt stored before migration 0012 has no type until the next import.
+    expect(render(row(ESSAY, { essayType: null }))).toContain(">Work and careers · Intermediate<");
     expect(html).toContain("At least 250 words · about 40 minutes");
     expect(html).not.toContain("<figure");
     expect(html).toMatch(/href="\/writing\/task-2"[^>]*>[\s\S]*?Task 2 prompts<\/a>/);
