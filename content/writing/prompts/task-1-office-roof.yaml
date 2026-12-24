@@ -17,11 +17,9 @@ visual:
   title: The roof of an office building in 2015 and today
   text_alternative: >-
     In 2015 most of the roof was empty. There were stairs in the north-west corner, a water tank in
-    the north-east corner, a storage shed in the south-west and a row of air conditioning units in
-    the south-east. Today the stairs and the water tank are in the same places, but the empty space
-    is gone. Solar panels cover the north of the roof between them, and there are vegetable beds in
-    the centre. A greenhouse has replaced the shed, and staff have a seating area where the air
-    conditioning units were.
+    the north-east corner, a storage shed in the south-west and air conditioning in the south-east. Today the stairs and the water tank are in the same places, but the empty space
+    is gone. Solar panels cover the north of the roof between the stairs and the water tank, and there are vegetable beds in
+    the centre. A greenhouse has replaced the shed, and there is a seating area where the air conditioning was.
   maps:
     - label: 2015
       features:

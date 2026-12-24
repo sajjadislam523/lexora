@@ -23,7 +23,7 @@ All four use the same instruction, which is new:
 
   > The plans show the flat roof of an office building in 2015 and the same roof today.
 
-  Summary: In 2015 most of the roof was empty. There were stairs in the north-west corner, a water tank in the north-east corner, a storage shed in the south-west and a row of air conditioning units in the south-east. Today the stairs and the water tank are in the same places, but the empty space is gone. Solar panels cover the north of the roof between them, and there are vegetable beds in the centre. A greenhouse has replaced the shed, and staff have a seating area where the air conditioning units were.
+  Summary: In 2015 most of the roof was empty. There were stairs in the north-west corner, a water tank in the north-east corner, a storage shed in the south-west and air conditioning in the south-east. Today the stairs and the water tank are in the same places, but the empty space is gone. Solar panels cover the north of the roof between the stairs and the water tank, and there are vegetable beds in the centre. A greenhouse has replaced the shed, and there is a seating area where the air conditioning was.
 
 ## From airfield to film studio
 
@@ -31,7 +31,7 @@ All four use the same instruction, which is new:
 
   > The maps show a small airfield in 1995 and the film studio that now stands on the same site.
 
-  Summary: In 1995 a runway crossed the middle of the site from west to east. To the north of it were two hangars, a control tower and a fuel store, and to the south there was only grass. Now the runway is a road through the site called Studio Road. Hangar 1 has become a sound stage and Hangar 2 a costume store, the control tower is a café, and a car park has replaced the fuel store. On the grass to the south there are outdoor sets in the west, a lake for filming in the centre and a row of workshops in the east.
+  Summary: In 1995 a runway crossed the middle of the site from west to east. To the north of it were two hangars, a control tower and a fuel store, and to the south there was only grass. Now the runway is a road through the site called Studio Road. Hangar 1 has become a sound stage and Hangar 2 a costume store, the control tower is a café, and a car park has replaced the fuel store. On the grass to the south there are outdoor sets in the west, a lake in the centre and workshops in the east.
 
 ## A cinema with a second life
 

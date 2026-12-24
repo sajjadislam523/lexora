@@ -36,6 +36,9 @@ describe("where a feature is", () => {
     [{ x: 6, y: 9, w: 4, h: 3 }, "south"],
     [{ x: 0, y: 5.5, w: 16, h: 1 }, "centre, from west to east"],
     [{ x: 14, y: 0, w: 2, h: 12 }, "east, from north to south"],
+    // Three quarters of the map counts as going across it; less doesn't.
+    [{ x: 2, y: 9, w: 12, h: 3 }, "south, from west to east"],
+    [{ x: 2.5, y: 9, w: 11, h: 3 }, "south"],
   ])("%j is %s", (rect, words) => {
     expect(positionOf(rect)).toBe(words);
   });
