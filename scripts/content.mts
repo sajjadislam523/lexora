@@ -122,6 +122,7 @@ function reportStats(content: ValidatedContent) {
     `senses by function: ${tally(senses.flatMap((s) => s.functions ?? [])).join(", ")}`,
     `senses by topic: ${tally(senses.flatMap((s) => s.topics ?? [])).join(", ")}`,
     `writing prompts by task: ${tally(prompts.map((prompt) => prompt.task_type)).join(", ") || "none"}`,
+    `writing prompts by essay type: ${tally(prompts.flatMap((p) => (p.task_type === "task_2" ? [p.essay_type] : []))).join(", ") || "none"}`,
     `model answers by task: ${tally(answers.map((a) => taskOf.get(a.prompt) ?? "unknown")).join(", ") || "none"}`,
     `speaking questions by part: ${tally(questions.map((q) => q.part)).join(", ") || "none"}`,
   ];

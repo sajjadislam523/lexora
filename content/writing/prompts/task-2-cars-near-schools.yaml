@@ -1,0 +1,17 @@
+id: task-2-cars-near-schools
+task_type: task_2
+essay_type: opinion
+title: Streets without cars at school time
+topic: transport
+difficulty: intermediate
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
+prompt: >-
+  In some towns, the streets around schools are closed to cars for an hour at the beginning of the
+  school day and again at the end. Some people argue that every school should have streets like
+  this. How far do you agree?
+instructions: >-
+  State your position clearly in the introduction and keep to it throughout. Develop two or three
+  main reasons in separate paragraphs, support each one with an explanation or example, and end by
+  summing up your view.

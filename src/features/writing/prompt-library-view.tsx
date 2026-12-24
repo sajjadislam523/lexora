@@ -10,13 +10,15 @@ import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { TOPIC_LABEL } from "@/language/filter-labels";
-import type { Topic } from "@/language/schema/vocabulary";
 import type { WritingPromptSummary } from "@/server/repositories/writing-prompts";
+import { ESSAY_TYPE_LABEL } from "@/writing/labels";
 import type { WritingTaskType } from "@/writing/schema/vocabulary";
 
 import { taskLabel } from "./attempt-presentation";
+import { EssayTypeFilters } from "./essay-type-filters";
 import type { PromptLibrary } from "./load-prompt-library";
 import {
+  type LibraryFilters,
   libraryHref,
   promptFacts,
   promptHref,
@@ -75,23 +77,45 @@ function PromptsError({ href }: { href: string }) {
   );
 }
 
+/** "No Task 2 “Opinion” prompts about “Health” yet.", naming only the filters that are set. */
+function nothingFound(taskType: WritingTaskType, { essayType, topic }: LibraryFilters) {
+  const type = essayType ? ` “${ESSAY_TYPE_LABEL[essayType]}”` : "";
+  const about = topic ? ` about “${TOPIC_LABEL[topic]}”` : "";
+  return `No ${taskLabel(taskType)}${type} prompts${about} yet.`;
+}
+
 function Prompts({
   taskType,
+  essayType,
   topic,
   prompts,
-}: {
-  taskType: WritingTaskType;
-  topic: Topic | null;
-  prompts: WritingPromptSummary[];
-}) {
+}: LibraryFilters & { taskType: WritingTaskType; prompts: WritingPromptSummary[] }) {
   if (prompts.length === 0) return <NoPrompts taskType={taskType} />;
-  const shown = topic ? prompts.filter((prompt) => prompt.topic === topic) : prompts;
+  // Each row counts what matches the other one, so a chip's number is what its link shows.
+  const ofTopic = topic ? prompts.filter((prompt) => prompt.topic === topic) : prompts;
+  const ofType = essayType ? prompts.filter((prompt) => prompt.essayType === essayType) : prompts;
+  const shown = ofType.filter((prompt) => ofTopic.includes(prompt));
+  // Never on Task 1, and not until an import has given the prompts their types.
+  const hasTypes = essayType !== null || prompts.some((prompt) => prompt.essayType !== null);
   return (
     <>
-      <TopicFilters items={prompts} current={topic} href={(next) => libraryHref(taskType, next)} />
-      {topic && shown.length === 0 ? (
+      <div className="space-y-3">
+        {hasTypes ? (
+          <EssayTypeFilters
+            items={ofTopic}
+            current={essayType}
+            href={(next) => libraryHref(taskType, { essayType: next, topic })}
+          />
+        ) : null}
+        <TopicFilters
+          items={ofType}
+          current={topic}
+          href={(next) => libraryHref(taskType, { essayType, topic: next })}
+        />
+      </div>
+      {shown.length === 0 ? (
         <p className="rounded-lg border border-border bg-card px-4 py-6 type-body text-muted-foreground">
-          No {taskLabel(taskType)} prompts about “{TOPIC_LABEL[topic]}” yet.{" "}
+          {nothingFound(taskType, { essayType, topic })}{" "}
           <Link
             href={libraryHref(taskType)}
             className="rounded-xs text-ink underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
@@ -113,11 +137,11 @@ function Prompts({
 }
 
 /**
- * A task's prompt library (P9.2a), shared by /writing/task-1 and /writing/task-2: the topic filter
- * and the prompts a learner may see. Published prompts only; drafts join them, labelled, in local
- * draft preview.
+ * A task's prompt library (P9.2a), shared by /writing/task-1 and /writing/task-2: the filters
+ * (topic, and essay type on Task 2) and the prompts a learner may see. Published prompts only;
+ * drafts join them, labelled, in local draft preview.
  */
-export function PromptLibraryView({ taskType, topic, prompts }: PromptLibrary) {
+export function PromptLibraryView({ taskType, essayType, topic, prompts }: PromptLibrary) {
   return (
     <PageContainer className="space-y-8">
       <PageHeader
@@ -126,9 +150,9 @@ export function PromptLibraryView({ taskType, topic, prompts }: PromptLibrary) {
       />
       <div className="max-w-reading min-w-0 space-y-6">
         {prompts ? (
-          <Prompts taskType={taskType} topic={topic} prompts={prompts} />
+          <Prompts taskType={taskType} essayType={essayType} topic={topic} prompts={prompts} />
         ) : (
-          <PromptsError href={libraryHref(taskType, topic)} />
+          <PromptsError href={libraryHref(taskType, { essayType, topic })} />
         )}
       </div>
     </PageContainer>

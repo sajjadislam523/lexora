@@ -9,6 +9,7 @@ import { stringify } from "yaml";
 import type { ContentFile } from "@/server/content/files";
 import type { WritingPrompt } from "@/server/repositories/writing-prompts";
 import { writingPromptSchema } from "@/writing/schema/content";
+import { ESSAY_TYPE_INSTRUCTIONS } from "@/writing/schema/vocabulary";
 
 import { fixtureContent, toFiles, type FixtureContent } from "./content-fixture";
 
@@ -163,6 +164,7 @@ export function writingPromptFixtures(): Record<string, Data> {
     "task-2-remote-work": {
       id: "task-2-remote-work",
       task_type: "task_2",
+      essay_type: "benefits_drawbacks",
       title: "Working from home",
       topic: "work",
       difficulty: "intermediate",
@@ -171,8 +173,7 @@ export function writingPromptFixtures(): Record<string, Data> {
       review: { ...publishedReview, level: "editorial" },
       prompt:
         "More employees now work from home for part of the week. Do the advantages of this trend outweigh the disadvantages?",
-      instructions:
-        "Explain your view, support it with reasons and examples, and consider the other side.",
+      instructions: ESSAY_TYPE_INSTRUCTIONS.benefits_drawbacks,
     },
   };
 }
@@ -183,6 +184,7 @@ export function promptRow(id: string, overrides: Partial<WritingPrompt> = {}): W
   return {
     id: prompt.id,
     taskType: prompt.task_type,
+    essayType: prompt.task_type === "task_2" ? prompt.essay_type : null,
     title: prompt.title,
     topic: prompt.topic,
     difficulty: prompt.difficulty,

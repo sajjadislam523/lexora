@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
+
+import { ESSAY_TYPE_INSTRUCTIONS, ESSAY_TYPES } from "@/writing/schema/vocabulary";
 
 import { fixtureContent, toFiles } from "../../../test/content-fixture";
 import {
@@ -34,6 +38,54 @@ const PROCESS = "task-1-glass-recycling";
 const TASK_2 = "task-2-remote-work";
 
 describe("writing prompts", () => {
+  describe("essay types", () => {
+    it.each(ESSAY_TYPES)("accepts %s with its standard instruction", (type) => {
+      const issues = issuesAfter((prompts) => {
+        prompts[TASK_2]!.essay_type = type;
+        prompts[TASK_2]!.instructions = ESSAY_TYPE_INSTRUCTIONS[type];
+      });
+      expect(issues).toEqual([]);
+    });
+
+    it("requires a known type on Task 2", () => {
+      for (const type of [undefined, "argument"]) {
+        const issues = issuesAfter((prompts) => {
+          if (type) prompts[TASK_2]!.essay_type = type;
+          else delete prompts[TASK_2]!.essay_type;
+        });
+        expect(issues).toEqual([expect.stringMatching(/task-2-remote-work\.yaml.* essay_type:/)]);
+      }
+    });
+
+    it("refuses a type on Task 1", () => {
+      const issues = issuesAfter((prompts) => {
+        prompts[LINE]!.essay_type = "opinion";
+      });
+      expect(issues).toEqual([expect.stringMatching(/commuting-linton\.yaml.*essay_type/)]);
+    });
+
+    it("refuses another type's instruction, and a changed one", () => {
+      const { benefits_drawbacks: own, opinion } = ESSAY_TYPE_INSTRUCTIONS;
+      for (const instructions of [opinion, own.replace("clearly", "plainly")]) {
+        const issues = issuesAfter((prompts) => {
+          prompts[TASK_2]!.instructions = instructions;
+        });
+        expect(issues).toEqual([
+          expect.stringMatching(
+            /instructions: must be the standard instruction for essay type "benefits_drawbacks"/,
+          ),
+        ]);
+      }
+    });
+
+    it("documents every instruction as it is checked", () => {
+      const readme = readFileSync("content/README.md", "utf8");
+      for (const type of ESSAY_TYPES) {
+        expect(readme).toContain(`(\`${type}\`): "${ESSAY_TYPE_INSTRUCTIONS[type]}"`);
+      }
+    });
+  });
+
   describe("valid content", () => {
     it("accepts every fixture, sorted by ID, with the task defaults applied", () => {
       const result = validateContent(filesWith());
@@ -168,6 +220,7 @@ describe("writing prompts", () => {
       const issues = issuesAfter((prompts) => {
         prompts[TASK_2]!.task_type = "task_1";
         prompts[TASK_2]!.visual = visual(prompts, LINE);
+        delete prompts[TASK_2]!.essay_type;
       });
       expect(issues).toEqual([
         expect.stringMatching(

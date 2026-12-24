@@ -1,0 +1,16 @@
+id: task-2-canteen-food-waste
+task_type: task_2
+essay_type: problems_solutions
+title: Food left on the plate
+topic: environment
+difficulty: beginner
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  In many school and workplace canteens, a lot of food is left on people's plates and thrown away.
+  Why does this happen, and what could canteens and the people who eat there do about it?
+instructions: >-
+  Answer each part of the question in its own paragraph. Explain why each cause or problem matters
+  instead of only listing it, and make every solution practical and clearly linked to a problem
+  you have described.

@@ -20,6 +20,7 @@ import {
 import type { TaskOneVisualData } from "@/writing/schema/content";
 import type { WritingAnnotationFile } from "@/writing/schema/model-answers";
 import {
+  ESSAY_TYPES,
   WRITING_ATTEMPT_STATUSES,
   WRITING_DIFFICULTIES,
   WRITING_TASK_TYPES,
@@ -37,6 +38,7 @@ import { contentSources, contentStatus, reviewLevel, topic } from "./language";
  */
 
 export const writingTaskType = pgEnum("writing_task_type", WRITING_TASK_TYPES);
+export const writingEssayType = pgEnum("writing_essay_type", ESSAY_TYPES);
 /** One enum per lab: Speaking has its own (P8.9b), so the two can't be changed together by mistake. */
 export const writingDifficulty = pgEnum("writing_difficulty", WRITING_DIFFICULTIES);
 export const writingAttemptStatus = pgEnum("writing_attempt_status", WRITING_ATTEMPT_STATUSES);
@@ -55,6 +57,8 @@ export const writingPrompts = pgTable(
   {
     id: text().primaryKey(),
     taskType: writingTaskType().notNull(),
+    /** Null for Task 1, and for a Task 2 prompt stored before migration 0012 until the next import. */
+    essayType: writingEssayType(),
     title: text().notNull(),
     prompt: text().notNull(),
     instructions: text().notNull(),
@@ -82,6 +86,10 @@ export const writingPrompts = pgTable(
     check(
       "writing_prompts_visual_task",
       sql`(${table.taskType} = 'task_1') = (${table.visual} is not null)`,
+    ),
+    check(
+      "writing_prompts_essay_type_task",
+      sql`${table.essayType} is null or ${table.taskType} = 'task_2'`,
     ),
     // Exact ranges stay in content validation, so changing a content limit needs no migration.
     check(

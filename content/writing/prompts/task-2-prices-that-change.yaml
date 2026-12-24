@@ -1,0 +1,16 @@
+id: task-2-prices-that-change
+task_type: task_2
+essay_type: benefits_drawbacks
+title: Prices that change during the day
+topic: economy
+difficulty: advanced
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
+prompt: >-
+  Some supermarkets are replacing paper price labels with small screens, which makes it possible
+  to raise or lower a price several times a day according to demand. For customers, are the
+  benefits of prices that change in this way greater than the drawbacks?
+instructions: >-
+  Cover both the benefits and the drawbacks, explaining each main point with a reason or example.
+  Then weigh them against each other and state clearly which side you think is stronger, and why.

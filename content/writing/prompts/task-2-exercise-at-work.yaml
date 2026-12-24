@@ -1,0 +1,16 @@
+id: task-2-exercise-at-work
+task_type: task_2
+essay_type: opinion
+title: Exercise during the working day
+topic: health
+difficulty: beginner
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
+prompt: >-
+  Some people think that employers should let their staff use thirty minutes of the working day
+  for exercise, such as a walk or a run, without losing any pay. How far do you agree?
+instructions: >-
+  State your position clearly in the introduction and keep to it throughout. Develop two or three
+  main reasons in separate paragraphs, support each one with an explanation or example, and end by
+  summing up your view.

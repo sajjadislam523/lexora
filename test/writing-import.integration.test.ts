@@ -105,6 +105,7 @@ describe.skipIf(!hasDatabase)("Writing import: mapping and repeat imports", () =
     const storedLinton = prompts.find((row) => row.id === "task-1-commuting-linton")!;
     expect(storedLinton).toMatchObject({
       taskType: "task_1",
+      essayType: null,
       minimumWords: 150,
       suggestedMinutes: 20,
       status: "published",
@@ -117,6 +118,7 @@ describe.skipIf(!hasDatabase)("Writing import: mapping and repeat imports", () =
     expect(storedLinton.visual).toEqual(linton.task_type === "task_1" ? linton.visual : null);
     expect(prompts.find((row) => row.id === "task-2-remote-work")).toMatchObject({
       taskType: "task_2",
+      essayType: "benefits_drawbacks",
       visual: null,
       minimumWords: 250,
       reviewLevel: "editorial",
@@ -391,6 +393,7 @@ describe.skipIf(!hasDatabase)("Writing import: the real content", () => {
     const { prompts, answers } = await snapshot(temp, mod);
     expect(prompts).toHaveLength(content.writingPrompts.length);
     expect(answers).toHaveLength(content.writingModelAnswers.length);
+    expect(prompts.filter((row) => row.taskType === "task_2" && !row.essayType)).toEqual([]);
     expect(result.counts).toMatchObject({
       writingPrompts: content.writingPrompts.length,
       writingModelAnswers: content.writingModelAnswers.length,

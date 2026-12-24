@@ -27,6 +27,7 @@ export const PERSONAL = [
   "/writing",
   "/writing/task-1",
   "/writing/task-2",
+  "/writing/task-2?type=opinion&topic=work",
   "/writing/history",
   "/writing/task-3",
   "/speaking",

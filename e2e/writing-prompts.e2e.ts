@@ -4,13 +4,16 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { TOPIC_LABEL } from "../src/language/filter-labels";
 import { TOPICS, type Topic } from "../src/language/schema/vocabulary";
 
+import { ESSAY_TYPE_LABEL } from "../src/writing/labels";
+import { ESSAY_TYPES, type EssayType } from "../src/writing/schema/vocabulary";
+
 import { removeTestPrompts } from "./test-prompts";
 import { WRITING_404_TITLE } from "./writing-html";
 
 /**
  * The prompt libraries and the prompt page over HTTP against a production build (P9.2a, P9.3b). Each
- * task lists its published prompts, filters them by topic at one URL per view, and never sends a
- * draft, a retired prompt or a chart's data. A published prompt's page shows its question and chart;
+ * task lists its published prompts, filters them by topic, and Task 2 by essay type (P18.3), at one
+ * URL per view, and never sends a draft, a retired prompt or a chart's data. A published prompt's page shows its question and chart;
  * any other ID is a 404. The suite adds its own prompts and removes them (e2e/test-prompts.ts);
  * counts are compared with the database, so real published prompts don't break it.
  */
@@ -26,7 +29,10 @@ const PROMPTS = [
   { id: "e2e-t1-draft", task: "task_1", title: "E2E unreviewed", topic: "health", visual: "bar" },
   { id: "e2e-t1-retired", task: "task_1", title: "E2E withdrawn", topic: "health", visual: "bar" },
   { id: "e2e-t2-health", task: "task_2", title: "E2E sleep essay", topic: "health", visual: null },
+  // As stored before migration 0012: no essay type until the next import.
+  { id: "e2e-t2-untyped", task: "task_2", title: "E2E untyped essay", topic: "work", visual: null },
 ] as const;
+const essayTypeOf = (id: string) => (id === "e2e-t2-health" ? "opinion" : null);
 /** A complete chart for the one Task 1 page that is opened; the other visuals are only listed. */
 const CHART = {
   kind: "line",
@@ -51,9 +57,9 @@ async function page(path: string) {
   return (await response.text()).replaceAll("<!-- -->", "");
 }
 
-/** The filter row as `{ "All": "12", "Health": "3" }`. */
-function filters(html: string) {
-  const nav = html.match(/<nav aria-label="Filter by topic">[\s\S]*?<\/nav>/)![0];
+/** A filter row as `{ "All": "12", "Health": "3" }`. */
+function filters(html: string, name = "Filter by topic") {
+  const nav = html.match(new RegExp(`<nav aria-label="${name}">[\\s\\S]*?</nav>`))![0];
   const chips = [...nav.matchAll(/<a [\s\S]*?<\/a>/g)].map(([chip]) =>
     chip
       .replace(/<[^>]+>/g, "|")
@@ -77,9 +83,9 @@ beforeAll(async () => {
   await removeTestPrompts(sql);
   for (const { id, task, title, topic, visual } of PROMPTS) {
     await sql`insert into writing_prompts
-      (id, task_type, title, prompt, instructions, topic, difficulty, minimum_words,
+      (id, task_type, essay_type, title, prompt, instructions, topic, difficulty, minimum_words,
        suggested_minutes, visual, status, source_id, authored_by)
-      values (${id}, ${task}, ${title}, ${QUESTION}, 'Instructions', ${topic}, 'intermediate',
+      values (${id}, ${task}, ${essayTypeOf(id)}, ${title}, ${QUESTION}, 'Instructions', ${topic}, 'intermediate',
               ${task === "task_1" ? 150 : 250}, ${task === "task_1" ? 20 : 40},
               ${visual ? sql.json(visual === "line" ? CHART : { kind: visual, title: CHART_DATA }) : null},
               ${statusOf(id)}, 'lexora-editorial', 'e2e')`;
@@ -116,6 +122,57 @@ describe("writing prompt libraries", () => {
     expect(health).toMatch(/aria-current="page"[^>]*href="\/writing\/task-1\?topic=health"/);
   });
 
+  it("filters Task 2 by essay type, alone and with a topic", async () => {
+    const opinion = await page("/writing/task-2?type=opinion");
+    expect(opinion).toContain("E2E sleep essay");
+    expect(opinion).toContain("Opinion · Health · Intermediate");
+    expect(opinion).not.toContain("E2E untyped essay");
+
+    const both = await page("/writing/task-2?type=opinion&topic=health");
+    expect(both).toContain("E2E sleep essay");
+    const current = [...both.matchAll(/aria-current="page"[^>]*href="(\/writing\/task-2[^"]*)"/g)];
+    expect(current.map(([, href]) => href)).toEqual(
+      Array(2).fill("/writing/task-2?type=opinion&amp;topic=health"),
+    );
+    expect(await page("/writing/task-1")).not.toContain("Filter by essay type");
+  });
+
+  it("counts each essay type's published prompts, within the chosen topic", async () => {
+    for (const topic of [null, "health"] as const) {
+      const rows = await sql<{ type: EssayType | null; n: number }[]>`
+        select essay_type as type, count(*)::int as n from writing_prompts
+          where task_type = 'task_2' and status = 'published'
+            ${topic ? sql`and topic = ${topic}` : sql``} group by essay_type`;
+      const expected: Record<string, string> = {
+        "All types": String(rows.reduce((sum, row) => sum + row.n, 0)),
+      };
+      for (const { type, n } of rows) if (type) expected[ESSAY_TYPE_LABEL[type]] = String(n);
+      const html = await page(`/writing/task-2${topic ? `?topic=${topic}` : ""}`);
+      expect(filters(html, "Filter by essay type")).toEqual(expected);
+    }
+  });
+
+  it("still lists and opens a prompt that has no essay type yet", async () => {
+    expect(await page("/writing/task-2")).toContain("E2E untyped essay");
+    expect(await page("/writing/prompts/e2e-t2-untyped")).toContain(
+      ">Work and careers · Intermediate<",
+    );
+  });
+
+  it("says when no prompt matches both filters", async () => {
+    const rows = await sql`select distinct essay_type || ' ' || topic as pair from writing_prompts
+                           where task_type = 'task_2' and status = 'published'`;
+    const pairs = new Set(rows.map((row) => row.pair as string));
+    const [type, topic] = ESSAY_TYPES.flatMap((t) =>
+      TOPICS.map((other) => [t, other] as const),
+    ).find(([t, other]) => !pairs.has(`${t} ${other}`))!;
+    const html = await page(`/writing/task-2?type=${type.replace("_", "-")}&topic=${topic}`);
+    expect(html).toContain(
+      `No Task 2 “${ESSAY_TYPE_LABEL[type]}” prompts about “${TOPIC_LABEL[topic]}” yet.`,
+    );
+    expect(html).toMatch(/href="\/writing\/task-2"[^>]*>Show all</);
+  });
+
   it.each(["task_1", "task_2"] as const)("counts only published prompts (%s)", async (task) => {
     const counts = await published(task);
     const expected: Record<string, string> = {
@@ -150,6 +207,11 @@ describe("writing prompt libraries", () => {
     ["/writing/task-1?topic=", "/writing/task-1"],
     ["/writing/task-1?topic=health&topic=work", "/writing/task-1?topic=health"],
     ["/writing/task-2?topic=health&page=2", "/writing/task-2?topic=health"],
+    ["/writing/task-2?topic=health&type=opinion", "/writing/task-2?type=opinion&topic=health"],
+    ["/writing/task-2?type=argument&topic=health", "/writing/task-2?topic=health"],
+    ["/writing/task-2?type=opinion&type=two-part", "/writing/task-2?type=opinion"],
+    ["/writing/task-2?type=benefits_drawbacks", "/writing/task-2"],
+    ["/writing/task-1?type=opinion&topic=health", "/writing/task-1?topic=health"],
   ])("gives each view one address: %s", async (path, canonical) => {
     const response = await get(path);
     expect(response.status).toBe(307);

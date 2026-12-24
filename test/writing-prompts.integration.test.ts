@@ -28,7 +28,7 @@ describe.skipIf(!hasDatabase)("Writing prompts", () => {
     { name: "draft", title: "C", difficulty: "beginner", status: "draft" },
     { name: "retired", title: "D", difficulty: "beginner", status: "retired" },
   ] as const;
-  const ids = [...rows.map((row) => id(row.name)), id("essay")];
+  const ids = [...rows.map((row) => id(row.name)), id("essay"), id("untyped")];
 
   beforeAll(async () => {
     mod = {
@@ -65,7 +65,18 @@ describe.skipIf(!hasDatabase)("Writing prompts", () => {
         ...common,
         id: id("essay"),
         taskType: "task_2" as const,
+        essayType: "opinion" as const,
         title: "Essay",
+        difficulty: "beginner" as const,
+        status: "published" as const,
+        minimumWords: 250,
+        suggestedMinutes: 40,
+      },
+      {
+        ...common,
+        id: id("untyped"),
+        taskType: "task_2" as const,
+        title: "Untyped",
         difficulty: "beginner" as const,
         status: "published" as const,
         minimumWords: 250,
@@ -91,7 +102,7 @@ describe.skipIf(!hasDatabase)("Writing prompts", () => {
     expect((await list("task_1")).map((prompt) => prompt.id)).toEqual(
       ["beginner-a", "beginner-b", "advanced"].map(id),
     );
-    expect((await list("task_2")).map((prompt) => prompt.id)).toEqual([id("essay")]);
+    expect((await list("task_2")).map((prompt) => prompt.id)).toEqual(["essay", "untyped"].map(id));
   });
 
   it("adds drafts only when asked, and never a retired prompt", async () => {
@@ -101,9 +112,11 @@ describe.skipIf(!hasDatabase)("Writing prompts", () => {
   });
 
   it("returns only what a list shows", async () => {
-    const [essay] = await list("task_2");
+    const [essay, untyped] = await list("task_2");
+    expect(untyped).toMatchObject({ essayType: null });
     expect(essay).toEqual({
       id: id("essay"),
+      essayType: "opinion",
       title: "Essay",
       topic: "work",
       difficulty: "beginner",
@@ -124,6 +137,7 @@ describe.skipIf(!hasDatabase)("Writing prompts", () => {
       expect(await get(id("advanced"))).toEqual({
         id: id("advanced"),
         taskType: "task_1",
+        essayType: null,
         title: "A",
         topic: "work",
         difficulty: "advanced",
