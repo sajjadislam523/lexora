@@ -70,6 +70,7 @@ Recorded from GitHub and Vercel by Claude Code on 24 December 2026, in the repla
 - **Deploy.** Vercel reported its production deployment of `6eae256` as successful at 18:19 UTC.
 - **Database.** Nothing ran: no migration and no content import. `main` has 12 migrations, as before.
 - **Default theme.** Released as built: _Match device_, so learners whose device is dark see the dark theme (section 1).
-- **Not recorded yet:** the smoke test (section 5) and the optional count of learners' data (section 3). Both are the owner's; add the results here.
+- **Count of learners' data (section 3).** Run by the owner on 23 December 2026 at 19:56 UTC, after the release: 12 migrations, newest `0011_practice_types`, none pending; 1 learner, 2 saved meanings, 2 review cards, 6 review answers, 0 Writing attempts and 0 Speaking attempts.
+- **Not recorded yet:** the smoke test (section 5). It is the owner's; add the result here.
 
 Known limits carried into Phase 17: the white instant on a signed-in "page not found" and on the page shown when the whole app fails (section 1); the Focus choice in Settings and the segmented tabs show their selected option by colour only; at 320px the signed-out header is wider than the screen.
