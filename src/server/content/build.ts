@@ -26,8 +26,9 @@ import type { ValidatedContent } from "./validate";
  * Bump when the row-building rules change, so the next import runs even if content didn't.
  * 2: examples carry `practice` (Phase 5 Step 3). 3: senses carry `has_exercise` (Phase 7.4).
  * 4: Writing prompts and model answers (P8.10a). 5: Speaking questions (P8.10b).
+ * 6: Writing prompts carry `essay_type` (P18.2).
  */
-export const IMPORTER_VERSION = 5;
+export const IMPORTER_VERSION = 6;
 
 type Insert<T extends { $inferInsert: unknown }> = T["$inferInsert"];
 
@@ -196,6 +197,7 @@ function buildWriting(rows: ContentRows, content: ValidatedContent) {
     rows.writingPrompts.push({
       id: prompt.id,
       taskType: prompt.task_type,
+      essayType: prompt.task_type === "task_2" ? prompt.essay_type : null,
       title: prompt.title,
       prompt: prompt.prompt,
       instructions: prompt.instructions,

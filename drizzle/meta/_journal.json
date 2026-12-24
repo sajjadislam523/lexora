@@ -85,6 +85,13 @@
       "when": 1798002579927,
       "tag": "0011_practice_types",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798092859403,
+      "tag": "0012_writing_prompt_essay_type",
+      "breakpoints": true
     }
   ]
 }

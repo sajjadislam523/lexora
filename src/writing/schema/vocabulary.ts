@@ -8,6 +8,30 @@
 export const WRITING_TASK_TYPES = ["task_1", "task_2"] as const;
 export type WritingTaskType = (typeof WRITING_TASK_TYPES)[number];
 
+/** What a Task 2 question asks for. */
+export const ESSAY_TYPES = [
+  "opinion",
+  "discussion",
+  "benefits_drawbacks",
+  "problems_solutions",
+  "two_part",
+] as const;
+export type EssayType = (typeof ESSAY_TYPES)[number];
+
+/** Each essay type's standard instruction, word for word on every prompt of that type. */
+export const ESSAY_TYPE_INSTRUCTIONS = {
+  opinion:
+    "State your position clearly in the introduction and keep to it throughout. Develop two or three main reasons in separate paragraphs, support each one with an explanation or example, and end by summing up your view.",
+  discussion:
+    "Explain each position fairly in its own paragraph, including why people hold it. Make your own view clear in the introduction and conclusion, and show why you find one position more convincing than the other.",
+  benefits_drawbacks:
+    "Cover both the benefits and the drawbacks, explaining each main point with a reason or example. Then weigh them against each other and state clearly which side you think is stronger, and why.",
+  problems_solutions:
+    "Answer each part of the question in its own paragraph. Explain why each cause or problem matters instead of only listing it, and make every solution practical and clearly linked to a problem you have described.",
+  two_part:
+    "Answer both questions directly, giving each its own paragraph. Support each answer with reasons and an example, and make sure your introduction and conclusion cover both answers.",
+} as const satisfies Record<EssayType, string>;
+
 export const WRITING_DIFFICULTIES = ["beginner", "intermediate", "advanced"] as const;
 export type WritingDifficulty = (typeof WRITING_DIFFICULTIES)[number];
 

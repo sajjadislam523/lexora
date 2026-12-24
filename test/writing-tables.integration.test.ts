@@ -5,6 +5,7 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  ESSAY_TYPES,
   WRITING_ATTEMPT_LIMITS,
   WRITING_ATTEMPT_STATUSES,
   WRITING_DIFFICULTIES,
@@ -58,6 +59,7 @@ describe.skipIf(!hasDatabase)("writing tables on a fresh database (PostgreSQL)",
 
   it("creates the enums from the writing vocabulary", async () => {
     expect(await enumValues("writing_task_type")).toEqual([...WRITING_TASK_TYPES]);
+    expect(await enumValues("writing_essay_type")).toEqual([...ESSAY_TYPES]);
     expect(await enumValues("writing_difficulty")).toEqual([...WRITING_DIFFICULTIES]);
     expect(await enumValues("writing_attempt_status")).toEqual([...WRITING_ATTEMPT_STATUSES]);
   });
@@ -269,6 +271,21 @@ describe.skipIf(!hasDatabase)("writing table constraints (PostgreSQL)", () => {
     expect(
       await brokenConstraint(temp.db.insert(s.writingPrompts).values(prompt({ visual }))),
     ).toBe("writing_prompts_visual_task");
+  });
+
+  it("takes an essay type on Task 2 only, and doesn't require one", async () => {
+    for (const essayType of ["opinion", null] as const) {
+      expect(
+        await brokenConstraint(temp.db.insert(s.writingPrompts).values(prompt({ essayType }))),
+      ).toBeUndefined();
+    }
+    expect(
+      await brokenConstraint(
+        temp.db
+          .insert(s.writingPrompts)
+          .values(prompt({ taskType: "task_1", visual, essayType: "opinion" })),
+      ),
+    ).toBe("writing_prompts_essay_type_task");
   });
 
   it("requires a positive word minimum and time", async () => {

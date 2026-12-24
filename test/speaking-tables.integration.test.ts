@@ -186,7 +186,12 @@ describe.skipIf(!hasDatabase)(
 
       const before = await snapshot();
       await migrate(db, { migrationsFolder: "drizzle" });
-      expect(await snapshot()).toEqual(before);
+      // Migration 0012, applied after it, adds an empty column to prompts (P18.2).
+      const prompts = before.writing_prompts as Record<string, unknown>[];
+      expect(await snapshot()).toEqual({
+        ...before,
+        writing_prompts: prompts.map((row) => ({ ...row, essay_type: null })),
+      });
     });
 
     it("counts the new actions for the existing user once the migration has committed", async () => {

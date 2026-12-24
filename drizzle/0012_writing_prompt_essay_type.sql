@@ -1,0 +1,3 @@
+CREATE TYPE "public"."writing_essay_type" AS ENUM('opinion', 'discussion', 'benefits_drawbacks', 'problems_solutions', 'two_part');--> statement-breakpoint
+ALTER TABLE "writing_prompts" ADD COLUMN "essay_type" "writing_essay_type";--> statement-breakpoint
+ALTER TABLE "writing_prompts" ADD CONSTRAINT "writing_prompts_essay_type_task" CHECK ("writing_prompts"."essay_type" is null or "writing_prompts"."task_type" = 'task_2');
