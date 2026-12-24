@@ -4,9 +4,9 @@ essay_type: benefits_drawbacks
 title: Cameras at the front door
 topic: technology
 difficulty: beginner
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
 prompt: >-
   Many homes now have a small camera by the front door that records everyone who comes near. For
   the people who live in the same street, are the benefits of these cameras greater than the

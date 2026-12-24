@@ -4,9 +4,9 @@ essay_type: opinion
 title: Streets without cars at school time
 topic: transport
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
 prompt: >-
   In some towns, the streets around schools are closed to cars for an hour at the beginning of the
   school day and again at the end. Some people argue that every school should have streets like

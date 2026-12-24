@@ -4,9 +4,9 @@ essay_type: opinion
 title: Official rules in plain words
 topic: government
 difficulty: advanced
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
 prompt: >-
   Official forms and regulations are often difficult to follow, even for well-educated people.
   Some argue that no public body should be allowed to publish such a document until a group of

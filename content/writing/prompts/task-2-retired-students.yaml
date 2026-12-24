@@ -4,9 +4,9 @@ essay_type: benefits_drawbacks
 title: Retired people in the lecture hall
 topic: education
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
 prompt: >-
   Some universities now invite retired people to join ordinary classes, where they study beside
   students who are forty or fifty years younger. For the younger students, are the benefits of

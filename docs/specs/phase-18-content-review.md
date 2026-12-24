@@ -1,10 +1,12 @@
 # Phase 18: content review worksheet
 
-Written: 24 December 2026 · For: the owner · Content: 18 new Writing Task 2 prompts, all `status: draft`
+Written: 24 December 2026 · For: the owner · Content: 18 new Writing Task 2 prompts
 
-Claude wrote these prompts in Lexora's own words (`author: claude`). Learners see none of them until you approve them here and they are published (P18.6). **Only the owner ticks a box here**, or someone the owner asks to.
+> **Review record (24 December 2026).** The owner approved the 12 prompts without a "Look closely" note on their word, without reading them one by one, and kept the six with a note as drafts to read later. Claude wrote the 12 and a second Claude pass reviewed them, so they are published with `reviewer: claude-for-owner`: the record shows that the owner delegated the review. Neither could compare them with real test books. A ticked box below means approved in this way.
 
-With them the library has 30 Task 2 prompts: six of each essay type, three on each topic, and 10 beginner, 12 intermediate and 8 advanced.
+Claude wrote these prompts in Lexora's own words (`author: claude`). Learners see a prompt only once it is approved here, published and imported. **Only the owner ticks a box here**, or someone the owner asks to.
+
+With the 12 approved prompts the library has 24 for learners: 6 opinion, 6 discussion, 5 benefits and drawbacks, 4 problems and solutions and 3 two-part. With all 18 it would have 30: six of each essay type, three on each topic, and 10 beginner, 12 intermediate and 8 advanced.
 
 ## How to review
 
@@ -18,43 +20,43 @@ Each prompt also shows the standard instruction for its essay type, the same as 
 
 ## Opinion
 
-- [ ] **Exercise during the working day** · Health · Beginner · [`task-2-exercise-at-work`](../../content/writing/prompts/task-2-exercise-at-work.yaml)
+- [x] **Exercise during the working day** · Health · Beginner · [`task-2-exercise-at-work`](../../content/writing/prompts/task-2-exercise-at-work.yaml)
 
   > Some people think that employers should let their staff use thirty minutes of the working day for exercise, such as a walk or a run, without losing any pay. How far do you agree?
 
-- [ ] **Streets without cars at school time** · Transport · Intermediate · [`task-2-cars-near-schools`](../../content/writing/prompts/task-2-cars-near-schools.yaml)
+- [x] **Streets without cars at school time** · Transport · Intermediate · [`task-2-cars-near-schools`](../../content/writing/prompts/task-2-cars-near-schools.yaml)
 
   > In some towns, the streets around schools are closed to cars for an hour at the beginning of the school day and again at the end. Some people argue that every school should have streets like this. How far do you agree?
 
-- [ ] **Official rules in plain words** · Government and policy · Advanced · [`task-2-rules-in-plain-words`](../../content/writing/prompts/task-2-rules-in-plain-words.yaml)
+- [x] **Official rules in plain words** · Government and policy · Advanced · [`task-2-rules-in-plain-words`](../../content/writing/prompts/task-2-rules-in-plain-words.yaml)
 
   > Official forms and regulations are often difficult to follow, even for well-educated people. Some argue that no public body should be allowed to publish such a document until a group of ordinary citizens has read it and confirmed that they understand it. How far do you agree?
 
 ## Discussion
 
-- [ ] **One mark for the whole group** · Education · Beginner · [`task-2-one-mark-for-the-group`](../../content/writing/prompts/task-2-one-mark-for-the-group.yaml)
+- [x] **One mark for the whole group** · Education · Beginner · [`task-2-one-mark-for-the-group`](../../content/writing/prompts/task-2-one-mark-for-the-group.yaml)
 
   > When students do a project together, some teachers give everyone in the group the same mark. Some people think this is fair because it teaches students to work as a team. Others think each student should get a mark for their own part of the work. Consider both positions. Which do you find more convincing?
 
-- [ ] **A person or a machine on the line** · Technology and media · Intermediate · [`task-2-people-or-automated-help`](../../content/writing/prompts/task-2-people-or-automated-help.yaml)
+- [x] **A person or a machine on the line** · Technology and media · Intermediate · [`task-2-people-or-automated-help`](../../content/writing/prompts/task-2-people-or-automated-help.yaml)
 
   > When customers contact a company for help, they are often answered by an automated assistant. Some people think that companies should always give customers the choice of speaking to a person. Others feel that this is unnecessary, because automated help is quicker and good enough for most problems. Consider both positions. Which do you find more convincing?
 
-- [ ] **Giving farmland back to nature** · Environment · Advanced · [`task-2-farmland-back-to-nature`](../../content/writing/prompts/task-2-farmland-back-to-nature.yaml)
+- [x] **Giving farmland back to nature** · Environment · Advanced · [`task-2-farmland-back-to-nature`](../../content/writing/prompts/task-2-farmland-back-to-nature.yaml)
 
   > Some believe that the least productive farmland should be left to return to its natural state, so that forests, wetlands and wildlife can recover. Others argue that any land capable of producing food should continue to be farmed, however modest the harvest. Consider both positions. Which do you find more convincing?
 
-- [ ] **Your own desk or any desk** · Work and careers · Beginner · [`task-2-own-desk-or-shared`](../../content/writing/prompts/task-2-own-desk-or-shared.yaml)
+- [x] **Your own desk or any desk** · Work and careers · Beginner · [`task-2-own-desk-or-shared`](../../content/writing/prompts/task-2-own-desk-or-shared.yaml)
 
   > In some offices, nobody has their own desk, and staff sit in a different place each day. Some people like this because they meet more of their colleagues. Others think everyone works better with a desk of their own. Consider both positions. Which do you find more convincing?
 
 ## Benefits and drawbacks
 
-- [ ] **Retired people in the lecture hall** · Education · Intermediate · [`task-2-retired-students`](../../content/writing/prompts/task-2-retired-students.yaml)
+- [x] **Retired people in the lecture hall** · Education · Intermediate · [`task-2-retired-students`](../../content/writing/prompts/task-2-retired-students.yaml)
 
   > Some universities now invite retired people to join ordinary classes, where they study beside students who are forty or fifty years younger. For the younger students, are the benefits of sharing their classes in this way greater than the drawbacks?
 
-- [ ] **Cameras at the front door** · Technology and media · Beginner · [`task-2-doorbell-cameras`](../../content/writing/prompts/task-2-doorbell-cameras.yaml)
+- [x] **Cameras at the front door** · Technology and media · Beginner · [`task-2-doorbell-cameras`](../../content/writing/prompts/task-2-doorbell-cameras.yaml)
 
   > Many homes now have a small camera by the front door that records everyone who comes near. For the people who live in the same street, are the benefits of these cameras greater than the drawbacks?
 
@@ -64,17 +66,17 @@ Each prompt also shows the standard instruction for its essay type, the same as 
 
   _Look closely:_ Shared bicycles and scooters are a common topic in test-preparation material. The question here is Lexora’s own, but judge whether it feels fresh enough.
 
-- [ ] **Prices that change during the day** · Economy and business · Advanced · [`task-2-prices-that-change`](../../content/writing/prompts/task-2-prices-that-change.yaml)
+- [x] **Prices that change during the day** · Economy and business · Advanced · [`task-2-prices-that-change`](../../content/writing/prompts/task-2-prices-that-change.yaml)
 
   > Some supermarkets are replacing paper price labels with small screens, which makes it possible to raise or lower a price several times a day according to demand. For customers, are the benefits of prices that change in this way greater than the drawbacks?
 
 ## Problems and solutions
 
-- [ ] **Finding it hard to save** · Economy and business · Beginner · [`task-2-hard-to-save`](../../content/writing/prompts/task-2-hard-to-save.yaml)
+- [x] **Finding it hard to save** · Economy and business · Beginner · [`task-2-hard-to-save`](../../content/writing/prompts/task-2-hard-to-save.yaml)
 
   > Many young adults find it hard to save money, even when they have a regular income. Why is this happening, and what could young people and their banks do about it?
 
-- [ ] **Missed medical appointments** · Health · Intermediate · [`task-2-missed-appointments`](../../content/writing/prompts/task-2-missed-appointments.yaml)
+- [x] **Missed medical appointments** · Health · Intermediate · [`task-2-missed-appointments`](../../content/writing/prompts/task-2-missed-appointments.yaml)
 
   > In many places, large numbers of patients book an appointment with a doctor or dentist and then do not attend, often without letting anyone know. What problems does this cause for clinics and for other patients, and how could these problems be solved?
 
