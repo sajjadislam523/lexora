@@ -17,9 +17,23 @@ const WIDTHS = [320, 390, 430, 768, 1024, 1280, 1440];
 /** Windows and macOS have Verdana, Linux has DejaVu Sans: about the same width. */
 const WIDE_FONT = `* { font-family: Verdana, "DejaVu Sans" !important; }`;
 
-/** Collects what the browser refuses or fails on. */
-function watch(page: Page) {
+/**
+ * Collects what the browser refuses or fails on. A refusal the page's code catches, such as a test
+ * for `eval`, logs no error, so violations of the policy are listened for as well (P18.1).
+ */
+async function watch(page: Page) {
   const problems: string[] = [];
+  await page.exposeFunction("reportViolation", (violation: string) => problems.push(violation));
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      const { reportViolation } = window as unknown as {
+        reportViolation: (violation: string) => void;
+      };
+      reportViolation(
+        `${location.pathname}: ${event.effectiveDirective} refused ${event.blockedURI} (${event.sourceFile}:${event.lineNumber})`,
+      );
+    });
+  });
   page.on("console", (message) => {
     if (message.type() !== "error") return;
     const text = `${message.text()} ${message.location().url}`;
@@ -109,7 +123,7 @@ async function checkLinks(page: Page, links: Set<string>) {
 
 test("public pages load cleanly, fit every width and have no broken links", async ({ page }) => {
   test.setTimeout(90_000);
-  const problems = watch(page);
+  const problems = await watch(page);
   await checkLinks(page, await checkLayout(page, PUBLIC));
   expect(problems).toEqual([]);
 });
@@ -120,7 +134,7 @@ test.describe("signed out", () => {
 
   test("public and account pages fit every width signed out", async ({ page }) => {
     test.setTimeout(90_000);
-    const problems = watch(page);
+    const problems = await watch(page);
     await checkLayout(page, PUBLIC);
     expect(problems).toEqual([]);
   });
@@ -130,7 +144,7 @@ test("a learner's pages load cleanly, fit every width and have no broken links",
   page,
 }) => {
   test.setTimeout(120_000);
-  const problems = watch(page);
+  const problems = await watch(page);
   const own = await practise(page);
   await checkLinks(page, await checkLayout(page, [...PERSONAL, ...own]));
   expect(problems).toEqual([]);
