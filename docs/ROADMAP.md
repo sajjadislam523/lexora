@@ -45,7 +45,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Next release.** Not decided: the owner chooses Phase 18 from the replan after Phase 17.
+**Next release.** `v0.18.0`, Phase 18 (More Task 2 Practice), built on `phase/18-task-2-practice`: one migration and one content import ([Phase 18](#phase-18--more-task-2-practice--in-progress)).
 
 ---
 
@@ -706,6 +706,26 @@ Every answer is checked on the server and recorded on the existing review card, 
 **Release:** `v0.17.0` (24 December 2026, PR #201, merge `6fa506c`). No migration and no content import ([release runbook](specs/phase-17-release-runbook.md)).
 
 **Exit criteria:** the three faults are fixed and each has a test that would catch it again; CI passes on the phase head.
+
+---
+
+## Phase 18 — More Task 2 Practice 🔜 (in progress)
+
+**Status:** being built on `phase/18-task-2-practice`, cut from `main` on 24 December 2026. The owner chose it from the replan after Phase 17. The steps (P18.0–P18.7), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md).
+
+**Goal:** a learner who writes regularly doesn't run out of Task 2 questions, and can practise one essay type at a time.
+
+**Scope:**
+
+- 18 new Task 2 prompts, so the library has 30, six of each essay type; written by Lexora and published only after the owner's review;
+- a filter by essay type on `/writing/task-2`, beside the topic filter; it needs a new column on `writing_prompts`;
+- Zod's blocked `eval` in the browser, found by Phase 17's smoke test, with a test that would catch it again.
+
+**Not in Phase 18:** new model answers, Task 1 maps, new topics, AI feedback, and the later outlines below.
+
+**Release:** `v0.18.0` once approved. Migration `0012`, then a content import, both before the `owner-approved` label.
+
+**Exit criteria:** the owner has reviewed the new prompts, learners can filter Task 2 by essay type, no page triggers a policy violation, and CI passes on the phase head.
 
 ---
 
