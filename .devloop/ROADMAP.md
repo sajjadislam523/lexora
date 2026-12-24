@@ -2,7 +2,7 @@
 
 Imported from `.devloop/chatgpt-plan.md` on 2026-12-14. The plan's Phases 1–6 continue the project's history as Phases 8–13 (Phase 7 is the last released phase, `v0.7.0`). Every change to the plan is logged in `.devloop/DECISIONS.md`.
 
-**Status (24 December 2026):** Phases 8–17 are complete and released; the latest release is `v0.17.0` (Polish Follow-ups, [release record](../docs/specs/phase-17-release-runbook.md#6-release-record-24-december-2026)). Phase 18, More Task 2 Practice, is built on `phase/18-task-2-practice` and waits for the owner's release as `v0.18.0` ([release runbook](../docs/specs/phase-18-release-runbook.md)).
+**Status (24 December 2026):** Phases 8–18 are complete and released; the latest release is `v0.18.0` (More Task 2 Practice, [release record](../docs/specs/phase-18-release-runbook.md#7-release-record-24-december-2026)). No step is left: the owner chooses Phase 19.
 
 **Open for the owner:** the six draft prompts in the [Phase 18 worksheet](../docs/specs/phase-18-content-review.md); the parts of the smoke test that need a real phone, and the recording player; and the review of the [Phase 15 worksheet](../docs/specs/phase-15-worksheet.md) (a rejection becomes a small content PR and an import). The count of learners' data (P16.1) was done on 23 December.
 
