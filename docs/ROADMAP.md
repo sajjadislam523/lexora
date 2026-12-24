@@ -2,7 +2,7 @@
 
 > Incremental phases. **Each phase ends with a review and explicit approval from the product owner before the next begins.** Claude Code must not start a later phase on its own.
 
-**Current release: `v0.16.0` — Phase 16, Dark Mode** · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0` · Phase 9 `v0.9.0` · Phase 10 `v0.10.0` · Phase 11 `v0.11.0` · Phase 12 `v0.12.0` · Phase 13 `v0.13.0` · Phase 14 `v0.14.0` · Phase 15 `v0.15.0`
+**Current release: `v0.17.0` — Phase 17, Polish Follow-ups** · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0` · Phase 9 `v0.9.0` · Phase 10 `v0.10.0` · Phase 11 `v0.11.0` · Phase 12 `v0.12.0` · Phase 13 `v0.13.0` · Phase 14 `v0.14.0` · Phase 15 `v0.15.0` · Phase 16 `v0.16.0`
 
 _Status as of 24 December 2026._
 
@@ -12,15 +12,16 @@ Legend: ✅ done · 🔜 next · ⬜ not started
 
 ## Current release
 
-**v0.16.0 — Phase 16: Dark Mode**
+**v0.17.0 — Phase 17: Polish Follow-ups**
 
-Phase 16 was released on 23 December 2026 through PR #195 (head `7ef4302`): the owner added `owner-approved`, and CI verified the PR, merged it (`6eae256`) and tagged `v0.16.0`. Vercel's production deployment of the merge was Ready at 18:19 UTC. Every page has a dark theme, chosen by the device or in Settings and the public footer ([Phase 16](#phase-16--dark-mode--approved-pr-195-v0160)). There was no migration and no content import. `scripts/production-db.sh` (PR #187) reached `main` with it. The [release record](specs/phase-16-release-runbook.md#7-release-record-23-december-2026) has the details.
+Phase 17 was released on 24 December 2026 through PR #201 (head `3e66618`): the owner added `owner-approved`, and CI verified the PR, merged it (`6fa506c`) and tagged `v0.17.0`. Vercel's production deployment of the merge was Ready at 05:00 UTC. It fixes the three faults Phase 16 logged ([Phase 17](#phase-17--polish-follow-ups--approved-pr-201-v0170)). There was no migration and no content import. The smoke tests of Phases 16 and 17 passed, except that five pages report a harmless blocked `eval`; the [release record](specs/phase-17-release-runbook.md#6-release-record-24-december-2026) has the details.
 
 **Open for the owner after this release:**
 
-- the smoke test in the [Phase 16 runbook](specs/phase-16-release-runbook.md#5-smoke-test-after-the-deploy) (section 5);
-- the review of the [Phase 15 worksheet](specs/phase-15-worksheet.md). A rejection becomes a small content PR (`practice.exclude`, or an edit to the mistake or relation) and a content import;
-- the check of learners' data, with the read-only `counts` command from P16.1.
+- the parts of the smoke test that need a real phone, and the recording player;
+- the review of the [Phase 15 worksheet](specs/phase-15-worksheet.md). A rejection becomes a small content PR (`practice.exclude`, or an edit to the mistake or relation) and a content import.
+
+Before it, Phase 16 was released on 23 December 2026 through PR #195 (head `7ef4302`): the owner added `owner-approved`, and CI verified the PR, merged it (`6eae256`) and tagged `v0.16.0`. Vercel's production deployment of the merge was Ready at 18:19 UTC. Every page has a dark theme, chosen by the device or in Settings and the public footer ([Phase 16](#phase-16--dark-mode--approved-pr-195-v0160)). There was no migration and no content import. `scripts/production-db.sh` (PR #187) reached `main` with it. The [release record](specs/phase-16-release-runbook.md#7-release-record-23-december-2026) has the details.
 
 Before it, Phases 14 and 15 were released together on 23 December 2026. The owner added `owner-approved` to both phase PRs, and CI verified, merged and tagged each in order: #170 (head `ba6869d`, merge `4c13952`, `v0.14.0`) and #186 (head `8698508`, merge `05b8bb6`, `v0.15.0`). Phase 14 makes the tests refuse every remote database ([Phase 14](#phase-14--test-database-safety--approved-pr-170-v0140)); Phase 15 adds four exercise types and two drills ([Phase 15](#phase-15--practice-types--approved-pr-186-v0150)).
 
@@ -44,7 +45,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Next release.** `v0.17.0`, Phase 17 (Polish Follow-ups): no migration and no content import. Its phase PR waits for the owner ([release runbook](specs/phase-17-release-runbook.md)).
+**Next release.** Not decided: the owner chooses Phase 18 from the replan after Phase 17.
 
 ---
 
@@ -688,9 +689,9 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ---
 
-## Phase 17 — Polish Follow-ups 🔜 (built, waiting for the owner)
+## Phase 17 — Polish Follow-ups ✅ (approved, PR #201, `v0.17.0`)
 
-**Status:** built on `phase/17-polish` (24 December 2026), cut from `main`. The owner chose it from the replan after Phase 16. The phase PR into `main` waits for the `owner-approved` label. The steps (P17.0–P17.4), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md).
+**Status:** built on `phase/17-polish` (24 December 2026), cut from `main`. The owner chose it from the replan after Phase 16. The steps (P17.0–P17.4), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md).
 
 **Goal:** close the three faults Phase 16 found and logged, so that Lexora keeps its own rules on every page: colour is never the only signal, no page scrolls sideways from 320px, and no page shows the wrong theme for an instant.
 
@@ -702,7 +703,7 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 **Not in Phase 17:** new features, content, the database, and the later outlines below.
 
-**Release:** `v0.17.0` once approved. No migration and no content import ([release runbook](specs/phase-17-release-runbook.md)).
+**Release:** `v0.17.0` (24 December 2026, PR #201, merge `6fa506c`). No migration and no content import ([release runbook](specs/phase-17-release-runbook.md)).
 
 **Exit criteria:** the three faults are fixed and each has a test that would catch it again; CI passes on the phase head.
 

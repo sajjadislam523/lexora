@@ -71,6 +71,6 @@ Recorded from GitHub and Vercel by Claude Code on 24 December 2026, in the repla
 - **Database.** Nothing ran: no migration and no content import. `main` has 12 migrations, as before.
 - **Default theme.** Released as built: _Match device_, so learners whose device is dark see the dark theme (section 1).
 - **Count of learners' data (section 3).** Run by the owner on 23 December 2026 at 19:56 UTC, after the release: 12 migrations, newest `0011_practice_types`, none pending; 1 learner, 2 saved meanings, 2 review cards, 6 review answers, 0 Writing attempts and 0 Speaking attempts.
-- **Not recorded yet:** the smoke test (section 5). It is the owner's; add the result here.
+- **Smoke test (section 5).** Run on 24 December 2026 together with Phase 17's; the results, and the one check that failed, are in [its release record](phase-17-release-runbook.md#6-release-record-24-december-2026). The parts on a real phone weren't tested.
 
 Known limits carried into Phase 17: the white instant on a signed-in "page not found" and on the page shown when the whole app fails (section 1); the Focus choice in Settings and the segmented tabs show their selected option by colour only; at 320px the signed-out header is wider than the screen.
