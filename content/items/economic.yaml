@@ -24,8 +24,6 @@ senses:
         skill: writing
         task: writing-2
         collocation: benefits
-        practice:
-          order: bring significant economic benefits
       - id: ex2
         text: The economic situation in my country has improved recently.
         highlight: economic situation

@@ -14,7 +14,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 
 const NOTABLE = "significant.notable";
 const ADAPT = "adapt-to.adjust";
-const CONSEQUENCE = "consequence.result";
+const DISEASE = "disease.condition";
 
 /** Saves a meaning and answers its first reviews over HTTP, then makes it due again. */
 async function reach(
@@ -184,10 +184,10 @@ test("a preposition drill by keyboard: chosen from the links, answered with its 
 
 test.describe("put the words in order (Phase 19), at 320px", () => {
   test.use({ viewport: { width: 320, height: 720 } });
-  const RIGHT = ["has", "serious", "consequences", "for"];
+  const RIGHT = ["increases", "the", "risk", "of"];
 
   const open = async (page: Page, email: string) => {
-    await reach(page, email, CONSEQUENCE, [[`term:${CONSEQUENCE}:ex1`, "consequences"]]);
+    await reach(page, email, DISEASE, [[`term:${DISEASE}:ex1`, "disease"]]);
     await page.goto("/practice");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Put the words in order");
     await expect.poll(() => focused(page)).toMatchObject({ tag: "h1" });
@@ -211,7 +211,7 @@ test.describe("put the words in order (Phase 19), at 320px", () => {
 
     await page.keyboard.press(order[1]!);
     await page.keyboard.press(order[0]!);
-    await expect(soFar(page)).toContainText("serious has …");
+    await expect(soFar(page)).toContainText("the increases …");
     await page.keyboard.press("Backspace");
     await page.keyboard.press(order[1]!);
     await expect(soFar(page)).toHaveText("");
@@ -236,19 +236,25 @@ test.describe("put the words in order (Phase 19), at 320px", () => {
   }) => {
     await open(page, learner.email);
     const word = (name: string) => bank(page).getByRole("button", { name });
-    await word("has").click();
-    await expect(word("has")).toHaveAttribute("aria-pressed", "true");
-    await sentence(page).getByRole("button", { name: "Take out has" }).click();
-    await expect(word("has")).toHaveAttribute("aria-pressed", "false");
-    await expect(word("has")).toBeFocused();
+    await word("increases").click();
+    await expect(word("increases")).toHaveAttribute("aria-pressed", "true");
+    await sentence(page).getByRole("button", { name: "Take out increases" }).click();
+    await expect(word("increases")).toHaveAttribute("aria-pressed", "false");
+    await expect(word("increases")).toBeFocused();
+    // The same when a key takes out the word in the sentence that has focus.
+    await word("increases").click();
+    await sentence(page).getByRole("button", { name: "Take out increases" }).focus();
+    await page.keyboard.press("Backspace");
+    await expect(word("increases")).toHaveAttribute("aria-pressed", "false");
+    await expect(word("increases")).toBeFocused();
 
-    for (const name of ["serious", "has", "consequences", "for"]) {
+    for (const name of ["the", "increases", "risk", "of"]) {
       await word(name).click();
     }
     await page.getByRole("button", { name: "Check" }).click();
     await expect(feedback(page)).toContainText("Not quite");
     await expect(feedback(page)).toContainText(
-      "Instead of serious has consequences for write has serious consequences for",
+      "Instead of the increases risk of write increases the risk of",
     );
     await noSidewaysScroll(page);
   });

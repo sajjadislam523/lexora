@@ -26,7 +26,6 @@ senses:
         collocation: for
         practice:
           accept: [effects, implications]
-          order: has serious consequences for
       - id: ex2
         text: Many people don't think about the long-term consequences of their spending.
         highlight: consequences of

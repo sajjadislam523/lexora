@@ -12,12 +12,12 @@ Word order is only fair when the words have **one** natural order, and most sent
 - they stand together in the sentence, and the rest of it is shown in place, which rules out most other orders;
 - `pnpm content:check` refuses words the exercise can't show: 4–8 of them, found once in the sentence and after its first word, with only single spaces between them, and at most 80 characters (the longest answer the review log stores).
 
-The rule for marking: no other order of the named words makes the whole sentence grammatical with a meaning a careful writer could intend. Claude Code read every published example and marked at most one for each meaning. A second reader then tried to break each one, twice: of the 105 whole sentences first marked, 66 had another possible order, which is why only part of a sentence is shuffled. The 73 left are listed in [phase-19-word-order-worksheet.md](phase-19-word-order-worksheet.md).
+The rule for marking: no other order of the named words makes the whole sentence grammatical with a meaning a careful writer could intend. Claude Code read every published example and marked at most one for each meaning. A second reader then tried to break each one, more than once: of the 105 whole sentences first marked, 66 had another possible order, which is why only part of a sentence is shuffled. The 67 left are listed in [phase-19-word-order-worksheet.md](phase-19-word-order-worksheet.md).
 
 ## 2. The exercise
 
 - **Id and type:** `word_order:<example id>`, type `word_order`, last in the rotation. It is in neither drill.
-- **Prompt:** the meaning as the cue, the sentence before and after the words, and the words shuffled. The shuffle depends only on the example and how often the card has come round, so it repeats exactly for the same review, differs next time, and is never the right order. The order the words are shown in plays no part in checking.
+- **Prompt:** the meaning as the cue, the sentence before and after the words, and the words shuffled. The shuffle depends only on the example and how often the card has come round, so it repeats exactly for the same review, usually differs next time, and is never the right order. The order the words are shown in plays no part in checking.
 - **Answer:** the words as text, normalised as typed answers are.
   - The sentence's own order is right (`expected`).
   - Any other order of the same words is wrong (`unrecognised`), and is stored, so the same wrong order twice counts as a recurring mistake.
@@ -26,7 +26,7 @@ The rule for marking: no other order of the named words makes the whole sentence
 
 ## 3. Screen and keyboard
 
-The words are toggle buttons. Pressing one adds it after the last word placed; pressing it again, or pressing it in the sentence, takes it out. _Check_ is enabled when every word is placed; _Reset_ clears. Keys 1–8 press the words, Backspace takes out the last one, and Enter checks once all are placed. The sentence so far is announced. It works at 320px, and a placed word is marked by more than colour.
+The words are toggle buttons. Pressing one adds it after the last word placed; pressing it again, or pressing it in the sentence, takes it out. _Check_ is enabled when every word is placed; _Reset_ clears. Keys 1–8 press the words, Backspace takes out the last one, and Enter checks once all are placed, unless a button has focus, which it then presses. The sentence so far is announced. It works at 320px, and a placed word is marked by more than colour.
 
 ## 4. Data
 

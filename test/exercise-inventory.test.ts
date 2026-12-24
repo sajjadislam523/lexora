@@ -43,8 +43,8 @@ describe("exercise inventory (published content)", () => {
       term_choice: 66,
       preposition_choice: 120,
       register: 82,
-      word_order: 73,
-      total: 1962,
+      word_order: 67,
+      total: 1956,
     });
   });
 
@@ -66,7 +66,7 @@ describe("exercise inventory (published content)", () => {
       term_choice: 66,
       preposition_choice: 120,
       register: 82,
-      word_order: 73, // Phase 19: the examples marked with `practice.order`, at most one a sense
+      word_order: 67, // Phase 19: the examples marked with `practice.order`, at most one a sense
     });
     expect(
       Object.fromEntries(Object.entries(senses).map(([type, set]) => [type, set.size])),
@@ -78,15 +78,15 @@ describe("exercise inventory (published content)", () => {
     expect(inventory.withoutExercises).toEqual([]);
     expect(inventory.sensesWithExercises).toEqual({ none: 0, one: 0, twoOrMore: 442 });
     // Phase 15's types (P15.7b) moved 31 senses off a single type; none has all seven.
-    // Phase 19's word order then moved 25 more off one.
+    // Phase 19's word order then moved 23 more off one.
     expect(inventory.sensesWithTypes).toEqual({
       0: 0,
-      1: 155,
+      1: 157,
       2: 62,
-      3: 84,
-      4: 77,
+      3: 82,
+      4: 78,
       5: 47,
-      6: 17,
+      6: 16,
       7: 0,
       8: 0,
     });

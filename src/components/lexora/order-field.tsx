@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, RotateCcw } from "lucide-react";
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ type OrderFieldProps = {
 };
 
 const wordClass =
-  "inline-flex min-h-control-md cursor-pointer items-center gap-1.5 rounded-md border px-3 type-term-sm font-normal transition-[background-color,border-color,color] duration-120 ease-standard outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-default";
+  "inline-flex min-h-control-md max-sm:min-h-control-lg cursor-pointer items-center gap-1.5 rounded-md border px-3 type-term-sm font-normal transition-[background-color,border-color,color] duration-120 ease-standard outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-default";
 
 /**
  * Words to put in order (Phase 19). Each word is a toggle that keeps its place, so focus is never
@@ -42,6 +42,15 @@ export function OrderField({
   children,
 }: OrderFieldProps) {
   const toggles = useRef<(HTMLButtonElement | null)[]>([]);
+  // A key can take out the word in the sentence that has focus: its button goes, so its toggle
+  // takes the focus instead of the page losing it.
+  const lastFocused = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const word = lastFocused.current;
+    if (word === null || placed.includes(word)) return;
+    lastFocused.current = null;
+    if (document.activeElement === document.body) toggles.current[word]?.focus();
+  }, [placed]);
   const takeOut = (word: number) => onPlacedChange(placed.filter((i) => i !== word));
   const complete = placed.length === words.length;
   const chosen = placed.map((i) => words[i]!).join(" ");
@@ -61,6 +70,9 @@ export function OrderField({
             type="button"
             disabled={disabled}
             aria-label={`Take out ${words[word]!}`}
+            onFocus={() => {
+              lastFocused.current = word;
+            }}
             onClick={() => {
               takeOut(word);
               toggles.current[word]?.focus();

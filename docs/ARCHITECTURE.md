@@ -432,7 +432,7 @@ The goal is `idea → language → context → pattern → practice`, so the mod
 
 IDs are authored and permanent; published content is retired, never deleted (decision #40).
 
-**Practice (Phase 5, Step 3):** examples carry optional authored `practice` data — `practice_accept`, `practice_accept_preposition` and `practice_exclude` (arrays, empty by default; migration 0007) — for review exercises; search never reads them.
+**Practice (Phase 5, Step 3):** examples carry optional authored `practice` data — `practice_accept`, `practice_accept_preposition` and `practice_exclude` (arrays, empty by default; migration 0007), and `practice_order` (the words to put in order, or null; migration 0013) — for review exercises; search never reads them.
 
 **Exercise availability (Phase 7.4):** `senses.has_exercise` (migration 0008) records whether Practice can offer the sense: it is published and its content generates at least one exercise (`generateExercises`). The importer sets it from the same material Practice reads (`practiceMaterialFromContent`, since `IMPORTER_VERSION` 3, now 5; a new version makes the next import run even if content didn't change); an integration test checks it against the exercises generated from the database for every sense. It is null until that import, and readers then use the practice material instead (decision #95).
 

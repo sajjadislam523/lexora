@@ -130,7 +130,7 @@ Phase 15 added four more, from the same content and nothing else:
 
 Phase 19 added one more:
 
-- **Put the words in order:** words of an example, shown shuffled, with the rest of the sentence in its place. Only an example that names them in `practice.order` makes it, because most sentences have a second natural order. Name 4–8 words that stand together in the sentence, after its first word and with no punctuation between them. Before you do, try to break them: move an adjective to another noun, move an adverb or an "in …" phrase, swap two nouns or _a_ and _the_. If another order is grammatical and someone could mean it, name fewer words or leave it out. At most one example for each sense has one now.
+- **Put the words in order:** words of an example, shown shuffled, with the rest of the sentence in its place. Only an example that names them in `practice.order` makes it, because most sentences have a second natural order. Name 4–8 words that stand together in the sentence, after its first word and with no punctuation between them. Before you do, try to break them: move an adjective to another noun, or after its own ("a role crucial in"), move an adverb or an "in …" phrase, swap two nouns or _a_ and _the_. If another order is grammatical and someone could mean it, name fewer words or leave it out. At most one example for each sense has one now.
 
 Practice also offers two drills over what is due: **prepositions** (preposition blanks, typed or chosen, and `preposition` mistakes) and **collocations** (completion blanks in examples linked to a `collocation`, and `collocation` mistakes). Linking an example to its collocation (`collocation:` on the example) is what puts it in the collocation drill.
 

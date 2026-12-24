@@ -34,8 +34,6 @@ senses:
         skill: writing
         task: writing-2
         collocation: hit
-        practice:
-          order: suggest that demand has
     collocations:
       - id: reach
         phrase: reach a plateau

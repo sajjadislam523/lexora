@@ -1,15 +1,14 @@
 # Phase 19 worksheet: words to put in order
 
-Every sentence the word-order exercise uses (P19.1, 24 December 2026): 73, at most one for each meaning. The words in **bold** are shuffled; the rest of the sentence is shown in its place. The sentences are published already, and only the choice of words is new.
+Every sentence the word-order exercise uses (P19.1, 24 December 2026): 67, at most one for each meaning. The words in **bold** are shuffled; the rest of the sentence is shown in its place. The sentences are published already, and only the choice of words is new.
 
 Claude Code chose them and a second Claude reader tried to find another natural order for each. Neither is a person, so reading this list is worthwhile but optional: nothing waits for it. If you see another order that sounds right, tell Claude Code its id. The fix is one line of content.
 
-- `accessible.available:ex2`: All public buildings **should be accessible to wheelchair** users.
+- `accessible.available:ex2`: All public buildings **should be accessible to** wheelchair users.
 - `address.deal-with:ex2`: Any solution **must address the root causes** of poverty.
 - `advocate.support-publicly:ex1`: Many **doctors advocate a tax on** sugary drinks.
 - `apply-for.request:ex1`: Thousands of graduates **apply for the same** few jobs.
 - `approach.method:ex1`: Finland **takes a very different approach** to education.
-- `appropriate.suitable:ex2`: Governments **must take appropriate action to** protect consumers.
 - `approve-of.like:ex2`: My parents **didn't approve of me** leaving university.
 - `arise-from.origin:ex1`: Several problems **arise from the rapid** growth of cities.
 - `artificial-intelligence.machines:ex1`: Artificial **intelligence could transform the way doctors diagnose illness**.
@@ -19,9 +18,7 @@ Claude Code chose them and a second Claude reader tried to find another natural 
 - `big.size:ex1`: Moving abroad was **the biggest decision I've** ever made.
 - `career.long-term:ex2`: I'd **like a career in** journalism.
 - `cause.noun:ex1`: Poor **diet is a leading cause of** heart disease.
-- `consequence.result:ex1`: Deforestation **has serious consequences for** wildlife.
 - `consider.think-about:ex2`: I'm **considering doing a master's** degree abroad.
-- `contribution.part:ex1`: Immigrants **make a significant contribution to** the economy.
 - `cope-with.manage:ex1`: Hospitals are **struggling to cope with** rising demand.
 - `curriculum.subjects:ex1`: Financial **skills should be part of** the school curriculum.
 - `deforestation.clearing:ex2`: Large-scale **deforestation releases huge amounts of** carbon.
@@ -32,10 +29,9 @@ Claude Code chose them and a second Claude reader tried to find another natural 
 - `discuss.talk-about:ex1`: This essay will **discuss both sides of** the argument.
 - `disease.condition:ex1`: Poor diet **increases the risk of** heart disease.
 - `due-to.cause:ex3`: My train **was cancelled due to** the snow.
-- `economic.of-economy:ex1`: Tourism can **bring significant economic benefits** to poorer regions.
 - `education.system:ex1`: Every child **has the right to** a good education.
 - `emphasise.stress:ex1`: The report **emphasises the need for** more affordable housing.
-- `environment.nature:ex1`: Mass tourism **can do serious damage to** the environment.
+- `environment.nature:ex1`: Mass **tourism can do serious** damage to the environment.
 - `environmental.relating:ex2`: Governments **should do more to tackle** environmental issues.
 - `fundamental.basic:ex1`: Access **to clean water is a** fundamental human right.
 - `go-down.decrease:ex2`: Pollution levels **went down when the** factory closed.
@@ -49,12 +45,10 @@ Claude Code chose them and a second Claude reader tried to find another natural 
 - `issue.problem:ex2`: Governments must **address the issue of** youth unemployment.
 - `maintain.keep:ex2`: Regular exercise **helps older people maintain** their independence.
 - `mitigate.reduce-harm:ex2`: Insurance schemes can **mitigate the financial risks** for farmers.
-- `negative.bad:ex1`: Fast **fashion has serious negative consequences for** the environment.
 - `negligible.tiny:ex1`: The difference **between the two years** was negligible.
 - `participate-in.take-part:ex2`: All **students should participate in** some form of volunteering.
-- `plateau.noun:ex2`: The figures **suggest that demand has** hit a plateau.
 - `plateau.verb:ex1`: Sales **plateaued at around 500** units a month.
-- `play-a-crucial-role.main:ex2`: Public transport **plays a crucial role in** reducing congestion.
+- `play-a-crucial-role.main:ex2`: Public **transport plays a crucial** role in reducing congestion.
 - `plummet.decrease:ex2`: Fish stocks **plummeted after decades of** overfishing.
 - `population.people:ex2`: An ageing **population will put pressure on** healthcare systems.
 - `pose-a-threat.danger:ex2`: Plastic waste **poses a threat to** marine life.
@@ -70,7 +64,7 @@ Claude Code chose them and a second Claude reader tried to find another natural 
 - `response.reaction:ex1`: The law was **introduced in response to** rising crime.
 - `screen-time.hours:ex1`: Parents should **limit their children's screen** time before bed.
 - `skill.ability:ex2`: I'd **like to improve my** cooking skills.
-- `student.learner:ex1`: International **students make a significant contribution to** the economy.
+- `student.learner:ex1`: International **students make a significant** contribution to the economy.
 - `suggest.propose:ex1`: Some experts **suggest introducing a four-day** working week.
 - `support.help:ex1`: Governments should **support families with the** cost of childcare.
 - `think.opinion:ex2`: Many people **think that university education** should be free.

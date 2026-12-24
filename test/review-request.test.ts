@@ -33,7 +33,7 @@ const body = (overrides: Record<string, unknown> = {}) => ({
 describe("review answer request", () => {
   it("accepts every published exercise of every type, with a typed answer or an option", () => {
     const exercises = materials.flatMap((material) => generateExercises(material));
-    expect(exercises).toHaveLength(1962);
+    expect(exercises).toHaveLength(1956);
     expect(new Set(exercises.map((e) => e.prompt.type))).toEqual(new Set(EXERCISE_TYPES));
     for (const { prompt } of exercises) {
       // A choice's last option id, a correction's whole sentence, the words in the order shown, or
