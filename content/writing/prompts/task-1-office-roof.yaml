@@ -3,9 +3,9 @@ task_type: task_1
 title: A new use for an office roof
 topic: work
 difficulty: beginner
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
 prompt: >-
   The plans show the flat roof of an office building in 2015 and the same roof today.
 instructions: >-

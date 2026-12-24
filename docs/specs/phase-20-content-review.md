@@ -2,7 +2,9 @@
 
 Written: 24 December 2026 · For: the owner · Content: 4 new Writing Task 1 map prompts
 
-Claude wrote these prompts (`author: claude`) about invented places. They are drafts: learners see a prompt only once it is approved here, published and imported. **Only the owner ticks a box here**, or someone the owner asks to.
+> **Review record (24 December 2026).** The owner approved all four prompts, without saying that they had read them. Claude wrote them and a second Claude pass compared each summary with its maps, so they are published with `reviewer: claude-for-owner`: the record shows that the owner delegated the review. Neither could compare them with real test books. A ticked box below means approved in this way.
+
+Claude wrote these prompts (`author: claude`) about invented places. Learners see a prompt only once it is approved here, published and imported. **Only the owner ticks a box here**, or someone the owner asks to.
 
 ## How to review
 
@@ -19,7 +21,7 @@ All four use the same instruction, which is new:
 
 ## A new use for an office roof
 
-- [ ] Work and careers · Beginner · [`task-1-office-roof`](../../content/writing/prompts/task-1-office-roof.yaml)
+- [x] Work and careers · Beginner · [`task-1-office-roof`](../../content/writing/prompts/task-1-office-roof.yaml)
 
   > The plans show the flat roof of an office building in 2015 and the same roof today.
 
@@ -27,7 +29,7 @@ All four use the same instruction, which is new:
 
 ## From airfield to film studio
 
-- [ ] Economy · Intermediate · [`task-1-airfield-film-studio`](../../content/writing/prompts/task-1-airfield-film-studio.yaml)
+- [x] Economy · Intermediate · [`task-1-airfield-film-studio`](../../content/writing/prompts/task-1-airfield-film-studio.yaml)
 
   > The maps show a small airfield in 1995 and the film studio that now stands on the same site.
 
@@ -35,7 +37,7 @@ All four use the same instruction, which is new:
 
 ## A cinema with a second life
 
-- [ ] Society · Intermediate · [`task-1-cinema-climbing-centre`](../../content/writing/prompts/task-1-cinema-climbing-centre.yaml)
+- [x] Society · Intermediate · [`task-1-cinema-climbing-centre`](../../content/writing/prompts/task-1-cinema-climbing-centre.yaml)
 
   > The plans show the ground floor of a cinema before it closed and after it was turned into a climbing centre.
 
@@ -43,7 +45,7 @@ All four use the same instruction, which is new:
 
 ## Plans for an old quarry
 
-- [ ] Environment · Advanced · [`task-1-quarry-to-nature-park`](../../content/writing/prompts/task-1-quarry-to-nature-park.yaml)
+- [x] Environment · Advanced · [`task-1-quarry-to-nature-park`](../../content/writing/prompts/task-1-quarry-to-nature-park.yaml)
 
   > The maps show the site of a disused quarry now and the plans for a nature park in the same place.
 

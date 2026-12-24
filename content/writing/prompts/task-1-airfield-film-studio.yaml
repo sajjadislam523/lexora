@@ -3,9 +3,9 @@ task_type: task_1
 title: From airfield to film studio
 topic: economy
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
 prompt: >-
   The maps show a small airfield in 1995 and the film studio that now stands on the same site.
 instructions: >-

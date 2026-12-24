@@ -3,9 +3,9 @@ task_type: task_1
 title: Plans for an old quarry
 topic: environment
 difficulty: advanced
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
 prompt: >-
   The maps show the site of a disused quarry now and the plans for a nature park in the same
   place.
