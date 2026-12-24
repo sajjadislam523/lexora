@@ -2,9 +2,9 @@
 
 Imported from `.devloop/chatgpt-plan.md` on 2026-12-14. The plan's Phases 1–6 continue the project's history as Phases 8–13 (Phase 7 is the last released phase, `v0.7.0`). Every change to the plan is logged in `.devloop/DECISIONS.md`.
 
-**Status (24 December 2026):** Phases 8–16 are complete and released; the latest release is `v0.16.0` (Dark Mode, [release record](../docs/specs/phase-16-release-runbook.md#7-release-record-23-december-2026)). Phase 17, Polish Follow-ups, is being built on `phase/17-polish`; its release would be `v0.17.0`.
+**Status (24 December 2026):** Phases 8–16 are complete and released; the latest release is `v0.16.0` (Dark Mode, [release record](../docs/specs/phase-16-release-runbook.md#7-release-record-23-december-2026)). Phase 17, Polish Follow-ups, is built on `phase/17-polish` and waits for the owner’s release as `v0.17.0` ([release runbook](../docs/specs/phase-17-release-runbook.md)).
 
-**Open for the owner:** the smoke test of `v0.16.0` ([Phase 16 runbook](../docs/specs/phase-16-release-runbook.md#5-smoke-test-after-the-deploy), section 5); the review of the [Phase 15 worksheet](../docs/specs/phase-15-worksheet.md) (a rejection becomes a small content PR and an import); and one run of `scripts/production-db.sh counts` on the laptop (P16.1).
+**Open for the owner:** the smoke test of `v0.16.0` ([Phase 16 runbook](../docs/specs/phase-16-release-runbook.md#5-smoke-test-after-the-deploy), section 5), which can be done together with `v0.17.0`'s; and the review of the [Phase 15 worksheet](../docs/specs/phase-15-worksheet.md) (a rejection becomes a small content PR and an import). The count of learners' data (P16.1) was done on 23 December.
 
 **Target:** 4–6 weeks, with one releasable result at the end of every phase.
 
@@ -215,4 +215,4 @@ Goal: the three faults Phase 16 logged are fixed, each with a test that would ca
 - [x] P17.1 Selected state beyond colour: the segmented tabs (`ui/tabs`, default variant) and the Focus choice in Settings mark the selected option with something besides its fill and text colour, as ThemeChoice's tick does; an audit of every other control that can be selected, pressed or current (filter chips, choice options, toggles, navigation) fixes any that rely on colour alone; DESIGN and `/design-system` updated. Done when: DESIGN lists each such control with its non-colour signal, and a test checks the fixed ones
 - [x] P17.2 No sideways scroll at 320px: the signed-out header fits a 320px screen (DESIGN §5.4 promises no horizontal page scroll from 320px). Done when: a browser test opens every page in `e2e/browser/pages.ts` at 320px, finds no sideways scroll, and failed on the old header
 - [x] P17.3 The chosen theme on the error pages: the signed-in "page not found" and the page that replaces the root layout when it fails (`global-error.tsx`) start in the chosen theme, with the Content-Security-Policy no weaker. Done when: a browser test with Dark chosen finds both dark before React runs, or the step logs why that can't hold and what it does instead
-- [ ] P17.4 Close the phase: docs, release runbook (no migration, no content import) and the phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [x] P17.4 Close the phase: docs, release runbook (no migration, no content import) and the phase PR into `main` for the owner. Done when: CI passes on the phase PR
