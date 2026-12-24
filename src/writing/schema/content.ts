@@ -21,6 +21,8 @@ import {
 import { CONTENT_STATUSES, TOPICS } from "@/language/schema/vocabulary";
 
 import {
+  ESSAY_TYPE_INSTRUCTIONS,
+  ESSAY_TYPES,
   BAR_ORIENTATIONS,
   MINIMUM_WORDS_RANGE,
   PIE_SUM_TOLERANCE,
@@ -312,8 +314,17 @@ const taskOnePromptSchema = z
   .superRefine(checkIdPrefix("task_1", "Task 1"));
 
 const taskTwoPromptSchema = z
-  .strictObject(promptFields("task_2"))
-  .superRefine(checkIdPrefix("task_2", "Task 2"));
+  .strictObject({ ...promptFields("task_2"), essay_type: z.enum(ESSAY_TYPES) })
+  .superRefine(checkIdPrefix("task_2", "Task 2"))
+  .superRefine((prompt, ctx) => {
+    if (prompt.instructions !== ESSAY_TYPE_INSTRUCTIONS[prompt.essay_type]) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["instructions"],
+        message: `must be the standard instruction for essay type "${prompt.essay_type}", word for word (content/README.md → Writing prompts)`,
+      });
+    }
+  });
 
 export const writingPromptSchema = z.discriminatedUnion("task_type", [
   taskOnePromptSchema,

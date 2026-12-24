@@ -156,9 +156,10 @@ describe("buildRows: Writing", () => {
     expect(prompt("task-2-remote-work")).toEqual({
       id: "task-2-remote-work",
       taskType: "task_2",
+      essayType: "benefits_drawbacks",
       title: "Working from home",
       prompt: expect.stringContaining("More employees now work from home"),
-      instructions: expect.stringContaining("Explain your view"),
+      instructions: expect.stringContaining("Cover both the benefits"),
       topic: "work",
       difficulty: "intermediate",
       minimumWords: 250,
@@ -176,7 +177,7 @@ describe("buildRows: Writing", () => {
 
   it("stores a Task 1 visual as validated, with defaults filled in", () => {
     const bar = prompt("task-1-library-visits");
-    expect(bar).toMatchObject({ minimumWords: 150, suggestedMinutes: 20 });
+    expect(bar).toMatchObject({ essayType: null, minimumWords: 150, suggestedMinutes: 20 });
     expect(bar.visual).toMatchObject({
       kind: "bar",
       orientation: "horizontal",

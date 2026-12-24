@@ -18,6 +18,7 @@ export const TEST_PROMPTS = {
   task1: {
     id: "e2e-task-1",
     taskType: "task_1",
+    essayType: null,
     title: "E2E Task 1 chart",
     question: "E2E question: the graph gives the average wait at city clinics from 2010 to 2020.",
     minimumWords: 150,
@@ -27,6 +28,7 @@ export const TEST_PROMPTS = {
   task2: {
     id: "e2e-task-2",
     taskType: "task_2",
+    essayType: "opinion",
     title: "E2E Task 2 essay",
     question: "E2E question: more people now work from home. Is this a good change for them?",
     minimumWords: 250,
@@ -64,9 +66,9 @@ export async function addTestPrompts(sql: ReturnType<typeof postgres>) {
   for (const prompt of [TEST_PROMPTS.task1, TEST_PROMPTS.task2]) {
     const visual = prompt.taskType === "task_1" ? sql.json(TEST_CHART) : null;
     await sql`insert into writing_prompts
-      (id, task_type, title, prompt, instructions, topic, difficulty, minimum_words,
+      (id, task_type, essay_type, title, prompt, instructions, topic, difficulty, minimum_words,
        suggested_minutes, visual, status, source_id, authored_by)
-      values (${prompt.id}, ${prompt.taskType}, ${prompt.title}, ${prompt.question},
+      values (${prompt.id}, ${prompt.taskType}, ${prompt.essayType}, ${prompt.title}, ${prompt.question},
               'Instructions', ${prompt.taskType === "task_1" ? "health" : "work"}, 'intermediate',
               ${prompt.minimumWords}, ${prompt.suggestedMinutes}, ${visual}, 'published',
               'lexora-editorial', 'e2e')`;
