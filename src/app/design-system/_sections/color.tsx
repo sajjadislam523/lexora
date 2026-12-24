@@ -196,6 +196,30 @@ const GROUPS: { title: string; note: string; rows: Row[] }[] = [
       },
     ],
   },
+  {
+    title: "Maps",
+    note: "Areas on a Task 1 map. Each has its name on it, so colour never stands alone.",
+    rows: [
+      {
+        token: "map-green",
+        swatch: "bg-map-green",
+        role: "Parks, fields and woods on a Task 1 map",
+        check: ["--foreground", "--map-green", 7],
+      },
+      {
+        token: "map-water",
+        swatch: "bg-map-water",
+        role: "Rivers, lakes and the sea on a Task 1 map",
+        check: ["--foreground", "--map-water", 7],
+      },
+      {
+        token: "map-road",
+        swatch: "bg-map-road",
+        role: "Roads, paths and railways on a Task 1 map",
+        check: ["--foreground", "--map-road", 7],
+      },
+    ],
+  },
 ];
 
 function TokenTable({ rows }: { rows: Row[] }) {

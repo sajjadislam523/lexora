@@ -278,6 +278,47 @@ export const SAMPLE_CHARTS: SampleVisual<LineChartData | BarChartData>[] = [
 /** The other Task 1 visuals with invented figures, each kind also at the format's limits. */
 export const SAMPLE_VISUALS: SampleVisual[] = [
   {
+    name: "Maps",
+    note: "Every kind of feature, a bridge, a crossing and names moved out of their way",
+    visual: {
+      kind: "map",
+      title: "Farmland before and after a bypass was built",
+      text_alternative:
+        "A bypass now crosses the river and the old lane, and a farm shop with a car park stands where the north of the orchard was.",
+      maps: [
+        {
+          label: "2005",
+          features: [
+            { kind: "water", label: "River", x: 0, y: 0, w: 3, h: 12, label_at: "start" },
+            { kind: "road", label: "Old lane", x: 12.5, y: 0, w: 2, h: 12, label_at: "end" },
+            { kind: "green", label: "Orchard", x: 4, y: 0.5, w: 7.5, h: 6, label_at: "middle" },
+            { kind: "green", label: "Pasture", x: 4, y: 8.5, w: 7.5, h: 3, label_at: "middle" },
+          ],
+        },
+        {
+          label: "2025",
+          features: [
+            { kind: "water", label: "River", x: 0, y: 0, w: 3, h: 12, label_at: "start" },
+            { kind: "road", label: "Old lane", x: 12.5, y: 0, w: 2, h: 12, label_at: "end" },
+            {
+              kind: "building",
+              label: "Farm shop",
+              x: 4,
+              y: 0.5,
+              w: 4,
+              h: 2.5,
+              label_at: "middle",
+            },
+            { kind: "open", label: "Car park", x: 8.5, y: 0.5, w: 3, h: 2.5, label_at: "middle" },
+            { kind: "green", label: "Orchard", x: 4, y: 3.5, w: 7.5, h: 3, label_at: "middle" },
+            { kind: "road", label: "Bypass", x: 0, y: 7, w: 16, h: 1, label_at: "middle" },
+            { kind: "green", label: "Pasture", x: 4, y: 8.5, w: 7.5, h: 3, label_at: "middle" },
+          ],
+        },
+      ],
+    },
+  },
+  {
     name: "Pie charts",
     note: "Two pies that share six segments",
     visual: {

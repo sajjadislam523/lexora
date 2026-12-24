@@ -56,11 +56,13 @@ const CATEGORIES = [...light.keys()].flatMap((name) => /^cat-(\w+)$/.exec(name)?
 const SURFACES = ["background", "card", "popover", "sidebar", "muted", "accent"];
 const SOFTS = ["ink-soft", "success-soft", "warning-soft", "danger-soft", "info-soft"];
 const TINTS = CATEGORIES.map((name) => `cat-${name}-soft`);
+/** Areas on a Task 1 map, with their names on them. */
+const MAPS = ["map-green", "map-water", "map-road"];
 const CHARTS = [1, 2, 3, 4, 5, 6].map((n) => `chart-${n}`);
 
 /** [what is drawn, the surfaces it is drawn on]. A surface may be a stack: "danger/15 popover". */
 const TEXT: [string, string[]][] = [
-  ["foreground", [...SURFACES, "highlight", ...SOFTS, ...TINTS]],
+  ["foreground", [...SURFACES, "highlight", ...SOFTS, ...TINTS, ...MAPS]],
   ["muted-foreground", [...SURFACES, "highlight", ...SOFTS, ...TINTS]],
   ["subtle-foreground", SURFACES],
   ["card-foreground", ["card"]],

@@ -209,9 +209,9 @@ describe("writing prompts", () => {
       expect(issues).toEqual([expect.stringMatching(new RegExp(`\\.yaml:\\d+ ${field}:`))]);
     });
 
-    it("rejects a map visual (not in the MVP)", () => {
+    it("rejects a visual of a kind that is not in the format", () => {
       const issues = issuesAfter((prompts) => {
-        visual(prompts, LINE).kind = "map";
+        visual(prompts, LINE).kind = "photo";
       });
       expect(issues).toEqual([expect.stringMatching(/commuting-linton\.yaml:\d+ visual\.kind:/)]);
     });

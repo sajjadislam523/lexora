@@ -20,10 +20,14 @@ import {
 } from "@/language/schema/content";
 import { CONTENT_STATUSES, TOPICS } from "@/language/schema/vocabulary";
 
+import { labelBox, labelFits, overlap } from "../map";
 import {
   ESSAY_TYPE_INSTRUCTIONS,
   ESSAY_TYPES,
   BAR_ORIENTATIONS,
+  MAP_FEATURE_KINDS,
+  MAP_GRID,
+  MAP_LABEL_POSITIONS,
   MINIMUM_WORDS_RANGE,
   PIE_SUM_TOLERANCE,
   SUGGESTED_MINUTES_RANGE,
@@ -262,12 +266,87 @@ const processSchema = z
     );
   });
 
+const units = (max: number, min = 0) =>
+  z
+    .number()
+    .multipleOf(0.5, "must be a whole or half unit")
+    .min(min, `must be at least ${min}`)
+    .max(max, `must be at most ${max}`);
+
+const mapFeatureSchema = z.strictObject({
+  kind: z.enum(MAP_FEATURE_KINDS),
+  /** The same label on both maps is the same feature. */
+  label: shortText(WRITING_LIMITS.shortLabelChars),
+  /** The north-west corner, then the size, in units of the 16 by 12 grid. */
+  x: units(MAP_GRID.width),
+  y: units(MAP_GRID.height),
+  w: units(MAP_GRID.width, 1),
+  h: units(MAP_GRID.height, 1),
+  label_at: z.enum(MAP_LABEL_POSITIONS).default("middle"),
+});
+
+const mapSchema = z
+  .strictObject({
+    kind: z.literal("map"),
+    ...visualBase,
+    /** One place at two times, earlier first, north at the top. */
+    maps: counted(
+      z.strictObject({
+        label: label(WRITING_LIMITS.shortLabelChars),
+        features: counted(mapFeatureSchema, VISUAL_COUNTS.mapFeatures, "features"),
+      }),
+      VISUAL_COUNTS.maps,
+      "maps",
+    ),
+  })
+  .superRefine(({ maps }, ctx) => {
+    checkUnique(
+      ctx,
+      maps.map((m) => m.label),
+      "map label",
+      (i) => ["maps", i, "label"],
+    );
+    // The table matches features by label, so one spelt two ways would look like a change.
+    const spelt = new Map<string, string>();
+    for (const { label } of maps.flatMap((map) => map.features)) {
+      const first = spelt.get(label.toLowerCase()) ?? label;
+      spelt.set(label.toLowerCase(), first);
+      if (first !== label) {
+        const message = `"${label}" is also written "${first}"`;
+        ctx.addIssue({ code: "custom", path: ["maps"], message });
+      }
+    }
+    for (const [m, { features }] of maps.entries()) {
+      for (const [f, feature] of features.entries()) {
+        const issue = (message: string) =>
+          ctx.addIssue({ code: "custom", path: ["maps", m, "features", f], message });
+        const { x, y, w, h, label } = feature;
+        if (x + w > MAP_GRID.width || y + h > MAP_GRID.height) {
+          issue(`"${label}" runs off the ${MAP_GRID.width} by ${MAP_GRID.height} map`);
+        }
+        if (!labelFits(feature)) issue(`"${label}" doesn't fit in ${w} by ${h} units`);
+        for (const other of features.slice(0, f)) {
+          if (!overlap(feature, other)) continue;
+          // Only a road runs over something: another road, or water, as a bridge.
+          const kinds = [feature.kind, other.kind];
+          const crossing =
+            kinds.includes("road") && kinds.every((kind) => kind === "road" || kind === "water");
+          if (!crossing) issue(`"${label}" overlaps "${other.label}"`);
+          else if (overlap(labelBox(feature), other) || overlap(labelBox(other), feature)) {
+            issue(`"${label}" and "${other.label}" cross over a label: move one with label_at`);
+          }
+        }
+      }
+    }
+  });
+
 export const taskOneVisualSchema = z.discriminatedUnion("kind", [
   lineChartSchema,
   barChartSchema,
   pieChartSchema,
   tableChartSchema,
   processSchema,
+  mapSchema,
 ]);
 
 // ── Prompts ────────────────────────────────────────────────────────────────────────────────
@@ -340,3 +419,4 @@ export type BarChartData = Extract<TaskOneVisualData, { kind: "bar" }>;
 export type PieChartData = Extract<TaskOneVisualData, { kind: "pie" }>;
 export type TableData = Extract<TaskOneVisualData, { kind: "table" }>;
 export type ProcessData = Extract<TaskOneVisualData, { kind: "process" }>;
+export type MapData = Extract<TaskOneVisualData, { kind: "map" }>;

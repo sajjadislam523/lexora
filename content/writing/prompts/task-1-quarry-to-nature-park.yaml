@@ -1,0 +1,42 @@
+id: task-1-quarry-to-nature-park
+task_type: task_1
+title: Plans for an old quarry
+topic: environment
+difficulty: advanced
+status: draft
+source: lexora-editorial
+review: { author: claude }
+prompt: >-
+  The maps show the site of a disused quarry now and the plans for a nature park in the same
+  place.
+instructions: >-
+  Open with an overview of the most important changes. Then describe what was there before and what
+  replaced, moved or joined it, grouping the parts that belong together. Describe only what is
+  shown, without giving reasons or opinions.
+visual:
+  kind: map
+  title: A disused quarry now and as planned
+  text_alternative: >-
+    Now the quarry takes up most of the centre of the site, with a works building to its west and
+    waste ground to its east. Farmland covers the north, and a lorry road crosses the south. In the
+    plans the quarry becomes a lake with a reed bed along its northern side. The works building is a
+    visitor centre with a car park south of it, the waste ground is woodland, and a campsite takes
+    the eastern part of the farmland. A footpath follows the line of the lorry road.
+  maps:
+    - label: Now
+      features:
+        - { kind: green, label: Farmland, x: 0, y: 0, w: 16, h: 2.5 }
+        - { kind: building, label: Works building, x: 0, y: 4, w: 4, h: 2.5 }
+        - { kind: open, label: Quarry, x: 4.5, y: 3, w: 7, h: 6 }
+        - { kind: open, label: Waste ground, x: 12, y: 3, w: 3.5, h: 6 }
+        - { kind: road, label: Lorry road, x: 0, y: 10, w: 16, h: 1 }
+    - label: Planned
+      features:
+        - { kind: green, label: Farmland, x: 0, y: 0, w: 10, h: 2.5 }
+        - { kind: open, label: Campsite, x: 10.5, y: 0, w: 5.5, h: 2.5 }
+        - { kind: building, label: Visitor centre, x: 0, y: 4, w: 4, h: 2.5 }
+        - { kind: green, label: Reed bed, x: 4.5, y: 3, w: 7, h: 1.5 }
+        - { kind: water, label: Lake, x: 4.5, y: 4.5, w: 7, h: 4.5 }
+        - { kind: green, label: Woodland, x: 12, y: 3, w: 4, h: 6 }
+        - { kind: open, label: Car park, x: 0, y: 7.5, w: 4, h: 1.5 }
+        - { kind: road, label: Footpath, x: 0, y: 10, w: 16, h: 1 }
