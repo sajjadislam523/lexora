@@ -55,6 +55,12 @@ describe("a Speaking library's address and words", () => {
       canonical: "/speaking/part-2?topic=health",
       isCanonical: false,
     });
+    // Writing Task 2's essay type isn't a filter here.
+    expect(readLibraryUrl("part_2", { type: "opinion", topic: "health" })).toEqual({
+      topic: "health",
+      canonical: "/speaking/part-2?topic=health",
+      isCanonical: false,
+    });
   });
 
   it.each([

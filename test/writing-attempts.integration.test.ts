@@ -188,6 +188,7 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
           prompt: {
             id: attempt.promptId,
             taskType: "task_2",
+            essayType: null,
             title: `Prompt ${attempt.promptId}`,
             topic: "work",
             difficulty: "intermediate",

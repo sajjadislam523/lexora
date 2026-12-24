@@ -9,7 +9,7 @@ export function TopicFilters({
   current,
   href,
 }: {
-  /** Everything in the library, before the filter. */
+  /** Everything in the library before this filter, though another may have been applied. */
   items: { topic: Topic }[];
   current: Topic | null;
   href: (topic: Topic | null) => string;
