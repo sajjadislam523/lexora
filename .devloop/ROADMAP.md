@@ -2,7 +2,7 @@
 
 Imported from `.devloop/chatgpt-plan.md` on 2026-12-14. The plan's Phases 1–6 continue the project's history as Phases 8–13 (Phase 7 is the last released phase, `v0.7.0`). Every change to the plan is logged in `.devloop/DECISIONS.md`.
 
-**Status (24 December 2026):** Phases 8–17 are complete and released; the latest release is `v0.17.0` (Polish Follow-ups, [release record](../docs/specs/phase-17-release-runbook.md#6-release-record-24-december-2026)). Phase 18, More Task 2 Practice, is built on `phase/18-task-2-practice` and waits for the owner's release as `v0.18.0` ([release runbook](../docs/specs/phase-18-release-runbook.md)).
+**Status (24 December 2026):** Phases 8–18 are complete and released; the latest release is `v0.18.0` (More Task 2 Practice, [release record](../docs/specs/phase-18-release-runbook.md#7-release-record-24-december-2026)). Phase 19, Word Order, is being built on `phase/19-word-order`; Phase 20, Task 1 Maps, follows.
 
 **Open for the owner:** the six draft prompts in the [Phase 18 worksheet](../docs/specs/phase-18-content-review.md); the parts of the smoke test that need a real phone, and the recording player; and the review of the [Phase 15 worksheet](../docs/specs/phase-15-worksheet.md) (a rejection becomes a small content PR and an import). The count of learners' data (P16.1) was done on 23 December.
 
@@ -229,3 +229,21 @@ Goal: a learner who writes regularly doesn't run out of Task 2 questions, and ca
 - [x] P18.5 Review worksheet: the 18 prompts in full, with a checkbox each, for the owner. Done when: `docs/specs/phase-18-content-review.md` is ready
 - [x] P18.6 Publish the prompts the owner ticked, with the review recorded (waits for the owner). Done when: every ticked prompt is `published` and `pnpm content:check` passes
 - [x] P18.7 Close the phase: docs, release runbook (migration `0012`, then the content import, both before the label) and the phase PR into `main` for the owner. Done when: CI passes on the phase PR
+
+## Phase 19: Word Order
+
+Goal: Practice gains an exercise that puts the words of a published example in order. It is asked only for examples marked as having one natural order, checked on the server and recorded like every other type. No AI and no new sentences; one migration and one content import. Chosen by the owner on 24 December 2026. Specification: [phase-19-word-order.md](../docs/specs/phase-19-word-order.md).
+
+- [x] P19.0 Kickoff: Phase 18's release recorded, this section, the specification and the status lines. Done when: the docs name Phase 19 as current and `pnpm format:check` passes
+- [ ] P19.1 Data: migration `0013` (`word_order`, `examples.practice_order`), `practice.order` in the content schema with its checks, the importer, and the sentences marked, with their worksheet. Done when: the migration applies to a fresh database and to one with review data, and `content:check` refuses a sentence the exercise can't show
+- [ ] P19.2 Exercise: generator, answer check, feedback, screen and wording, in the rotation. Done when: unit, integration, HTTP and browser tests cover it, it works by keyboard alone and at 320px, and the inventory is pinned
+- [ ] P19.3 Close the phase: docs, release runbook and the phase PR into `main` for the owner. Done when: CI passes on the phase PR
+
+## Phase 20: Task 1 Maps
+
+Goal: Task 1 gains map prompts: two maps of one place at two times, drawn from data. Chosen by the owner on 24 December 2026, after Phase 19. Built on a branch cut from Phase 19's, so it is released after it.
+
+- [ ] P20.0 Kickoff: specification (map data, drawing, text version, prompts, migration) and the steps below refined
+- [ ] P20.1 Map data and its drawing
+- [ ] P20.2 Original map prompts as drafts, with a worksheet for the owner
+- [ ] P20.3 Publish what the owner approves (waits for the owner), and close the phase

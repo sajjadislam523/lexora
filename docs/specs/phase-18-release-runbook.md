@@ -78,6 +78,13 @@ Use Vercel Instant Rollback to the `v0.17.0` deployment. Leave the migration and
 
 To take one question away from learners, set it to `status: retired` through a content PR and import again.
 
-## 7. Release record
+## 7. Release record (24 December 2026)
 
-To be filled in after the release: the migration and import, the label and merge, the tag, the deployment and the smoke test.
+Recorded by Claude Code from GitHub, Vercel's deployment status, the live site and the owner's own command output.
+
+- **Database.** The owner ran the migration and the import and said so. Their `status` output, sent at 13:48 UTC, before the merge, shows 13 migrations applied, the newest `0012_writing_prompt_essay_type`, and none pending. The exact times, the import's own output and the `counts` totals weren't recorded, so nothing here proves that the learner totals are unchanged; the migration only adds a column.
+- **Label and merge.** The owner added `owner-approved` to PR #208 (head `8b1df57`) at 13:42 UTC. CI ran every check, merged it as `5f2cb54` at 13:50 UTC and tagged `v0.18.0`, which points at the merge commit.
+- **Deploy.** Vercel reported its production deployment of `5f2cb54` as successful at 13:51 UTC.
+- **Checked signed out:** the landing page, Sign-in, Sign-up and Explore load with no console error or policy violation, and an unknown page answers 404.
+- **Checked signed in** by another Claude session for the owner: Task 2 shows 24 questions, by type 6 opinion, 6 discussion, 5 benefits and drawbacks, 4 problems and solutions and 3 two-part, as section 3 expects. That also confirms the import.
+- **Not checked yet:** the rest of section 5, that is, writing in a new question, a hidden draft's address, Task 1, a review, Finder's and Settings' consoles, a phone, and the data check.
