@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CircleDot } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
 
@@ -66,11 +66,14 @@ function ContextCandidate({
           aria-label={`Try “${fillText(result)}” in the sentence`}
           onClick={onSelect}
           className={cn(
-            "-mx-1.5 min-h-8 cursor-pointer rounded-sm px-1.5 text-left type-term-sm text-foreground transition-colors duration-120 ease-standard outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+            "-mx-1.5 inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-sm px-1.5 text-left type-term-sm text-foreground transition-colors duration-120 ease-standard outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
             selected && "bg-ink-soft text-ink-strong hover:bg-ink-soft",
           )}
         >
-          <FillLabel result={result} />
+          <span>
+            <FillLabel result={result} />
+          </span>
+          {selected ? <CircleDot aria-hidden className="size-4 shrink-0 text-ink" /> : null}
         </button>
         {verdict ? <VerdictBadge verdict={verdict} /> : null}
       </div>

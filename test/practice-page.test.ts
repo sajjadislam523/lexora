@@ -25,8 +25,11 @@ const loaded = (session: ReviewSession | Error) => {
 /** The focus the page loaded the session with. */
 const focusLoaded = () => vi.mocked(loadReviewSession).mock.calls.at(-1)?.[2];
 /** The link marked as the current page, by its text. */
+// The current link starts with its tick (P17.1), then its text.
 const current = (html: string) =>
-  [...html.matchAll(/<a[^>]*aria-current="page"[^>]*>([^<]*)</g)].map((m) => m[1]);
+  [...html.matchAll(/<a[^>]*aria-current="page"[^>]*>(?:<svg.*?<\/svg>)?([^<]*)</g)].map(
+    (m) => m[1],
+  );
 
 beforeEach(() => {
   vi.mocked(requireSession).mockResolvedValue({

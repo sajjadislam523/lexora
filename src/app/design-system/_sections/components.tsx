@@ -269,7 +269,7 @@ export function ComponentsSection() {
       {/* ── Tabs & chips ────────────────────────────────────── */}
       <Specimen
         title="Tabs & filter chips"
-        note="Pills switch filters, underlines navigate sections, segments flip views."
+        note="Pills switch filters, underlines navigate sections, segments flip views. The chosen chip shows a tick and the active segment an outline, so colour is never the only signal."
       >
         <div className="space-y-8">
           <div className="space-y-2">
@@ -527,7 +527,7 @@ export function ComponentsSection() {
       <div className="grid gap-12 lg:grid-cols-5">
         <Specimen
           title="Sidebar"
-          note="Compact 30px rows."
+          note="Compact 30px rows. In the 56px icon rail the label is hidden, so the active item adds a 2px ink bar."
           className="bg-sidebar p-3 sm:p-3"
           wrapperClassName="lg:col-span-2"
         >
@@ -558,21 +558,38 @@ export function ComponentsSection() {
               <NavItem href="#components" label="Settings" icon={Settings} />
             </div>
           </nav>
+          <nav
+            aria-label="Icon rail preview"
+            className="mt-4 w-14 space-y-0.5 border-t border-border pt-3"
+          >
+            {NAV_PREVIEW.slice(0, 3).map((item) => (
+              <NavItem
+                key={item.label}
+                href="#components"
+                label={item.label}
+                icon={item.icon}
+                active={item.active}
+                collapsed
+              />
+            ))}
+          </nav>
         </Specimen>
 
         <Specimen
           title="Top bar"
           note="48px. Location left, actions right."
           className="p-0 sm:p-0"
-          wrapperClassName="lg:col-span-3"
+          wrapperClassName="min-w-0 lg:col-span-3"
         >
           <div className="flex h-12 items-center gap-2 border-b border-border px-4">
-            <span className="type-caption text-subtle-foreground">Language bank</span>
+            <span className="min-w-0 truncate type-caption text-subtle-foreground">
+              Language bank
+            </span>
             <span aria-hidden className="text-subtle-foreground">
               /
             </span>
-            <span className="truncate type-label text-foreground">Prepositions</span>
-            <div className="ml-auto flex items-center gap-1">
+            <span className="min-w-0 truncate type-label text-foreground">Prepositions</span>
+            <div className="ml-auto flex shrink-0 items-center gap-1">
               <Button variant="ghost" size="sm">
                 Share
               </Button>

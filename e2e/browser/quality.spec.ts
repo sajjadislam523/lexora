@@ -2,17 +2,20 @@ import type { Page } from "@playwright/test";
 
 import { someIp } from "../learners";
 import { expect, test } from "./fresh-learner";
-import { PERSONAL, practise, PUBLIC } from "./pages";
+import { PERSONAL, practise, PUBLIC, waitForData } from "./pages";
 
 /**
  * Every page, in a browser (P13.1–P13.5), for a learner with something on each: it loads with no
- * error and nothing refused by the Content-Security-Policy, never scrolls sideways from 390 to
- * 1440px, leads to no broken link, and shows where the keyboard is.
+ * error and nothing refused by the Content-Security-Policy, never scrolls sideways from 320 to
+ * 1440px (DESIGN §5.4; the public pages signed out as well, P17.2), leads to no broken link, and
+ * shows where the keyboard is.
  */
 // Every page load reads the session, which Better Auth limits to 100 a minute per address.
 test.use({ extraHTTPHeaders: { "x-forwarded-for": someIp() } });
 
-const WIDTHS = [390, 430, 768, 1024, 1280, 1440];
+const WIDTHS = [320, 390, 430, 768, 1024, 1280, 1440];
+/** Windows and macOS have Verdana, Linux has DejaVu Sans: about the same width. */
+const WIDE_FONT = `* { font-family: Verdana, "DejaVu Sans" !important; }`;
 
 /** Collects what the browser refuses or fails on. */
 function watch(page: Page) {
@@ -28,19 +31,60 @@ function watch(page: Page) {
   return problems;
 }
 
+/**
+ * How far the page reaches past the viewport, and the element that reaches furthest. Elements
+ * inside a container that scrolls or clips on its own (a wide table, DESIGN §5.4) don't count.
+ */
+function overflow(page: Page) {
+  return page.evaluate(() => {
+    const root = document.documentElement;
+    const over = Math.max(root.scrollWidth, document.body.scrollWidth) - root.clientWidth;
+    let widest: { name: string; right: number } | null = null;
+    for (const element of document.body.querySelectorAll("*")) {
+      const right = element.getBoundingClientRect().right;
+      if (right <= root.clientWidth + 0.5 || (widest && right < widest.right)) continue;
+      let contained = false;
+      for (
+        let node = element.parentElement;
+        node && node !== document.body;
+        node = node.parentElement
+      ) {
+        if (getComputedStyle(node).overflowX !== "visible") contained = true;
+      }
+      if (contained) continue;
+      const classes = [...element.classList]
+        .slice(0, 3)
+        .map((name) => `.${name}`)
+        .join("");
+      const id = element.id ? `#${element.id}` : "";
+      const text = (element.textContent ?? "").trim().slice(0, 40);
+      widest = {
+        name: `${element.tagName.toLowerCase()}${id}${classes} “${text}”`,
+        right: Math.round(right),
+      };
+    }
+    return { over, widest };
+  });
+}
+
 async function checkLayout(page: Page, paths: string[]) {
   const links = new Set<string>();
   for (const path of paths) {
     await page.goto(path);
     // The design playground also shows a page header as a sample.
     if (path !== "/design-system") await expect(page.locator("h1"), path).toHaveCount(1);
-    for (const width of WIDTHS) {
+    await waitForData(page, path);
+    const fits = async (width: number, font = "") => {
       await page.setViewportSize({ width, height: 900 });
-      const over = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(over, `${path} at ${width}px`).toBeLessThanOrEqual(0);
-    }
+      const { over, widest } = await overflow(page);
+      const where = widest ? `: ${widest.name} reaches ${widest.right}px` : "";
+      expect.soft(over, `${path} at ${width}px${font}${where}`).toBeLessThanOrEqual(0);
+    };
+    for (const width of WIDTHS) await fits(width);
+    // Until Inter arrives, a device without Arial shows the page in a wider font of its own.
+    const wide = await page.addStyleTag({ content: WIDE_FONT });
+    await fits(WIDTHS[0]!, " in a wide fallback font");
+    await wide.evaluate((style) => (style as HTMLStyleElement).remove());
     for (const href of await page
       .locator('a[href^="/"]')
       .evaluateAll((all) => all.map((a) => a.getAttribute("href")!))) {
@@ -68,6 +112,18 @@ test("public pages load cleanly, fit every width and have no broken links", asyn
   const problems = watch(page);
   await checkLinks(page, await checkLayout(page, PUBLIC));
   expect(problems).toEqual([]);
+});
+
+test.describe("signed out", () => {
+  // The run above is signed in; visitors see other header buttons (Sign in, Get started).
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("public and account pages fit every width signed out", async ({ page }) => {
+    test.setTimeout(90_000);
+    const problems = watch(page);
+    await checkLayout(page, PUBLIC);
+    expect(problems).toEqual([]);
+  });
 });
 
 test("a learner's pages load cleanly, fit every width and have no broken links", async ({

@@ -18,8 +18,8 @@ const LABELS: Record<Choice, { label: string; icon: typeof Sun }> = {
 
 /**
  * Match device, light or dark (docs/DESIGN.md §9.5): one radio group on a segmented track. A choice
- * applies at once and is kept in this browser, so there is nothing to save. The chosen one shows a
- * tick in place of its icon, so colour isn't the only signal.
+ * applies at once and is kept in this browser, so there is nothing to save. The chosen one is
+ * outlined and shows a tick in place of its icon, so colour isn't the only signal.
  */
 export function ThemeChoice() {
   const name = useId();
@@ -35,7 +35,7 @@ export function ThemeChoice() {
           return (
             <label
               key={value}
-              className="flex h-control-md cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3 type-label whitespace-nowrap text-muted-foreground transition-colors duration-120 ease-standard hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring max-sm:h-11 max-sm:px-2.5"
+              className="flex h-control-md cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-transparent px-3 type-label whitespace-nowrap text-muted-foreground transition-[color,background-color,border-color,box-shadow] duration-120 ease-standard hover:text-foreground has-checked:border-input has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring max-sm:h-11 max-sm:gap-1 max-sm:px-2"
             >
               <input
                 type="radio"

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { contentSecurityPolicy } from "./content-security-policy";
-import { THEME_KEY, THEME_SCRIPT, THEME_SCRIPT_HASH } from "./theme-script";
+import { THEME_KEY, THEME_SCRIPT, THEME_SCRIPT_HASH, THEME_STYLE } from "./theme-script";
 
 /** A page: its stored choice (or storage that refuses), its device setting and its <html> class. */
 function page({ stored, device }: { stored: string | null | "refused"; device: boolean }) {
@@ -72,6 +72,12 @@ describe("the theme before the first paint", () => {
     expect(contentSecurityPolicy({ nonce: "abc" })).toContain(`'${hash}'`);
     // A hash would make the browser ignore 'unsafe-inline', which Next.js needs on static pages.
     expect(contentSecurityPolicy({})).not.toContain("sha256-");
+  });
+});
+
+describe("the canvas before the stylesheet", () => {
+  it("is darkened only in the dark theme and only on a screen, so printing stays light", () => {
+    expect(THEME_STYLE).toBe("@media screen{.dark{color-scheme:dark}}");
   });
 });
 

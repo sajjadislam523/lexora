@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { someIp } from "../learners";
 import { expect, test } from "./fresh-learner";
-import { PERSONAL, practise, PUBLIC } from "./pages";
+import { PERSONAL, practise, PUBLIC, waitForData } from "./pages";
 
 /**
  * The contrast of all visible text on every page, in both themes, as the browser drew it (P16.5):
@@ -94,12 +94,7 @@ type Theme = "light" | "dark";
  * what is still settling, such as a button being enabled, then expects every text to be readable.
  */
 async function expectReadable(page: Page, theme: Theme, what: string) {
-  if (!page.url().endsWith("/design-system")) {
-    await expect(
-      page.locator("[data-slot='skeleton'], [aria-busy='true']").filter({ visible: true }),
-      what,
-    ).toHaveCount(0);
-  }
+  await waitForData(page, what);
   await expect
     .poll(() => readTexts(page), { message: what, timeout: 3000 })
     .toEqual({ theme, read: true, low: [] });

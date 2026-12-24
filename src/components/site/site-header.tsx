@@ -35,7 +35,10 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-background/95 supports-backdrop-filter:bg-background/85 supports-backdrop-filter:backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-page items-center gap-6 px-4 sm:px-6 lg:px-10">
+      {/* Below `md` the links are in the menu, so the gap only separates the logo from the account
+          buttons. 4px there, and 8px at the sides of Sign in, let the visitor's header fit a 320px
+          screen even in a wide fallback font, before Inter arrives (DESIGN §10.7). */}
+      <div className="mx-auto flex h-14 max-w-page items-center gap-1 px-4 sm:px-6 md:gap-6 lg:px-10">
         <Logo />
 
         <nav aria-label="Main" className="max-md:hidden">
@@ -47,7 +50,8 @@ export function SiteHeader() {
                   aria-current={pathname === link.href ? "page" : undefined}
                   className={cn(
                     "rounded-sm px-2.5 py-1.5 type-label text-muted-foreground transition-colors duration-120 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                    pathname === link.href && "text-foreground",
+                    pathname === link.href &&
+                      "text-foreground underline decoration-2 underline-offset-4",
                   )}
                 >
                   {link.label}
@@ -64,7 +68,7 @@ export function SiteHeader() {
             </Button>
           ) : (
             <>
-              <Button asChild variant="ghost" size="sm">
+              <Button asChild variant="ghost" size="sm" className="max-md:px-2">
                 <Link href="/sign-in">Sign in</Link>
               </Button>
               <Button asChild size="sm">
@@ -100,8 +104,12 @@ export function SiteHeader() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    aria-current={pathname === link.href ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
-                    className="block rounded-md px-3 py-2.5 type-label text-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                    className={cn(
+                      "block rounded-md px-3 py-2.5 type-label text-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+                      pathname === link.href && "underline decoration-2 underline-offset-4",
+                    )}
                   >
                     {link.label}
                   </Link>

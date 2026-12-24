@@ -39,7 +39,10 @@ async function bank(path = "/bank") {
 function chips(html: string) {
   return [...html.matchAll(/<a([^>]*data-slot="filter-chip"[^>]*)>(.*?)<\/a>/g)].map(
     ([, attributes = "", inner = ""]) => ({
-      label: inner.replace(/<span class="sr-only">, <\/span>.*$/, ""),
+      // The current chip starts with its tick (P17.1).
+      label: inner
+        .replace(/^<svg.*?<\/svg>/, "")
+        .replace(/<span class="sr-only">, <\/span>.*$/, ""),
       count: Number(/<span[^>]*>(\d+)<\/span>$/.exec(inner)?.[1]),
       href: /href="([^"]*)"/.exec(attributes)?.[1]?.replaceAll("&amp;", "&"),
       current: attributes.includes('aria-current="page"'),

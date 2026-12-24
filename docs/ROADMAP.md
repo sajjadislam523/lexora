@@ -2,9 +2,9 @@
 
 > Incremental phases. **Each phase ends with a review and explicit approval from the product owner before the next begins.** Claude Code must not start a later phase on its own.
 
-**Current release: `v0.15.0` — Phase 15, Practice Types** · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0` · Phase 9 `v0.9.0` · Phase 10 `v0.10.0` · Phase 11 `v0.11.0` · Phase 12 `v0.12.0` · Phase 13 `v0.13.0` · Phase 14 `v0.14.0`
+**Current release: `v0.16.0` — Phase 16, Dark Mode** · Phase 0 `v0.0.0` · Phase 1 `v0.1.0` · Phase 2 `v0.2.0` · Phase 2.1 `v0.2.1` · Phase 3 `v0.3.0` · Phase 4 `v0.4.0` · Phase 5 `v0.5.0` · Phase 6 `v0.6.0` · Phase 7 `v0.7.0` · Phase 7.1 `v0.7.1` · Phase 8 `v0.8.0` · Phase 9 `v0.9.0` · Phase 10 `v0.10.0` · Phase 11 `v0.11.0` · Phase 12 `v0.12.0` · Phase 13 `v0.13.0` · Phase 14 `v0.14.0` · Phase 15 `v0.15.0`
 
-_Status as of 23 December 2026._
+_Status as of 24 December 2026._
 
 Legend: ✅ done · 🔜 next · ⬜ not started
 
@@ -12,16 +12,19 @@ Legend: ✅ done · 🔜 next · ⬜ not started
 
 ## Current release
 
-**v0.15.0 — Phase 15: Practice Types**
+**v0.16.0 — Phase 16: Dark Mode**
 
-Phases 14 and 15 were released together on 23 December 2026. The owner added `owner-approved` to both phase PRs, and CI verified, merged and tagged each in order: #170 (head `ba6869d`, merge `4c13952`, `v0.14.0`) and #186 (head `8698508`, merge `05b8bb6`, `v0.15.0`). Phase 14 makes the tests refuse every remote database ([Phase 14](#phase-14--test-database-safety--approved-pr-170-v0140)); Phase 15 adds four exercise types and two drills ([Phase 15](#phase-15--practice-types--approved-pr-186-v0150)).
-
-The release didn't follow Phase 15's runbook: the label came before migration 0011 and before the owner's worksheet review. Vercel deployed `v0.15.0` at 14:48 UTC, and the owner applied the migration afterwards; between the two, answering one of the four new exercise types would have failed. The [release record](specs/phase-15-release-runbook.md#9-release-record-23-december-2026) has the details, and [WORKFLOW.md → Merge checkpoint](WORKFLOW.md#merge-checkpoint) now says what to finish before the label.
+Phase 16 was released on 23 December 2026 through PR #195 (head `7ef4302`): the owner added `owner-approved`, and CI verified the PR, merged it (`6eae256`) and tagged `v0.16.0`. Vercel's production deployment of the merge was Ready at 18:19 UTC. Every page has a dark theme, chosen by the device or in Settings and the public footer ([Phase 16](#phase-16--dark-mode--approved-pr-195-v0160)). There was no migration and no content import. `scripts/production-db.sh` (PR #187) reached `main` with it. The [release record](specs/phase-16-release-runbook.md#7-release-record-23-december-2026) has the details.
 
 **Open for the owner after this release:**
 
+- the smoke test in the [Phase 16 runbook](specs/phase-16-release-runbook.md#5-smoke-test-after-the-deploy) (section 5);
 - the review of the [Phase 15 worksheet](specs/phase-15-worksheet.md). A rejection becomes a small content PR (`practice.exclude`, or an edit to the mistake or relation) and a content import;
-- the check of learners' data after the release, with the read-only `counts` command from P16.1.
+- the check of learners' data, with the read-only `counts` command from P16.1.
+
+Before it, Phases 14 and 15 were released together on 23 December 2026. The owner added `owner-approved` to both phase PRs, and CI verified, merged and tagged each in order: #170 (head `ba6869d`, merge `4c13952`, `v0.14.0`) and #186 (head `8698508`, merge `05b8bb6`, `v0.15.0`). Phase 14 makes the tests refuse every remote database ([Phase 14](#phase-14--test-database-safety--approved-pr-170-v0140)); Phase 15 adds four exercise types and two drills ([Phase 15](#phase-15--practice-types--approved-pr-186-v0150)).
+
+The release didn't follow Phase 15's runbook: the label came before migration 0011 and before the owner's worksheet review. Vercel deployed `v0.15.0` at 14:48 UTC, and the owner applied the migration afterwards; between the two, answering one of the four new exercise types would have failed. The [release record](specs/phase-15-release-runbook.md#9-release-record-23-december-2026) has the details, and [WORKFLOW.md → Merge checkpoint](WORKFLOW.md#merge-checkpoint) now says what to finish before the label.
 
 Before them, Phase 13 was released on 22 December 2026 through PR #162 (head `550e885`): the owner added `owner-approved`, and CI verified the PR, merged it (`2914b0a`) and tagged `v0.13.0`. It checks and hardens what is there ([Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)).
 
@@ -41,7 +44,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Next release.** `v0.16.0`, Phase 16 (Dark Mode): no migration and no content import. Its phase PR waits for the owner ([release runbook](specs/phase-16-release-runbook.md)). The owner decided on 23 December 2026 that it isn't `v1.0.0`.
+**Next release.** `v0.17.0`, Phase 17 (Polish Follow-ups): no migration and no content import. Its phase PR waits for the owner ([release runbook](specs/phase-17-release-runbook.md)).
 
 ---
 
@@ -663,9 +666,9 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ---
 
-## Phase 16 — Dark Mode 🔜 (built, waiting for the owner)
+## Phase 16 — Dark Mode ✅ (approved, PR #195, `v0.16.0`)
 
-**Status:** built on `phase/16-dark-mode` (23 December 2026), cut from `main`. The owner chose it from the replan after Phase 15. The phase PR into `main` waits for the `owner-approved` label. The steps (P16.0–P16.6), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); the specification is [.devloop/SPEC.md](../.devloop/SPEC.md) → F. Dark mode.
+**Status:** built on `phase/16-dark-mode` (23 December 2026), cut from `main`. The owner chose it from the replan after Phase 15. The steps (P16.0–P16.6), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md); the specification is [.devloop/SPEC.md](../.devloop/SPEC.md) → F. Dark mode.
 
 **Goal:** Lexora is as calm and readable at night as it is by day, on every page, without a second set of components.
 
@@ -679,9 +682,29 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 **Not in Phase 16:** saving the choice to the account, other themes or custom colours, dark account emails, and any change to features, content or the database.
 
-**Release:** `v0.16.0` once approved. No migration and no content import ([release runbook](specs/phase-16-release-runbook.md)).
+**Release:** `v0.16.0` (23 December 2026, PR #195, merge `6eae256`). No migration and no content import ([release runbook](specs/phase-16-release-runbook.md)).
 
 **Exit criteria:** every page passes its contrast minimums in both themes; the choice survives a reload and is applied before the first paint; CI passes on the phase head.
+
+---
+
+## Phase 17 — Polish Follow-ups 🔜 (built, waiting for the owner)
+
+**Status:** built on `phase/17-polish` (24 December 2026), cut from `main`. The owner chose it from the replan after Phase 16. The phase PR into `main` waits for the `owner-approved` label. The steps (P17.0–P17.4), with checkboxes, are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md).
+
+**Goal:** close the three faults Phase 16 found and logged, so that Lexora keeps its own rules on every page: colour is never the only signal, no page scrolls sideways from 320px, and no page shows the wrong theme for an instant.
+
+**Scope:**
+
+- every control that can be selected or switched on shows its state with something besides colour; first the segmented tabs and the Focus choice in Settings, then whatever an audit of the others finds;
+- the signed-out header fits a 320px screen, and a browser test checks every page for sideways scroll at 320px;
+- the signed-in "page not found" and the page shown when the whole app fails start in the chosen theme.
+
+**Not in Phase 17:** new features, content, the database, and the later outlines below.
+
+**Release:** `v0.17.0` once approved. No migration and no content import ([release runbook](specs/phase-17-release-runbook.md)).
+
+**Exit criteria:** the three faults are fixed and each has a test that would catch it again; CI passes on the phase head.
 
 ---
 
@@ -730,7 +753,7 @@ These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the 
 - Security review (auth, authorisation, rate limits, CSP, dependency audit)
 - Test coverage: unit (domain), integration (repositories), e2e (critical flows)
 - Error handling and observability
-- Dark mode: now [Phase 16](#phase-16--dark-mode--built-waiting-for-the-owner)
+- Dark mode: now [Phase 16](#phase-16--dark-mode--approved-pr-195-v0160)
 - UX polish pass
 
 ---
