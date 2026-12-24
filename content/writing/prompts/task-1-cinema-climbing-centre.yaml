@@ -1,0 +1,43 @@
+id: task-1-cinema-climbing-centre
+task_type: task_1
+title: A cinema with a second life
+topic: society
+difficulty: intermediate
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
+prompt: >-
+  The plans show the ground floor of a cinema before it closed and after it was turned into a
+  climbing centre.
+instructions: >-
+  Open with an overview of the most important changes. Then describe what was there before and what
+  replaced, moved or joined it, grouping the parts that belong together. Describe only what is
+  shown, without giving reasons or opinions.
+visual:
+  kind: map
+  title: The ground floor of a former cinema
+  text_alternative: >-
+    Before it closed, the cinema had two screens. Screen 1, the larger, took up the west of the
+    building and Screen 2 the east. Between them were a projection room in the north and a snack bar
+    in the centre, with the foyer in the south and a ticket office to the east of it. In the
+    climbing centre, Screen 1 is a high wall. Screen 2 has been divided into an area for beginners
+    in the north and changing rooms to the south of it. The projection room is a gear store and the
+    snack bar a first-aid room. The ticket office is a shop, and only the foyer has kept its use.
+  maps:
+    - label: Cinema
+      features:
+        - { kind: building, label: Screen 1, x: 0.5, y: 0.5, w: 4.5, h: 11 }
+        - { kind: building, label: Projection room, x: 5.5, y: 0.5, w: 5, h: 3 }
+        - { kind: building, label: Snack bar, x: 5.5, y: 4, w: 5, h: 3 }
+        - { kind: building, label: Screen 2, x: 11, y: 0.5, w: 4.5, h: 7 }
+        - { kind: open, label: Foyer, x: 5.5, y: 8, w: 5, h: 3.5 }
+        - { kind: building, label: Ticket office, x: 11, y: 8, w: 4.5, h: 3.5 }
+    - label: Climbing centre
+      features:
+        - { kind: building, label: High wall, x: 0.5, y: 0.5, w: 4.5, h: 11 }
+        - { kind: building, label: Gear store, x: 5.5, y: 0.5, w: 5, h: 3 }
+        - { kind: building, label: First-aid room, x: 5.5, y: 4, w: 5, h: 3 }
+        - { kind: building, label: Beginners, x: 11, y: 0.5, w: 4.5, h: 3.5 }
+        - { kind: building, label: Changing rooms, x: 11, y: 4, w: 4.5, h: 3.5 }
+        - { kind: open, label: Foyer, x: 5.5, y: 8, w: 5, h: 3.5 }
+        - { kind: building, label: Shop, x: 11, y: 8, w: 4.5, h: 3.5 }

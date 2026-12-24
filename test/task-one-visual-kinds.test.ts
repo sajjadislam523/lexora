@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { SAMPLE_VISUALS } from "@/app/design-system/_fixtures";
 import { TaskOneVisual } from "@/components/lexora/task-one-visual";
+import { mapTable } from "@/components/lexora/task-one-visual/map-layout";
 import {
   labelStyle,
   labelsTouch,
@@ -287,6 +288,28 @@ describe("a rendered process", () => {
   });
 });
 
+describe("maps", () => {
+  const { visual } = SAMPLE_VISUALS.find(({ visual }) => visual.kind === "map")!;
+
+  it("are one image with every label on it, and a table that says where things are", () => {
+    const html = render(visual);
+    expect(html).toContain('role="img" aria-label="Maps: Farmland before and after');
+    expect(html.match(/data-slot="map-label"/g)).toHaveLength(11);
+    if (visual.kind !== "map") throw new Error(visual.kind);
+    const table = mapTable(visual);
+    expect(table.columns).toEqual(["2005", "2025"]);
+    expect(table.rows.map(({ label, values }) => [label, ...values])).toEqual([
+      ["River", "west, from north to south", "west, from north to south"],
+      ["Old lane", "east, from north to south", "east, from north to south"],
+      ["Orchard", "north", "centre (smaller)"],
+      ["Pasture", "south", "south"],
+      ["Farm shop", "not there", "north"],
+      ["Car park", "not there", "north"],
+      ["Bypass", "not there", "centre, from west to east"],
+    ]);
+  });
+});
+
 describe("the samples and the authored prompts", () => {
   let authored: { id: string; visual: TaskOneVisualData }[];
 
@@ -318,15 +341,17 @@ describe("the samples and the authored prompts", () => {
             row.label,
             ...row.values.map((value) => (typeof value === "number" ? formatNumber(value) : value)),
           ])
-        : visual.kind === "pie"
-          ? visual.segments.map(({ label }, i) => [
-              label,
-              ...visual.charts.map((chart) => formatNumber(chart.values[i]!)),
-            ])
-          : visual.category_axis.categories.map((label, i) => [
-              label,
-              ...visual.series.map((series) => formatNumber(series.values[i]!)),
-            ]);
+        : visual.kind === "map"
+          ? mapTable(visual).rows.map(({ label, values }) => [label, ...values])
+          : visual.kind === "pie"
+            ? visual.segments.map(({ label }, i) => [
+                label,
+                ...visual.charts.map((chart) => formatNumber(chart.values[i]!)),
+              ])
+            : visual.category_axis.categories.map((label, i) => [
+                label,
+                ...visual.series.map((series) => formatNumber(series.values[i]!)),
+              ]);
     expect(tableRows(html), id).toEqual(expected);
   }
 
@@ -337,7 +362,7 @@ describe("the samples and the authored prompts", () => {
 
   it("every Task 1 prompt shows all its data", () => {
     expect(authored.length).toBeGreaterThanOrEqual(8);
-    expect(new Set(authored.map(({ visual }) => visual.kind)).size).toBe(5);
+    expect(new Set(authored.map(({ visual }) => visual.kind)).size).toBe(6);
     for (const { id, visual } of authored) expectAllData(visual, id);
   });
 

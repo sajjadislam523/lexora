@@ -1,0 +1,40 @@
+id: task-1-office-roof
+task_type: task_1
+title: A new use for an office roof
+topic: work
+difficulty: beginner
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: claude-for-owner, on: 2026-12-24, level: editorial }
+prompt: >-
+  The plans show the flat roof of an office building in 2015 and the same roof today.
+instructions: >-
+  Open with an overview of the most important changes. Then describe what was there before and what
+  replaced, moved or joined it, grouping the parts that belong together. Describe only what is
+  shown, without giving reasons or opinions.
+visual:
+  kind: map
+  title: The roof of an office building in 2015 and today
+  text_alternative: >-
+    In 2015 most of the roof was empty. There were stairs in the north-west corner, a water tank in
+    the north-east corner, a storage shed in the south-west and air conditioning in the south-east.
+    Today the stairs and the water tank are in the same places, but the empty space is gone. Solar
+    panels cover the north of the roof between the stairs and the water tank, and there are
+    vegetable beds in the centre. A greenhouse has replaced the shed, and there is a seating area
+    where the air conditioning was.
+  maps:
+    - label: 2015
+      features:
+        - { kind: building, label: Stairs, x: 0.5, y: 0.5, w: 3.5, h: 3 }
+        - { kind: building, label: Water tank, x: 12, y: 0.5, w: 3.5, h: 3 }
+        - { kind: open, label: Empty space, x: 0.5, y: 4, w: 15, h: 3.5 }
+        - { kind: building, label: Storage shed, x: 0.5, y: 8, w: 5, h: 3.5 }
+        - { kind: building, label: Air conditioning, x: 9, y: 8, w: 6.5, h: 3.5 }
+    - label: Today
+      features:
+        - { kind: building, label: Stairs, x: 0.5, y: 0.5, w: 3.5, h: 3 }
+        - { kind: building, label: Water tank, x: 12, y: 0.5, w: 3.5, h: 3 }
+        - { kind: building, label: Solar panels, x: 4.5, y: 0.5, w: 7, h: 3 }
+        - { kind: green, label: Vegetable beds, x: 0.5, y: 4, w: 15, h: 3.5 }
+        - { kind: building, label: Greenhouse, x: 0.5, y: 8, w: 5, h: 3.5 }
+        - { kind: open, label: Seating area, x: 9, y: 8, w: 6.5, h: 3.5 }

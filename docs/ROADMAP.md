@@ -45,7 +45,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Latest release.** `v0.18.0`, Phase 18 (More Task 2 Practice), on 24 December 2026 ([release record](specs/phase-18-release-runbook.md#7-release-record-24-december-2026)). Phase 19 (Word Order) is built and waits for the owner ([runbook](specs/phase-19-release-runbook.md)).
+**Latest release.** `v0.18.0`, Phase 18 (More Task 2 Practice), on 24 December 2026 ([release record](specs/phase-18-release-runbook.md#7-release-record-24-december-2026)). Phase 19 (Word Order) is built and waits for the owner ([runbook](specs/phase-19-release-runbook.md)); so does Phase 20 (Task 1 Maps), which is released after it ([runbook](specs/phase-20-release-runbook.md)).
 
 ---
 
@@ -731,7 +731,7 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ## Phase 19 — Word Order 🔜 (built, waiting for release)
 
-**Status:** being built on `phase/19-word-order`, cut from `main` on 24 December 2026. The owner chose it, together with Task 1 maps (Phase 20), after Phase 18. The steps are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md) and the specification is [phase-19-word-order.md](specs/phase-19-word-order.md).
+**Status:** built on `phase/19-word-order`, cut from `main` on 24 December 2026. The owner chose it, together with Task 1 maps (Phase 20), after Phase 18. The steps are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md) and the specification is [phase-19-word-order.md](specs/phase-19-word-order.md).
 
 **Goal:** learners practise building a sentence: they put the words of a published example back in order.
 
@@ -743,13 +743,15 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ---
 
-## Phase 20 — Task 1 Maps ⬜ (chosen, next)
+## Phase 20 — Task 1 Maps 🔜 (built, waiting for release)
 
-**Status:** chosen by the owner on 24 December 2026; starts when Phase 19 is built. Its branch is cut from Phase 19's, so Phase 19 is released first.
+**Status:** built on `phase/20-task-1-maps`, cut from Phase 19's, so Phase 19 is released first ([specification](specs/phase-20-task-1-maps.md)). The owner approved its four prompts ([worksheet](specs/phase-20-content-review.md)). Release: `v0.20.0`, after `v0.19.0`; the label first, then a content import; no migration ([release runbook](specs/phase-20-release-runbook.md)).
 
 **Goal:** learners can practise the Task 1 question type Lexora doesn't have: describing how a place changed, from two maps.
 
-**Scope:** a map visual drawn from data with a text version, new original prompts that stay drafts until the owner reviews them, and whatever migration the data needs.
+**Scope:** a map visual drawn from data with a text version, and four new original prompts, published on the owner's approval. No migration.
+
+**Exit criteria:** every name on a map can be read at 320px in both themes, the table says what the maps show, the owner has approved every published prompt, and CI passes on the phase head.
 
 ---
 

@@ -2,6 +2,8 @@ import { TASK_ONE_VISUAL_LABEL } from "@/writing/labels";
 import type { TaskOneVisualData } from "@/writing/schema/content";
 
 import { DataTable, FigureTable } from "./data-table";
+import { mapTable } from "./map-layout";
+import { Maps } from "./maps";
 import { PieCharts } from "./pie-charts";
 import { pieTable } from "./pie-layout";
 import { ProcessDiagram } from "./process-diagram";
@@ -38,6 +40,11 @@ function draw(visual: TaskOneVisualData): { drawing: React.ReactNode; table?: Re
       const data = { caption: unit, rowHeader: row_header, columns, rows };
       return { drawing: <FigureTable data={data} label={tableName} /> };
     }
+    case "map":
+      return {
+        drawing: <Maps data={visual} name={name} />,
+        table: <DataTable data={mapTable(visual)} label={tableName} />,
+      };
     case "process":
       return { drawing: <ProcessDiagram process={visual} /> };
   }

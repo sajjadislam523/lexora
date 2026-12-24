@@ -35,9 +35,20 @@ export const ESSAY_TYPE_INSTRUCTIONS = {
 export const WRITING_DIFFICULTIES = ["beginner", "intermediate", "advanced"] as const;
 export type WritingDifficulty = (typeof WRITING_DIFFICULTIES)[number];
 
-/** Academic Task 1 visuals in the MVP. Maps need their own renderer and come later. */
-export const TASK_ONE_VISUAL_KINDS = ["line", "bar", "pie", "table", "process"] as const;
+/** Academic Task 1 visuals. */
+export const TASK_ONE_VISUAL_KINDS = ["line", "bar", "pie", "table", "process", "map"] as const;
 export type TaskOneVisualKind = (typeof TASK_ONE_VISUAL_KINDS)[number];
+
+/** What a feature on a map is, which decides how it is drawn; its label says the rest. */
+export const MAP_FEATURE_KINDS = ["building", "green", "water", "road", "open"] as const;
+export type MapFeatureKind = (typeof MAP_FEATURE_KINDS)[number];
+
+/** Where a label sits along its feature's longer side: a road's can keep clear of a crossing. */
+export const MAP_LABEL_POSITIONS = ["start", "middle", "end"] as const;
+export type MapLabelPosition = (typeof MAP_LABEL_POSITIONS)[number];
+
+/** A map's size in units. Features sit on half units, with `y` counted from the north edge. */
+export const MAP_GRID = { width: 16, height: 12 } as const;
 
 /** Bars are grouped by category, never stacked. */
 export const BAR_ORIENTATIONS = ["vertical", "horizontal"] as const;
@@ -84,6 +95,9 @@ export const VISUAL_COUNTS = {
   tableColumns: [1, 6],
   tableRows: [2, 10],
   processStages: [3, 12],
+  /** One place at two times. */
+  maps: [2, 2],
+  mapFeatures: [3, 14],
 } as const satisfies Record<string, Range>;
 
 /** A pie chart's percentages must sum to 100 within this, to allow rounded figures. */
