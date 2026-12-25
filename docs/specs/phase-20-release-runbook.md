@@ -72,3 +72,13 @@ Signed in on the production site, with the browser's console open: no message ma
 **After the import** a rollback to `v0.19.0` leaves the four map questions in the library, and their pages, and any attempt on them, fail to open. Prefer a fix released forwards. If you must roll back, set the four prompts to `status: retired` through a content PR and import it, so that learners aren't offered them. Attempts already started on them still won't open until a version that draws maps is live again; their text is kept. Don't revert Phase 20 on `main`: the import needs its code.
 
 Until you undo the rollback or promote a deployment, Vercel doesn't put new production deployments on the domain.
+
+## 7. Release record (25 December 2026)
+
+Recorded by Claude Code from GitHub, Vercel's deployment status, the live site and a report from another Claude session.
+
+- **Label and merge.** The owner added `owner-approved` to PR #215 (head `4d2c6a2`) at 18:55 UTC on 24 December. CI ran every check, merged it as `9746f7e` at 19:04 UTC and tagged `v0.20.0`, which points at the merge commit.
+- **Deploy.** Vercel reported its production deployment of `9746f7e` as successful at 19:07 UTC.
+- **Content.** Another Claude session reported on 25 December, 14:37 UTC, that the owner had pasted the import's output there: it ran from `9746f7e` and ended with `imported release 10`, 420 items, 986 examples and 42 writingPrompts, as section 4 expects. When it ran, the `counts` output and the SQL check weren't recorded.
+- **Checked signed out, before the import:** the landing page and Explore load, and the design-system page draws the sample map.
+- **Not checked yet:** all of section 5, including the four map questions on the live site and on a phone.

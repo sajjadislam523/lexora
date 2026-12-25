@@ -2,7 +2,7 @@
 
 Imported from `.devloop/chatgpt-plan.md` on 2026-12-14. The plan's Phases 1–6 continue the project's history as Phases 8–13 (Phase 7 is the last released phase, `v0.7.0`). Every change to the plan is logged in `.devloop/DECISIONS.md`.
 
-**Status (24 December 2026):** Phases 8–18 are complete and released; the latest release is `v0.18.0` (More Task 2 Practice, [release record](../docs/specs/phase-18-release-runbook.md#7-release-record-24-december-2026)). Phase 19, Word Order, is built on `phase/19-word-order` and waits for the owner ([runbook](../docs/specs/phase-19-release-runbook.md)); Phase 20, Task 1 Maps, is built on `phase/20-task-1-maps` and is released after it ([runbook](../docs/specs/phase-20-release-runbook.md)).
+**Status (25 December 2026):** Phases 8–20 are complete and released; the latest release is `v0.20.0` (Task 1 Maps, [release record](../docs/specs/phase-20-release-runbook.md#7-release-record-25-december-2026)). No phase is in progress; the owner chooses the next one.
 
 **Open for the owner:** the six draft prompts in the [Phase 18 worksheet](../docs/specs/phase-18-content-review.md); the parts of the smoke test that need a real phone, and the recording player; and the review of the [Phase 15 worksheet](../docs/specs/phase-15-worksheet.md) (a rejection becomes a small content PR and an import). The count of learners' data (P16.1) was done on 23 December.
 
@@ -247,3 +247,4 @@ Goal: Task 1 gains map prompts: two maps of one place at two times, drawn from d
 - [x] P20.1 Map data and its drawing: the `map` visual, its content checks, the table in words, tokens and docs. Done when: every name fits at 320px in both themes and tests cover the checks
 - [x] P20.2 Four original map prompts as drafts, with a [worksheet](../docs/specs/phase-20-content-review.md) for the owner. Done when: `pnpm content:check` passes and the pictures match the summaries
 - [x] P20.3 Publish what the owner approved, and close the phase: docs, [release runbook](../docs/specs/phase-20-release-runbook.md) and the phase PR into `main`. Done when: CI passes on the phase PR
+- [x] P20.4 Record the releases of Phases 19 and 20 in the runbooks and status lines. Done when: the docs name `v0.20.0` as the latest release
