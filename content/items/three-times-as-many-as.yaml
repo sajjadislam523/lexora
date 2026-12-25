@@ -43,6 +43,8 @@ senses:
         right: The island had three times as many tourists as in 2000.
         type: countability
         explanation: Use "many" with plural countable nouns and "much" with uncountable ones (three times as much water).
+        check:
+          - times as much people/tourists/visitors/students/cars/children/women/men
     relations:
       - type: alternative
         to: twice-as-much-as.double

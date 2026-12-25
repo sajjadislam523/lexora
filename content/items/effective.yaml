@@ -51,6 +51,8 @@ senses:
         right: It is a very effective method.
         type: word_form
         explanation: Effect is the noun; effective is the adjective.
+        check:
+          - a/is/are/be very effect
     relations:
       - type: confusable
         to: efficient.no-waste

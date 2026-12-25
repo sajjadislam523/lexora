@@ -56,6 +56,9 @@ senses:
         right: Plastic is a threat to marine life.
         type: preposition
         explanation: '"A threat to" + what is in danger.'
+        check:
+          - is/are/be/become a threat for the environment/economy
+          - is/are/be/become a threat for wildlife/marine
     relations:
       - type: alternative
         to: concern.worry

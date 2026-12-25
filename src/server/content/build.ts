@@ -27,8 +27,9 @@ import type { ValidatedContent } from "./validate";
  * 2: examples carry `practice` (Phase 5 Step 3). 3: senses carry `has_exercise` (Phase 7.4).
  * 4: Writing prompts and model answers (P8.10a). 5: Speaking questions (P8.10b).
  * 6: Writing prompts carry `essay_type` (P18.2). 7: examples carry `practice.order` (P19.1).
+ * 8: mistakes carry `check` (Phase 21).
  */
-export const IMPORTER_VERSION = 7;
+export const IMPORTER_VERSION = 8;
 
 type Insert<T extends { $inferInsert: unknown }> = T["$inferInsert"];
 
@@ -271,6 +272,7 @@ function buildSense(rows: ContentRows, item: ItemFile, sense: SenseFile, positio
       right: mistake.right,
       explanation: mistake.explanation,
       type: mistake.type,
+      checkPatterns: mistake.check ?? null,
       position: index,
     }),
   );

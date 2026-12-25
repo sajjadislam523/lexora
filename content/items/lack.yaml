@@ -71,6 +71,10 @@ senses:
         right: Many schools lack teachers.
         type: preposition
         explanation: The verb lack takes a direct object. Only the noun takes "of" (a lack of teachers).
+        check:
+          - they/we/i/who lack of
+          - lacks of
+          - ^ many schools lack of
     relations:
       - type: derived_form
         to: lack.noun

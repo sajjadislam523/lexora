@@ -139,7 +139,11 @@ describe.skipIf(!hasDatabase)("Analysing a Writing draft over the API", () => {
     await placesIn(longest);
     const escaped = `{"text":"${"\\u0001".repeat(WRITING_ATTEMPT_LIMITS.draftChars)}"}`;
     expect((await analyze(escaped)).status).toBe(200);
-    expect(await (await analyze({ text: "" })).json()).toEqual({ linkers: [], repeated: [] });
+    expect(await (await analyze({ text: "" })).json()).toEqual({
+      mistakes: [],
+      linkers: [],
+      repeated: [],
+    });
   });
 
   it.each([

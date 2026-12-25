@@ -45,3 +45,5 @@ senses:
         right: The council succeeded in reducing traffic.
         type: grammar
         explanation: Succeed is followed by "in" + -ing, not "to" + verb. Or use "managed to reduce".
+        check:
+          - succeeded to reduce/improve/achieve

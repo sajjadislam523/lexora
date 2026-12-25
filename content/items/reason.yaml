@@ -48,6 +48,9 @@ senses:
         right: the reason for the problem
         type: preposition
         explanation: '"The reason for" a problem; "the cause of" a problem.'
+        check:
+          - main/another/first/second/biggest/major/key reason of the
+          - the reason of the problem
       - id: because
         wrong: The reason is because prices are too high.
         right: The reason is that prices are too high.

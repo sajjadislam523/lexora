@@ -63,11 +63,15 @@ senses:
         right: Sales fell in 2010.
         type: confusion
         explanation: '"Fall down" is for people and objects dropping to the ground. Figures simply "fall".'
+        check:
+          - sales/prices/price/rate/rates/figures/unemployment/profits fell down
       - id: falled
         wrong: The price falled last year.
         right: The price fell last year.
         type: grammar
         explanation: Fall is irregular — fall, fell, fallen.
+        check:
+          - falled
     relations:
       - type: synonym
         to: drop.verb

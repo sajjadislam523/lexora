@@ -39,6 +39,8 @@ senses:
         right: approximately 20%
         type: grammar
         explanation: Approximately and about mean the same thing. Use one of them, not both.
+        check:
+          - "approximately about #"
     relations:
       - type: synonym
         to: roughly.about

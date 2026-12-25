@@ -38,6 +38,8 @@ senses:
         right: Social media is popular among teenagers.
         type: countability
         explanation: '"Media" is already plural in form, so there is no "medias". Use "social media" or name the platforms.'
+        check:
+          - social medias
     relations:
       - type: related
         to: screen-time.hours

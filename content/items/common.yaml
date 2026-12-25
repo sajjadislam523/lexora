@@ -43,6 +43,9 @@ senses:
         right: This is a common problem.
         type: word_form
         explanation: Use the adjective "common" before a noun; "commonly" goes with a verb (commonly used).
+        check:
+          - a/the commonly problem/issue/mistake/way
+          - the most commonly problem/way
     relations:
       - type: alternative
         to: widespread.many-places

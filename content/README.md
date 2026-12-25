@@ -212,6 +212,17 @@ Slots: `object`, `noun`, `ing`, `clause`, `adjective`, `person`. Fillers drive c
 
 Types: `preposition`, `collocation`, `word_form`, `countability`, `punctuation`, `register`, `confusion`, `grammar`. Only mistakes learners really make.
 
+`check` (optional) lists the words _Check my writing_ looks for in a learner's text (Phase 21). Leave it out when in doubt: most wrong words are right in some other sentence.
+
+```yaml
+check:
+  - depend/depends of the # a choice for one word
+  - "decreased of #" # any number
+  - "^ in contrary ," # only at the start of a sentence, and only before a comma
+```
+
+Before you add a pattern, try to write a correct sentence that contains it, with a relative clause ("the skills they need to …"), a question or a noun that looks like a verb. If you can, narrow it or leave it out. The correction and explanation must fit every error it finds.
+
 ### Relations
 
 Write each relation **once**, on either side. The importer writes the reverse.
@@ -462,6 +473,7 @@ Checked automatically, for drafts as well as published content (drafts only skip
 - published senses of words, phrases, collocations, linkers and expressions have a relation, or `standalone` with a reason
 - linkers have linker details; preposition-pattern items have patterns; sentence-pattern items have frames
 - patterns contain their base and preposition; mistakes differ from their correction and never treat a US spelling as wrong
+- `check` patterns are well formed, find their own mistake, and match no published example, correction, collocation, Writing prompt or model answer
 - one default form per item, British or neutral
 - sources exist and permit their use; external sources have a licence check date; published items have a reviewer and date
 - retired content only: `replaced_by`, pointing at published content

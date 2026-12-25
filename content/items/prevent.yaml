@@ -56,6 +56,8 @@ senses:
         right: The rules prevent people from smoking indoors.
         type: grammar
         explanation: Prevent + person + "from" + -ing.
+        check:
+          - prevent/prevents/prevented/preventing people/children/students/them/us/him/her/someone to
     relations:
       - type: opposite
         to: allow.permit

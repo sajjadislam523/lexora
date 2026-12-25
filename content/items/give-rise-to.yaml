@@ -53,11 +53,15 @@ senses:
         right: Pollution can give rise to an increase in health problems.
         type: grammar
         explanation: '"To" is a preposition here, so it is followed by a noun, not the base form of a verb.'
+        check:
+          - give/gives/gave/giving rise to increase/reduce/improve/develop
       - id: of
         wrong: The policy gave rise of protests.
         right: The policy gave rise to protests.
         type: preposition
         explanation: The phrase is always "give rise to".
+        check:
+          - give/gives/gave/giving rise of the/many/new/protests
     relations:
       - type: alternative
         to: result-in.cause

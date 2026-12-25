@@ -42,3 +42,5 @@ senses:
         right: Children are capable of learning two languages.
         type: grammar
         explanation: Capable is followed by "of" + -ing. With "to" + verb, use "able" (able to learn).
+        check:
+          - they/we/children/students/people/it are/is capable to

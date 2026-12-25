@@ -33,6 +33,8 @@ senses:
         right: Life expectancy has increased.
         type: collocation
         explanation: The fixed term is "life expectancy".
+        check:
+          - life expectation
     relations:
       - type: related
         to: healthcare.medical-services

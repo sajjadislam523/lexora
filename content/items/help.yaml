@@ -48,6 +48,8 @@ senses:
         right: This helps to reduce stress.
         type: preposition
         explanation: Use "help (to)" + verb, or "help with" + noun (help with stress).
+        check:
+          - helps for reducing/improving/making/getting/learning/solving/saving
     relations:
       - type: more_formal
         to: enable.make-possible

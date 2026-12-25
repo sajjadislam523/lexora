@@ -64,6 +64,8 @@ senses:
         right: Profits decreased by 5%.
         type: preposition
         explanation: The verb takes "by" for the size of the change; "of" is used only after the noun (a decrease of 5%).
+        check:
+          - "decreased/decreases/decreasing of #"
     relations:
       - type: synonym
         to: fall.verb

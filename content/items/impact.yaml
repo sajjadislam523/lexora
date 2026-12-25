@@ -64,6 +64,8 @@ senses:
         right: Technology has a big impact on our lives.
         type: preposition
         explanation: '"An impact on" + what is affected.'
+        check:
+          - big/negative/positive/huge/great/significant/major/bad impact to our/their/people/children/society/health/human
     relations:
       - type: alternative
         to: affect.influence

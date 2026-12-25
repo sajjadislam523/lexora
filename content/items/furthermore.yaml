@@ -43,6 +43,9 @@ senses:
         right: Furthermore, it saves money.
         type: grammar
         explanation: Furthermore is one word.
+        check:
+          - "^ further more ,"
+          - ^ further more it/the/this/they/people
     relations:
       - type: synonym
         to: moreover.addition

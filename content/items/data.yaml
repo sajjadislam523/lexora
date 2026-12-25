@@ -48,3 +48,5 @@ senses:
         right: The data show a rise in sales.
         type: countability
         explanation: Data has no "s" plural. "The data shows" and "the data show" are both accepted.
+        check:
+          - datas

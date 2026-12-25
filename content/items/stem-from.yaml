@@ -46,6 +46,10 @@ senses:
         right: The problem stems from poor planning.
         type: preposition
         explanation: Stem always takes "from".
+        check:
+          - problem/problems/issue/issues stem/stems of the/a/poor
+          - this/which/that stems of the/a/poor
+          - stemmed of the/a/poor
     relations:
       - type: synonym
         to: arise-from.origin

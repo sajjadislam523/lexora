@@ -43,3 +43,5 @@ senses:
         right: The economy is dependent on oil.
         type: preposition
         explanation: Dependent takes "on", like "depend on".
+        check:
+          - is/are/was/were/become/becoming/highly/heavily/too dependent of

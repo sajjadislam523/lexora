@@ -44,6 +44,8 @@ senses:
         right: It was a very valuable experience.
         type: word_form
         explanation: Value is the noun or verb; valuable is the adjective.
+        check:
+          - very value experience/lesson/skill/information
     relations:
       - type: alternative
         to: beneficial.helpful

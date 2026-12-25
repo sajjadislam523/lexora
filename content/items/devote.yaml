@@ -57,3 +57,5 @@ senses:
         right: She devoted her life to helping others.
         type: grammar
         explanation: After "devote … to", use a noun or an -ing form, not the base form of a verb.
+        check:
+          - devote/devoted/devotes/devoting her/his/their/my/our life/lives/time to help/improve/teach/save

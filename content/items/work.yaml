@@ -36,6 +36,8 @@ senses:
         right: She is looking for a job in a bank.
         type: countability
         explanation: In this meaning, work is uncountable. Use "a job" for one position.
+        check:
+          - looking for a work in/at
     relations:
       - type: alternative
         to: job.position

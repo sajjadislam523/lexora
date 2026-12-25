@@ -48,3 +48,5 @@ senses:
         right: Problems arose from the new rules.
         type: grammar
         explanation: Arise is irregular — arise, arose, arisen.
+        check:
+          - arised

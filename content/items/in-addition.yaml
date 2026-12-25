@@ -49,6 +49,8 @@ senses:
         right: In addition to reducing costs, the plan saves time.
         type: grammar
         explanation: '"To" is a preposition in "in addition to", so a verb after it takes -ing.'
+        check:
+          - in addition to reduce/improve/provide/save/create/protect
     relations:
       - type: synonym
         to: furthermore.addition

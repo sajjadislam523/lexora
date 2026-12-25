@@ -49,3 +49,5 @@ senses:
         right: Are you familiar with this software?
         type: preposition
         explanation: '"Familiar with" + what you know.'
+        check:
+          - familiar about

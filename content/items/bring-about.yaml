@@ -47,6 +47,8 @@ senses:
         right: The reforms brought about change.
         type: grammar
         explanation: Bring is irregular — bring, brought, brought.
+        check:
+          - bringed
     relations:
       - type: alternative
         to: cause.verb

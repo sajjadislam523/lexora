@@ -48,3 +48,5 @@ senses:
         right: The country has serious economic problems.
         type: confusion
         explanation: Economic relates to the economy. Economical means cheap to run or not wasteful (an economical car).
+        check:
+          - economical problem/problems/growth/crisis/recession/situation

@@ -61,6 +61,10 @@ senses:
         right: Smoking is harmful to your lungs.
         type: preposition
         explanation: '"Harmful to" is the standard pattern in formal writing.'
+        check:
+          - harmful for the environment/planet
+          - harmful for our/your/their health/lungs
+          - harmful for human health
     relations:
       - type: more_formal
         to: detrimental.damaging

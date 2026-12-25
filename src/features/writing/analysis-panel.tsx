@@ -25,7 +25,7 @@ import {
 const NOTHING_WRITTEN = "There’s nothing to check yet. Write something first.";
 
 /**
- * Checks the answer for linking words and repeated vocabulary (P10.5a), only when the learner asks,
+ * Checks the answer for common mistakes (Phase 21), linking words and repeated vocabulary (P10.5a), only when the learner asks,
  * never while they type. It reads the text this tab holds, saved or not, and never changes it.
  *
  * Each place found can be selected in the answer, until the answer changes: the places would then
@@ -104,8 +104,8 @@ export function AnalysisPanel({
         Check your writing
       </h2>
       <p className="type-caption text-muted-foreground">
-        Finds the linking words and the words you repeat, and suggests others from Lexora. It
-        doesn’t check grammar or give a score, and it never changes your answer.
+        Finds common mistakes that Lexora knows, linking words and the words you repeat. It isn’t a
+        full grammar check, it gives no score, and it never changes your answer.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Button

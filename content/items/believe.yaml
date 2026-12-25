@@ -54,6 +54,8 @@ senses:
         right: I believe that this is wrong.
         type: grammar
         explanation: Believe describes a state, so it isn't used in the continuous form.
+        check:
+          - am/i'm believing that
     relations:
       - type: alternative
         to: argue.claim

@@ -53,3 +53,5 @@ senses:
         right: Many people participated in the survey.
         type: preposition
         explanation: Participate takes "in".
+        check:
+          - participate/participates/participated/participating to the/this/these survey/study/event/events/competition/project/meeting/programme/activity/activities

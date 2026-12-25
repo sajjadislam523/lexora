@@ -49,3 +49,5 @@ senses:
         right: Prices are likely to rise next year.
         type: grammar
         explanation: '"Be likely" is followed by "to" + verb.'
+        check:
+          - is/are/was/were likely rise/increase/fall/become/continue/remain/have/be/affect

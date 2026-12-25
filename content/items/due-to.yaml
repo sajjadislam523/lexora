@@ -46,6 +46,10 @@ senses:
         right: Because prices are high, people buy less.
         type: grammar
         explanation: Due to is followed by a noun phrase, not a clause. Use "because", or "due to the fact that" in formal writing.
+        check:
+          - due to there is/are/was/were
+          - due to they
+          - due to prices are high/low
     relations:
       - type: more_formal
         to: owing-to.cause

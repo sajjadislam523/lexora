@@ -40,3 +40,6 @@ senses:
         right: To some extent, I agree with this view.
         type: preposition
         explanation: The fixed phrase is "to some extent" (or "to a certain extent").
+        check:
+          - in some/certain/great extent
+          - in a certain/great extent

@@ -12,6 +12,17 @@ import { tokenise } from "@/writing/analysis/tokens";
 const TEXT = "🎉 Traffic grows. Traffic slows.\nTraffic stops, 👍🏽 traffic.";
 const [traffic] = findRepetition(TEXT, tokenise(TEXT), new Map());
 const FOUND: WritingAnalysis = {
+  mistakes: [
+    {
+      id: "traffic.jam:to",
+      wrong: "Traffic to grows.",
+      right: "Traffic grows.",
+      explanation: "No preposition.",
+      headword: "jam",
+      href: "/language/traffic",
+      occurrences: traffic!.occurrences.slice(0, 1),
+    },
+  ],
   linkers: [
     {
       senseId: "traffic.contrast",
@@ -67,7 +78,7 @@ describe("showing a place in the draft", () => {
       renderToStaticMarkup(
         createElement(AnalysisResults, { text: TEXT, analysis: FOUND, onShow, onDismiss() {} }),
       );
-    expect(render(() => {}).match(/>Show in draft</g)).toHaveLength(8);
+    expect(render(() => {}).match(/>Show in draft</g)).toHaveLength(9);
     expect(render(() => {})).toContain(" “traffic”, 2 of 4");
     expect(render()).not.toContain("Show in draft");
     expect(render()).toContain("Dismiss");
@@ -88,8 +99,14 @@ describe("dismissing", () => {
     expect(withoutDismissed(FOUND, new Set())).toEqual({ ...FOUND, hidden: 0 });
   });
 
+  it("hides a mistake without hiding the same words elsewhere", () => {
+    const dismissed = new Set(findingKeys(FOUND.mistakes[0]!));
+    expect(withoutDismissed(FOUND, dismissed)).toEqual({ ...FOUND, mistakes: [], hidden: 1 });
+  });
+
   it("holds when an edit makes another form of the word the most used", () => {
     const check = (text: string): WritingAnalysis => ({
+      mistakes: [],
       linkers: [],
       repeated: findRepetition(text, tokenise(text), new Map()).map((finding) => ({
         ...finding,

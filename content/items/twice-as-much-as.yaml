@@ -44,6 +44,8 @@ senses:
         right: twice as many people as last year
         type: countability
         explanation: Use "many" with plural countable nouns (people, cars) and "much" with uncountable ones (money, time).
+        check:
+          - twice as much people/tourists/visitors/students/cars/children/women/men
     relations:
       - type: related
         to: three-times-as-many-as.multiple

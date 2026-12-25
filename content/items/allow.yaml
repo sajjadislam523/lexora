@@ -39,6 +39,8 @@ senses:
         right: The internet allows people to work from anywhere.
         type: grammar
         explanation: Allow needs an object before "to" — allow someone to do something. Or use "allow" + -ing (allows working from anywhere).
+        check:
+          - allows to reduce/improve/work/communicate/save/use/get/find/create/make/understand
     relations:
       - type: alternative
         to: enable.make-possible

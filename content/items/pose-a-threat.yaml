@@ -58,11 +58,16 @@ senses:
         right: Pollution poses a threat to the environment.
         type: collocation
         explanation: '"Make a threat" means saying you will hurt someone. For a danger, use "pose".'
+        check:
+          - makes a threat to the environment/economy
       - id: for
         wrong: pose a threat for wildlife
         right: pose a threat to wildlife
         type: preposition
         explanation: '"Threat" takes "to" before the thing in danger.'
+        check:
+          - pose/poses/posed/posing a threat for the environment/economy
+          - pose/poses/posed/posing a threat for wildlife/marine
     relations:
       - type: alternative
         to: have-a-detrimental-effect-on.harm

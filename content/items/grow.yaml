@@ -58,6 +58,9 @@ senses:
         right: The number of students grew quickly.
         type: confusion
         explanation: '"Grow up" means to become an adult. Numbers and economies simply "grow".'
+        check:
+          - sales/profits/demand grew up
+          - the number of students/people/visitors/tourists grew up
     relations:
       - type: alternative
         to: expand.grow

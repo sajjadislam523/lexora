@@ -47,3 +47,5 @@ senses:
         right: The study emphasises the role of parents.
         type: preposition
         explanation: The verb emphasise takes a direct object. The noun takes "on" (an emphasis on).
+        check:
+          - emphasise/emphasises/emphasised/emphasize/emphasizes/emphasized on the role/importance/need/value/fact

@@ -47,6 +47,8 @@ senses:
         right: Plastic is bad for the environment.
         type: grammar
         explanation: In this meaning, "environment" needs "the".
+        check:
+          - bad/good/better/harmful/dangerous for environment
     relations:
       - type: derived_form
         to: environmental.relating

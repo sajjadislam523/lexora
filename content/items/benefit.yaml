@@ -98,11 +98,15 @@ senses:
         right: Students can benefit from smaller classes.
         type: preposition
         explanation: '"Benefit from" + the thing that helps.'
+        check:
+          - can/could/would/may/might/will benefit of the/this/a/an/smaller/better/more
       - id: benefit-to
         wrong: The policy will benefit to farmers.
         right: The policy will benefit farmers.
         type: preposition
         explanation: When the helpful thing is the subject, benefit takes a direct object.
+        check:
+          - policy/policies/this/it/they/which can/could/would/may/might/will benefit to people/society/children/students/everyone/workers/farmers
     relations:
       - type: derived_form
         to: beneficial.helpful

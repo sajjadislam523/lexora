@@ -47,3 +47,6 @@ senses:
         right: This is equivalent to two months' salary.
         type: preposition
         explanation: '"Equivalent to" + what it equals.'
+        check:
+          - equivalent with that/this
+          - ^ this is equivalent with two

@@ -44,6 +44,9 @@ senses:
         right: Prices increased significantly last year.
         type: word_form
         explanation: After a verb, use the adverb "significantly". The adjective goes before a noun (a significant increase).
+        check:
+          - rose/fell/dropped/declined/decreased significant
+          - increased significant in/from/by/between/over/last
     relations:
       - type: derived_form
         to: significant.notable

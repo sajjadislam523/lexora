@@ -50,3 +50,5 @@ senses:
         right: She overcame many difficulties.
         type: grammar
         explanation: Overcome is irregular — overcome, overcame, overcome.
+        check:
+          - overcomed

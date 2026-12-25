@@ -50,11 +50,16 @@ senses:
         right: Sales rose dramatically in 2015.
         type: word_form
         explanation: Use the adverb after a verb and the adjective before a noun (a dramatic rise).
+        check:
+          - rose/fell/dropped/declined/decreased/grew dramatic
+          - increased dramatic in/from/by/between/over/last
       - id: dramatically-noun
         wrong: There was a dramatically increase in crime.
         right: There was a dramatic increase in crime.
         type: word_form
         explanation: Before a noun, use the adjective "dramatic".
+        check:
+          - a/the dramatically increase/decrease/rise/fall/drop/decline/change/growth
     relations:
       - type: alternative
         to: sharply.fast

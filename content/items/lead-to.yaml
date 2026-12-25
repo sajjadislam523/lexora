@@ -52,11 +52,16 @@ senses:
         right: This could lead to an increase in crime.
         type: grammar
         explanation: After "lead to", use a noun or an -ing form, not the base form of a verb.
+        check:
+          - can/could/may/might/will/would lead to increase/improve/reduce/develop/become/create/solve/lose
+          - has/have led to increase/improve/reduce/become/create
       - id: leaded
         wrong: The new law leaded to protests.
         right: The new law led to protests.
         type: grammar
         explanation: Lead is irregular — lead, led, led.
+        check:
+          - leaded to the/a/an/more/higher/many/protests
     relations:
       - type: synonym
         to: result-in.cause

@@ -47,3 +47,6 @@ senses:
         right: We need to analyse the results.
         type: grammar
         explanation: Analyse takes a direct object, with no preposition.
+        check:
+          - must/should analyse/analyze about the/this/these/how/why/what
+          - need to analyse/analyze about the/this/these/how/why/what

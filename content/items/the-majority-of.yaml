@@ -41,6 +41,8 @@ senses:
         right: The majority of students think the fees are too high.
         type: grammar
         explanation: With a plural noun after "the majority of", the verb is plural.
+        check:
+          - the majority of people/students/children/women/men/parents/workers/teachers thinks/believes/prefers/wants/agrees
     relations:
       - type: alternative
         to: proportion.part

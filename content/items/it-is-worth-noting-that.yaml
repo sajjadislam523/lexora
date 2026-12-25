@@ -41,3 +41,5 @@ senses:
         right: It is worth noting that prices fell.
         type: grammar
         explanation: '"Worth" is followed by an -ing form: worth noting, worth mentioning.'
+        check:
+          - worth to note/mention/consider/remember/visit/try

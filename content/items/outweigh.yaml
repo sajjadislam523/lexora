@@ -40,6 +40,8 @@ senses:
         right: The advantages outweigh the disadvantages.
         type: grammar
         explanation: Outweigh already means "be greater than", so it takes a direct object without "than".
+        check:
+          - outweigh/outweighs/outweighed than
     relations:
       - type: related
         to: advantage.good-point

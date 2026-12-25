@@ -51,6 +51,8 @@ senses:
         right: There is a high demand for housing.
         type: preposition
         explanation: '"Demand for" + what people want.'
+        check:
+          - there is a high/growing/strong/great/huge/increasing/big demand of
     relations:
       - type: opposite
         to: supply.provision

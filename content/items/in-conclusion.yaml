@@ -41,6 +41,9 @@ senses:
         right: In conclusion, I believe tourism is beneficial.
         type: collocation
         explanation: The fixed phrase is "in conclusion" (or "to conclude").
+        check:
+          - "^ as a conclusion ,"
+          - ^ as a conclusion i/it/we
     relations:
       - type: synonym
         to: to-conclude.end

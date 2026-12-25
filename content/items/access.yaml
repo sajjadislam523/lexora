@@ -54,11 +54,15 @@ senses:
         right: Everyone should have access to education.
         type: preposition
         explanation: '"Access to" + what people can use.'
+        check:
+          - have/has/had/having access of
       - id: verb
         wrong: Students can access to the library online.
         right: Students can access the library online.
         type: preposition
         explanation: As a verb, access takes a direct object. Only the noun takes "to" (have access to).
+        check:
+          - students/people/children/they/we/you/i can/could/cannot/can't access to the library/internet
     relations:
       - type: derived_form
         to: accessible.available

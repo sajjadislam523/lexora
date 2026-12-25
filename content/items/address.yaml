@@ -41,3 +41,5 @@ senses:
         right: The plan does not address the problem.
         type: preposition
         explanation: Address a problem takes a direct object, with no preposition.
+        check:
+          - address/addresses/addressing to the/this/these problem/problems/issue/issues

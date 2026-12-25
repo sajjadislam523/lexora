@@ -46,8 +46,13 @@ senses:
         right: We must deal with this problem.
         type: preposition
         explanation: '"Deal with" a problem.'
+        check:
+          - must/should/can/could deal about
+          - dealing/dealt about
       - id: dealed
         wrong: The council dealed with the complaint quickly.
         right: The council dealt with the complaint quickly.
         type: grammar
         explanation: Deal is irregular — deal, dealt, dealt.
+        check:
+          - dealed
