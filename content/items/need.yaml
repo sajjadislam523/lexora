@@ -43,6 +43,8 @@ senses:
         right: We need more doctors.
         type: grammar
         explanation: The verb need takes a direct object. "In need of" is a different, formal phrase.
+        check:
+          - we/they/i/you need of more/a/the/this/these/many
     relations:
       - type: more_formal
         to: require.need

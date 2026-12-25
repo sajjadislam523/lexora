@@ -50,6 +50,8 @@ senses:
         right: We need sustainable development.
         type: word_form
         explanation: Use the adjective "sustainable" before a noun; "sustainability" is the noun.
+        check:
+          - sustainability development/growth
     relations:
       - type: derived_form
         to: sustainability.lasting

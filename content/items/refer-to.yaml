@@ -45,3 +45,5 @@ senses:
         right: The article refers to climate change.
         type: preposition
         explanation: Refer always takes "to".
+        check:
+          - article/text/author/writer/report refers/refer/referred about

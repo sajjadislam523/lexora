@@ -35,3 +35,6 @@ senses:
         right: The rates were 10% and 15% respectively.
         type: confusion
         explanation: '"Respectfully" means politely. "Respectively" means in the order given.'
+        check:
+          - "# respectfully"
+          - percent/cent respectfully

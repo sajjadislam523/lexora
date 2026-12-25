@@ -54,3 +54,5 @@ senses:
         right: a substantial number of people
         type: countability
         explanation: Use "number" with countable nouns such as people and cars, and "amount" with uncountable nouns such as money and time.
+        check:
+          - substantial amount of people/students/children/visitors

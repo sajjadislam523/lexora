@@ -45,3 +45,5 @@ senses:
         right: The school received funding from several sources.
         type: countability
         explanation: Funding is uncountable.
+        check:
+          - many/several/some/more/enough/government fundings

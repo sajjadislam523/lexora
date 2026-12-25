@@ -48,6 +48,8 @@ senses:
         right: Many families depend on one income.
         type: preposition
         explanation: Depend always takes "on" (or the formal "upon"), never "of" or "from".
+        check:
+          - depend/depends/depended/depending of
   - key: vary
     label: be decided by
     pos: verb_phrase
@@ -89,3 +91,5 @@ senses:
         right: It depends on the situation.
         type: grammar
         explanation: Depends is already the verb, so it doesn't need "is" before it.
+        check:
+          - it's/its depends/depend

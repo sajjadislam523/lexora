@@ -46,8 +46,12 @@ senses:
         right: I disagree with this idea.
         type: preposition
         explanation: '"Disagree with" + the person or idea.'
+        check:
+          - disagree to this/that/the idea/statement/opinion/view
       - id: be-disagree
         wrong: I am disagree with the statement.
         right: I disagree with the statement.
         type: grammar
         explanation: Disagree is a verb, so it doesn't need "am".
+        check:
+          - am/i'm disagree

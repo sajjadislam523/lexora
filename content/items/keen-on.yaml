@@ -43,3 +43,5 @@ senses:
         right: I'm keen on swimming.
         type: preposition
         explanation: '"Keen on" + noun or -ing.'
+        check:
+          - keen of

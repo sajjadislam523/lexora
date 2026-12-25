@@ -70,11 +70,15 @@ senses:
         right: a significant number of people
         type: countability
         explanation: Use "number" with countable nouns such as people and cars, and "amount" with uncountable nouns such as money and time.
+        check:
+          - significant amount of people/students/children/visitors
       - id: significance
         wrong: This decision is very significance.
         right: This decision is very significant.
         type: word_form
         explanation: Significant is the adjective; significance is the noun, as in "a decision of great significance".
+        check:
+          - is/are/was/were/a very significance
     relations:
       - type: synonym
         to: considerable.large

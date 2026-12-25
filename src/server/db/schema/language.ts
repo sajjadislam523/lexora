@@ -251,6 +251,8 @@ export const mistakes = pgTable(
     right: text().notNull(),
     explanation: text().notNull(),
     type: mistakeType().notNull(),
+    /** Authored `check`: the words the writing check looks for (Phase 21). Null: never looked for. */
+    checkPatterns: text().array(),
     position: smallint().notNull(),
   },
   (table) => [

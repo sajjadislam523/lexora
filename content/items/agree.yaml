@@ -58,11 +58,17 @@ senses:
         right: I agree with this opinion.
         type: grammar
         explanation: Agree is a verb, so it doesn't need "am".
+        check:
+          - am/i'm agree
+          - am/i'm not agree
       - id: to-idea
         wrong: I agree to this statement.
         right: I agree with this statement.
         type: preposition
         explanation: Agree with an opinion or statement. "Agree to" means accepting a proposal or plan.
+        check:
+          - agree to this/that/the opinion/view/viewpoint
+          - agree to this statement
     relations:
       - type: opposite
         to: disagree.different-view

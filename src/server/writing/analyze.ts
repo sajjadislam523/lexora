@@ -10,6 +10,7 @@ import type {
   SenseRef,
 } from "@/language/search/repository";
 import { findLinkers } from "@/writing/analysis/linkers";
+import { findMistakes } from "@/writing/analysis/mistakes";
 import { findRepetition, STOP_WORDS } from "@/writing/analysis/repetition";
 import {
   SUGGESTION_RELATIONS,
@@ -23,6 +24,7 @@ import { tokenise } from "@/writing/analysis/tokens";
 export type AnalysisLanguage = Pick<
   LanguageSearchRepository,
   | "listLinkers"
+  | "listCheckedMistakes"
   | "formsOfSenses"
   | "findFormsIn"
   | "sensesOfItems"
@@ -48,8 +50,8 @@ const isOwnForm = ({ form, formType, headword }: FormMatch) =>
   formType !== "lemma" || form === normaliseTerm(headword);
 
 /**
- * Checks a draft for linking words and repeated vocabulary, with alternatives from Lexora's
- * published language (P10.4a, .devloop/SPEC.md → W4, W5). Deterministic: the same text and content
+ * Checks a draft for common mistakes Lexora publishes (Phase 21), linking words and repeated
+ * vocabulary, with alternatives from Lexora's published language (P10.4a, .devloop/SPEC.md → W4, W5). Deterministic: the same text and content
  * always give the same answer. It stores and logs nothing, and never rewrites the text.
  *
  * The language is read in a fixed number of batches, however long the draft is.
@@ -62,13 +64,18 @@ export async function analyzeWriting(
   const words = [...new Set(tokens.map((token) => token.normalised))].filter(
     (word) => word && !STOP_WORDS.has(word),
   );
-  const [linkerHits, wordForms] = await Promise.all([
+  const [checkedMistakes, linkerHits, wordForms] = await Promise.all([
+    language.listCheckedMistakes(),
     language.listLinkers(),
     language.findFormsIn(words),
   ]);
   const wordHits = wordForms.filter(isOwnForm);
   const linkerForms = await language.formsOfSenses(linkerHits.map((hit) => hit.senseId));
 
+  const mistakes = findMistakes(text, tokens, checkedMistakes).map(({ id, occurrences }) => ({
+    ...checkedMistakes.find((mistake) => mistake.id === id)!,
+    occurrences,
+  }));
   const linkers = findLinkers(
     text,
     tokens,
@@ -132,7 +139,9 @@ export async function analyzeWriting(
     (
       await language.getSenseSummaries([
         ...new Set(
-          [...linkerCandidates, ...repeatedCandidates].flat().map((candidate) => candidate.senseId),
+          [...mistakes, ...linkerCandidates.flat(), ...repeatedCandidates.flat()].map(
+            ({ senseId }) => senseId,
+          ),
         ),
       ])
     ).map((summary) => [summary.senseId, summary]),
@@ -156,6 +165,13 @@ export async function analyzeWriting(
       .slice(0, SUGGESTIONS_PER_FINDING);
 
   return {
+    mistakes: mistakes.flatMap(({ id, senseId, wrong, right, explanation, occurrences }) => {
+      const summary = summaries.get(senseId);
+      if (!summary) return [];
+      const { headword, slug, senseLabel } = summary;
+      const href = languageHref(slug, { id: senseId, label: senseLabel });
+      return [{ id, wrong, right, explanation, headword, href, occurrences }];
+    }),
     linkers: linkers.map((finding, at) => ({
       ...finding,
       suggestions: suggestions(linkerCandidates[at]!),

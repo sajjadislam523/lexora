@@ -55,6 +55,8 @@ senses:
         right: Sales remained stable in 2015.
         type: word_form
         explanation: '"Remain" is followed by an adjective, not an adverb: remain stable, remain steady.'
+        check:
+          - remained/remain/remains/stayed stably at/in/throughout/until/between/over/from/for
     relations:
       - type: synonym
         to: remain-unchanged.same

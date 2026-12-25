@@ -69,6 +69,8 @@ senses:
         right: I support this policy.
         type: preposition
         explanation: Support takes a direct object.
+        check:
+          - i/strongly/fully support to this/the/these
     relations:
       - type: alternative
         to: agree.same-view

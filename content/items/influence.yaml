@@ -86,6 +86,10 @@ senses:
         right: Friends influence our choices.
         type: preposition
         explanation: The verb takes a direct object. Use "on" only after the noun (an influence on).
+        check:
+          - parents/friends/teachers/media/advertising/they/it/this/which can/will/may/could/might influence on our/people/children/society
+          - strongly/greatly influence on our/people/children/society
+          - ^ friends influence on
     relations:
       - type: derived_form
         to: influence.noun

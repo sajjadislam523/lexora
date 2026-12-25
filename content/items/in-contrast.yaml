@@ -51,6 +51,8 @@ senses:
         right: In contrast, sales in Spain fell.
         type: confusion
         explanation: '"On the contrary" means "the opposite is true" and corrects an idea. To compare two things, use "in contrast".'
+        check:
+          - "^ in contrary ,"
     relations:
       - type: alternative
         to: whereas.contrast

@@ -48,3 +48,6 @@ senses:
         right: On the other hand, it is expensive.
         type: preposition
         explanation: The phrase always starts with "on".
+        check:
+          - ^ in the other hand
+          - but/while/whereas in the other hand

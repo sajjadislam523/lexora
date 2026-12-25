@@ -45,3 +45,5 @@ senses:
         right: He insisted on paying for dinner.
         type: grammar
         explanation: Insist is followed by "on" + -ing, or by "that" + clause.
+        check:
+          - insist/insists/insisted/insisting to pay/have/go/take/use/do/be/make/stay/keep/get/work

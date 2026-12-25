@@ -48,3 +48,5 @@ senses:
         right: Students find it hard to cope with exams.
         type: preposition
         explanation: The standard phrase is "cope with", with no "up".
+        check:
+          - cope/copes/coped/coping up with

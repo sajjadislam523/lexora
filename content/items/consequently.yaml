@@ -41,6 +41,8 @@ senses:
         right: Consequently, prices increased.
         type: word_form
         explanation: Consequence is a noun. Use the adverb "consequently", or "As a consequence,".
+        check:
+          - "^ consequence ,"
     relations:
       - type: synonym
         to: as-a-result.result

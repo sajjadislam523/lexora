@@ -46,6 +46,9 @@ senses:
         right: Coal accounts for 40% of the total.
         type: preposition
         explanation: In this meaning "account" always needs "for".
+        check:
+          - "accounted #"
+          - "which/it/also/coal/oil/gas/transport/housing/education accounts #"
   - key: explain
     label: to explain
     pos: verb_phrase

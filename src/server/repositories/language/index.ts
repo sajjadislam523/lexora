@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import type { LanguageContentRepository } from "@/language/engine";
@@ -23,6 +23,7 @@ import type {
   IntentDefinition,
   LanguageSearchRepository,
   LinkerHit,
+  CheckedMistakeHit,
   MistakeHit,
   PatternHit,
   RelationHit,
@@ -234,6 +235,30 @@ export class DatabaseLanguageRepository
   async mistakesOf(senseIds: readonly string[]): Promise<MistakeHit[]> {
     if (senseIds.length === 0) return [];
     return this.mistakesWhere(inArray(mistakes.senseId, [...senseIds]));
+  }
+
+  async listCheckedMistakes(): Promise<CheckedMistakeHit[]> {
+    const rows = await this.db
+      .select({
+        id: mistakes.id,
+        senseId: mistakes.senseId,
+        wrong: mistakes.wrong,
+        right: mistakes.right,
+        explanation: mistakes.explanation,
+        patterns: mistakes.checkPatterns,
+      })
+      .from(mistakes)
+      .innerJoin(senses, eq(senses.id, mistakes.senseId))
+      .innerJoin(languageItems, eq(languageItems.id, senses.itemId))
+      .where(
+        and(
+          isNotNull(mistakes.checkPatterns),
+          eq(senses.status, "published"),
+          published(languageItems),
+        ),
+      )
+      .orderBy(asc(mistakes.id));
+    return rows.map((row) => ({ ...row, patterns: row.patterns! }));
   }
 
   async sensesOfItems(itemIds: readonly string[]): Promise<SenseRef[]> {

@@ -35,6 +35,8 @@ senses:
         right: The elderly need more support.
         type: countability
         explanation: '"The elderly" is a group noun with no plural "s", and it takes a plural verb.'
+        check:
+          - elderlies
     relations:
       - type: related
         to: population.people

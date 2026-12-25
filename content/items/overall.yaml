@@ -40,6 +40,8 @@ senses:
         right: Overall, sales increased.
         type: preposition
         explanation: '"Overall" stands alone — no "in".'
+        check:
+          - "^ in overall ,"
     relations:
       - type: alternative
         to: in-conclusion.end

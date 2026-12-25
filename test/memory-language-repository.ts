@@ -314,6 +314,20 @@ export class MemoryLanguageRepository implements LanguageSearchRepository {
     return this.mistakes((m) => senseIds.includes(m.senseId));
   }
 
+  async listCheckedMistakes() {
+    return this.rows.mistakes
+      .filter((m) => m.checkPatterns && this.isLiveSense(m.senseId))
+      .map(({ id, senseId, wrong, right, explanation, checkPatterns }) => ({
+        id,
+        senseId,
+        wrong,
+        right,
+        explanation,
+        patterns: checkPatterns!,
+      }))
+      .sort((a, b) => (a.id < b.id ? -1 : 1));
+  }
+
   private mistakes(test: (row: ContentRows["mistakes"][number]) => boolean): MistakeHit[] {
     return this.rows.mistakes
       .filter((m) => test(m) && this.isLiveSense(m.senseId))

@@ -34,11 +34,15 @@ senses:
         right: The website gives a lot of useful information.
         type: countability
         explanation: Information is uncountable — no plural, and "much" or "a lot of" instead of "many".
+        check:
+          - informations
       - id: an
         wrong: I need an information about the course.
         right: I need some information about the course.
         type: countability
         explanation: Don't use "a" or "an" with information. Say "some information" or "a piece of information".
+        check:
+          - an information about/on/which/that/from/is
     relations:
       - type: related
         to: data.information

@@ -59,11 +59,17 @@ senses:
         right: The number of tourists rose sharply.
         type: confusion
         explanation: Rise has no object (prices rose). Raise needs one (they raised prices).
+        check:
+          - sales raised sharply/rapidly
+          - unemployment/population raised sharply/rapidly/dramatically/significantly/quickly in/from/by/between/over
+          - number of tourists/people/students/visitors raised sharply/rapidly/dramatically/significantly/quickly
       - id: rised
         wrong: Sales rised sharply in May.
         right: Sales rose sharply in May.
         type: grammar
         explanation: Rise is irregular — rise, rose, risen.
+        check:
+          - rised
     relations:
       - type: alternative
         to: significant.notable

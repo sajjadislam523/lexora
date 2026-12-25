@@ -36,6 +36,9 @@ senses:
         right: From my point of view, homework is useful.
         type: preposition
         explanation: The fixed phrase is "from my point of view". "In my view" and "in my opinion" are also correct.
+        check:
+          - "^ in my point of view ,"
+          - ^ in my point of view the/it/this/i/people/we/there/governments
     relations:
       - type: synonym
         to: perspective.view

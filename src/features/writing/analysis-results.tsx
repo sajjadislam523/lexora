@@ -1,7 +1,8 @@
 import { ExternalLink } from "lucide-react";
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { HighlightedText } from "@/components/lexora/highlighted-text";
+import { MistakeRow } from "@/components/lexora/mistake-row";
 import { Button } from "@/components/ui/button";
 import { FUNCTION_LABEL } from "@/language/filter-labels";
 import { RELATION_PHRASE } from "@/language/relations";
@@ -15,6 +16,7 @@ import { REPEATED_PHRASE_FROM, REPEATED_WORD_FROM } from "@/writing/analysis/rep
 import {
   findingKeys,
   withoutDismissed,
+  type MistakeFinding,
   type Suggestion,
   type WithSuggestions,
   type WritingAnalysis,
@@ -43,16 +45,18 @@ export function timesText(count: number) {
 }
 
 /** What a check found, in one line. */
-export function foundText({ linkers, repeated }: WritingAnalysis) {
+export function foundText({ mistakes, linkers, repeated }: WritingAnalysis) {
+  const wrong = `${mistakes.length || "no"} common mistake${mistakes.length === 1 ? "" : "s"}`;
   const linking = `${linkers.length || "no"} linking word${linkers.length === 1 ? "" : "s"}`;
   const words = `${repeated.length || "no"} repeated word${repeated.length === 1 ? "" : "s"} or phrase${repeated.length === 1 ? "" : "s"}`;
-  return `Checked: ${linking} and ${words}.`;
+  return `Checked: ${wrong}, ${linking} and ${words}.`;
 }
 
 /**
- * What the check found (P10.5a): the linkers by what they do, then repeated words and phrases. Each
- * finding opens to show where it is and what Lexora suggests; a linker used often is open at first.
- * It states counts, never mistakes: whether to change anything is the learner's choice.
+ * What the check found (P10.5a): common mistakes (Phase 21), then the linkers by what they do, then
+ * repeated words and phrases. Each finding opens to show where it is and what Lexora suggests;
+ * mistakes and a linker used often are open at first. For linkers and repetition it states counts,
+ * never mistakes: whether to change anything is the learner's choice.
  */
 export function AnalysisResults({
   text,
@@ -67,9 +71,35 @@ export function AnalysisResults({
   dismissed?: ReadonlySet<string>;
   onRestore?: () => void;
 } & Actions) {
-  const { linkers, repeated, hidden } = withoutDismissed(analysis, dismissed);
+  const { mistakes, linkers, repeated, hidden } = withoutDismissed(analysis, dismissed);
   return (
     <div data-results className="space-y-6">
+      <div data-findings className="space-y-3">
+        <h3 tabIndex={-1} className={HEADING}>
+          Common mistakes
+        </h3>
+        {analysis.mistakes.length === 0 ? (
+          <p className="type-body text-muted-foreground">
+            Lexora found none of the common mistakes it knows. Your answer may still have others.
+          </p>
+        ) : mistakes.length === 0 ? (
+          <AllDismissed />
+        ) : (
+          <>
+            <p className="type-caption text-muted-foreground">
+              Lexora checks only for mistakes it knows, so there may be others. If one of these is
+              right in your sentence, dismiss it.
+            </p>
+            <ul className="space-y-2">
+              {mistakes.map((finding) => (
+                <li key={finding.id}>
+                  <Mistake text={text} finding={finding} {...actions} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
       <div data-findings className="space-y-3">
         <h3 tabIndex={-1} className={HEADING}>
           Linking words
@@ -167,15 +197,26 @@ function byFunction(linkers: WithSuggestions<LinkerFinding>[]) {
   return [...groups].map(([label, group]) => ({ label, linkers: group }));
 }
 
+/** A common mistake (Phase 21): what the learner wrote, then the authored example and reason. */
+function Mistake({ finding, ...card }: { text: string; finding: MistakeFinding } & Actions) {
+  const { wrong, right, explanation, headword, href, occurrences } = finding;
+  return (
+    <FindingCard term={occurrences[0]!.text} count="found" finding={finding} open {...card}>
+      <div className="space-y-2">
+        <p className="type-label text-foreground">A similar mistake, corrected</p>
+        <div className="rounded-lg border border-border-subtle">
+          <MistakeRow wrong={wrong} right={right} why={explanation} />
+        </div>
+        <LanguageLink href={href}>{headword}</LanguageLink>
+      </div>
+    </FindingCard>
+  );
+}
+
 function Finding({
-  text,
   term,
   finding,
-  note = null,
-  open = false,
-  onShow,
-  showLabel = "Show in draft",
-  onDismiss,
+  ...card
 }: {
   text: string;
   term: string;
@@ -183,13 +224,56 @@ function Finding({
   note?: string | null;
   open?: boolean;
 } & Actions) {
-  const { occurrences, suggestions } = finding;
+  const { suggestions } = finding;
+  return (
+    <FindingCard term={term} count="used" finding={finding} {...card}>
+      {suggestions.length === 0 ? (
+        <p className="type-caption text-muted-foreground">
+          Lexora has no alternative for this one yet.
+        </p>
+      ) : (
+        <div className="space-y-2">
+          <p className="type-label text-foreground">You could also use</p>
+          <ul className="space-y-2">
+            {suggestions.map((suggestion) => (
+              <SuggestionItem key={suggestion.senseId} suggestion={suggestion} term={term} />
+            ))}
+          </ul>
+        </div>
+      )}
+    </FindingCard>
+  );
+}
+
+/** What every finding shares: its places in the text, what is said about it, and Dismiss. */
+function FindingCard({
+  text,
+  term,
+  count,
+  finding,
+  note = null,
+  open = false,
+  onShow,
+  showLabel = "Show in draft",
+  onDismiss,
+  children,
+}: {
+  text: string;
+  term: string;
+  /** Before how often: "used 3 times". */
+  count: "used" | "found";
+  finding: Parameters<typeof findingKeys>[0];
+  note?: string | null;
+  open?: boolean;
+  children: ReactNode;
+} & Actions) {
+  const { occurrences } = finding;
   return (
     <details open={open} className="rounded-lg border border-border bg-card px-4 py-3">
       <summary className="cursor-pointer rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <span className="type-label text-foreground">{term}</span>{" "}
         <span className="type-caption text-muted-foreground">
-          · used {timesText(occurrences.length)}
+          · {count} {timesText(occurrences.length)}
         </span>
       </summary>
       <div className="mt-3 space-y-3">
@@ -217,20 +301,7 @@ function Finding({
             );
           })}
         </ul>
-        {suggestions.length === 0 ? (
-          <p className="type-caption text-muted-foreground">
-            Lexora has no alternative for this one yet.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            <p className="type-label text-foreground">You could also use</p>
-            <ul className="space-y-2">
-              {suggestions.map((suggestion) => (
-                <SuggestionItem key={suggestion.senseId} suggestion={suggestion} term={term} />
-              ))}
-            </ul>
-          </div>
-        )}
+        {children}
         {onDismiss ? (
           <Button
             type="button"
@@ -249,21 +320,25 @@ function Finding({
   );
 }
 
+/** A word's page, in a new tab: the draft on this page may hold unsaved text. */
+const LanguageLink = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener"
+    className="inline-flex items-center gap-1 rounded-xs type-label text-ink-strong underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+  >
+    {children}
+    <ExternalLink aria-hidden className="size-3.5" />
+    <span className="sr-only"> (opens in a new tab)</span>
+  </a>
+);
+
 function SuggestionItem({ suggestion, term }: { suggestion: Suggestion; term: string }) {
   const { relation, note, meaning } = suggestion;
   return (
     <li className="space-y-0.5 border-l-2 border-border-subtle pl-3">
-      {/* A new tab: the draft on this page may hold unsaved text. */}
-      <a
-        href={suggestion.href}
-        target="_blank"
-        rel="noopener"
-        className="inline-flex items-center gap-1 rounded-xs type-label text-ink-strong underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {suggestion.term}
-        <ExternalLink aria-hidden className="size-3.5" />
-        <span className="sr-only"> (opens in a new tab)</span>
-      </a>
+      <LanguageLink href={suggestion.href}>{suggestion.term}</LanguageLink>
       <p className="type-caption text-muted-foreground">
         {relation === "same_function"
           ? `Does the same job as “${term}”`

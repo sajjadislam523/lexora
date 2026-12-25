@@ -60,6 +60,9 @@ senses:
         right: She is very good at maths.
         type: preposition
         explanation: Use "good at" for skills and subjects.
+        check:
+          - i/he/she am/is/was good in maths/cooking
+          - i/he/she am/is/was very good in maths/cooking
     relations:
       - type: more_formal
         to: beneficial.helpful

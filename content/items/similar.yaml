@@ -59,6 +59,10 @@ senses:
         right: The results were similar to last year's.
         type: preposition
         explanation: '"Similar to" + the thing compared with.'
+        check:
+          - similar with each other
+          - were/was/are/is similar with last
+          - similar with that of
     relations:
       - type: synonym
         to: comparable.similar

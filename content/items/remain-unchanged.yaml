@@ -38,6 +38,8 @@ senses:
         right: The price remained unchanged.
         type: word_form
         explanation: The adjective is "unchanged", with -ed.
+        check:
+          - unchange
     relations:
       - type: alternative
         to: level-off.stop-changing

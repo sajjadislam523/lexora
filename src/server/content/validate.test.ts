@@ -517,6 +517,31 @@ describe("validateContent", () => {
       expect(issuesAfter(mutate)).toEqual([expect.stringContaining(message)]);
     });
 
+    describe("the words the writing check looks for", () => {
+      const checkFor = (patterns: string[]) =>
+        issuesAfter((c) => {
+          (sense(c, "important").mistakes as Record<string, unknown>[])[0]!.check = patterns;
+        });
+
+      it("must be written as a pattern", () => {
+        expect(checkFor(["important for", "Important, for"])).toEqual([
+          expect.stringContaining(
+            'mistakes[0].check[1]: "Important, for" must be lower-case words, "/" or "#"',
+          ),
+        ]);
+      });
+
+      it("must find the mistake itself, and nothing in correct text", () => {
+        expect(checkFor(["important of"])).toEqual([
+          expect.stringContaining("mistakes[0].check: doesn't find this mistake's own wrong form"),
+        ]);
+        expect(checkFor(["important for", "important to"])).toContainEqual(
+          expect.stringMatching(/mistakes\[0\]\.check: finds "important to" in correct text: "/),
+        );
+        expect(checkFor([])).toEqual([expect.stringContaining("mistakes[0].check")]);
+      });
+    });
+
     it("rejects unknown fields and repeated values in the schema", () => {
       expect(
         issuesAfter((c) => {

@@ -63,6 +63,8 @@ senses:
         right: We must take measures to protect wildlife.
         type: countability
         explanation: In this meaning, "measure" is countable and usually plural.
+        check:
+          - take/takes/taking/took measure to
     relations:
       - type: related
         to: raise-awareness.inform

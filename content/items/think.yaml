@@ -43,6 +43,8 @@ senses:
         right: I think that cars should be banned.
         type: grammar
         explanation: For an opinion, use the simple form "I think". "I'm thinking about" means you are considering something.
+        check:
+          - am/i'm thinking that
     relations:
       - type: more_formal
         to: believe.think

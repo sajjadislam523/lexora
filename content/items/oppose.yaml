@@ -48,6 +48,8 @@ senses:
         right: Many people oppose the new tax.
         type: preposition
         explanation: The verb oppose takes a direct object. The adjective pattern is "be opposed to".
+        check:
+          - oppose/opposes to the/this/these/any
     relations:
       - type: opposite
         to: support.agree

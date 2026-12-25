@@ -56,3 +56,5 @@ senses:
         right: There are many environmental problems in big cities.
         type: word_form
         explanation: Use the adjective "environmental" before a noun.
+        check:
+          - many/serious/some environment problem/problems/issues

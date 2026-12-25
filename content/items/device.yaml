@@ -43,3 +43,6 @@ senses:
         right: Children spend too long on their devices.
         type: confusion
         explanation: Device (with c) is the noun; devise (with s) is a verb meaning to invent a plan.
+        check:
+          - electronic/mobile/digital/smart/electrical devise/devises
+          - on/with their/our devises

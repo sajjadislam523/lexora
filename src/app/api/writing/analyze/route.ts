@@ -8,7 +8,7 @@ import { analyzeWriting } from "@/server/writing/analyze";
 import { analyzeSchema, MAX_DRAFT_BODY_BYTES } from "@/server/writing/attempt-requests";
 
 /**
- * POST /api/writing/analyze — check a draft for linking words and repeated vocabulary (P10.4b,
+ * POST /api/writing/analyze — check a draft for common mistakes, linking words and repeated vocabulary (P10.4b,
  * .devloop/SPEC.md → Writing API). Same origin, then the session, then the learner's limit (20 a
  * minute), then the body.
  *

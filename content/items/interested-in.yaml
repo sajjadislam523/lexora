@@ -51,8 +51,13 @@ senses:
         right: I'm interested in history.
         type: preposition
         explanation: Interested takes "in". "About" goes with words such as "curious about" or "excited about".
+        check:
+          - am/i'm/is/are/be/very/more/really/not interested about
       - id: interesting
         wrong: I am interesting in art.
         right: I am interested in art.
         type: word_form
         explanation: Interested describes how you feel; interesting describes the thing that causes the feeling.
+        check:
+          - am/i'm interesting in
+          - am/i'm very interesting in

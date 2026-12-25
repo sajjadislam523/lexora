@@ -49,6 +49,8 @@ senses:
         right: One argument in favour of uniforms is that they are cheap.
         type: preposition
         explanation: The fixed phrase is "in favour of".
+        check:
+          - argument/arguments in favour/favor for
     relations:
       - type: has_component
         to: argument.reason

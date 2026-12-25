@@ -40,6 +40,10 @@ senses:
         right: We need to discuss this problem.
         type: preposition
         explanation: Discuss takes a direct object. The noun can take "about" (a discussion about), but the verb can't.
+        check:
+          - must/should/can/will discuss about the/this/these/their/our/how/why/what/whether
+          - need/want to discuss about the/this/these/their/our/how/why/what/whether
+          - discussed/discussing about how/why/what/whether
     relations:
       - type: alternative
         to: consider.think-about

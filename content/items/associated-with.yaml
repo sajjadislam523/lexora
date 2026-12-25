@@ -43,3 +43,5 @@ senses:
         right: Smoking is associated with lung disease.
         type: preposition
         explanation: Associated takes "with". "Linked" can take "to", but "associated" can't.
+        check:
+          - associated to

@@ -47,3 +47,5 @@ senses:
         right: Cost is an obstacle to progress.
         type: preposition
         explanation: '"An obstacle to" + what is blocked; "for" + the people affected (an obstacle for students).'
+        check:
+          - obstacle/obstacles for progress/growth/success

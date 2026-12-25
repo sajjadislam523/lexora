@@ -53,11 +53,16 @@ senses:
         right: Stress can affect your health.
         type: preposition
         explanation: Affect takes a direct object, with no preposition. The noun phrase is "have an effect on".
+        check:
+          - can/could/may/might/will/would/negatively/seriously affect on our/their/your/people/children/health/society
       - id: effect-verb
         wrong: The new law will effect many families.
         right: The new law will affect many families.
         type: confusion
         explanation: Affect is the verb; effect is usually the noun (an effect on).
+        check:
+          - can/could/may/might/will/would/to/not effect people/children/students/society/us/everyone/families
+          - will effect many families
     relations:
       - type: confusable
         to: effect.result

@@ -64,6 +64,9 @@ senses:
         right: The unemployment rate rose in 2009.
         type: confusion
         explanation: Rise has no object (the rate rose). Raise needs one (the bank raised interest rates).
+        check:
+          - sales/unemployment raised steadily/gradually
+          - "the unemployment rate raised in #"
     relations:
       - type: synonym
         to: climb.increase

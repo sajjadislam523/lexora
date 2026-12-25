@@ -41,3 +41,5 @@ senses:
         right: We must combat climate change.
         type: preposition
         explanation: Combat takes a direct object. Use "against" only with the noun — "the fight against climate change".
+        check:
+          - must/should/help/helps combat against

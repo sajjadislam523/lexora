@@ -47,11 +47,15 @@ senses:
         right: It is necessary for students to work hard.
         type: preposition
         explanation: Use "necessary for" + the person, then "to" + the verb.
+        check:
+          - is necessary to people/students/children/everyone/parents to
       - id: necessity
         wrong: Water is a necessary for life.
         right: Water is a necessity for life.
         type: word_form
         explanation: Necessary is an adjective. The noun is necessity.
+        check:
+          - a necessary for
     relations:
       - type: stronger
         to: essential.necessary
