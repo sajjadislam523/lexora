@@ -103,10 +103,31 @@ const CORRECT = [
   "Shoppers today are very value conscious.",
   "The course led to a change in my point of view, which surprised me.",
   "There is still much to discuss about the effects of automation.",
+  "What people often discuss about it is its price. The points they discussed about it were minor.",
+  "Everything we discussed about pollution was recorded. People discuss about 20 topics a month.",
+  "One thing that students discuss about technology is its cost.",
+  "What do people discuss about the environment? We discussed about half of the plan.",
+  "They discussed about the same number of cases as last year.",
   "The company extended its reach to 50 countries.",
 ];
 
 describe("the published mistakes", () => {
+  it("find the ways learners write discuss about", async () => {
+    const language = new MemoryLanguageRepository(buildRows(await loadPublishedContent()));
+    const mistakes = await language.listCheckedMistakes();
+    for (const text of [
+      "We should discuss about the climate.",
+      "We discussed about it.",
+      "People often discuss about pollution.",
+      "Many people discuss about the environment.",
+      "It is useful when students discuss about these topics.",
+      "They are discussing about the problem.",
+      "We must discuss about it.",
+    ]) {
+      expect(findMistakes(text, tokenise(text), mistakes), text).toHaveLength(1);
+    }
+  });
+
   it("are found in none of the correct sentences that once broke a pattern", async () => {
     const language = new MemoryLanguageRepository(buildRows(await loadPublishedContent()));
     const mistakes = await language.listCheckedMistakes();

@@ -82,6 +82,8 @@ Recorded by Claude Code from GitHub, Vercel, the live site and a report from ano
 - **Database.** The other session reported that the owner said at 17:45 UTC that the migration and the import were done. The build that then succeeded shows that the migration ran. Nobody but the owner saw the import's output, and the `counts` totals and the SQL check weren't recorded.
 - **Second deploy.** The other session redeployed `957a816` with the owner's agreement. It was ready at 17:48 UTC and serves the production domain.
 - **Checked signed out:** the landing page, Sign-in, Explore, a search and three word pages load, the writing check refuses a request without a session, and Vercel shows no runtime errors.
-- **Not checked yet:** the "Common mistakes" list itself on the live site, which is also what would show that the import ran, and the rest of section 5.
+- **Checked signed in** by another Claude session at about 17:53 UTC, which reported it: section 5's text gives 3 common mistakes, so the import ran. _Show in draft_ and _Dismiss_ work, the correct text and 11 other correct sentences gave no false alarm, linking and repeated words are still listed, there are no Content Security Policy messages, and the list fits a simulated phone width.
+- **Missed, from the same report:** "We discussed about it" and "People often discuss about pollution". The owner asked for a fix, which came after this release as a content change.
+- **Not checked yet:** a real phone, a review in Practice, and the `counts` comparison.
 
 **For the next release with a migration:** the database steps come before the label. Labelling first is safe for learners only as long as the build itself reads the new column.
