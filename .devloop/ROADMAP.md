@@ -257,4 +257,4 @@ Goal: _Check my writing_ points out mistakes Lexora publishes in the learner's o
 - [x] P21.1 Data: migration `0014`, `check` in the content schema with its checks, and the importer. Done when: the migration changes no existing row and `content:check` refuses a pattern that matches correct text
 - [x] P21.2 Patterns chosen and tried by a second reader, with a worksheet. Done when: no pattern has a known correct sentence
 - [x] P21.3 The analysis and the first list in the panel. Done when: unit, integration, HTTP and browser tests cover it, by keyboard and at 320px
-- [ ] P21.4 Close the phase: docs, release runbook and the phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [x] P21.4 Close the phase: docs, [release runbook](../docs/specs/phase-21-release-runbook.md) and the phase PR into `main` for the owner. Done when: CI passes on the phase PR
