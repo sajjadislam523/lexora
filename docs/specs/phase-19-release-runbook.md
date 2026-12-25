@@ -70,3 +70,14 @@ Signed in on the production site, with the browser's console open: no message ma
 Use Vercel Instant Rollback to the `v0.18.0` deployment. Leave the migration and the content in place: `v0.18.0` ignores the new column. Until you undo the rollback or promote a deployment, Vercel doesn't put new production deployments on the domain.
 
 To stop asking one sentence, remove its `practice.order` through a content PR and import again.
+
+## 7. Release record (25 December 2026)
+
+Recorded by Claude Code from GitHub, Vercel's deployment status, the live site and what the owner said.
+
+- **Database.** On 24 December the owner confirmed that the migration ended with "Pending: none" and the import said "986 examples". Claude Code didn't see the output, and the times, the `counts` totals and the SQL check weren't recorded.
+- **Label and merge.** The owner added `owner-approved` to PR #212 (head `1b1487a`) at 15:24 UTC. CI ran every check, merged it as `878876b` at 15:33 UTC and tagged `v0.19.0`, which points at the merge commit.
+- **Deploy.** Vercel reported its production deployment of `878876b` as successful at 15:37 UTC.
+- **Checked signed out:** the landing page, Sign-in, Explore and a word page load.
+- **Checked signed in** by another Claude session, which reported it: Practice, the language bank and a word page load, with no runtime errors in Vercel.
+- **Not checked yet:** the word order exercise itself on the live site, on a computer and a phone, and the rest of section 5.

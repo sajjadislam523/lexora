@@ -45,7 +45,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Latest release.** `v0.18.0`, Phase 18 (More Task 2 Practice), on 24 December 2026 ([release record](specs/phase-18-release-runbook.md#7-release-record-24-december-2026)). Phase 19 (Word Order) is built and waits for the owner ([runbook](specs/phase-19-release-runbook.md)); so does Phase 20 (Task 1 Maps), which is released after it ([runbook](specs/phase-20-release-runbook.md)).
+**Latest release.** `v0.20.0`, Phase 20 (Task 1 Maps), on 24 December 2026 ([release record](specs/phase-20-release-runbook.md#7-release-record-25-december-2026)), a few hours after `v0.19.0`, Phase 19 (Word Order; [release record](specs/phase-19-release-runbook.md#7-release-record-25-december-2026)). No phase is in progress; the owner chooses the next one.
 
 ---
 
@@ -729,7 +729,7 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ---
 
-## Phase 19 — Word Order 🔜 (built, waiting for release)
+## Phase 19 — Word Order ✅ (approved, PR #212, `v0.19.0`)
 
 **Status:** built on `phase/19-word-order`, cut from `main` on 24 December 2026. The owner chose it, together with Task 1 maps (Phase 20), after Phase 18. The steps are in [.devloop/ROADMAP.md](../.devloop/ROADMAP.md) and the specification is [phase-19-word-order.md](specs/phase-19-word-order.md).
 
@@ -737,15 +737,17 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 **Scope:** one new exercise in the review rotation, only for examples marked as having a single natural order; one migration and one content import.
 
+**Release:** `v0.19.0` (24 December 2026, PR #212, merge `878876b`). Migration `0013` and a content import ([release runbook](specs/phase-19-release-runbook.md)).
+
 **Not in Phase 19:** rewriting sentences, several accepted orders, new example sentences.
 
 **Exit criteria:** every sentence asked has one natural order, the exercise works by keyboard and at 320px, answers are checked and recorded on the server like every other type, and CI passes on the phase head.
 
 ---
 
-## Phase 20 — Task 1 Maps 🔜 (built, waiting for release)
+## Phase 20 — Task 1 Maps ✅ (approved, PR #215, `v0.20.0`)
 
-**Status:** built on `phase/20-task-1-maps`, cut from Phase 19's, so Phase 19 is released first ([specification](specs/phase-20-task-1-maps.md)). The owner approved its four prompts ([worksheet](specs/phase-20-content-review.md)). Release: `v0.20.0`, after `v0.19.0`; the label first, then a content import; no migration ([release runbook](specs/phase-20-release-runbook.md)).
+**Status:** built on `phase/20-task-1-maps`, cut from Phase 19's, so Phase 19 was released first ([specification](specs/phase-20-task-1-maps.md)). The owner approved its four prompts ([worksheet](specs/phase-20-content-review.md)). Release: `v0.20.0` (24 December 2026, PR #215, merge `9746f7e`), with a content import after the deploy and no migration ([release runbook](specs/phase-20-release-runbook.md)).
 
 **Goal:** learners can practise the Task 1 question type Lexora doesn't have: describing how a place changed, from two maps.
 
