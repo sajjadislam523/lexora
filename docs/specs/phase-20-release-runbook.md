@@ -81,4 +81,5 @@ Recorded by Claude Code from GitHub, Vercel's deployment status, the live site a
 - **Deploy.** Vercel reported its production deployment of `9746f7e` as successful at 19:07 UTC.
 - **Content.** Another Claude session reported on 25 December, 14:37 UTC, that the owner had pasted the import's output there: it ran from `9746f7e` and ended with `imported release 10`, 420 items, 986 examples and 42 writingPrompts, as section 4 expects. When it ran, the `counts` output and the SQL check weren't recorded.
 - **Checked signed out, before the import:** the landing page and Explore load, and the design-system page draws the sample map.
-- **Not checked yet:** all of section 5, including the four map questions on the live site and on a phone.
+- **Checked signed in, after the import,** by another Claude session, which reported it on 25 December, 14:41 UTC: Task 1 shows 12 questions, four of them marked "Maps". All four open with both maps and every name readable, also at simulated widths of 375 and 320 px, with no page errors.
+- **Not checked yet:** the maps on a real phone, and the rest of section 5.
