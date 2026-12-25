@@ -78,6 +78,13 @@ senses:
         check:
           - i/we/would suggest to ban/invest/go
           - i/we/would suggest to build more/a/new
+          - ^ we/they/i/people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries suggest to reduce/improve/build/ban/invest/increase/spend/use/make/create/provide/encourage/protect/introduce/limit/raise/avoid/teach/help
+          - ^ many/most/some people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries suggest to reduce/improve/build/ban/invest/increase/spend/use/make/create/provide/encourage/protect/introduce/limit/raise/avoid/teach/help
+          - because/when/if/although/while/but we/they/i/people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries suggest to reduce/improve/build/ban/invest/increase/spend/use/make/create/provide/encourage/protect/introduce/limit/raise/avoid/teach/help
+          - ^ many/most/some people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries often/always/usually/sometimes/also/strongly/greatly suggest to reduce/improve/build/ban/invest/increase/spend/use/make/create/provide/encourage/protect/introduce/limit/raise/avoid/teach/help
+          - ^ we/they/i/he/she suggested to reduce/improve/build/ban/invest/increase/spend/use/make/create/provide/encourage/protect/introduce/limit/raise/avoid/teach/help
+          - ^ the author/writer/article/report/government suggests to reduce/improve/build/ban/invest/increase/spend/use/make/create/provide/encourage/protect/introduce/limit/raise/avoid/teach/help
+          - ^ i/we would suggest to reduce/improve/build/ban/invest/increase/spend/use/make/create/provide/encourage/protect/introduce/limit/raise/avoid/teach/help
       - id: suggest-me
         wrong: My teacher suggested me to read more.
         right: My teacher suggested that I read more.

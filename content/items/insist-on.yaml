@@ -47,3 +47,4 @@ senses:
         explanation: Insist is followed by "on" + -ing, or by "that" + clause.
         check:
           - insist/insists/insisted/insisting to pay/have/go/take/use/do/be/make/stay/keep/get/work
+          - insist/insists/insisted/insisting to leave/see/know/speak/continue/send/buy/wear/play/eat/teach/learn/build/raise

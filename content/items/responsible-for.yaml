@@ -69,3 +69,6 @@ senses:
         explanation: For a task, use "responsible for" with a noun or -ing form, not "responsible to" with a verb.
         check:
           - parents/schools/governments/we/they are responsible to teach/make/provide/take/protect/pay/do/help/keep/give/educate/solve/create
+          - teachers/individuals/people/companies/schools/universities/citizens/employers/adults are responsible to teach/educate/provide/reduce/improve/ensure/encourage/raise/guide/protect/prepare/help/solve/keep/take/make/create
+          - government/state/school/company is responsible to teach/educate/provide/reduce/improve/ensure/encourage/protect/help/solve/create/make/take/keep/build
+          - parents/schools/governments/we/they are responsible to educate/reduce/improve/ensure/encourage/raise/guide/prepare

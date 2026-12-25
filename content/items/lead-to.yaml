@@ -55,6 +55,9 @@ senses:
         check:
           - can/could/may/might/will/would lead to increase/improve/reduce/develop/become/create/solve/lose
           - has/have led to increase/improve/reduce/become/create
+          - ^ this/it leads to improve/reduce/develop/become/create/solve/lose/make/get/increase
+          - can/could/may/might/will/would lead to make/get/destroy/feel/spend/suffer/forget
+          - has/have led to make/develop/get/lose/destroy
       - id: leaded
         wrong: The new law leaded to protests.
         right: The new law led to protests.

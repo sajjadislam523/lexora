@@ -50,3 +50,11 @@ senses:
         check:
           - must/should analyse/analyze about the/this/these/how/why/what
           - need to analyse/analyze about the/this/these/how/why/what
+          - ^ we/they/i/people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries analyse/analyze/analysed/analyzed about this/these/how/why
+          - ^ many/most/some people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries analyse/analyze/analysed/analyzed about this/these/how/why
+          - because/when/if/although/while/but we/they/i/people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries analyse/analyze/analysed/analyzed about this/these/how/why
+          - ^ we/they/i/people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries analyse/analyze/analysed/analyzed about the data/results/problem/problems/effects/causes/reasons/information/situation
+          - ^ many/most/some people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries analyse/analyze/analysed/analyzed about the data/results/problem/problems/effects/causes/reasons/information/situation
+          - because/when/if/although/while/but we/they/i/people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries analyse/analyze/analysed/analyzed about the data/results/problem/problems/effects/causes/reasons/information/situation
+          - ^ the researchers/scientists/study/report/author/authors analysed/analyzed about this/these/how/why
+          - ^ the researchers/scientists/study/report/author/authors analysed/analyzed about the data/results/problem/problems/effects/causes/reasons/information/situation

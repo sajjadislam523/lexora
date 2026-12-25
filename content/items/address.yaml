@@ -43,3 +43,5 @@ senses:
         explanation: Address a problem takes a direct object, with no preposition.
         check:
           - address/addresses/addressing to the/this/these problem/problems/issue/issues
+          - must/should/can/could address to crime/pollution/poverty/unemployment/inequality/corruption/violence/obesity/terrorism/congestion
+          - ^ governments/we/they address to crime/pollution/poverty/unemployment/inequality/corruption/violence/obesity/terrorism/congestion

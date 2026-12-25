@@ -49,6 +49,9 @@ senses:
         check:
           - must/should/can/could deal about
           - dealing/dealt about
+          - to deal about the/this/these problem/problems/issue/issues/situation
+          - to deal about pollution/crime/stress/poverty/unemployment/climate/traffic
+          - ^ this essay/article/report/text/study/chapter deals about the/this/these/how/why
       - id: dealed
         wrong: The council dealed with the complaint quickly.
         right: The council dealt with the complaint quickly.

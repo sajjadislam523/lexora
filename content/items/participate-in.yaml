@@ -55,3 +55,5 @@ senses:
         explanation: Participate takes "in".
         check:
           - participate/participates/participated/participating to the/this/these survey/study/event/events/competition/project/meeting/programme/activity/activities
+          - participate/participates/participated/participating to elections/sports/sport/activities/competitions/discussions/events/lessons/classes/meetings/projects/protests
+          - participate/participates/participated/participating to the/this/these discussion/discussions/project/projects/lesson/lessons/process/debate/protest/protests/elections/election/games/festival

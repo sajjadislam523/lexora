@@ -50,6 +50,8 @@ senses:
           - due to there is/are/was/were
           - due to they
           - due to prices are high/low
+          - due to he/she/we
+          - ^ due to people/students/parents/children are/have/were/cannot/want
     relations:
       - type: more_formal
         to: owing-to.cause

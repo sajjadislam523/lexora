@@ -63,6 +63,7 @@ senses:
         explanation: Invest takes "in" before what receives the money.
         check:
           - invest/invests/invested/investing on education/schools/healthcare/health/public/infrastructure/research/renewable/technology
+          - invest/invests/invested/investing on people/children/sport/sports/transport/tourism/science/roads/railways
     relations:
       - type: alternative
         to: allocate.distribute

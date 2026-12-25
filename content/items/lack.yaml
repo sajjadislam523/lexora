@@ -75,6 +75,9 @@ senses:
           - they/we/i/who lack of
           - lacks of
           - ^ many schools lack of
+          - ^ we/they/i/people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries lack of money/skills/time/experience/resources/knowledge/confidence/funding/teachers/education/exercise/motivation/support
+          - ^ many/most/some people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries/areas/families/villages/cities lack of
+          - because/when/if/although/while/but they/we lack of
     relations:
       - type: derived_form
         to: lack.noun

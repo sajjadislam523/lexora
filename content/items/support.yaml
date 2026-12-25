@@ -71,6 +71,9 @@ senses:
         explanation: Support takes a direct object.
         check:
           - i/strongly/fully support to this/the/these
+          - ^ many/most/some people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries support to the/this/these idea/policy/view/plan/opinion/proposal/government/statement/argument/decision/law/poor/homeless
+          - ^ we/they/i/people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries support to the/this/these idea/policy/view/plan/opinion/proposal/government/statement/argument/decision/law/poor/homeless
+          - ^ we/they/people/governments must/should support to the/this/these idea/policy/view/plan/opinion/proposal/government/statement/argument/decision/law/poor/homeless
     relations:
       - type: alternative
         to: agree.same-view

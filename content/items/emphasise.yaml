@@ -49,3 +49,7 @@ senses:
         explanation: The verb emphasise takes a direct object. The noun takes "on" (an emphasis on).
         check:
           - emphasise/emphasises/emphasised/emphasize/emphasizes/emphasized on the role/importance/need/value/fact
+          - ^ the government/school/study/report/author/writer/teacher emphasised/emphasized on education/discipline/quality/safety/equality/skills
+          - ^ we/they/i/people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries emphasised/emphasized on education/discipline/quality/safety/equality/skills
+          - emphasise/emphasises/emphasising/emphasize/emphasizes/emphasizing on education/discipline/quality/safety/grammar/teamwork/creativity/equality/learning/skills
+          - emphasise/emphasises/emphasised/emphasize/emphasizes/emphasized on how/why

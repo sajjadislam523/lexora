@@ -69,6 +69,10 @@ senses:
         check:
           - agree to this/that/the opinion/view/viewpoint
           - agree to this statement
+          - completely/totally/strongly/partly/fully/partially agree to this/the opinion/view/viewpoint
+          - completely/totally/strongly/partly/fully/partially agree to this statement
+          - ^ i/we/people agree to the/this opinion/view/viewpoint
+          - ^ many/most/some people agree to the/this opinion/view/viewpoint
     relations:
       - type: opposite
         to: disagree.different-view
