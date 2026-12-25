@@ -6,7 +6,7 @@ Written: 25 December 2026 · For: the owner, releasing `phase/21-common-mistakes
 
 **One migration and one content import, both before the label.**
 
-- **Migration 0014** adds an empty `check_patterns` column to `mistakes`. It changes no existing value. The new code reads that column, so **deploying before the migration would break _Check my writing_**. The running `v0.20.0` ignores it, so applying it early is safe.
+- **Migration 0014** adds an empty `check_patterns` column to `mistakes`. It changes no existing value. The new code reads that column, so **a deploy before the migration fails**: the word pages read the same table while Vercel builds, so the build stops and the old version stays live (corrected after the release; section 7). The running `v0.20.0` ignores it, so applying it early is safe.
 - **The import** fills the column in for 168 mistakes. No sentence changes and nothing new is published. Learners see no difference until the deploy.
 
 ## 1. Read before you approve
@@ -72,3 +72,16 @@ Signed in on the production site, with the browser's console open: no message ma
 Use Vercel Instant Rollback to the `v0.20.0` deployment, or the latest one before this release. Leave the migration and the content in place: older versions ignore the new column. Until you undo the rollback or promote a deployment, Vercel doesn't put new production deployments on the domain.
 
 To stop looking for one mistake, remove its `check` through a content PR and import again. That needs no deploy.
+
+## 7. Release record (25 December 2026)
+
+Recorded by Claude Code from GitHub, Vercel, the live site and a report from another Claude session.
+
+- **Label and merge.** The owner added `owner-approved` to PR #220 (head `cc083db`) at 17:24 UTC, a minute after it was opened and before the database steps. CI ran every check, merged it as `957a816` at 17:32 UTC and tagged `v0.21.0`, which points at the merge commit. The owner merged #216 and #217 in the minutes before that.
+- **First deploy: failed.** Vercel's build stopped at 17:33 UTC with `column "check_patterns" does not exist`, because migration `0014` hadn't been run. The deployment of `5f747fe` (#217) stayed live, and the public pages kept working. This runbook had wrongly said that only _Check my writing_ would break.
+- **Database.** The other session reported that the owner said at 17:45 UTC that the migration and the import were done. The build that then succeeded shows that the migration ran. Nobody but the owner saw the import's output, and the `counts` totals and the SQL check weren't recorded.
+- **Second deploy.** The other session redeployed `957a816` with the owner's agreement. It was ready at 17:48 UTC and serves the production domain.
+- **Checked signed out:** the landing page, Sign-in, Explore, a search and three word pages load, the writing check refuses a request without a session, and Vercel shows no runtime errors.
+- **Not checked yet:** the "Common mistakes" list itself on the live site, which is also what would show that the import ran, and the rest of section 5.
+
+**For the next release with a migration:** the database steps come before the label. Labelling first is safe for learners only as long as the build itself reads the new column.
