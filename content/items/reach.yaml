@@ -54,6 +54,9 @@ senses:
         right: Sales reached 5 million.
         type: preposition
         explanation: Reach takes a direct object. Use "rise to" or "reach" — not "reach to".
+        check:
+          - "reached to #"
+          - reached to a/its/the peak/high/highest
     relations:
       - type: alternative
         to: peak.verb

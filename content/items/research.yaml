@@ -41,11 +41,15 @@ senses:
         right: Much research shows that exercise improves mood.
         type: countability
         explanation: Research is usually uncountable. Say "much research", "a lot of research" or "many studies".
+        check:
+          - many/several researches
       - id: make
         wrong: Scientists made a research on sleep.
         right: Scientists carried out research on sleep.
         type: collocation
         explanation: You "do", "carry out" or "conduct" research, not "make" it.
+        check:
+          - made/make a research on/about/into
     relations:
       - type: related
         to: data.information

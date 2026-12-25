@@ -48,6 +48,9 @@ senses:
         right: The figure decreased gradually.
         type: word_form
         explanation: After a verb, use the adverb "gradually"; before a noun, the adjective "gradual" (a gradual decrease).
+        check:
+          - rose/fell/dropped/declined/decreased/grew gradual
+          - increased gradual in/from/by/between/over/until
     relations:
       - type: synonym
         to: steadily.regular

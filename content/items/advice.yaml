@@ -32,11 +32,16 @@ senses:
         right: My teacher gave me some good advice.
         type: confusion
         explanation: Advice (with c) is the noun; advise (with s) is the verb — "She advised me to study".
+        check:
+          - good/useful/helpful/valuable advise
+          - piece/pieces of advise
       - id: plural
         wrong: She gave me many advices.
         right: She gave me a lot of advice.
         type: countability
         explanation: Advice is uncountable. Use "a lot of advice" or "some advice".
+        check:
+          - many/some/several/good/useful advices
     relations:
       - type: related
         to: recommend.advise

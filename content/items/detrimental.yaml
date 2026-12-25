@@ -49,3 +49,7 @@ senses:
         right: This is detrimental to the environment.
         type: preposition
         explanation: Detrimental takes "to".
+        check:
+          - detrimental for the environment/planet
+          - detrimental for our/your/their health
+          - detrimental for human health

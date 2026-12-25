@@ -60,8 +60,12 @@ senses:
         right: responsible for
         type: preposition
         explanation: Responsible takes "for" before the task or result.
+        check:
+          - is/are/be/was/were/am/being/fully/mainly responsible of the/their/this/these/our
       - id: to-do
         wrong: Parents are responsible to teach their children manners.
         right: Parents are responsible for teaching their children manners.
         type: grammar
         explanation: For a task, use "responsible for" with a noun or -ing form, not "responsible to" with a verb.
+        check:
+          - parents/schools/governments/we/they are responsible to teach/make/provide/take/protect/pay/do/help/keep/give/educate/solve/create

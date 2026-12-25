@@ -53,6 +53,8 @@ senses:
         right: Some people argue that taxes are too high.
         type: preposition
         explanation: '"Argue that" + clause gives a view. "Argue about" + noun means to disagree angrily or discuss a topic.'
+        check:
+          - argue/argues/argued about that it/they/people/taxes
     relations:
       - type: more_formal
         to: contend.argue

@@ -243,6 +243,15 @@ describe("a learner's Writing attempt over HTTP", () => {
       for (const place of [...linkers[0]!.occurrences, ...repeated[0]!.occurrences]) {
         expect(CHECKED.slice(place.start, place.end)).toBe(place.text);
       }
+      const wrong = "They depend of rain.";
+      const flawed = await post("/api/writing/analyze", { text: wrong });
+      const { mistakes } = (await flawed.json()) as {
+        mistakes: (Pick<Found, "occurrences"> & { headword: string; href: string })[];
+      };
+      expect(mistakes).toMatchObject([
+        { headword: "depend on", occurrences: [{ start: 5, end: 14, text: "depend of" }] },
+      ]);
+      expect(await page(mistakes[0]!.href)).toContain("depend on");
       const [suggestion] = linkers[0]!.suggestions;
       expect(await page(suggestion!.href)).toContain(suggestion!.term);
 

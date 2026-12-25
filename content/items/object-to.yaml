@@ -46,3 +46,8 @@ senses:
         right: Residents object to building a new airport.
         type: grammar
         explanation: After "object to", use a noun or an -ing form.
+        check:
+          - they/we/people/residents object to build
+          - objected to build
+          - they/we/people/residents object to pay for/more/higher/the
+          - objected to pay for/more/higher/the

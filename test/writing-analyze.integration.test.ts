@@ -48,6 +48,18 @@ describe.skipIf(!process.env.DATABASE_URL)("analysing a draft (PostgreSQL)", () 
     }
   });
 
+  it("finds published mistakes, and none in the published model answers", async () => {
+    const { mistakes } = await analyzeWriting("We must discuss about this problem.", language);
+    expect(mistakes).toMatchObject([
+      { id: "discuss.talk-about:about", href: expect.stringMatching(/^\/language\/discuss/) },
+    ]);
+    const answers = (await loadPublishedContent()).writingModelAnswers;
+    expect(answers.length).toBeGreaterThan(0);
+    for (const { id, paragraphs } of answers) {
+      expect((await analyzeWriting(paragraphs.join("\n\n"), language)).mistakes, id).toEqual([]);
+    }
+  });
+
   it("falls back to linkers with the same function", async () => {
     const hits = await language.listLinkers();
     const related = await language.relationsFrom(

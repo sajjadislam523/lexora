@@ -33,6 +33,9 @@ senses:
         right: Many people think that taxes are too high.
         type: countability
         explanation: People is already plural. "Peoples" means different nations or ethnic groups.
+        check:
+          - young/old/older/elderly/rich/busy/homeless/disabled/unemployed/sick peoples
+          - many/some peoples think/say/argue/prefer
       - id: persons
         wrong: Five persons were interviewed for the survey.
         right: Five people were interviewed for the survey.
@@ -43,6 +46,10 @@ senses:
         right: People are worried about the future.
         type: grammar
         explanation: People takes a plural verb.
+        check:
+          - many/most/some people thinks/believes/argues/prefers/wants
+          - many/most/some people is worried
+          - ^ people is worried
     relations:
       - type: more_formal
         to: individual.person

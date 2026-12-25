@@ -33,6 +33,8 @@ senses:
         right: It is obvious that prices have risen.
         type: word_form
         explanation: After "it is", use the adjective "obvious". "Obviously" is an adverb (Obviously, prices have risen).
+        check:
+          - it is/was obviously that the/people/there/we/they/prices
     relations:
       - type: alternative
         to: evident.clear

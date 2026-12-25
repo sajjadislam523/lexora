@@ -69,6 +69,8 @@ senses:
         right: raise awareness of the problem
         type: confusion
         explanation: Raise needs an object (awareness); rise never takes one.
+        check:
+          - to/can/will/should/could/must/help/helps rise awareness
       - id: make
         wrong: make awareness about pollution
         right: raise awareness about pollution

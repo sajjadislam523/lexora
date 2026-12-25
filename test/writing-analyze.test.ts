@@ -85,6 +85,22 @@ describe("a draft's analysis", () => {
     expect(overall!.suggestions).toEqual([]);
   });
 
+  it("finds a published mistake, with its correction, reason and page", async () => {
+    const text = "Many children depend of one parent. Some depend on two.";
+    const { mistakes } = await analyzeWriting(text, language);
+    expect(mistakes).toMatchObject([
+      {
+        id: "depend-on.rely:of",
+        right: "Many families depend on one income.",
+        headword: "depend on",
+        occurrences: [{ start: 14, end: 23, text: "depend of" }],
+      },
+    ]);
+    expect(mistakes[0]!.href).toMatch(/^\/language\/depend-on/);
+    expect(mistakes[0]!.explanation).toContain("never");
+    expect(mistakes[0]).not.toHaveProperty("patterns");
+  });
+
   it("makes the same few reads for a long draft as for a short one", async () => {
     const reads = async (text: string) => {
       const count = vi.fn();
@@ -102,7 +118,7 @@ describe("a draft's analysis", () => {
       return count.mock.calls.length;
     };
     const short = await reads("However, it rose.");
-    expect(short).toBeLessThanOrEqual(7);
+    expect(short).toBeLessThanOrEqual(8);
     expect(await reads(DRAFT.repeat(20))).toBe(short);
   });
 
@@ -132,7 +148,7 @@ describe("a draft's analysis", () => {
   });
 
   it("finds nothing in an empty draft", async () => {
-    expect(await analyzeWriting("", language)).toEqual({ linkers: [], repeated: [] });
+    expect(await analyzeWriting("", language)).toEqual({ mistakes: [], linkers: [], repeated: [] });
   });
 
   it("gives the same answer every time", async () => {

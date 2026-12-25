@@ -47,6 +47,9 @@ senses:
         right: My opinion is different from yours.
         type: preposition
         explanation: Use "different from" (or "different to" in British English), not "different with".
+        check:
+          - different with yours/mine/hers
+          - different with that of
     relations:
       - type: derived_form
         to: differ.vary

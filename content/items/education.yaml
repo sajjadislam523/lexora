@@ -51,3 +51,5 @@ senses:
         right: Television can be very educational for children.
         type: word_form
         explanation: Education is the noun; educational is the adjective.
+        check:
+          - is/are/be very education

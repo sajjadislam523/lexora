@@ -40,6 +40,9 @@ senses:
         right: Many people consider moving abroad.
         type: grammar
         explanation: Consider is followed by -ing, not "to" + verb.
+        check:
+          - consider/considering to study/buy/invest/ban
+          - consider to move abroad
     relations:
       - type: alternative
         to: analyse.examine

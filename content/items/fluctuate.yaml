@@ -56,6 +56,8 @@ senses:
         right: Prices fluctuated during the year.
         type: grammar
         explanation: Fluctuate has no object, so it has no passive form.
+        check:
+          - is/are/was/were/been fluctuated
     relations:
       - type: derived_form
         to: fluctuation.change

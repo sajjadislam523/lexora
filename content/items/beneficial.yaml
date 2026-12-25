@@ -66,6 +66,8 @@ senses:
         right: Exercise is very beneficial for health.
         type: word_form
         explanation: Benefit is the noun or verb; beneficial is the adjective.
+        check:
+          - is/are/be very benefit
     relations:
       - type: opposite
         to: harmful.damaging

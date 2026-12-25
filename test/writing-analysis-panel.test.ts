@@ -8,7 +8,7 @@ import { analyzeDraft } from "@/features/writing/analyze-draft";
 import type { WritingAnalysis } from "@/writing/analysis/results";
 
 /** The attempt page's writing check (P10.5a): what the learner is told, and how findings read. */
-const NOTHING: WritingAnalysis = { linkers: [], repeated: [] };
+const NOTHING: WritingAnalysis = { mistakes: [], linkers: [], repeated: [] };
 const TEXT =
   "However, sleep matters. However, sleep helps. However, sleep heals. Sleep. In addition, go.";
 const place = (word: string, nth = 0) => {
@@ -17,6 +17,17 @@ const place = (word: string, nth = 0) => {
   return { start, end: start + word.length, text: word };
 };
 const FOUND: WritingAnalysis = {
+  mistakes: [
+    {
+      id: "sleep.rest:heals",
+      wrong: "Sleep is heals.",
+      right: "Sleep heals.",
+      explanation: "One verb is enough.",
+      headword: "rest",
+      href: "/language/rest",
+      occurrences: [place("sleep heals")],
+    },
+  ],
   linkers: [
     {
       senseId: "however.contrast",
@@ -91,8 +102,10 @@ describe("asking for a check", () => {
     for (const body of [
       null,
       {},
-      { linkers: [], repeated: "many" },
-      { linkers: [{}], repeated: [] },
+      { linkers: [], repeated: [] },
+      { mistakes: [], linkers: [], repeated: "many" },
+      { mistakes: [], linkers: [{}], repeated: [] },
+      { mistakes: [{}], linkers: [], repeated: [] },
     ]) {
       respond = () => Response.json(body);
       expect((await analyzeDraft("text")).ok).toBe(false);
@@ -122,6 +135,17 @@ describe("what was found", () => {
   );
   const finding = (term: string) =>
     html.match(/<details[\s\S]*?<\/details>/g)!.find((part) => part.includes(`>${term}</span>`))!;
+
+  it("opens each mistake with the authored correction, the reason and the word's page", () => {
+    const mistake = finding("sleep heals");
+    expect(mistake).toMatch(/^<details open=""/);
+    expect(mistake).toContain("found once");
+    expect(mistake).toMatch(/Instead of <\/span>Sleep is heals\./);
+    expect(mistake).toMatch(/use <\/span>Sleep heals\./);
+    expect(mistake).toContain("One verb is enough.");
+    expect(mistake).toMatch(/<a href="\/language\/rest" target="_blank" rel="noopener"/);
+    expect(html).toContain("Lexora checks only for mistakes it knows");
+  });
 
   it("groups linkers by what they do, and opens one used often, saying so in words", () => {
     expect(html).toMatch(/Contrast<\/h4>[\s\S]*Adding a point<\/h4>/);
@@ -161,8 +185,12 @@ describe("what was found", () => {
   });
 
   it("is announced in one line", () => {
-    expect(foundText(FOUND)).toBe("Checked: 2 linking words and 1 repeated word or phrase.");
-    expect(foundText(NOTHING)).toBe("Checked: no linking words and no repeated words or phrases.");
+    expect(foundText(FOUND)).toBe(
+      "Checked: 1 common mistake, 2 linking words and 1 repeated word or phrase.",
+    );
+    expect(foundText(NOTHING)).toBe(
+      "Checked: no common mistakes, no linking words and no repeated words or phrases.",
+    );
     expect([1, 2, 3].map(timesText)).toEqual(["once", "twice", "3 times"]);
   });
 });

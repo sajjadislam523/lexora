@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildRows } from "@/server/content/build";
 import { findLinkers, type LinkerEntry } from "@/writing/analysis/linkers";
+import { findMistakes } from "@/writing/analysis/mistakes";
 import { tokenise } from "@/writing/analysis/tokens";
 
 import { MemoryLanguageRepository } from "./memory-language-repository";
@@ -46,5 +47,72 @@ describe("the published linkers", () => {
       "to conclude",
       "to sum up",
     ]);
+  });
+});
+
+/**
+ * Correct sentences that earlier versions of the published patterns flagged, found by the readers
+ * of Phase 21. `content:check` can't catch these, because no published text contains them. When a
+ * learner's correct sentence is flagged, narrow the pattern and add the sentence here.
+ */
+const CORRECT = [
+  "How can access to the internet be improved?",
+  "How can benefit to society be measured?",
+  "How can influence on children be reduced?",
+  "Who do crimes like this affect most? How many people do crimes affect each year?",
+  "The money that charity sales raised from visitors was spent on repairs.",
+  "Parents should limit what children can access to the most suitable websites.",
+  "Far fewer people had bank accounts 50 years ago, and few women studied accounting 40 years ago.",
+  "The disease could affect on average one in five adults.",
+  "The table gives information about approximately 40 countries.",
+  "Obesity is associated to a large extent with poor diet.",
+  "This depends of course on the situation. Farmers would benefit of course.",
+  "Another reason of course is cost, and this stems of course from poverty.",
+  "The increase resulted to a large extent from immigration.",
+  "Their views are different with regard to discipline.",
+  "The two charts are broadly equivalent with two exceptions.",
+  "This is something individuals can influence on their own.",
+  "Doctors refer about 20% of patients to specialists.",
+  "Selective schools allow only the most capable to enter.",
+  "The state should encourage those who are capable to find work.",
+  "Teachers should encourage students who have difficulty to ask for help.",
+  "Rich countries must take the lead to reduce emissions.",
+  "It seems necessary to me to invest in prevention.",
+  "Children use everyday objects to build models. Many people object to pay rises for politicians.",
+  "Companies that are responsible to pay for the damage are rare.",
+  "One solution often suggested to reduce pollution is a carbon tax.",
+  "The first measure I would suggest to reduce congestion is a road charge.",
+  "There are many useful apps, and teachers often suggest them to students.",
+  "Governments should make measures to protect wildlife a priority.",
+  "It is detrimental for children to spend all day indoors.",
+  "It is harmful for health workers to work long shifts.",
+  "Complaints are most commonly issues with noise.",
+  "Much of the older population grew up without the internet.",
+  "A large number of people grew up without the internet. Children from poor families grew up quickly.",
+  "The two lines moved in contrary directions.",
+  "There are regions in which lack of water limits farming.",
+  "In many schools lack of funding is the main problem.",
+  "Rural schools’ lack of resources is serious. Our friends’ influence on our choices is strong.",
+  "The switch from leaded to unleaded petrol improved air quality.",
+  "For many money is more important than job satisfaction.",
+  "The chart shows how many money transfers were made each year.",
+  "The support offered to them a decade ago has gone.",
+  "One in five young people believes this. One in three people is worried about the future.",
+  "Charity sales raised significantly more than donations.",
+  "The region grew significant amounts of rice.",
+  "Shoppers today are very value conscious.",
+  "The course led to a change in my point of view, which surprised me.",
+  "There is still much to discuss about the effects of automation.",
+  "The company extended its reach to 50 countries.",
+];
+
+describe("the published mistakes", () => {
+  it("are found in none of the correct sentences that once broke a pattern", async () => {
+    const language = new MemoryLanguageRepository(buildRows(await loadPublishedContent()));
+    const mistakes = await language.listCheckedMistakes();
+    expect(mistakes.length).toBeGreaterThan(150);
+    for (const text of CORRECT) {
+      expect(findMistakes(text, tokenise(text), mistakes), text).toEqual([]);
+    }
   });
 });

@@ -501,7 +501,7 @@ export const SAMPLE_MODEL_ANSWER: ModelAnswerView = {
 
 /** What a writing check finds in a short invented text (P10.5a). Sample data. */
 export const SAMPLE_ANALYSIS_TEXT =
-  "However, many parents work late. However, schools close at three. In addition, important clubs are important only if children can reach them. However, an important bus is important too.";
+  "However, many parents work late, and we need to discuss about this. However, schools close at three. In addition, important clubs are important only if children can reach them. However, an important bus is important too.";
 const sampleOccurrences = (words: RegExp) =>
   [...SAMPLE_ANALYSIS_TEXT.matchAll(words)].map(({ index, 0: text }) => ({
     start: index,
@@ -509,6 +509,17 @@ const sampleOccurrences = (words: RegExp) =>
     text,
   }));
 export const SAMPLE_ANALYSIS: WritingAnalysis = {
+  mistakes: [
+    {
+      id: "discuss.talk-about:about",
+      wrong: "We need to discuss about this problem.",
+      right: "We need to discuss this problem.",
+      explanation: "Discuss takes a direct object, with no preposition.",
+      headword: "discuss",
+      href: "/language/discuss",
+      occurrences: sampleOccurrences(/discuss about this/g),
+    },
+  ],
   linkers: [
     {
       senseId: "however.contrast",

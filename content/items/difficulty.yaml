@@ -46,6 +46,8 @@ senses:
         right: Many students have difficulty finding a job.
         type: grammar
         explanation: '"Have difficulty" is followed by an -ing form, not "to" + verb.'
+        check:
+          - they/we/students have difficulty to find/understand/adapt/communicate/get/learn
     relations:
       - type: alternative
         to: problem.difficulty

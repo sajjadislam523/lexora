@@ -37,3 +37,5 @@ senses:
         right: In spite of the rain, we went out.
         type: preposition
         explanation: The phrase is always "in spite of".
+        check:
+          - in spite the/these/their/it

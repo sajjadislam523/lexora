@@ -46,3 +46,5 @@ senses:
         right: The company offered me a job.
         type: grammar
         explanation: Offer someone something, or offer something to someone — not "offer to someone something".
+        check:
+          - offered to me/us/him/her/them a/an job/place/chance/discount/opportunity

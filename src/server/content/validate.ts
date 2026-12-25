@@ -29,6 +29,8 @@ import { normaliseAnswer } from "@/learning/answers";
 import type { PracticeBlank } from "@/language/schema/vocabulary";
 import { speakingQuestionSchema, type SpeakingQuestionFile } from "@/speaking/schema/content";
 import { SPEAKING_PART_DEFAULTS } from "@/speaking/schema/vocabulary";
+import { findMistakes, parsePattern } from "@/writing/analysis/mistakes";
+import { tokenise } from "@/writing/analysis/tokens";
 import { writingPromptSchema, type WritingPromptFile } from "@/writing/schema/content";
 import {
   writingModelAnswerSchema,
@@ -226,7 +228,10 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
     return { ok: false, issues: sortIssues(issues.list) };
   }
 
-  // Stage 3: review-exercise data (`practice` on examples) agrees with what the examples make.
+  // Stage 3: the writing check finds each mistake it names, and none in correct text.
+  checkMistakePatterns({ items, writingPrompts, writingModelAnswers }, issues);
+
+  // And review-exercise data (`practice` on examples) agrees with what the examples make.
   checkPractice(
     sources.flatMap((entry) => entry.data),
     items,
@@ -911,6 +916,62 @@ function checkIntents(
 /** Whole-word containment of normalised text: "responsible for" contains "for", not "or". */
 function containsPhrase(haystack: string, needle: string) {
   return needle.length > 0 && ` ${haystack} `.includes(` ${needle} `);
+}
+
+/**
+ * `check` on a mistake must find the mistake's own wrong sentence and nothing in text Lexora
+ * publishes as correct (Phase 21). Passing isn't proof: a person still has to try to write a
+ * correct sentence that holds the words.
+ */
+function checkMistakePatterns(
+  content: {
+    items: Entry<ItemFile>[];
+    writingPrompts: Entry<WritingPromptFile>[];
+    writingModelAnswers: Entry<WritingModelAnswerFile>[];
+  },
+  issues: Issues,
+) {
+  const checked = new Map<string, { patterns: string[]; map: SourceMap; path: Path }>();
+  for (const { data: item, map } of content.items) {
+    for (const [s, sense] of item.senses.entries()) {
+      for (const [m, mistake] of sense.mistakes.entries()) {
+        if (!mistake.check) continue;
+        const path = ["senses", s, "mistakes", m, "check"];
+        for (const [p, pattern] of mistake.check.entries()) {
+          if (parsePattern(pattern)) continue;
+          issues.add(map, [...path, p], `"${pattern}" must be lower-case words, "/" or "#"`);
+        }
+        const id = `${item.id}.${sense.key}#${mistake.id}`;
+        checked.set(id, { patterns: mistake.check, map, path });
+        const own = findMistakes(mistake.wrong, tokenise(mistake.wrong), [
+          { id, patterns: mistake.check },
+        ]);
+        // A fragment ("responsible of") may lack the words around it that make a pattern safe.
+        const sentence = /[.!?]$/.test(mistake.wrong);
+        if (sentence && own.length === 0)
+          issues.add(map, path, "doesn't find this mistake's own wrong form");
+      }
+    }
+  }
+
+  const correct = [
+    ...content.items.flatMap(({ data }) =>
+      data.senses.flatMap((sense) => [
+        ...sense.mistakes.map((mistake) => mistake.right),
+        ...sense.examples.map((example) => example.text),
+        ...sense.collocations.map((collocation) => collocation.phrase),
+      ]),
+    ),
+    ...content.writingPrompts.map(({ data }) => data.prompt),
+    ...content.writingModelAnswers.flatMap(({ data }) => data.paragraphs),
+  ];
+  const all = [...checked].map(([id, { patterns }]) => ({ id, patterns }));
+  for (const text of correct) {
+    for (const { id, occurrences } of findMistakes(text, tokenise(text), all)) {
+      const { map, path } = checked.get(id)!;
+      issues.add(map, path, `finds "${occurrences[0]!.text}" in correct text: "${text}"`);
+    }
+  }
 }
 
 /**

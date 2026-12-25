@@ -42,3 +42,5 @@ senses:
         right: People should be more aware of climate change.
         type: preposition
         explanation: '"Aware of" + noun, or "aware that" + clause.'
+        check:
+          - aware about

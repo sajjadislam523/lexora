@@ -1,6 +1,8 @@
 import type { RelationType } from "@/language/schema/vocabulary";
 
-import type { LinkerFinding } from "./linkers";
+import type { CheckedMistakeHit } from "@/language/search/repository";
+
+import type { LinkerFinding, Occurrence } from "./linkers";
 import type { RepetitionFinding } from "./repetition";
 
 /** What a check of a draft returns (P10.4): the findings, each with what Lexora suggests instead. */
@@ -31,42 +33,56 @@ export type Suggestion = {
 
 export type WithSuggestions<Finding> = Finding & { suggestions: Suggestion[] };
 
+/** A published common mistake found in the draft, with what its author says about it (Phase 21). */
+export type MistakeFinding = Pick<CheckedMistakeHit, "id" | "wrong" | "right" | "explanation"> & {
+  /** The word it belongs to, and that word's page. */
+  headword: string;
+  href: string;
+  occurrences: Occurrence[];
+};
+
 export type WritingAnalysis = {
+  mistakes: MistakeFinding[];
   linkers: WithSuggestions<LinkerFinding>[];
   repeated: WithSuggestions<RepetitionFinding>[];
 };
 
 /** The server's own answer, or null for any other: a Wi-Fi sign-in page, for example. */
 export function readAnalysis(answer: unknown): WritingAnalysis | null {
-  const { linkers, repeated } = (answer ?? {}) as Partial<Record<keyof WritingAnalysis, unknown>>;
-  return isFindings(linkers) && isFindings(repeated) ? (answer as WritingAnalysis) : null;
+  const { mistakes, linkers, repeated } = (answer ?? {}) as Partial<
+    Record<keyof WritingAnalysis, unknown>
+  >;
+  return isPlaced(mistakes) && isFindings(linkers) && isFindings(repeated)
+    ? (answer as WritingAnalysis)
+    : null;
 }
 
-const isFindings = (list: unknown) =>
+const isPlaced = (list: unknown): list is { suggestions?: unknown }[] =>
   Array.isArray(list) &&
-  list.every(
-    (finding: Partial<WithSuggestions<LinkerFinding>> | null) =>
-      Array.isArray(finding?.occurrences) && Array.isArray(finding.suggestions),
-  );
+  list.every((finding: { occurrences?: unknown } | null) => Array.isArray(finding?.occurrences));
+
+const isFindings = (list: unknown) =>
+  isPlaced(list) && list.every((finding) => Array.isArray(finding.suggestions));
 
 /**
  * Names a finding across checks, so that a dismissed one stays dismissed (P10.5b). Repeated words
  * have a name for each form used, because the form that labels them can change from check to check.
  */
-export function findingKeys(finding: LinkerFinding | RepetitionFinding): string[] {
+export function findingKeys(finding: MistakeFinding | LinkerFinding | RepetitionFinding): string[] {
+  if ("explanation" in finding) return [`mistake:${finding.id}`];
   if ("senseId" in finding) return [`linker:${finding.senseId}`];
   return finding.forms.map((form) => `${finding.kind}:${form}`);
 }
 
 /** The findings the learner hasn't dismissed, and how many they have. */
 export function withoutDismissed(analysis: WritingAnalysis, dismissed: ReadonlySet<string>) {
-  const kept = (finding: LinkerFinding | RepetitionFinding) =>
+  const kept = (finding: MistakeFinding | LinkerFinding | RepetitionFinding) =>
     !findingKeys(finding).some((key) => dismissed.has(key));
+  const count = ({ mistakes, linkers, repeated }: WritingAnalysis) =>
+    mistakes.length + linkers.length + repeated.length;
+  const mistakes = analysis.mistakes.filter(kept);
   const linkers = analysis.linkers.filter(kept);
   const repeated = analysis.repeated.filter(kept);
-  return {
-    linkers,
-    repeated,
-    hidden: analysis.linkers.length + analysis.repeated.length - linkers.length - repeated.length,
-  };
+  const left = { mistakes, linkers, repeated };
+  return { ...left, hidden: count(analysis) - count(left) };
 }

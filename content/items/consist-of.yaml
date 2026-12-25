@@ -44,3 +44,5 @@ senses:
         right: The course consists of four modules.
         type: grammar
         explanation: Consist has no passive. Use "consists of" or "is made up of".
+        check:
+          - is/are/was/were/be/been consisted of

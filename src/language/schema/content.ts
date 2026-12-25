@@ -224,6 +224,8 @@ const mistakeSchema = z.strictObject({
   right: text,
   type: z.enum(MISTAKE_TYPES),
   explanation: text,
+  /** The words to look for in a learner's text: right in no natural sentence (Phase 21). */
+  check: nonEmptyList(text).optional(),
 });
 
 const relationSchema = z.strictObject({

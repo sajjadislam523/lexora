@@ -62,6 +62,8 @@ senses:
         right: Education is of great importance.
         type: word_form
         explanation: Importance is the noun. Use it after "of great" or "the".
+        check:
+          - of great/vital/utmost/little/huge important
     relations:
       - type: synonym
         to: significant.notable

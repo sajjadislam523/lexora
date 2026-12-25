@@ -82,6 +82,12 @@ export type MistakeHit = {
   type: MistakeType;
 };
 
+/** A mistake the writing check looks for, with what it tells the learner (Phase 21). */
+export type CheckedMistakeHit = Pick<
+  MistakeHit,
+  "id" | "senseId" | "wrong" | "right" | "explanation"
+> & { patterns: string[] };
+
 export type IntentDefinition = {
   id: string;
   label: string;
@@ -195,6 +201,8 @@ export interface LanguageSearchRepository extends Pick<
   patternsOf(senseIds: readonly string[]): Promise<PatternHit[]>;
   collocationsOf(senseIds: readonly string[]): Promise<CollocationHit[]>;
   mistakesOf(senseIds: readonly string[]): Promise<MistakeHit[]>;
+  /** Every published mistake with authored `check` patterns, by id. */
+  listCheckedMistakes(): Promise<CheckedMistakeHit[]>;
   listIntents(): Promise<IntentDefinition[]>;
   /** Whether `normalised` is exactly one of the authored intent triggers ("express contrast"). */
   hasIntentTrigger(normalised: string): Promise<boolean>;

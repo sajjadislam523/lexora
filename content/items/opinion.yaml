@@ -52,6 +52,8 @@ senses:
         right: In my opinion, exams are unfair.
         type: collocation
         explanation: The fixed phrase is "in my opinion". "According to" is for other people's views or sources.
+        check:
+          - according to my/our opinion/view/viewpoint
     relations:
       - type: synonym
         to: viewpoint.opinion

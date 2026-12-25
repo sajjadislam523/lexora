@@ -17,6 +17,8 @@ import { expect, test } from "./fresh-learner";
  *    start gives the button the focus back.
  * 5. The word count follows typing, crossing the minimum is announced once (never for a draft
  *    already over it), the spell check choice survives a reload, and leaving unsaved text asks.
+ * 6. The writing check finds a common mistake by keyboard at 320px, selects it in the draft without
+ *    changing it, and dismisses it (Phase 21).
  *
  * Requests are held, failed or lost with `page.route`, and the timer and the announcement's pause
  * run on `page.clock`, so nothing waits on a fixed sleep. Each held request is released within a
@@ -457,4 +459,36 @@ test("counts words, announces the minimum once, keeps the spell check choice, an
   await page.close({ runBeforeUnload: true });
   await closed;
   expect(dialogs).toEqual([]);
+});
+
+test("finds a common mistake by keyboard at 320px, shows it in the draft and dismisses it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const { field } = await openEditor(page, await startAttempt(page, TEST_PROMPTS.task2.id));
+  const text = "Some people depend on cars. Others depend of buses.";
+  await field.fill(text);
+
+  await page.getByRole("button", { name: "Check my writing" }).press("Enter");
+  await expect(page.getByText(/^Checked: 1 common mistake, /)).toBeVisible();
+  const finding = page.locator("details", { hasText: "depend of" });
+  await expect(finding).toHaveAttribute("open");
+  await expect(finding).toContainText("Many families depend on one income.");
+  await expect(finding.getByRole("link", { name: /^depend on/ })).toHaveAttribute(
+    "href",
+    /^\/language\/depend-on/,
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  await finding.getByRole("button", { name: /^Show in draft/ }).press("Enter");
+  await expect(field).toBeFocused();
+  const selected = await field.evaluate((element: HTMLTextAreaElement) =>
+    element.value.slice(element.selectionStart, element.selectionEnd),
+  );
+  expect(selected).toBe("depend of");
+  await expect(field).toHaveValue(text);
+
+  await finding.getByRole("button", { name: /^Dismiss/ }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Common mistakes" })).toBeFocused();
+  await expect(page.getByText("1 dismissed for this visit")).toBeVisible();
 });

@@ -75,11 +75,16 @@ senses:
         right: I suggest building more parks.
         type: grammar
         explanation: Suggest is followed by -ing or a "that" clause, not "to" + verb.
+        check:
+          - i/we/would suggest to ban/invest/go
+          - i/we/would suggest to build more/a/new
       - id: suggest-me
         wrong: My teacher suggested me to read more.
         right: My teacher suggested that I read more.
         type: grammar
         explanation: Suggest doesn't take a person + "to". Use a "that" clause, or "suggested reading more".
+        check:
+          - suggest/suggests/suggested me/us to
     relations:
       - type: synonym
         to: recommend.advise

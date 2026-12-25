@@ -43,3 +43,5 @@ senses:
         right: Students gain a lot of knowledge at university.
         type: countability
         explanation: Knowledge is uncountable, so it has no plural and isn't used with "many".
+        check:
+          - many/much/more/enough/some/basic/general/of knowledges

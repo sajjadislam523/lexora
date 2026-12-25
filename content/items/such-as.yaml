@@ -35,6 +35,8 @@ senses:
         right: Some countries, such as Japan, have ageing populations.
         type: grammar
         explanation: '"Such as" already introduces the example, so "for example" repeats it.'
+        check:
+          - such as for example/instance
       - id: colon
         wrong: "There are many sports such as: tennis, golf and sailing."
         right: There are many sports such as tennis, golf and sailing.

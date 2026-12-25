@@ -65,3 +65,6 @@ senses:
         right: The policy resulted in higher prices.
         type: preposition
         explanation: Use "result in" for the effect. "Lead to" takes "to", but "result" doesn't.
+        check:
+          - resulted/resulting to higher/lower/more/less/the/an
+          - can/will/may/could/might/would result to higher/lower/more/less/the/an

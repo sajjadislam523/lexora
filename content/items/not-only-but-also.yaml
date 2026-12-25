@@ -34,6 +34,8 @@ senses:
         right: Not only is it cheap, but it is also fast.
         type: grammar
         explanation: At the start of a sentence, "not only" is followed by the question word order — is it, does it, can they.
+        check:
+          - not only it is/was/has/can/will/helps/saves/makes
     relations:
       - type: alternative
         to: moreover.addition

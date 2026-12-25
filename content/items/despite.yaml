@@ -45,11 +45,17 @@ senses:
         right: Despite the rain, the match continued.
         type: preposition
         explanation: '"Despite" has no "of". You can say "in spite of" instead.'
+        check:
+          - despite of
       - id: clause
         wrong: Despite it was expensive, they bought it.
         right: Although it was expensive, they bought it.
         type: grammar
         explanation: Despite is followed by a noun or -ing form. Before a clause, use "although" or "despite the fact that".
+        check:
+          - despite it is/was/has/had
+          - despite they are/were/have/had
+          - despite there is/are/was/were
     relations:
       - type: synonym
         to: in-spite-of.concession

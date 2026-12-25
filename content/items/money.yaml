@@ -34,11 +34,17 @@ senses:
         right: People don't have enough money.
         type: countability
         explanation: Money is uncountable — no plural in everyday use.
+        check:
+          - many/enough/much/more moneys
       - id: many
         wrong: Many money is wasted on advertising.
         right: A lot of money is wasted on advertising.
         type: countability
         explanation: Use "much" or "a lot of" with money, not "many".
+        check:
+          - spend/earn/cost/costs many money
+          - so/too/how many money is/to/for/on/they/people
+          - many money is wasted/spent
     relations:
       - type: more_formal
         to: funding.money-for

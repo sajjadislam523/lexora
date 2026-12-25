@@ -45,6 +45,8 @@ senses:
         right: Climate change is a serious problem.
         type: grammar
         explanation: Climate change is used without "the".
+        check:
+          - the climate change is/has/will/can/affects/causes
     relations:
       - type: alternative
         to: global-warming.warming

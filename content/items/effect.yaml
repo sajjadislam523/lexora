@@ -65,6 +65,8 @@ senses:
         right: Pollution has a bad effect on our health.
         type: preposition
         explanation: '"An effect on" + what is changed.'
+        check:
+          - bad/negative/positive/good/big/harmful/serious/great effect to our/their/people/children/society/health/human
     relations:
       - type: synonym
         to: impact.noun

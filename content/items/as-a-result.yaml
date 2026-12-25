@@ -51,6 +51,9 @@ senses:
         right: As a result, sales increased.
         type: grammar
         explanation: The fixed phrase needs "a" — as a result.
+        check:
+          - "^ as result ,"
+          - as result of
     relations:
       - type: alternative
         to: result-in.cause

@@ -47,3 +47,7 @@ senses:
         right: Some teenagers commit crimes because they are bored.
         type: collocation
         explanation: You "commit" a crime, not "do" or "make" one.
+        check:
+          - teenagers/criminals/who do crimes because
+          - to do crimes
+          - doing crimes

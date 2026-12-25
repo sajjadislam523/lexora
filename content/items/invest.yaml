@@ -61,6 +61,8 @@ senses:
         right: The government should invest in education.
         type: preposition
         explanation: Invest takes "in" before what receives the money.
+        check:
+          - invest/invests/invested/investing on education/schools/healthcare/health/public/infrastructure/research/renewable/technology
     relations:
       - type: alternative
         to: allocate.distribute

@@ -45,12 +45,12 @@ export function WritingSection() {
       </Specimen>
       <Specimen
         title="Writing check"
-        note="Linkers by what they do, then repeated words; a linker used often is open at first. Then nothing found (§9.17). Sample data"
+        note="Common mistakes, then linkers by what they do, then repeated words; mistakes and a linker used often are open at first. Then nothing found (§9.17). Sample data"
         bare
         className="max-w-reading space-y-8"
       >
         <AnalysisResults text={SAMPLE_ANALYSIS_TEXT} analysis={SAMPLE_ANALYSIS} />
-        <AnalysisResults text="" analysis={{ linkers: [], repeated: [] }} />
+        <AnalysisResults text="" analysis={{ mistakes: [], linkers: [], repeated: [] }} />
       </Specimen>
       <Specimen
         title="Self-assessment"

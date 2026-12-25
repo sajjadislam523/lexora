@@ -35,6 +35,8 @@ senses:
         right: In my opinion, the plan won't work.
         type: confusion
         explanation: '"According to" introduces what other people or sources say. For your own view, use "in my opinion" or "in my view".'
+        check:
+          - according to me
       - id: double
         wrong: In my opinion, I think the plan won't work.
         right: In my opinion, the plan won't work.

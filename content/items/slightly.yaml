@@ -53,6 +53,8 @@ senses:
         right: There was a slight rise in prices.
         type: word_form
         explanation: Use the adjective "slight" before a noun, and the adverb "slightly" after a verb (prices rose slightly).
+        check:
+          - a/the slightly rise/fall/increase/decrease/drop/decline/change/growth
     relations:
       - type: more_formal
         to: marginally.small

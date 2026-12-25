@@ -56,3 +56,5 @@ senses:
         right: Prices here differ from prices in the capital.
         type: preposition
         explanation: '"Differ from" + what is compared.'
+        check:
+          - differ/differs/differed than

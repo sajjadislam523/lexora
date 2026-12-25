@@ -59,6 +59,8 @@ senses:
         right: a considerable amount of money
         type: confusion
         explanation: Considerate means kind and thoughtful towards other people.
+        check:
+          - considerate amount/number/increase/decrease/rise/fall/impact/proportion
       - id: people
         wrong: Considerable people use public transport.
         right: A considerable number of people use public transport.
@@ -69,6 +71,8 @@ senses:
         right: a considerable number of people
         type: countability
         explanation: Use "number" with countable nouns such as people and cars, and "amount" with uncountable nouns such as money and time.
+        check:
+          - considerable/large/huge/big amount of people/students/children/visitors
     relations:
       - type: synonym
         to: substantial.large

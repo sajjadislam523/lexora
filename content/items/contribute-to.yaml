@@ -52,6 +52,9 @@ senses:
         right: Tourism contributes to improving the economy.
         type: grammar
         explanation: After "contribute to", use a noun or an -ing form, not the base form of a verb.
+        check:
+          - also/this contributes to improve/reduce/create/develop/solve
+          - ^ tourism contributes to improve
       - id: for
         wrong: Exercise contributes for good health.
         right: Exercise contributes to good health.

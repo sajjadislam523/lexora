@@ -43,6 +43,8 @@ senses:
         right: Cars cause a lot of pollution.
         type: countability
         explanation: Pollution is uncountable, so it has no plural.
+        check:
+          - pollutions
     relations:
       - type: alternative
         to: emissions.gases
