@@ -13,7 +13,7 @@ import { db } from "@/server/db/client";
 import { auth } from "./auth";
 
 /**
- * The validated session, or null for a visitor or an ended session. Better Auth also answers null
+ * The validated session, or null for a visitor or an ended session. Better Auth 1.7.7 also answered null
  * when it can't reach the database, which would tell a signed-in learner that their session ended
  * (P13.4). So for a request with a session cookie, null counts only while the database answers;
  * otherwise this throws, and the page or endpoint says that Lexora isn't available.
