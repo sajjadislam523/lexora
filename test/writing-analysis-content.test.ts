@@ -108,11 +108,29 @@ const CORRECT = [
   "One thing that students discuss about technology is its cost.",
   "What do people discuss about the environment? We discussed about half of the plan.",
   "They discussed about the same number of cases as last year.",
+  "Helping some people feels rewarding. The way a leader treats most people says a lot about society.",
+  "Anyone who helps many people believes in kindness. A doctor who treats many people knows how hard it is.",
+  "Forest fires due to people have become more common. The payments due to parents have risen.",
+  "Services that people can access to this day include libraries.",
+  "It is a service everyone can access to their benefit.",
+  "The need for helmets is emphasised on safety posters.",
+  "There are many decisions that people can influence on their own.",
+  "Many people support to this day the use of coal. We should support to the best of our ability those in need.",
+  "This essay deals about equally with causes and solutions.",
+  "Machines are capable to varying degrees of recognising speech.",
+  "Companies suggested to help with the project include two local firms.",
+  "What do experts suggest to reduce traffic? The measures that experts suggest to reduce it are cheap.",
+  "Patients must fully agree to the statement before they sign it.",
+  "The first thing we must discuss about the plan is its cost.",
+  "Poor planning can lead to damage. Schools are responsible to support staff in many ways.",
+  "People can invest on better terms. We analysed about the same number of samples.",
+  "It is harmful for children to stay up late. Residents opposed to the new road met on Monday.",
+  "Many influences on young people come from home. The policy benefits to society are clear.",
   "The company extended its reach to 50 countries.",
 ];
 
 describe("the published mistakes", () => {
-  it("find the ways learners write discuss about", async () => {
+  it("are found in the ways learners write them", async () => {
     const language = new MemoryLanguageRepository(buildRows(await loadPublishedContent()));
     const mistakes = await language.listCheckedMistakes();
     for (const text of [
@@ -123,6 +141,18 @@ describe("the published mistakes", () => {
       "It is useful when students discuss about these topics.",
       "They are discussing about the problem.",
       "We must discuss about it.",
+      "Governments need to discuss about the climate.",
+      "In my opinion, we should discuss about this problem.",
+      "Experts suggest to reduce taxes.",
+      "Teachers are responsible to educate children.",
+      "Social media affects on teenagers.",
+      "The government emphasised on education.",
+      "The police combat against drugs.",
+      "Everyone can access to education.",
+      "Workers benefit of higher wages.",
+      "This resulted to unemployment.",
+      "Many people thinks this is wrong.",
+      "He is capable to work.",
     ]) {
       expect(findMistakes(text, tokenise(text), mistakes), text).toHaveLength(1);
     }

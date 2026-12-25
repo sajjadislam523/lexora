@@ -63,9 +63,9 @@ senses:
         explanation: As a verb, access takes a direct object. Only the noun takes "to" (have access to).
         check:
           - students/people/children/they/we/you/i can/could/cannot/can't access to the library/internet
-          - everyone/everybody/anyone/children/people/students/residents/users/citizens/they/we can/could/cannot/can't access to education/information/healthcare/knowledge/technology/resources/services/clean/health/public/their/these/this/online
+          - everyone/everybody/anyone/children/people/students/residents/users/citizens/they/we can/could/cannot/can't access to education/information/healthcare/knowledge/technology/resources/services/health/public/online
           - everyone/everybody/anyone/users/citizens/residents can/could/cannot/can't access to the library/internet
-          - want/need/able/unable/easy/easier/harder/difficult/easily/how to access to the/education/information/healthcare/knowledge/technology/resources/services/clean/health/public
+          - want/need/able/unable/easy/easier/harder/difficult/easily/how to access to the/education/information/healthcare/knowledge/technology/resources/services/health/public
           - ^ students/people/children/we/they access to the internet/library
     relations:
       - type: derived_form
