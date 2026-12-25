@@ -44,3 +44,6 @@ senses:
         explanation: Capable is followed by "of" + -ing. With "to" + verb, use "able" (able to learn).
         check:
           - they/we/children/students/people/it are/is capable to
+          - i/he/she am/is/was capable to
+          - robots/computers/machines/teachers/humans/adults/parents/teenagers/everyone are/is capable to
+          - he/she/they/we/it are/is/was/were not capable to

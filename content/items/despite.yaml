@@ -56,6 +56,8 @@ senses:
           - despite it is/was/has/had
           - despite they are/were/have/had
           - despite there is/are/was/were
+          - despite they/he/she/we/i
+          - despite there was/were/has/have/had/will
     relations:
       - type: synonym
         to: in-spite-of.concession

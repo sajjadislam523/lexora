@@ -55,6 +55,8 @@ senses:
         check:
           - also/this contributes to improve/reduce/create/develop/solve
           - ^ tourism contributes to improve
+          - ^ this/it contributes to improve/reduce/create/develop/solve/make/increase/protect/destroy
+          - ^ technology/education/exercise/recycling/globalisation/pollution contributes to improve/reduce/create/develop/solve/make/protect/destroy
       - id: for
         wrong: Exercise contributes for good health.
         right: Exercise contributes to good health.

@@ -100,6 +100,10 @@ senses:
         explanation: '"Benefit from" + the thing that helps.'
         check:
           - can/could/would/may/might/will benefit of the/this/a/an/smaller/better/more
+          - ^ we/they/i/people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries benefit of the/this/a/an/higher/better/lower/free/more/smaller/new
+          - ^ many/most/some people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries benefit of the/this/a/an/higher/better/lower/free/more/smaller/new
+          - because/when/if/although/while/but we/they/i/people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries benefit of the/this/a/an/higher/better/lower/free/more/smaller/new
+          - benefited/benefitted of the/this/a/an/higher/better/lower/free/more/smaller/new
       - id: benefit-to
         wrong: The policy will benefit to farmers.
         right: The policy will benefit farmers.
@@ -107,6 +111,10 @@ senses:
         explanation: When the helpful thing is the subject, benefit takes a direct object.
         check:
           - policy/policies/this/it/they/which can/could/would/may/might/will benefit to people/society/children/students/everyone/workers/farmers
+          - benefited/benefitted to people/society/children/students/everyone/workers/farmers/families/communities
+          - ^ this/it benefits to people/society/children/students/everyone/workers/farmers/families/communities
+          - can/could/would/may/might/will also benefit to people/society/children/students/everyone/workers/farmers/families/communities
+          - technology/tourism/education/exercise/globalisation/sport/travel can/could/would/may/might/will benefit to people/society/children/students/everyone/workers/farmers/families/communities
     relations:
       - type: derived_form
         to: beneficial.helpful

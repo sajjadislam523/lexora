@@ -90,6 +90,9 @@ senses:
           - parents/friends/teachers/media/advertising/they/it/this/which can/will/may/could/might influence on our/people/children/society
           - strongly/greatly influence on our/people/children/society
           - ^ friends influence on
+          - technology/television/music/advertisements/smoking/people/teenagers/celebrities/culture/games/we/you can/will/may/could/might influence on our/their/people/children/society/teenagers/students
+          - ^ it/this influences on our/their/people/children/society/teenagers/students
+          - has/have influenced on our/their/people/children/society/teenagers/students
     relations:
       - type: derived_form
         to: influence.noun

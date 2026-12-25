@@ -47,3 +47,5 @@ senses:
         explanation: Succeed is followed by "in" + -ing, not "to" + verb. Or use "managed to reduce".
         check:
           - succeeded to reduce/improve/achieve
+          - succeeded to reduce/improve/build/ban/invest/increase/spend/use/make/create/provide/encourage/protect/introduce/limit/raise/avoid/teach/find/pass/persuade/get/win/solve/become/finish/learn/achieve/attract/change
+          - ^ they/we/he/she/i succeed/succeeds to reduce/improve/find/pass/get/win/solve/become/finish/learn

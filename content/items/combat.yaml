@@ -43,3 +43,7 @@ senses:
         explanation: Combat takes a direct object. Use "against" only with the noun — "the fight against climate change".
         check:
           - must/should/help/helps combat against
+          - to combat against crime/pollution/poverty/corruption/inequality/obesity/unemployment/disease/diseases/racism/discrimination
+          - combats/combated/combating/combatting against crime/pollution/poverty/corruption/inequality/obesity/unemployment/disease/diseases/racism/discrimination
+          - ^ police/governments/we/they/countries combat against drugs/terrorism/climate/this/these
+          - ^ the police/government/world combat/combats against drugs/terrorism/climate/this/these

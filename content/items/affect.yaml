@@ -55,6 +55,12 @@ senses:
         explanation: Affect takes a direct object, with no preposition. The noun phrase is "have an effect on".
         check:
           - can/could/may/might/will/would/negatively/seriously affect on our/their/your/people/children/health/society
+          - affects on people/children/teenagers/students/adults/society/everyone/everybody/individuals/families/workers/communities/animals/health/culture/economy
+          - affects on our/their/your/the health/lives/environment/economy/society/culture/children/climate/body/brain
+          - also/negatively/seriously/badly/directly affects on our/their/your
+          - ^ we/they/i/people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries affect on people/children/teenagers/students/adults/society/everyone/everybody/individuals/families/workers/communities/animals
+          - ^ many/most/some people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries affect on people/children/teenagers/students/adults/society/everyone/everybody/individuals/families/workers/communities/animals
+          - because/when/if/although/while/but we/they/i/people/students/parents/teachers/children/governments/companies/schools/universities/experts/scientists/researchers/workers/employers/citizens/politicians/countries affect on people/children/teenagers/students/adults/society/everyone/everybody/individuals/families/workers/communities/animals
       - id: effect-verb
         wrong: The new law will effect many families.
         right: The new law will affect many families.

@@ -50,6 +50,9 @@ senses:
           - many/most/some people thinks/believes/argues/prefers/wants
           - many/most/some people is worried
           - ^ people is worried
+          - ^ many/most/some people has/is/was/says/feels/knows/does/likes/uses/lives/agrees
+          - many/most/some people feels/says/likes/agrees/disagrees/knows
+          - ^ people has/is/was/thinks/believes/wants/needs/says/prefers
     relations:
       - type: more_formal
         to: individual.person
