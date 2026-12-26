@@ -51,6 +51,19 @@ senses:
           - ^ people is worried
           - ^ many/most/some people has/is/was/says/feels/knows/does/likes/uses/lives/agrees/disagrees/thinks/believes/argues/prefers/wants
           - ^ people has/is/was/thinks/believes/wants/says/prefers
+          - ^ young/old/older/other people has/is/was/thinks/believes/wants/says/prefers
+          - think/because/although/though/while/whereas/since/if/when/where/so people has/is/was/thinks/believes/wants/says/prefers
+          - think/because/although/though/while/whereas/since/if/when/where many/most/some/young/old/older/other people has/is/was/thinks/believes/wants/says/prefers
+          - nowadays/unfortunately/today/here/there/however/moreover/therefore , people has/is/was/thinks/believes/wants/says/prefers
+          - nowadays/unfortunately/today/however/moreover/therefore , many/most/some/young/old/older/other people has/is/was/thinks/believes/wants/says/prefers
+          - for example/instance , people has/is/was/thinks/believes/wants/says/prefers
+          - think/believe/feel/say/agree/know/fact/opinion/mean/means that people has/is/was/thinks/believes/wants/says/prefers
+          - think/believe/feel/say/agree/know/fact/opinion/mean/means that most/some/young/old/older/other people has/is/was/thinks/believes/wants/says/prefers
+          - think/believe/feel/say/agree/know/fact/opinion/mean/means that many people has/thinks/believes/wants/says/prefers
+          - in my/our/your/this/that city/country/town/village/area/neighbourhood/culture/society/community/region/hometown/opinion/view , people has/is/was/thinks/believes/wants/says/prefers
+          - in big/large/small/many/some/most/other/rich/poor/modern cities/towns/countries/villages/areas/places , people has/is/was/thinks/believes/wants/says/prefers
+          - in my/our/your/this/that city/country/town/village/area/neighbourhood/culture/society/community/region/hometown/opinion/view , many/most/some/young/old/older/other people has/is/was/thinks/believes/wants/says/prefers
+          - in big/large/small/many/some/most/other/rich/poor/modern cities/towns/countries/villages/areas/places , many/most/some/young/old/older/other people has/is/was/thinks/believes/wants/says/prefers
     relations:
       - type: more_formal
         to: individual.person

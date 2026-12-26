@@ -11,7 +11,10 @@ import type { TextSpan, Token } from "./tokens";
 
 /** Matches any word that starts with a digit: "decreased of #" finds "decreased of 5%". */
 const NUMBER = "#";
-/** Before the words: only at the start of a sentence. After them: only when a comma follows. */
+/**
+ * Before the words: only at the start of a sentence. After them: only when a comma follows. Between
+ * two words a comma may stand there or not.
+ */
 const SENTENCE_START = "^";
 const COMMA = ",";
 const STARTS_WITH_DIGIT = /^\p{N}/u;
@@ -22,6 +25,7 @@ export type CheckedMistake = {
   /**
    * As authored: words separated by spaces, choices for one word by "/" ("depend/depends of"),
    * "#" for a number, and "^" first or "," last to say where it must stand ("^ in contrary ,").
+   * A "," between words allows a comma there: "nowadays , people is" finds "Nowadays, people is" too.
    */
   patterns: readonly string[];
 };
@@ -30,27 +34,38 @@ type Pattern = Omit<ParsedPattern, "words"> & { id: string; words: ReadonlySet<s
 
 export type MistakePlaces = { id: string; occurrences: Occurrence[] };
 
-/** `words` holds the choices for each word. */
-type ParsedPattern = { words: string[][]; startsSentence: boolean; beforeComma: boolean };
+/** `words` holds the choices for each word; `commaBefore` the places in it a comma may precede. */
+type ParsedPattern = {
+  words: string[][];
+  commaBefore: number[];
+  startsSentence: boolean;
+  beforeComma: boolean;
+};
 
 /** What a pattern looks for, or null when it isn't written as one. */
 export function parsePattern(pattern: string): ParsedPattern | null {
   const parts = pattern.split(" ");
   const startsSentence = parts[0] === SENTENCE_START;
   const beforeComma = parts.at(-1) === COMMA;
-  const words = parts
-    .slice(startsSentence ? 1 : 0, beforeComma ? -1 : undefined)
-    .map((word) => word.split("/"));
+  const words: string[][] = [];
+  const commaBefore: number[] = [];
+  for (const part of parts.slice(startsSentence ? 1 : 0, beforeComma ? -1 : undefined)) {
+    if (part !== COMMA) words.push(part.split("/"));
+    else if (words.length === 0 || commaBefore.at(-1) === words.length) return null;
+    else commaBefore.push(words.length);
+  }
+  // Two commas at the end.
+  if (commaBefore.at(-1) === words.length) return null;
   const valid = words
     .flat()
     .every((word) => word === NUMBER || (word && normaliseTerm(word) === word));
-  return valid && words.length > 0 ? { words, startsSentence, beforeComma } : null;
+  return valid && words.length > 0 ? { words, commaBefore, startsSentence, beforeComma } : null;
 }
 
 /**
  * Where each mistake is, in the order each first appears. At one place the longest match wins, and
- * no word belongs to two mistakes. A match never runs over punctuation, and quoted words are left
- * alone: they may be someone else's.
+ * no word belongs to two mistakes. A match never runs over punctuation, except a comma its pattern
+ * allows, and quoted words are left alone: they may be someone else's.
  */
 export function findMistakes(
   text: string,
@@ -98,7 +113,7 @@ const ADVERBIAL =
   /^(of course|on average|on (my|our|your|their|its|his|her) own|for the most part|about \p{N}.*|to (some|any|a|an|the|what|such an?)( \S+){0,2} (extent|degree)|with regard)( |$)/u;
 
 function matches(
-  { words, startsSentence, beforeComma }: Pattern,
+  { words, commaBefore, startsSentence, beforeComma }: Pattern,
   text: string,
   tokens: readonly Token[],
   at: number,
@@ -110,7 +125,11 @@ function matches(
   if (ADVERBIAL.test(following.join(" "))) return false;
   return words.every((choices, index) => {
     const token = tokens[at + index];
-    if (!token || (index > 0 && token.startsClause)) return false;
+    if (!token) return false;
+    if (index > 0 && token.startsClause) {
+      const gap = text.slice(tokens[at + index - 1]!.end, token.start);
+      if (!commaBefore.includes(index) || !/^, *$/.test(gap)) return false;
+    }
     // "Schools' lack of money" isn't "schools lack of money", but its token is just "schools".
     if (/['’]/.test(text[token.end] ?? "")) return false;
     return (

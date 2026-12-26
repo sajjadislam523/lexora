@@ -50,6 +50,14 @@ senses:
         explanation: Depend always takes "on" (or the formal "upon"), never "of" or "from".
         check:
           - depend/depends/depended/depending of
+          - depend/depends/depended/depending from the/my/your/our/their/his/her/this/these weather/situation/person/individual/circumstances/context/topic/climate/economy/quality/cost/amount/number/level
+          - depend/depends/depended/depending from the type/kind
+          - depend/depends/depended/depending from whether/who/me/you/him/them/us
+          - depend/depends/depended/depending from how much/many/long/often/far
+          - ^ many/most/some shops/businesses/hotels/restaurants depend/depended from tourists/tourism
+          - but/because/so/that many/most/some shops/businesses/hotels/restaurants depend/depended from tourists/tourism
+          - success/happiness/progress/results depend/depends/depended from hard work
+          - depend/depends/depended/depending from many/several/various/different factors/things/reasons/aspects/circumstances
   - key: vary
     label: be decided by
     pos: verb_phrase

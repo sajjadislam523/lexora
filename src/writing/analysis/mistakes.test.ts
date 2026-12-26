@@ -22,13 +22,20 @@ describe("a pattern", () => {
   it("is words, with choices for each", () => {
     expect(parsePattern("depend/depends of #")).toEqual({
       words: [["depend", "depends"], ["of"], ["#"]],
+      commaBefore: [],
       startsSentence: false,
       beforeComma: false,
     });
     expect(parsePattern("^ in contrary ,")).toEqual({
       words: [["in"], ["contrary"]],
+      commaBefore: [],
       startsSentence: true,
       beforeComma: true,
+    });
+    expect(parsePattern("nowadays , people is")).toMatchObject({
+      words: [["nowadays"], ["people"], ["is"]],
+      commaBefore: [1],
+      beforeComma: false,
     });
   });
 
@@ -44,6 +51,10 @@ describe("a pattern", () => {
     "^ ,",
     "in ^ contrary",
     "in, contrary",
+    ", people is",
+    "^ , people is",
+    "nowadays , , people",
+    "people , ,",
   ])("is refused when written wrongly: %j", (pattern) => expect(parsePattern(pattern)).toBeNull());
 });
 
@@ -90,6 +101,16 @@ describe("finding mistakes", () => {
     const text =
       "It rose. In contrary, sales fell. They moved in contrary, odd ways. In contrary ways.";
     expect(find(text, mistakes)).toEqual([["contrary", "In contrary"]]);
+  });
+
+  it("can allow a comma between two words, and nothing else", () => {
+    const mistakes = [{ id: "people", patterns: ["nowadays , people is"] }];
+    expect(find("Nowadays, people is busy. But nowadays people is happy.", mistakes)).toEqual([
+      ["people", "Nowadays, people is", "nowadays people is"],
+    ]);
+    const others =
+      "Nowadays; people is. Nowadays,\npeople is. Nowadays, people, is. Nowadays. People is.";
+    expect(find(others, mistakes)).toEqual([]);
   });
 
   it("knows a plural possessive from a plural", () => {

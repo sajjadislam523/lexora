@@ -15,9 +15,9 @@ Telling a learner that correct English is wrong is worse than missing a mistake.
 
 ## 2. Patterns
 
-A pattern is lower-case words separated by spaces. `a/b` is a choice for one word, `#` is any word that starts with a digit, `^` first means only at the start of a sentence, and `,` last means only when a comma follows.
+A pattern is lower-case words separated by spaces. `a/b` is a choice for one word, `#` is any word that starts with a digit, `^` first means only at the start of a sentence, and `,` last means only when a comma follows. A `,` between two words allows a comma there (added after `v0.22.0`), so `nowadays , people is` finds "Nowadays, people is" with and without it.
 
-Matching is on whole words, as the rest of the analysis splits them. A match never runs over punctuation or a line break, and never touches words in double quotation marks. The longest match wins, and no word belongs to two findings. A phrase such as "of course", "on average" or "to a large extent" is never taken for a wrong preposition ("it depends of course on income").
+Matching is on whole words, as the rest of the analysis splits them. Apart from that comma, a match never runs over punctuation or a line break, and never touches words in double quotation marks. The longest match wins, and no word belongs to two findings. A phrase such as "of course", "on average" or "to a large extent" is never taken for a wrong preposition ("it depends of course on income").
 
 ## 3. Screen
 
