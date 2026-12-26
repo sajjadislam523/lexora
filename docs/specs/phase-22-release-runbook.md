@@ -45,3 +45,13 @@ Signed in on the production site, with the browser's console open: no message ma
 ## 5. Rollback
 
 Use Vercel Instant Rollback to the latest deployment before this release. There is nothing to undo in the database. Until you undo the rollback or promote a deployment, Vercel doesn't put new production deployments on the domain.
+
+## 6. Release record (26 December 2026)
+
+Recorded by Claude Code from GitHub, Vercel and the live site.
+
+- **Label and merge.** The owner added `owner-approved` to PR #226 (head `6042068`) at 06:07 UTC. CI ran every check, merged it as `6cb30e5` at 06:23 UTC and tagged `v0.22.0`, which points at the merge commit.
+- **Deploy.** Vercel's production deployment of `6cb30e5` was ready at 06:24 UTC.
+- **Database.** Nothing to run: no migration and no content import.
+- **Checked signed out:** the landing page, Sign-in, Explore and a word page load, Finder and the Speaking Lab send a visitor to sign in, and the check refuses a request without a session. Vercel shows no runtime errors.
+- **Not checked yet:** section 4, which needs a signed-in learner, and transcription by voice.

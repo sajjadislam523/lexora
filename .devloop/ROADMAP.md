@@ -267,3 +267,4 @@ Goal: a learner can check a Speaking transcript for common mistakes, linking wor
 - [x] P22.1 The check's panel moves to `src/components/analysis/`, shared by both labs. Done when: the writing check's tests pass unchanged but for paths and one message
 - [x] P22.2 _Check my transcript_ on a question's page and a saved attempt's page. Done when: tests cover it by keyboard and at 320px
 - [x] P22.3 Close the phase: docs, [release runbook](../docs/specs/phase-22-release-runbook.md) and the phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [x] P22.4 Record the release in the runbook and the status lines. Done when: the docs name `v0.22.0` as the latest release
