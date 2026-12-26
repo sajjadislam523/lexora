@@ -187,12 +187,69 @@ test("transcribes into the transcript, which can be edited and is saved", async 
   // Saving waits until it is stopped.
   await page.getByRole("button", { name: "Save attempt" }).click();
   await expect(page.getByText("Stop the transcription first, then save.")).toBeVisible();
+  // So does checking.
+  await page.getByRole("button", { name: "Check my transcript" }).click();
+  await expect(page.getByText("Stop the transcription first, then check.")).toBeVisible();
   await page.getByRole("button", { name: "Stop transcription" }).click();
   await expect(page.getByRole("button", { name: "Start transcription" })).toBeFocused();
+  await page.getByRole("button", { name: "Check my transcript" }).click();
+  await expect(page.getByText(/^Checked: /)).toBeVisible();
   await transcript.fill("I go there on Sundays, usually alone.");
   await page.getByRole("button", { name: "Save attempt" }).click();
   await page.waitForURL("**/speaking/attempts/*");
   await expect(transcript).toHaveValue("I go there on Sundays, usually alone.");
+});
+
+test("checks the transcript by keyboard at 320px, before and after saving", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(QUESTION);
+  await expect(
+    page.getByText("Lexora gets only the text, when you check or save it."),
+  ).toBeVisible();
+  const check = page.getByRole("button", { name: "Check my transcript" });
+  await check.press("Enter");
+  await expect(page.getByText("There’s nothing to check yet.")).toBeVisible();
+
+  const transcript = page.getByLabel("Transcript (optional)");
+  // As a browser writes speech: no punctuation.
+  const said = "I like the city but many shops depend of tourists";
+  await transcript.fill(said);
+  const finding = page.locator("details", { hasText: "depend of" });
+  const showsAndSelects = async () => {
+    await check.press("Enter");
+    await expect(page.getByText(/^Checked: 1 common mistake, /)).toBeVisible();
+    await expect(finding).toContainText("Many families depend on one income.");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+    await finding.getByRole("button", { name: /^Show in transcript/ }).press("Enter");
+    await expect(transcript).toBeFocused();
+    const selected = await transcript.evaluate((field: HTMLTextAreaElement) =>
+      field.value.slice(field.selectionStart, field.selectionEnd),
+    );
+    expect(selected).toBe("depend of");
+    await expect(transcript).toHaveValue(said);
+  };
+  await showsAndSelects();
+
+  // The field can't take a selection while it is being saved, so none is offered.
+  let letGo = () => {};
+  const held = new Promise<void>((resolve) => (letGo = resolve));
+  await page.route("**/api/speaking/attempts", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Save attempt" }).click();
+  await expect(transcript).toBeDisabled();
+  await expect(finding.getByRole("button", { name: /^Show in transcript/ })).toHaveCount(0);
+  letGo();
+  await page.waitForURL("**/speaking/attempts/*");
+  await showsAndSelects();
+  await transcript.fill("I like the city but many shops depend on tourists");
+  await expect(page.getByText("Your transcript has changed since this check.")).toBeVisible();
+  await expect(finding.getByRole("button", { name: /^Show in transcript/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Check again" }).press("Enter");
+  await expect(page.getByText(/^Checked: no common mistakes, /)).toBeVisible();
 });
 
 test("keeps everything else in a browser without transcription", async ({ page }) => {
