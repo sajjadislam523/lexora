@@ -219,6 +219,7 @@ check:
   - depend/depends of the # a choice for one word
   - "decreased of #" # any number
   - "^ in contrary ," # only at the start of a sentence, and only before a comma
+  - "nowadays , people is" # a comma may stand between the two words
 ```
 
 Before you add a pattern, try to write a correct sentence that contains it, with a relative clause ("the skills they need to …"), a question or a noun that looks like a verb. If you can, narrow it or leave it out. The correction and explanation must fit every error it finds.
