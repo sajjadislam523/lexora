@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type RefObject } from "react";
 
 import { fieldAria, FormField } from "@/components/lexora/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -24,11 +24,14 @@ export function AssessmentFields({
   choices,
   onChange,
   problems,
+  transcriptField,
 }: {
   choices: SpeakingChoices;
   onChange: (choices: SpeakingChoices) => void;
   /** What the last press found wrong. Null until the learner has tried to save. */
   problems: Extract<ReturnType<typeof checkSpeakingChoices>, { ok: false }> | null;
+  /** The transcript's own field, for the check that selects words in it. */
+  transcriptField: RefObject<HTMLTextAreaElement | null>;
 }) {
   const idBase = useId();
   const notesId = `${idBase}-notes`;
@@ -48,6 +51,7 @@ export function AssessmentFields({
         error={transcriptError}
       >
         <Textarea
+          ref={transcriptField}
           id={transcriptId}
           name="transcript"
           rows={4}

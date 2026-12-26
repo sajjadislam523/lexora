@@ -54,7 +54,7 @@ export function TranscriptionPanel({
         <p id="transcription-note" className="type-caption text-muted-foreground">
           {supported === false
             ? "This browser can’t turn speech into text. You can type what you said below instead."
-            : "Optional. Your browser writes down what you say, and may send your voice to its maker’s servers to do it. Lexora gets only the text, when you save it."}
+            : "Optional. Your browser writes down what you say, and may send your voice to its maker’s servers to do it. Lexora gets only the text, when you check or save it."}
         </p>
       </div>
       {supported === false ? null : (

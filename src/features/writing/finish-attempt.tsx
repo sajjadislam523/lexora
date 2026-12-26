@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { Callout } from "@/components/lexora/callout";
+import { NewTabLink } from "@/components/lexora/new-tab-link";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,7 +16,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import { NewTabLink } from "./autosave-indicator";
 import { completeAttempt, type CompleteFailure } from "./complete-attempt";
 import type { DraftKeeper } from "./draft-keeper";
 import { expectFinished } from "./finished-notice";
