@@ -9,6 +9,7 @@ import {
   useState,
   useSyncExternalStore,
   type FormEvent,
+  type RefObject,
 } from "react";
 
 import { Callout } from "@/components/lexora/callout";
@@ -28,6 +29,7 @@ import { leaveRecorder, NOT_RECORDING, openRecorder, type Recorder } from "./rec
 import { RecorderControls, RecorderPlaceholder, RecorderSection } from "./recorder-panel";
 import { SaveProblem } from "./save-problem";
 import { createTranscriber, type Transcriber } from "./transcriber";
+import { TranscriptCheck } from "./transcript-check";
 import { TranscriptionPanel } from "./transcription-panel";
 
 const noSubscription = () => () => {};
@@ -40,8 +42,8 @@ const STORAGE_PROBLEM = {
 };
 
 /**
- * Record, transcribe, rate and save an answer (P11.5–P11.9, SPEC S3, S5, S6). Every part is optional.
- * Saving opens the attempt's own page, where the recording plays back.
+ * Record, transcribe, rate, save and check an answer (P11.5–P11.9, SPEC S3, S5, S6; Phase 22). Every
+ * part is optional. Saving opens the attempt's own page, where the recording plays back.
  */
 export function AnswerPanel({ learnerId, questionId }: { learnerId: string; questionId: string }) {
   // Until React takes over, the button waits.
@@ -52,6 +54,7 @@ export function AnswerPanel({ learnerId, questionId }: { learnerId: string; ques
   );
   const [choices, setChoices] = useState(NO_SPEAKING_CHOICES);
   const [pending, setPending] = useState(false);
+  const transcriptField = useRef<HTMLTextAreaElement>(null);
   /** The choices as they are now: phrases can arrive faster than React renders. */
   const latest = useRef(choices);
   function change(next: SpeakingChoices) {
@@ -91,6 +94,13 @@ export function AnswerPanel({ learnerId, questionId }: { learnerId: string; ques
         onChange={change}
         pending={pending}
         onPending={setPending}
+        transcriptField={transcriptField}
+      />
+      <TranscriptCheck
+        transcript={choices.transcript}
+        field={transcriptField}
+        saving={pending}
+        isTranscribing={() => transcriber.read().phase !== "idle"}
       />
     </>
   );
@@ -104,6 +114,7 @@ function SaveForm({
   onChange,
   pending,
   onPending,
+  transcriptField,
 }: {
   recorder: Recorder | null;
   transcriber: Transcriber;
@@ -112,6 +123,7 @@ function SaveForm({
   onChange: (choices: SpeakingChoices) => void;
   pending: boolean;
   onPending: (pending: boolean) => void;
+  transcriptField: RefObject<HTMLTextAreaElement | null>;
 }) {
   const router = useRouter();
   const { state, audio } = useSyncExternalStore(
@@ -195,6 +207,7 @@ function SaveForm({
             choices={choices}
             onChange={onChange}
             problems={showErrors && !checked.ok ? checked : null}
+            transcriptField={transcriptField}
           />
         </fieldset>
         {failure?.storage ? (

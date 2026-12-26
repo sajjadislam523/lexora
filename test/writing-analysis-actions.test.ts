@@ -2,8 +2,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { AnalysisResults } from "@/features/writing/analysis-results";
-import { fieldText, isOutOfDate, selectInField } from "@/features/writing/show-place";
+import { AnalysisResults } from "@/components/analysis/analysis-results";
+import { fieldText, isOutOfDate, selectInField } from "@/components/analysis/show-place";
 import { findingKeys, withoutDismissed, type WritingAnalysis } from "@/writing/analysis/results";
 import { findRepetition } from "@/writing/analysis/repetition";
 import { tokenise } from "@/writing/analysis/tokens";

@@ -45,7 +45,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Latest release.** `v0.21.0`, Phase 21 (Common Mistakes in the Writing Check), on 25 December 2026 ([release record](specs/phase-21-release-runbook.md#7-release-record-25-december-2026)). Before it, `v0.20.0`, Phase 20 (Task 1 Maps), on 24 December 2026 ([release record](specs/phase-20-release-runbook.md#7-release-record-25-december-2026)), a few hours after `v0.19.0`, Phase 19 (Word Order; [release record](specs/phase-19-release-runbook.md#7-release-record-25-december-2026)). No phase is in progress; the owner chooses the next one.
+**Latest release.** `v0.21.0`, Phase 21 (Common Mistakes in the Writing Check), on 25 December 2026 ([release record](specs/phase-21-release-runbook.md#7-release-record-25-december-2026)). Before it, `v0.20.0`, Phase 20 (Task 1 Maps), on 24 December 2026 ([release record](specs/phase-20-release-runbook.md#7-release-record-25-december-2026)), a few hours after `v0.19.0`, Phase 19 (Word Order; [release record](specs/phase-19-release-runbook.md#7-release-record-25-december-2026)). Phase 22 (Transcript Check) is in progress.
 
 ---
 
@@ -768,6 +768,20 @@ Every answer is checked on the server and recorded on the existing review card, 
 **Not in Phase 21:** punctuation and register mistakes, rewriting sentences, grammar rules, review cards from findings.
 
 **Exit criteria:** no pattern matches published correct text, a second reader found no correct sentence for any of them, the list works by keyboard and at 320px, and CI passes on the phase head.
+
+---
+
+## Phase 22 — Transcript Check 🔜
+
+**Status:** in progress on `phase/22-transcript-check`. The owner chose it on 26 December 2026. Release: `v0.22.0`, with no migration and no content import ([specification](specs/phase-22-transcript-check.md)).
+
+**Goal:** a learner who speaks an answer can check its transcript as they check an essay.
+
+**In Phase 22:** the writing check on Speaking transcripts, before and after saving. It covers "Language analysis of the transcript" from the Speaking Lab outline below.
+
+**Not in Phase 22:** pronunciation, fluency, filler words, guessing punctuation, comparing attempts.
+
+**Exit criteria:** the check works on both Speaking pages by keyboard and at 320px, the writing check behaves as before, the page says when the text is sent, and CI passes on the phase head.
 
 ---
 

@@ -1,5 +1,5 @@
 import { TaskOneVisual } from "@/components/lexora/task-one-visual";
-import { AnalysisResults } from "@/features/writing/analysis-results";
+import { AnalysisResults } from "@/components/analysis/analysis-results";
 import { AttemptStatus } from "@/features/writing/attempt-status";
 import { ModelAnswers } from "@/features/writing/model-answers";
 import { SelfAssessment } from "@/features/writing/self-assessment";

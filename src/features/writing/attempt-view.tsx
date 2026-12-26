@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { FINISHED_ANSWER_ID, fieldText } from "@/components/analysis/show-place";
 import { BackLink } from "@/components/lexora/back-link";
 import { Callout } from "@/components/lexora/callout";
 import { DraftBadge } from "@/components/lexora/draft-badge";
@@ -20,7 +21,6 @@ import type { ModelAnswerView } from "./load-model-answers";
 import { ModelAnswers } from "./model-answers";
 import { promptFacts, promptHref } from "./prompt-library";
 import { SelfAssessment } from "./self-assessment";
-import { FINISHED_ANSWER_ID, fieldText } from "./show-place";
 import { WordCountIndicator } from "./word-count-indicator";
 import { WritingEditor } from "./writing-editor";
 

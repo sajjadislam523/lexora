@@ -1,7 +1,8 @@
-import { Check, CircleAlert, ExternalLink, TriangleAlert } from "lucide-react";
+import { Check, CircleAlert, TriangleAlert } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 
 import { Callout } from "@/components/lexora/callout";
+import { NewTabLink } from "@/components/lexora/new-tab-link";
 import { Button } from "@/components/ui/button";
 import type { SaveProblem, SaveStatus } from "@/writing/autosave";
 
@@ -183,17 +184,5 @@ function StoppedActions({
         </Button>
       )}
     </>
-  );
-}
-
-export function NewTabLink({ href, children }: { href: string; children: string }) {
-  return (
-    <Button asChild variant="outline" size="sm">
-      <a href={href} target="_blank">
-        {children}
-        <span className="sr-only"> (opens in a new tab)</span>
-        <ExternalLink data-icon="inline-end" aria-hidden />
-      </a>
-    </Button>
   );
 }

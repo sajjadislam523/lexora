@@ -2,9 +2,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { TranscriptCheck } from "@/features/speaking/transcript-check";
 import { AnalysisPanel } from "@/features/writing/analysis-panel";
-import { AnalysisResults, foundText, timesText } from "@/features/writing/analysis-results";
-import { analyzeDraft } from "@/features/writing/analyze-draft";
+import { AnalysisResults, foundText, timesText } from "@/components/analysis/analysis-results";
+import { analyzeText } from "@/components/analysis/analyze-text";
 import type { WritingAnalysis } from "@/writing/analysis/results";
 
 /** The attempt page's writing check (P10.5a): what the learner is told, and how findings read. */
@@ -77,7 +78,7 @@ describe("asking for a check", () => {
 
   it("sends the text exactly as given, and gives back the findings", async () => {
     respond = () => Response.json(FOUND);
-    expect(await analyzeDraft(" A “text”\n")).toEqual({ ok: true, analysis: FOUND });
+    expect(await analyzeText(" A “text”\n", "writing")).toEqual({ ok: true, analysis: FOUND });
     const [url, init] = vi.mocked(fetch).mock.calls[0]!;
     expect(url).toBe("/api/writing/analyze");
     expect(JSON.parse(init?.body as string)).toEqual({ text: " A “text”\n" });
@@ -88,17 +89,17 @@ describe("asking for a check", () => {
     [
       "too many checks",
       429,
-      "You’ve checked your writing many times in the last minute. Try again in a moment.",
+      "You’ve checked your answers many times in the last minute. Try again in a moment.",
     ],
     ["an outage", 503, "Couldn’t check your writing. Your answer isn’t affected: try again."],
   ])("explains %s", async (_, status, error) => {
     respond = () => Response.json({ error: "x" }, { status });
-    expect(await analyzeDraft("text")).toMatchObject({ ok: false, error });
+    expect(await analyzeText("text", "writing")).toMatchObject({ ok: false, error });
   });
 
   it("fails calmly on no answer, or one that isn't ours", async () => {
     respond = () => Promise.reject(new TypeError("network"));
-    expect((await analyzeDraft("text")).ok).toBe(false);
+    expect((await analyzeText("text", "writing")).ok).toBe(false);
     for (const body of [
       null,
       {},
@@ -108,10 +109,37 @@ describe("asking for a check", () => {
       { mistakes: [{}], linkers: [], repeated: [] },
     ]) {
       respond = () => Response.json(body);
-      expect((await analyzeDraft("text")).ok).toBe(false);
+      expect((await analyzeText("text", "writing")).ok).toBe(false);
     }
     respond = () => new Response("<html>Sign in to the Wi-Fi</html>");
-    expect((await analyzeDraft("text")).ok).toBe(false);
+    expect((await analyzeText("text", "writing")).ok).toBe(false);
+  });
+});
+
+describe("the transcript check", () => {
+  const html = renderToStaticMarkup(
+    createElement(TranscriptCheck, {
+      transcript: "I depend of it",
+      field: { current: null },
+      saving: false,
+    }),
+  );
+
+  it("waits to be asked, and says what speech changes", () => {
+    expect(html).toContain(">Check my transcript</button>");
+    expect(html).toContain("it never changes your transcript");
+    expect(html).toContain("It finds more if you add full stops and commas.");
+    expect(html).toContain("may also have misheard you");
+    expect(html).toContain("Checking sends the transcript to Lexora, which doesn’t store it.");
+    expect(html).not.toContain("Common mistakes</h3>");
+  });
+
+  it("names the transcript when a check fails", async () => {
+    vi.stubGlobal("fetch", async () => Response.json({ error: "x" }, { status: 503 }));
+    expect(await analyzeText("text", "transcript")).toMatchObject({
+      error: "Couldn’t check your transcript. Your answer isn’t affected: try again.",
+    });
+    vi.unstubAllGlobals();
   });
 });
 
