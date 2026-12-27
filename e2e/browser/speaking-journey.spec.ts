@@ -290,6 +290,32 @@ test("compares the answers to one question by keyboard at 320px", async ({ page 
   await expect(page.getByText(/^What you said in answer/)).toHaveCount(0);
 });
 
+test("shows the useful expressions in the saved transcript at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(QUESTION);
+  const heading = page.getByRole("heading", { name: "Expressions you used" });
+  // No punctuation, as a browser writes speech.
+  await page
+    .getByLabel("Transcript (optional)")
+    .fill(
+      "it is quiet because of the river and what's more the community looks after it because they like it",
+    );
+  await page.getByRole("button", { name: "Save attempt" }).click();
+  await page.waitForURL("**/speaking/attempts/*");
+  const used = page.getByRole("region", { name: "Expressions you used" });
+  await expect(used.getByRole("listitem")).toHaveCount(3);
+  await expect(used.locator("mark")).toHaveText(["what's more", "community", "because"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  // It follows what is saved.
+  await page.getByLabel("Transcript (optional)").fill("It is quiet there.");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(used.getByText("None this time.")).toBeVisible();
+  await page.getByLabel("Transcript (optional)").fill("");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(heading).toHaveCount(0);
+});
+
 test("keeps everything else in a browser without transcription", async ({ page }) => {
   await page.addInitScript(() => {
     Object.assign(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined });

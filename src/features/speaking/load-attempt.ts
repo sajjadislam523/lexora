@@ -3,11 +3,14 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { languageContent } from "@/language";
 import {
   getSpeakingAttemptWithQuestion,
   listAnswersToQuestion,
+  type AttemptedQuestion,
   type SpeakingAttempt,
 } from "@/server/repositories/speaking-attempts";
+import { usedExpressions, type ExpressionsUsed } from "@/server/speaking/used-expressions";
 
 import { compareAnswers, type AnswerComparison } from "./compare-answers";
 
@@ -54,6 +57,22 @@ export async function loadComparison(
     return compareAnswers(answers, total, attempt.id);
   } catch (error) {
     console.error("Speaking answers failed to load", error instanceof Error ? error.name : "error");
+    return null;
+  }
+}
+
+/**
+ * The question's useful expressions found in the attempt's saved transcript (Phase 26), or null when
+ * they couldn't be read: the rest of the attempt's page works without them.
+ */
+export async function loadExpressionsUsed(
+  { transcript }: Pick<SpeakingAttempt, "transcript">,
+  question: Pick<AttemptedQuestion, "part" | "topic">,
+): Promise<ExpressionsUsed | null> {
+  try {
+    return await usedExpressions(transcript ?? "", question, languageContent);
+  } catch (error) {
+    console.error("Expressions used failed to load", error instanceof Error ? error.name : "error");
     return null;
   }
 }
