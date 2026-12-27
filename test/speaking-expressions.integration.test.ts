@@ -30,4 +30,15 @@ describe.skipIf(!hasDatabase)("useful expressions in the published content", () 
       }
     },
   );
+
+  it("are found in a transcript (Phase 26)", async () => {
+    const { languageContent } = await import("@/language");
+    const { usedExpressions } = await import("@/server/speaking/used-expressions");
+    const found = await usedExpressions(
+      "I commuted by public transport",
+      { part: "part_3", topic: "transport" },
+      languageContent,
+    );
+    expect(found.used.map(({ term }) => term)).toEqual(["commute", "public transport"]);
+  });
 });
