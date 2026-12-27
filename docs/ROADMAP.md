@@ -45,7 +45,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Latest release.** `v0.24.0`, Phase 24 (Compare Your Essays), on 27 December 2026 ([release record](specs/phase-24-release-runbook.md#6-release-record-27-december-2026)). Before it, `v0.23.0`, Phase 23 (Compare Your Answers), on 27 December 2026 ([release record](specs/phase-23-release-runbook.md#6-release-record-27-december-2026)), `v0.22.0`, Phase 22 (Transcript Check), on 26 December 2026 ([release record](specs/phase-22-release-runbook.md#6-release-record-26-december-2026)), `v0.21.0`, Phase 21 (Common Mistakes in the Writing Check), on 25 December 2026 ([release record](specs/phase-21-release-runbook.md#7-release-record-25-december-2026)), and `v0.20.0`, Phase 20 (Task 1 Maps), on 24 December 2026 ([release record](specs/phase-20-release-runbook.md#7-release-record-25-december-2026)), a few hours after `v0.19.0`, Phase 19 (Word Order; [release record](specs/phase-19-release-runbook.md#7-release-record-25-december-2026)). No phase is in progress; the owner chooses the next one.
+**Latest release.** `v0.24.0`, Phase 24 (Compare Your Essays), on 27 December 2026 ([release record](specs/phase-24-release-runbook.md#6-release-record-27-december-2026)). Before it, `v0.23.0`, Phase 23 (Compare Your Answers), on 27 December 2026 ([release record](specs/phase-23-release-runbook.md#6-release-record-27-december-2026)), `v0.22.0`, Phase 22 (Transcript Check), on 26 December 2026 ([release record](specs/phase-22-release-runbook.md#6-release-record-26-december-2026)), `v0.21.0`, Phase 21 (Common Mistakes in the Writing Check), on 25 December 2026 ([release record](specs/phase-21-release-runbook.md#7-release-record-25-december-2026)), and `v0.20.0`, Phase 20 (Task 1 Maps), on 24 December 2026 ([release record](specs/phase-20-release-runbook.md#7-release-record-25-december-2026)), a few hours after `v0.19.0`, Phase 19 (Word Order; [release record](specs/phase-19-release-runbook.md#7-release-record-25-december-2026)). Phase 26 (Expressions You Used) is built and waits for the owner; Phase 25 (More Model Answers) waits for the owner's review of its drafts.
 
 ---
 
@@ -810,6 +810,20 @@ Every answer is checked on the server and recorded on the existing review card, 
 **Not in Phase 24:** marked differences between texts, anything beside the editor while writing, any verdict on which answer is better.
 
 **Exit criteria:** the comparison works by keyboard and at 320px, shows only the learner's own finished answers, the attempt's page works without it, and CI passes on the phase head.
+
+---
+
+## Phase 26 — Expressions You Used 🚧
+
+**Status:** built on `phase/26-expressions-used`, waiting for the owner's approval. On 27 December 2026 the owner said "you can start building that" while Phase 25 (more model answers, on `phase/25-model-answers`) waits for their review; Claude Code picked this one. Release: `v0.26.0`, with no migration and no content import ([specification](specs/phase-26-expressions-used.md), [release runbook](specs/phase-26-release-runbook.md)). It can be released before Phase 25.
+
+**Goal:** a learner sees which of a Speaking question's useful expressions they used in a saved answer.
+
+**In Phase 26:** a section on a saved attempt's page with each expression, its meaning, how often it was said and the learner's own words around it.
+
+**Not in Phase 26:** the same for Writing, any score or list of what was missed, telling meanings apart, anything stored.
+
+**Exit criteria:** the section follows the saved transcript, works at 320px, the attempt's page works without it, and CI passes on the phase head.
 
 ---
 

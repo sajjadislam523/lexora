@@ -128,6 +128,9 @@ export type ItemFormHit = { itemId: string; normalized: string };
  */
 export type CollocationTemplates = { templates: CollocationTemplate[]; forms: ItemFormHit[] };
 
+/** One normalised form of the item a sense belongs to. */
+export type SenseForm = { senseId: string; form: string; formType: FormType };
+
 /** A published linker sense: where it goes and what it connects. */
 export type LinkerHit = {
   senseId: string;
@@ -244,7 +247,7 @@ export interface LanguageSearchRepository extends Pick<
    */
   sensesDefinedWith(phrases: readonly string[]): Promise<SenseTexts[]>;
   /** Phase 6B: the normalised forms of the items these senses belong to. */
-  formsOfSenses(senseIds: readonly string[]): Promise<{ senseId: string; form: string }[]>;
+  formsOfSenses(senseIds: readonly string[]): Promise<SenseForm[]>;
   /**
    * The preposition patterns a structure spanning two blanks can come from (Step 4.5): those whose
    * base is one word followed by `rest` ("pose" + "a threat" when "a threat" stands between the

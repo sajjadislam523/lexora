@@ -540,9 +540,8 @@ export class MemoryLanguageRepository implements LanguageSearchRepository {
         const itemId = this.rows.senses.find((s) => s.id === senseId)!.itemId;
         return this.rows.forms
           .filter((f) => f.itemId === itemId)
-          .map((f) => f.normalized)
-          .sort()
-          .map((form) => ({ senseId, form }));
+          .sort((a, b) => (a.normalized < b.normalized ? -1 : 1))
+          .map((f) => ({ senseId, form: f.normalized, formType: f.formType }));
       });
   }
 

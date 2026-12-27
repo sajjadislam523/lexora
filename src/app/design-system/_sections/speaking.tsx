@@ -2,6 +2,7 @@ import { AnswerComparison } from "@/features/speaking/answer-comparison";
 import { CueCardPoints } from "@/features/speaking/cue-card-points";
 import { EditAssessment } from "@/features/speaking/edit-assessment";
 import { SpeakingTimers } from "@/features/speaking/speaking-timers";
+import { UsedExpressions } from "@/features/speaking/used-expressions";
 
 import { Section, Specimen } from "./section";
 
@@ -73,6 +74,32 @@ export function SpeakingSection() {
             answers: [answer(3, 0, 148, 6), answer(2, 3, 121, 6), answer(1, 9, null, null)],
             total: 3,
             previous: { number: 2, transcript: "I usually go there on Sundays, when it is quiet." },
+          }}
+        />
+      </Specimen>
+      <Specimen
+        title="Expressions you used"
+        note="On a saved attempt with a transcript (§10.3j)"
+        bare
+        className="max-w-reading"
+      >
+        <UsedExpressions
+          found={{
+            offered: 20,
+            used: [
+              {
+                senseId: "public-transport",
+                term: "public transport",
+                meaning: "buses, trains and other vehicles that everyone can use",
+                href: "/language/public-transport",
+                times: 2,
+                excerpt: {
+                  text: "I usually go there by public transport, because it is cheap.",
+                  start: 22,
+                  end: 38,
+                },
+              },
+            ],
           }}
         />
       </Specimen>
