@@ -9,8 +9,10 @@ import { daysAgo } from "@/learning/days-ago";
 import type { AttemptedQuestion, SpeakingAttempt } from "@/server/repositories/speaking-attempts";
 import type { SpeakingRatings } from "@/speaking/self-assessment";
 
+import { AnswerComparison } from "./answer-comparison";
 import { attemptHref, HISTORY_HREF } from "./attempt-presentation";
 import { AttemptRecording } from "./attempt-recording";
+import type { AnswerComparison as Comparison } from "./compare-answers";
 import { CueCardPoints } from "./cue-card-points";
 import { EditAssessment } from "./edit-assessment";
 import { partLabel, questionFacts, questionHref } from "./question-library";
@@ -30,11 +32,14 @@ function ratingsOf(attempt: SpeakingAttempt): SpeakingRatings | null {
 export function SpeakingAttemptView({
   attempt,
   question,
+  comparison,
   canPractiseAgain,
   now,
 }: {
   attempt: SpeakingAttempt;
   question: AttemptedQuestion;
+  /** Beside the learner's other answers to the question; null when they couldn't be read. */
+  comparison: Comparison | null;
   /** False when the question is no longer published. */
   canPractiseAgain: boolean;
   now: Date;
@@ -80,6 +85,7 @@ export function SpeakingAttemptView({
             transcript: attempt.transcript,
           }}
         />
+        <AnswerComparison comparison={comparison} now={now} />
         {canPractiseAgain ? (
           <Button asChild variant="outline">
             <Link href={questionHref(question.id)}>Practise this question again</Link>

@@ -28,6 +28,8 @@ describe.skipIf(!hasDatabase)("Speaking attempts", () => {
   const retired = `it-part-1-${run}-retired`;
   /** Published at first; one test retires it. */
   const retiredLater = `it-part-1-${run}-retired-later`;
+  /** Only the comparison test answers it. */
+  const comparedQuestion = `it-part-1-${run}-compared`;
   const learner = `it-user-${run}`;
   const other = `it-other-${run}`;
   const ratings = {
@@ -75,6 +77,7 @@ describe.skipIf(!hasDatabase)("Speaking attempts", () => {
         { id: draftQuestion, status: "draft" as const },
         { id: retired, status: "retired" as const },
         { id: retiredLater, status: "published" as const },
+        { id: comparedQuestion, status: "published" as const },
       ].map(({ id, status }) => ({
         id,
         part: "part_1" as const,
@@ -98,7 +101,13 @@ describe.skipIf(!hasDatabase)("Speaking attempts", () => {
     await db
       .delete(schema.speakingQuestions)
       .where(
-        inArray(schema.speakingQuestions.id, [published, draftQuestion, retired, retiredLater]),
+        inArray(schema.speakingQuestions.id, [
+          published,
+          draftQuestion,
+          retired,
+          retiredLater,
+          comparedQuestion,
+        ]),
       );
     await db.delete(schema.contentSources).where(eq(schema.contentSources.id, sourceId));
     await db.$client.end();
@@ -257,6 +266,70 @@ describe.skipIf(!hasDatabase)("Speaking attempts", () => {
       expect(otherIds).toEqual([own.id]);
       const learnerIds = (await mod.repo.listSpeakingAttempts(learner)).map((a) => a.id);
       expect(learnerIds).not.toContain(own.id);
+    });
+
+    it("lists a question's answers in the order they were made, always with the one asked for", async () => {
+      const { db, schema } = mod;
+      const ids: string[] = [];
+      for (let made = 0; made < 4; made += 1) {
+        const { id } = await record(learner, comparedQuestion);
+        ids.push(id);
+        await db
+          .update(schema.speakingAttempts)
+          // Changed in the opposite order, which must not matter.
+          .set({
+            createdAt: new Date(Date.UTC(2026, 0, 1 + made)),
+            updatedAt: new Date(Date.UTC(2026, 1, 20 - made)),
+          })
+          .where(eq(schema.speakingAttempts.id, id));
+      }
+      await mod.repo.updateSpeakingAttempt(learner, ids[3]!, { transcript: "Newest." });
+      await record(other, comparedQuestion);
+      await record(learner);
+
+      const list = async (attemptId: string, limit: number) => {
+        const { answers, total } = await mod.repo.listAnswersToQuestion(
+          learner,
+          comparedQuestion,
+          attemptId,
+          limit,
+        );
+        return { total, answers: answers.map(({ id, number }) => [number, id]) };
+      };
+      const row = (number: number) => [number, ids[number - 1]];
+      expect(await list(ids[3]!, 10)).toEqual({ total: 4, answers: [4, 3, 2, 1].map(row) });
+      expect(await list(ids[3]!, 2)).toEqual({ total: 4, answers: [4, 3].map(row) });
+      expect(await list(ids[0]!, 2)).toEqual({ total: 4, answers: [4, 3, 1].map(row) });
+      // An old answer comes with the one before it, for its transcript.
+      expect(await list(ids[2]!, 2)).toEqual({ total: 4, answers: [4, 3, 2].map(row) });
+      expect(await list(ids[1]!, 1)).toEqual({ total: 4, answers: [4, 2, 1].map(row) });
+      const { answers } = await mod.repo.listAnswersToQuestion(
+        learner,
+        comparedQuestion,
+        ids[0]!,
+        1,
+      );
+      expect(answers[0]).toMatchObject({
+        durationSeconds: 28,
+        transcript: "Newest.",
+        ...ratings,
+      });
+      expect(answers[0]!.createdAt).toEqual(new Date(Date.UTC(2026, 0, 4)));
+      for (const hidden of ["userId", "notes", "audioStorageKey", "total", "next"]) {
+        expect(answers[0]).not.toHaveProperty(hidden);
+      }
+      // Another learner asking for these gets only their own.
+      const theirs = await mod.repo.listAnswersToQuestion(other, comparedQuestion, ids[0]!, 10);
+      expect(theirs.total).toBe(1);
+      expect(ids).not.toContain(theirs.answers[0]!.id);
+
+      // Two made at the same moment keep one order.
+      await db
+        .update(schema.speakingAttempts)
+        .set({ createdAt: new Date(Date.UTC(2026, 0, 9)) })
+        .where(inArray(schema.speakingAttempts.id, ids.slice(2)));
+      const tied = (await list(ids[0]!, 10)).answers.slice(0, 2).map(([, id]) => id);
+      expect(tied).toEqual(ids.slice(2).sort().reverse());
     });
 
     it("keeps an attempt usable after its question is retired", async () => {

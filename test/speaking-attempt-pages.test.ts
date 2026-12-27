@@ -16,6 +16,7 @@ import { requireSession } from "@/server/auth/session";
 import {
   getSpeakingAttemptWithQuestion,
   countSpeakingAttempts,
+  listAnswersToQuestion,
   listSpeakingAttempts,
   type AttemptedQuestion,
   type SpeakingAttempt,
@@ -30,6 +31,7 @@ vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
 vi.mock("@/server/repositories/speaking-attempts", () => ({
   getSpeakingAttemptWithQuestion: vi.fn(),
   countSpeakingAttempts: vi.fn(),
+  listAnswersToQuestion: vi.fn(),
   listSpeakingAttempts: vi.fn(),
 }));
 
@@ -61,6 +63,7 @@ const question: AttemptedQuestion = {
   cueCardPoints: ["where you went"],
   status: "published",
 };
+const answer = { ...attempt, number: 1 };
 const summary = { ...attempt, part: question.part, question: question.question };
 const props = { params: Promise.resolve({ id: ID }) } as never;
 const attemptPage = async () => renderToStaticMarkup(await SpeakingAttemptPage(props));
@@ -74,6 +77,9 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({ user: { id: "learner" } } as never);
   vi.mocked(getSpeakingAttemptWithQuestion).mockReset().mockResolvedValue({ attempt, question });
+  vi.mocked(listAnswersToQuestion)
+    .mockReset()
+    .mockResolvedValue({ answers: [answer], total: 1 });
   vi.mocked(listSpeakingAttempts).mockReset().mockResolvedValue([summary]);
   vi.mocked(countSpeakingAttempts).mockReset().mockResolvedValue(1);
 });
@@ -115,6 +121,46 @@ describe("an attempt's page", () => {
     vi.mocked(getSpeakingAttemptWithQuestion).mockRejectedValue(new Error("secret"));
     const html = await attemptPage();
     expect(html).toContain("This attempt isn’t available right now");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
+    log.mockRestore();
+  });
+
+  it("compares the answers to its question, and quotes only the one before (Phase 23)", async () => {
+    const other = (number: number, transcript: string | null) => ({
+      ...answer,
+      id: `other-${number}`,
+      number,
+      transcript,
+    });
+    vi.mocked(listAnswersToQuestion).mockResolvedValue({
+      answers: [
+        other(14, "Newest words of all."),
+        { ...answer, number: 13, durationSeconds: 0, transcript: "One two three." },
+        other(12, "What I said before."),
+        { ...other(11, "  "), fluencyRating: null },
+      ],
+      total: 14,
+    });
+    const html = (await attemptPage()).replaceAll("<!-- -->", "");
+    expect(listAnswersToQuestion).toHaveBeenCalledExactlyOnceWith("learner", "part-2-trip", ID, 10);
+    expect(html).toContain("Showing 4 of your 14 answers.");
+    expect(html).toContain("Answer 13 (this one)");
+    expect(html).toMatch(/href="\/speaking\/attempts\/other-14"[^>]*>Answer 14</);
+    expect(html).toMatch(/>3<\/td>/);
+    expect(html).toContain("No transcript");
+    expect(html).toContain("Not rated");
+    expect(html).toContain("What you said in answer 12");
+    expect(html).toContain("What I said before.");
+    expect(html).not.toContain("Newest words of all.");
+  });
+
+  it("shows no comparison for a single answer, and works when the others can't be read", async () => {
+    expect(await attemptPage()).not.toContain("Your answers to this question");
+    const log = vi.spyOn(console, "error").mockReturnValue();
+    vi.mocked(listAnswersToQuestion).mockRejectedValue(new Error("secret"));
+    const html = await attemptPage();
+    expect(html).toContain("Your other answers aren’t available right now");
+    expect(html).toContain("Too many pauses.");
     expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
     log.mockRestore();
   });

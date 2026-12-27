@@ -252,6 +252,44 @@ test("checks the transcript by keyboard at 320px, before and after saving", asyn
   await expect(page.getByText(/^Checked: no common mistakes, /)).toBeVisible();
 });
 
+test("compares the answers to one question by keyboard at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const save = async (transcript: string) => {
+    await page.goto(QUESTION);
+    await page.getByLabel("Transcript (optional)").fill(transcript);
+    await page.getByRole("button", { name: "Save attempt" }).click();
+    await page.waitForURL("**/speaking/attempts/*");
+  };
+  const heading = page.getByRole("heading", { name: "Your answers to this question" });
+  await save("I like the park.");
+  await expect(page.getByRole("link", { name: "Practise this question again" })).toBeVisible();
+  await expect(heading).toHaveCount(0);
+
+  await save("I like the park near the river because it is quiet.");
+  await expect(heading).toBeVisible();
+  const row = page.getByRole("row", { name: /Answer 2 \(this one\)/ });
+  await expect(row.getByRole("cell", { name: "11", exact: true })).toBeAttached();
+  const before = page.getByText("What you said in answer 1");
+  await before.press("Enter");
+  await expect(page.getByText("I like the park.", { exact: true })).toBeVisible();
+  // The table scrolls on its own, from the keyboard too; the page doesn't.
+  const table = page.getByRole("group", { name: /^Your answers to this question/ });
+  await table.focus();
+  await expect(table).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => table.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  // A change to the transcript is counted once it is saved.
+  await page.getByLabel("Transcript (optional)").fill("Much shorter now.");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(row.getByRole("cell", { name: "3", exact: true })).toBeAttached();
+
+  await page.getByRole("link", { name: "Answer 1", exact: true }).press("Enter");
+  await expect(page.getByRole("row", { name: /Answer 1 \(this one\)/ })).toBeVisible();
+  await expect(page.getByText(/^What you said in answer/)).toHaveCount(0);
+});
+
 test("keeps everything else in a browser without transcription", async ({ page }) => {
   await page.addInitScript(() => {
     Object.assign(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined });
