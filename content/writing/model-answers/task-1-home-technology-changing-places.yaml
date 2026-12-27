@@ -1,0 +1,73 @@
+id: task-1-home-technology-changing-places
+prompt: task-1-home-technology
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 8
+intro: >-
+  This answer groups the devices by how their ownership changed instead of describing the table row
+  by row, and chooses the figures that show the turning points.
+paragraphs:
+  - >-
+    The table presents the proportion of households in one country that had each of five kinds of
+    device, at five-year intervals from 2005 to 2025.
+  - >-
+    Overall, desktop computers lost their place as the most widely owned device to laptops, which
+    were themselves overtaken by smart TVs at the very end. Smart TVs also spread faster than
+    anything else in the second half of the period. Ownership of games consoles, by comparison,
+    hardly changed.
+  - >-
+    In 2005, desktops were found in 58% of homes, more than twice the figure for laptops, at 22%.
+    Over the next twenty years, however, desktop ownership fell in every period, ending at 19%, less
+    than a third of its original level. Laptops moved in the opposite direction, overtaking desktops
+    between 2010 and 2015. Their growth then slowed, and the figure levelled off at about three
+    quarters of households, with 74% in 2020 and 76% in 2025.
+  - >-
+    Neither tablets nor smart TVs were on sale in 2005, and both were still rare in 2010. Tablets
+    were the quicker of the two to catch on, reaching 44% in 2015, when smart TVs stood at only 21%.
+    After peaking at 55% in 2020, though, tablet ownership slipped to 52%. Smart TVs, meanwhile,
+    continued to climb, and by 2025 they were in 78% of homes, two percentage points ahead of
+    laptops. Games consoles were present in roughly a third of homes in all five years, ranging from
+    30% to 35%.
+annotations:
+  - id: proportion
+    phrase: "the proportion of households"
+    kind: vocabulary
+    note: 'Rewords "the percentage of households" from the task without changing its meaning.'
+    sense: proportion.part
+  - id: overview
+    phrase: "lost their place as the most widely owned device"
+    kind: structure
+    note: "The overview tells the main story of the table in words, without a single figure."
+  - id: by-comparison
+    phrase: "by comparison,"
+    kind: linking
+    note: "Sets the one steady device against those that changed."
+    sense: by-comparison.comparing
+  - id: overtaking
+    phrase: "overtaking desktops between 2010 and 2015"
+    kind: grammar
+    note: "An -ing clause adds when one device passed the other, without a new sentence."
+  - id: levelled-off
+    phrase: "levelled off at about three quarters"
+    kind: vocabulary
+    note: "Says that a rise came to an end and the figure then stayed near one level."
+    sense: level-off.stop-changing
+  - id: neither-nor
+    phrase: "Neither tablets nor smart TVs were"
+    kind: grammar
+    note: 'Covers two "not on sale" cells of the table in one statement.'
+  - id: peaking
+    phrase: "After peaking at 55%"
+    kind: vocabulary
+    note: "Names the highest point and moves straight on to the small fall that followed."
+    sense: peak.verb
+  - id: points
+    phrase: "two percentage points ahead of"
+    kind: vocabulary
+    note: 'The exact way to give the difference between two percentages; "2% ahead" could be misunderstood.'
+  - id: roughly
+    phrase: "roughly a third"
+    kind: vocabulary
+    note: "Sums up five similar figures in one approximate fraction."
+    sense: roughly.about

@@ -1,0 +1,76 @@
+id: task-2-experience-gifts-time-together
+prompt: task-2-experience-gifts
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 6.5
+intro: >-
+  This answer is clear and complete: it gives each question its own paragraph and an example. Its
+  vocabulary is simpler and its ideas are less developed than in a higher-band answer.
+paragraphs:
+  - >-
+    These days, many people would rather give somebody something to do than something to keep. I
+    think this is because most people already own a lot and because experiences are easy to buy and
+    share. In my opinion, this is a good change.
+  - >-
+    There are two main reasons for this trend. Firstly, many adults already have most of the things
+    they need, so it is difficult to choose an object for them. If somebody has enough clothes and
+    books, another jumper or novel may stay in a cupboard for years. A ticket or a meal does not
+    take up any space at home. Secondly, experiences are easy to find and to share. When friends
+    post photos of a trip on social media, other people get ideas for presents. They can then buy
+    the same thing online in a few minutes, even the night before a birthday.
+  - >-
+    I believe this is an improvement. The main advantage is that people can spend time together. For
+    example, if a daughter gives her father two tickets for a football match, they can go together
+    and talk about it for years afterwards. A new shirt does not usually create memories like this.
+    Experiences can also teach people something new. A cooking class gives a person skills that they
+    can use again at home. Of course, some experiences are expensive, and not everyone can afford to
+    give them. However, a present does not have to cost much. A picnic in the park can be just as
+    special as a concert. In addition, many objects are soon forgotten and thrown away, which
+    creates a lot of waste.
+  - >-
+    In conclusion, people give experiences more often because they already have enough things and
+    because these presents are easy to buy and share. I think this is a positive change, as it
+    brings people closer and leaves less waste behind.
+annotations:
+  - id: both-answers
+    phrase: "In my opinion, this is a good change."
+    kind: structure
+    note: "The introduction answers both questions: first the reasons, then whether the change is good."
+  - id: two-reasons
+    phrase: "There are two main reasons for this trend."
+    kind: structure
+    note: "Shows that this paragraph answers the first question and tells the reader what to expect."
+  - id: social-media
+    phrase: "social media"
+    kind: vocabulary
+    note: "A precise, natural term for the places where people share photos."
+    sense: social-media.platforms
+  - id: main-advantage
+    phrase: "The main advantage is"
+    kind: vocabulary
+    note: "Names the most important good point first."
+    sense: advantage.good-point
+  - id: for-example
+    phrase: "For example,"
+    kind: linking
+    note: "Introduces a small, concrete story that supports the point about time together."
+    sense: for-example.example
+  - id: just-as
+    phrase: "just as special as a concert"
+    kind: grammar
+    note: '"Just as … as" says that two things are equal, even though one costs much less.'
+  - id: however
+    phrase: "However,"
+    kind: linking
+    note: "Answers the worry about cost in the sentence before."
+    sense: however.contrast
+  - id: a-lot-of
+    phrase: "a lot of waste"
+    kind: vocabulary
+    note: 'Clear and natural, but informal for an essay; "considerable waste" would be more formal.'
+  - id: positive
+    phrase: "a positive change"
+    kind: vocabulary
+    note: "Repeats the opinion from the introduction in slightly more formal words."
+    sense: positive.good

@@ -1,0 +1,63 @@
+id: task-1-quarry-to-nature-park-same-layout
+prompt: task-1-quarry-to-nature-park
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 8
+intro: >-
+  The second map is a plan, not a finished park, so this answer uses "would" and "is to" for the
+  changes instead of the past tense.
+paragraphs:
+  - >-
+    The maps compare a former quarry and the land around it as they are now with the layout proposed
+    for a nature park on the same site.
+  - >-
+    Overall, a disused industrial area would become a place of water and trees with facilities for
+    visitors. The basic layout, however, would hardly change, as nearly every new feature would take
+    the position of an existing one.
+  - >-
+    At present, the quarry occupies most of the centre of the site. There is a works building to the
+    west of it and an area of waste ground to the east. Farmland runs along the whole of the
+    northern edge, while a road for lorries crosses the site from west to east in the south.
+  - >-
+    Under the plans, the quarry is to become a lake, with a reed bed along its northern shore. The
+    works building would be turned into a visitor centre, and a car park would be added just to the
+    south of it. On the opposite side of the lake, trees would replace the waste ground. In the
+    north, most of the farmland would be kept, but its eastern end, roughly a third of the strip,
+    would be used as a campsite. Finally, the lorry road would give way to a footpath following the
+    same route.
+annotations:
+  - id: proposed
+    phrase: "the layout proposed for a nature park"
+    kind: structure
+    note: "Makes it clear at once that the second map shows a plan and not something that has happened."
+  - id: layout-overview
+    phrase: "The basic layout, however, would hardly change"
+    kind: structure
+    note: "The overview goes beyond a list of changes and points out what the two maps have in common."
+  - id: occupies
+    phrase: "occupies most of the centre"
+    kind: vocabulary
+    note: "A precise verb for how much space something takes up on a map."
+  - id: while
+    phrase: "while a road for lorries crosses"
+    kind: linking
+    note: "Joins two features on opposite sides of the site in one sentence."
+    sense: while.contrast
+  - id: is-to-become
+    phrase: "is to become a lake"
+    kind: grammar
+    note: '"Is to" + verb is a formal way to describe something that is planned.'
+  - id: would-be-turned
+    phrase: "would be turned into a visitor centre"
+    kind: grammar
+    note: 'A passive with "would" describes a planned change without saying who will make it.'
+  - id: roughly
+    phrase: "roughly a third of the strip"
+    kind: vocabulary
+    note: "Estimates a size from the map and shows that it is only an estimate."
+    sense: roughly.about
+  - id: give-way
+    phrase: "give way to a footpath"
+    kind: vocabulary
+    note: 'Another way to say "be replaced by", which avoids repeating "replace".'
