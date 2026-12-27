@@ -1,8 +1,23 @@
+import { AnswerComparison } from "@/features/speaking/answer-comparison";
 import { CueCardPoints } from "@/features/speaking/cue-card-points";
 import { EditAssessment } from "@/features/speaking/edit-assessment";
 import { SpeakingTimers } from "@/features/speaking/speaking-timers";
 
 import { Section, Specimen } from "./section";
+
+const NOW = new Date("2026-12-27T12:00:00Z");
+const answer = (number: number, days: number, words: number | null, rating: number | null) => ({
+  id: `00000000-0000-4000-8000-00000000000${number}`,
+  number,
+  createdAt: new Date(NOW.getTime() - days * 86_400_000),
+  durationSeconds: number === 1 ? 0 : 60 + number * 15,
+  words,
+  current: number === 3,
+  fluencyRating: rating,
+  vocabularyRating: rating,
+  grammarRating: rating,
+  pronunciationRating: rating,
+});
 
 export function SpeakingSection() {
   return (
@@ -42,6 +57,22 @@ export function SpeakingSection() {
             },
             notes: "Pause less before the second point.",
             transcript: null,
+          }}
+        />
+      </Specimen>
+      <Specimen
+        title="Answers to one question"
+        note="On a saved attempt, once there are two (§10.3j). The links lead to the Speaking Lab"
+        bare
+        className="max-w-reading"
+      >
+        <AnswerComparison
+          now={NOW}
+          hrefOf={() => "/speaking"}
+          comparison={{
+            answers: [answer(3, 0, 148, 6), answer(2, 3, 121, 6), answer(1, 9, null, null)],
+            total: 3,
+            previous: { number: 2, transcript: "I usually go there on Sundays, when it is quiet." },
           }}
         />
       </Specimen>
