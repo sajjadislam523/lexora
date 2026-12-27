@@ -45,3 +45,14 @@ Signed in on the production site:
 ## 5. Rollback
 
 Use Vercel Instant Rollback to the latest deployment before this release. There is nothing to undo in the database. Until you undo the rollback or promote a deployment, Vercel doesn't put new production deployments on the domain.
+
+## 6. Release record (27 December 2026)
+
+Recorded by Claude Code from GitHub, Vercel and the live site.
+
+- **Label and merge.** The owner added `owner-approved` to PR #233 (head `4c29860`) at 16:34 UTC. CI ran every check, merged it as `36eaa8f` at 16:45 UTC and tagged `v0.24.0`, which points at the merge commit.
+- **Deploy.** Vercel's production deployment of `36eaa8f` was ready at 16:46 UTC.
+- **Database.** Nothing to run: no migration and no content import.
+- **Checked signed out:** the landing page, Sign-in and Explore load, the design system page shows the new comparison, and the Writing Lab and an attempt's address send a visitor to sign in.
+- **Runtime errors.** Vercel shows none in the two hours up to this check, a few minutes after the deploy.
+- **Not checked yet:** section 4, which needs a signed-in learner.

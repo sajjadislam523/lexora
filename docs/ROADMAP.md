@@ -45,7 +45,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Latest release.** `v0.23.0`, Phase 23 (Compare Your Answers), on 27 December 2026 ([release record](specs/phase-23-release-runbook.md#6-release-record-27-december-2026)). Before it, `v0.22.0`, Phase 22 (Transcript Check), on 26 December 2026 ([release record](specs/phase-22-release-runbook.md#6-release-record-26-december-2026)), `v0.21.0`, Phase 21 (Common Mistakes in the Writing Check), on 25 December 2026 ([release record](specs/phase-21-release-runbook.md#7-release-record-25-december-2026)), and `v0.20.0`, Phase 20 (Task 1 Maps), on 24 December 2026 ([release record](specs/phase-20-release-runbook.md#7-release-record-25-december-2026)), a few hours after `v0.19.0`, Phase 19 (Word Order; [release record](specs/phase-19-release-runbook.md#7-release-record-25-december-2026)). Phase 24 (Compare Your Essays) is built and waits for the owner's approval.
+**Latest release.** `v0.24.0`, Phase 24 (Compare Your Essays), on 27 December 2026 ([release record](specs/phase-24-release-runbook.md#6-release-record-27-december-2026)). Before it, `v0.23.0`, Phase 23 (Compare Your Answers), on 27 December 2026 ([release record](specs/phase-23-release-runbook.md#6-release-record-27-december-2026)), `v0.22.0`, Phase 22 (Transcript Check), on 26 December 2026 ([release record](specs/phase-22-release-runbook.md#6-release-record-26-december-2026)), `v0.21.0`, Phase 21 (Common Mistakes in the Writing Check), on 25 December 2026 ([release record](specs/phase-21-release-runbook.md#7-release-record-25-december-2026)), and `v0.20.0`, Phase 20 (Task 1 Maps), on 24 December 2026 ([release record](specs/phase-20-release-runbook.md#7-release-record-25-december-2026)), a few hours after `v0.19.0`, Phase 19 (Word Order; [release record](specs/phase-19-release-runbook.md#7-release-record-25-december-2026)). No phase is in progress; the owner chooses the next one.
 
 ---
 
@@ -799,9 +799,9 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ---
 
-## Phase 24 — Compare Your Essays 🚧
+## Phase 24 — Compare Your Essays ✅ (approved, PR #233, `v0.24.0`)
 
-**Status:** built on `phase/24-compare-writing`. On 27 December 2026 the owner chose "Smaller phases first" over a Reading Lab; Claude Code picked this one ([specification](specs/phase-24-compare-writing.md), [release runbook](specs/phase-24-release-runbook.md)).
+**Status:** built on `phase/24-compare-writing`. On 27 December 2026 the owner chose "Smaller phases first" over a Reading Lab; Claude Code picked this one. Release: `v0.24.0` (27 December 2026, PR #233, merge `36eaa8f`), with no migration and no content import ([specification](specs/phase-24-compare-writing.md), [release runbook](specs/phase-24-release-runbook.md)).
 
 **Goal:** a learner who answers a Writing prompt again sees their finished answers side by side.
 
