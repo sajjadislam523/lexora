@@ -17,6 +17,8 @@ import { RecentAttempts } from "@/features/writing/writing-dashboard";
 import { requireSession } from "@/server/auth/session";
 import {
   getWritingAttemptWithPrompt,
+  listFinishedAnswersToPrompt,
+  listLatestWritingAssessments,
   listWritingAssessments,
   type WritingAssessment,
   type WritingAttemptWithPrompt,
@@ -46,6 +48,8 @@ vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
 vi.mock("@/server/repositories/writing-attempts", () => ({
   getWritingAttemptWithPrompt: vi.fn(),
   listWritingAssessments: vi.fn(async () => []),
+  listFinishedAnswersToPrompt: vi.fn(async () => ({ answers: [], total: 0 })),
+  listLatestWritingAssessments: vi.fn(async () => []),
 }));
 vi.mock("@/features/writing/load-model-answers", () => ({
   loadModelAnswers: vi.fn(async () => []),
@@ -138,6 +142,95 @@ describe("the route", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(getWritingAttemptWithPrompt).mockRejectedValueOnce(new Error("down"));
     expect(await generateMetadata(props)).toEqual({ title: "Writing attempt" });
+  });
+});
+
+describe("the comparison with the other answers (Phase 24)", () => {
+  const props = { params: Promise.resolve({ id: ID }), searchParams: Promise.resolve({}) };
+  const page = async () =>
+    renderToStaticMarkup(await WritingAttemptPage(props)).replaceAll("<!-- -->", "");
+  const answer = (number: number, id: string, previousDraft: string | null = null) => ({
+    id,
+    number,
+    completedAt: new Date(Date.now() - (20 - number) * 86_400_000),
+    elapsedSeconds: number === 12 ? 0 : 2_290,
+    wordCount: 1_000 + number,
+    previousDraft,
+  });
+  const completed = () => found({ status: "completed", completedAt: at, draft: "My own words." });
+  beforeEach(() => vi.mocked(listFinishedAnswersToPrompt).mockClear());
+
+  it("lists the finished answers with their latest ratings, and opens the one before", async () => {
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValue(completed());
+    vi.mocked(listFinishedAnswersToPrompt).mockResolvedValueOnce({
+      answers: [answer(13, ID), answer(12, "other-12", "What I wrote before.")],
+      total: 13,
+    });
+    vi.mocked(listLatestWritingAssessments).mockResolvedValueOnce([
+      {
+        attemptId: ID,
+        taskAchievementResponse: 6,
+        coherenceCohesion: 7,
+        lexicalResource: 6,
+        grammarAccuracy: 5,
+        createdAt: at,
+      },
+    ]);
+    const html = await page();
+    expect(listFinishedAnswersToPrompt).toHaveBeenCalledExactlyOnceWith(
+      "learner",
+      completed().prompt.id,
+      ID,
+      10,
+    );
+    expect(listLatestWritingAssessments).toHaveBeenCalledWith("learner", [ID, "other-12"]);
+    const section = html
+      .split('<section aria-labelledby="answers-title"')[1]!
+      .split("</section>")[0]!;
+    expect(section).toContain("Showing 2 of your 13 answers.");
+    expect(section).toContain("Answer 13 (this one)");
+    expect(section).toMatch(/href="\/writing\/attempts\/other-12"[^>]*>Answer 12</);
+    expect(section).toContain("Completed 7 days ago");
+    // This prompt is a Task 1, so its first criterion has that task's name.
+    for (const text of ["Task Achievement", "1,013", "38 minutes", "Not timed"]) {
+      expect(section).toContain(text);
+    }
+    expect(section.match(/Not rated/g)).toHaveLength(4);
+    expect(section).toContain("What you wrote in answer 12");
+    expect(section).toContain("What I wrote before.");
+  });
+
+  it("is left out while the learner is writing, and with a single finished answer", async () => {
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValue(found());
+    expect(await page()).not.toContain("Your answers to this prompt");
+    expect(listFinishedAnswersToPrompt).not.toHaveBeenCalled();
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValue(completed());
+    vi.mocked(listFinishedAnswersToPrompt).mockResolvedValueOnce({
+      answers: [answer(1, ID)],
+      total: 1,
+    });
+    expect(await page()).not.toContain("Your answers to this prompt");
+  });
+
+  it("offers no earlier text when that answer is blank", async () => {
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValue(completed());
+    vi.mocked(listFinishedAnswersToPrompt).mockResolvedValueOnce({
+      answers: [answer(2, ID), answer(1, "other-1", " \n ")],
+      total: 2,
+    });
+    const html = await page();
+    expect(html).toContain("Your answers to this prompt");
+    expect(html).not.toContain("What you wrote in answer");
+  });
+
+  it("says so when the others can't be read, and the page still works", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(getWritingAttemptWithPrompt).mockResolvedValue(completed());
+    vi.mocked(listFinishedAnswersToPrompt).mockRejectedValueOnce(new TypeError("secret detail"));
+    const html = await page();
+    expect(html).toContain("Your other answers aren’t available right now");
+    expect(html).toContain("My own words.");
+    expect(log.mock.calls).toEqual([["Writing answers failed to load", "TypeError"]]);
   });
 });
 

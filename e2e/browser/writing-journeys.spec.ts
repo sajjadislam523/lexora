@@ -19,6 +19,7 @@ import { expect, test } from "./fresh-learner";
  *    already over it), the spell check choice survives a reload, and leaving unsaved text asks.
  * 6. The writing check finds a common mistake by keyboard at 320px, selects it in the draft without
  *    changing it, and dismisses it (Phase 21).
+ * 7. Finished answers to one prompt are compared, and never while the learner writes (Phase 24).
  *
  * Requests are held, failed or lost with `page.route`, and the timer and the announcement's pause
  * run on `page.clock`, so nothing waits on a fixed sleep. Each held request is released within a
@@ -491,4 +492,50 @@ test("finds a common mistake by keyboard at 320px, shows it in the draft and dis
   await finding.getByRole("button", { name: /^Dismiss/ }).press("Enter");
   await expect(page.getByRole("heading", { name: "Common mistakes" })).toBeFocused();
   await expect(page.getByText("1 dismissed for this visit")).toBeVisible();
+});
+
+test("compares the finished answers to one prompt by keyboard at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const heading = page.getByRole("heading", { name: "Your answers to this prompt" });
+  const write = async (text: string) => {
+    const { field } = await openEditor(page, await startAttempt(page, TEST_PROMPTS.task2.id));
+    await field.fill(text);
+    // Not while writing, whatever was finished before.
+    await expect(heading).toHaveCount(0);
+    await page.getByRole("button", { name: "Finish attempt" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Finish attempt" }).click();
+    await expect(page.getByText("This attempt can’t be changed.")).toBeVisible();
+  };
+  await write("Working from home is good.");
+  await expect(heading).toHaveCount(0);
+
+  await write("Working from home is good because it saves time.");
+  await expect(heading).toBeVisible();
+  const row = page.getByRole("row", { name: /Answer 2 \(this one\)/ });
+  await expect(row.getByRole("cell", { name: "9", exact: true })).toBeAttached();
+  await expect(row.getByText("Not rated")).toHaveCount(4);
+  await page.getByText("What you wrote in answer 1").press("Enter");
+  await expect(page.getByText("Working from home is good.", { exact: true })).toBeVisible();
+  // The table scrolls on its own, from the keyboard too; the page doesn't.
+  const table = page.getByRole("group", { name: /^Your answers to this prompt/ });
+  await table.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => table.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  // New ratings show as soon as they are saved.
+  for (const name of [
+    "Task Response",
+    "Coherence and Cohesion",
+    "Lexical Resource",
+    "Grammatical Range and Accuracy",
+  ]) {
+    await page.getByLabel(name, { exact: true }).selectOption("6");
+  }
+  await page.getByRole("button", { name: "Save assessment" }).click();
+  await expect(row.getByRole("cell", { name: "6", exact: true })).toHaveCount(4);
+
+  await page.getByRole("link", { name: "Answer 1", exact: true }).press("Enter");
+  await expect(page.getByRole("row", { name: /Answer 1 \(this one\)/ })).toBeVisible();
+  await expect(page.getByText(/^What you wrote in answer/)).toHaveCount(0);
 });

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, lte, ne, or, sql } from "drizzle-orm";
 
 import { visibleContentStatuses } from "@/server/content/draft-preview";
 import { db } from "@/server/db/client";
@@ -198,6 +198,75 @@ export async function countWritingAttempts(userId: string): Promise<number> {
     .from(writingAttempts)
     .where(and(eq(writingAttempts.userId, userId), ne(writingAttempts.status, "archived")));
   return row?.total ?? 0;
+}
+
+/** One of the learner's finished answers to a prompt, beside their others (Phase 24). */
+export type FinishedAnswer = Pick<WritingAttempt, "id" | "elapsedSeconds" | "wordCount"> & {
+  completedAt: Date;
+  /** 1 for the first answer the learner still has. Deleting one renumbers the later ones. */
+  number: number;
+  /** The text of the answer finished just before the one asked for; null on every other. */
+  previousDraft: string | null;
+};
+
+/**
+ * The learner's latest finished answers to one prompt, newest first, and always `attemptId` itself
+ * and the answer finished just before it, however old (Phase 24). `total` counts them all. In the
+ * order they were finished. Unfinished and archived attempts are left out, so an `attemptId` that
+ * isn't completed finds only the others.
+ */
+export async function listFinishedAnswersToPrompt(
+  userId: string,
+  promptId: string,
+  attemptId: string,
+  limit: number,
+): Promise<{ answers: FinishedAnswer[]; total: number }> {
+  const inOrder = sql`(order by ${writingAttempts.completedAt}, ${writingAttempts.id})`;
+  const own = db
+    .select({
+      id: writingAttempts.id,
+      elapsedSeconds: writingAttempts.elapsedSeconds,
+      wordCount: writingAttempts.wordCount,
+      completedAt: writingAttempts.completedAt,
+      draft: writingAttempts.draft,
+      number: sql<number>`(row_number() over ${inOrder})::int`.as("number"),
+      /** The answer finished after this one. */
+      next: sql<string | null>`lead(${writingAttempts.id}) over ${inOrder}`.as("next"),
+      total: sql<number>`(count(*) over ())::int`.as("total"),
+    })
+    .from(writingAttempts)
+    .where(
+      and(
+        eq(writingAttempts.userId, userId),
+        eq(writingAttempts.promptId, promptId),
+        eq(writingAttempts.status, "completed"),
+      ),
+    )
+    .as("own");
+  const rows = await db
+    .select({
+      id: own.id,
+      elapsedSeconds: own.elapsedSeconds,
+      wordCount: own.wordCount,
+      completedAt: own.completedAt,
+      number: own.number,
+      previousDraft: sql<string | null>`case when ${own.next} = ${attemptId} then ${own.draft} end`,
+      total: own.total,
+    })
+    .from(own)
+    .where(
+      or(
+        lte(sql`${own.total} - ${own.number}`, limit - 1),
+        eq(own.id, attemptId),
+        eq(own.next, attemptId),
+      ),
+    )
+    .orderBy(desc(own.number));
+  return {
+    // `writing_attempts_completion`: a completed attempt always has its completion time.
+    answers: rows.map(({ total: _total, ...row }) => ({ ...row, completedAt: row.completedAt! })),
+    total: rows[0]?.total ?? 0,
+  };
 }
 
 /**

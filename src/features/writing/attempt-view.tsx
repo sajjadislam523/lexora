@@ -13,10 +13,12 @@ import type { SavedAssessment } from "@/writing/self-assessment";
 import { countWords } from "@/writing/word-count";
 
 import { AnalysisPanel } from "./analysis-panel";
+import { AnswerComparison } from "./answer-comparison";
 import { activityText, attemptHref, taskLabel, writingTimeText } from "./attempt-presentation";
 import { AttemptStatus } from "./attempt-status";
 import { FinishedAnswerHeading } from "./finished-notice";
 import { PromptBrief } from "./prompt-brief";
+import type { AnswerComparison as Comparison } from "./load-comparison";
 import type { ModelAnswerView } from "./load-model-answers";
 import { ModelAnswers } from "./model-answers";
 import { promptFacts, promptHref } from "./prompt-library";
@@ -26,8 +28,9 @@ import { WritingEditor } from "./writing-editor";
 
 /**
  * One of the learner's attempts (P9.4): what it answers, then their answer, side by side from xl
- * (P9.5), then the Phase 10 sections: the check of the writing (P10.5a), the learner's self-assessment
- * (P10.7b) and the model answers (P10.8b). In one column they follow the answer; from xl they sit under the prompt while the
+ * (P9.5), then the Phase 10 sections: the check of the writing (P10.5a), the learner's self-
+ * assessment (P10.7b), a completed attempt beside the others (Phase 24) and the model answers
+ * (P10.8b). In one column they follow the answer; from xl they sit under the prompt while the
  * answer stays in view on the right. Only an attempt in progress can be edited, whatever has become
  * of its prompt. A finished one links to its prompt to start again (P10.9c), but only while the
  * prompt is visible: once it is retired, its page is a 404.
@@ -37,12 +40,15 @@ export function WritingAttemptView({
   prompt,
   modelAnswers,
   assessments,
+  comparison,
   canStartAgain,
   now,
 }: WritingAttemptWithPrompt & {
   modelAnswers: ModelAnswerView[] | null;
   /** Newest first; null when they couldn't be read. */
   assessments: SavedAssessment[] | null;
+  /** A completed attempt beside the learner's others; null when they couldn't be read. */
+  comparison?: Comparison | null;
   /** Whether the prompt's own page is visible to the learner. */
   canStartAgain: boolean;
   now: Date;
@@ -106,6 +112,9 @@ export function WritingAttemptView({
             now={now.toISOString()}
             canAssess={attempt.status !== "archived"}
           />
+          {attempt.status === "completed" && comparison !== undefined ? (
+            <AnswerComparison comparison={comparison} taskType={prompt.taskType} now={now} />
+          ) : null}
           <ModelAnswers answers={modelAnswers} />
         </div>
       </div>
