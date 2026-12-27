@@ -1,0 +1,85 @@
+id: task-2-rural-bus-cuts-bring-services-closer
+prompt: task-2-rural-bus-cuts
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-27, level: editorial }
+estimated_band: 7.5
+intro: >-
+  This answer describes two problems and then links each of its solutions to one of them, as the
+  task asks.
+paragraphs:
+  - >-
+    In many rural areas, villagers can no longer count on a regular bus into town. This leaves some
+    of them cut off from essential services and from other people, but flexible transport and
+    services that travel to the village could do much to help.
+  - >-
+    The most serious problem is access to services. Clinics, banks and larger shops are usually in
+    town, so a resident who does not drive may have to pay for a taxi or ask a neighbour for a lift
+    simply to see a doctor. Those on low incomes are hit hardest, because they are the least able to
+    afford a car or regular taxi fares. Work and education suffer as well. A teenager who attends
+    college in town, for instance, may have to give up the course if the only bus arrives after
+    classes have begun.
+  - >-
+    A less visible problem is loneliness. For many older villagers, the weekly trip to market is as
+    much about meeting friends as about shopping. Once that trip becomes impossible, they may go for
+    days without a proper conversation, which can harm their mental health.
+  - >-
+    Since large buses are expensive to run for a few passengers, the most practical way to restore
+    access is a smaller vehicle that runs only when it is needed. Residents could book a shared
+    minibus the day before, and the driver would plan a route around their appointments, with the
+    local council covering part of the cost. As a trip to town is not always feasible, even by
+    minibus, a mobile clinic or library could also visit each village on a fixed day. To reduce
+    loneliness, these visits could take place in the village hall, where people could stay for tea
+    and a chat.
+  - >-
+    To sum up, losing a bus service limits villagers' access to healthcare, work and education, and
+    leaves some of them isolated. Bookable minibuses and visiting services would not replace a full
+    timetable, but together they would tackle both problems at a reasonable cost.
+annotations:
+  - id: rural
+    phrase: "rural areas"
+    kind: vocabulary
+    note: "The standard term for the countryside in essays about where people live."
+    sense: rural.countryside
+  - id: preview
+    phrase: "flexible transport and services that travel to the village"
+    kind: structure
+    note: "The introduction already names the solutions, so the reader knows where the essay is going."
+  - id: access
+    phrase: "access to services"
+    kind: vocabulary
+    note: '"Access to" + noun names the problem in a few words.'
+    sense: access.noun
+  - id: for-instance
+    phrase: "for instance,"
+    kind: linking
+    note: "Introduces one person's situation, which makes the problem easy to picture."
+    sense: for-instance.example
+  - id: as-much-as
+    phrase: "as much about meeting friends as about shopping"
+    kind: grammar
+    note: '"As much … as …" gives two reasons equal weight in one phrase.'
+  - id: mental-health
+    phrase: "mental health"
+    kind: vocabulary
+    note: "A precise term for the state of a person's mind and feelings."
+    sense: mental-health.mind
+  - id: since
+    phrase: "Since large buses are expensive"
+    kind: linking
+    note: "Gives the cause first, so that the solution follows from it."
+    sense: since.cause
+  - id: feasible
+    phrase: "feasible"
+    kind: vocabulary
+    note: "A formal word for something that can be done in practice."
+    sense: feasible.possible
+  - id: linked-solution
+    phrase: "To reduce loneliness,"
+    kind: structure
+    note: "Links this solution to the second problem, as the task asks."
+  - id: tackle
+    phrase: "tackle both problems"
+    kind: vocabulary
+    note: "A strong verb for making a real effort to deal with a problem."
+    sense: tackle.deal-with

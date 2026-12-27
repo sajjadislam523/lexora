@@ -1,0 +1,82 @@
+id: task-2-free-study-afternoon-learning-to-choose
+prompt: task-2-free-study-afternoon
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-27, level: editorial }
+estimated_band: 7
+intro: >-
+  This answer agrees strongly from the first paragraph, gives one reason in each main paragraph, and
+  then answers the most likely objection.
+paragraphs:
+  - >-
+    It is sometimes suggested that teenagers should have an afternoon each week to explore a topic
+    of their own, with support from a teacher. I strongly agree with this idea, because it would
+    make students more independent and help them to discover what interests them.
+  - >-
+    The main reason is that students would learn how to organise their own work. In most lessons,
+    the teacher chooses the topic, the materials and the tasks. This is efficient, but it gives
+    students little practice in planning. If they had to choose a question, find information and
+    decide when their project was finished, they would develop skills that are needed at university
+    and at work. A student who wants to know how bridges are built, for example, would soon find out
+    that a clear question is harder to write than it looks.
+  - >-
+    Another reason is that free study can reveal interests that the normal timetable does not cover.
+    Schools can only offer a limited number of subjects, so a student may leave school without ever
+    exploring film-making, astronomy or the history of their own town. A few hours spent on a
+    subject like this could lead to a hobby or even a career. In addition, students tend to work
+    harder when they care about a topic, and this motivation may spread to their other classes.
+  - >-
+    Some people worry that the time would be wasted, or that students would fall behind in important
+    subjects such as mathematics. However, this is exactly why the teacher's role matters. By
+    checking plans and asking students to present what they have learned, a teacher can make sure
+    that the time is used well. Besides, one afternoon is only a small part of the school week.
+  - >-
+    In conclusion, I firmly believe that secondary schools should introduce a weekly afternoon of
+    free study. With a teacher's guidance, it would teach students to manage their own work and give
+    them the chance to find something they truly enjoy learning.
+annotations:
+  - id: position
+    phrase: "I strongly agree with this idea"
+    kind: structure
+    note: 'Answers "How far do you agree?" directly, and the same view returns in the conclusion.'
+  - id: main-reason
+    phrase: "The main reason is that"
+    kind: structure
+    note: "A clear topic sentence: the reader knows what the whole paragraph will explain."
+  - id: conditional
+    phrase: "If they had to choose a question"
+    kind: grammar
+    note: 'The second conditional suits a suggestion that hasn''t been tried yet: "if they had to …, they would …".'
+  - id: skills
+    phrase: "develop skills that are needed"
+    kind: vocabulary
+    note: '"Develop" is the natural verb to use with "skills".'
+    sense: skill.ability
+  - id: lead-to
+    phrase: "could lead to a hobby"
+    kind: vocabulary
+    note: 'Links a small beginning to a later result; "could" keeps the claim reasonable.'
+    sense: lead-to.cause
+  - id: in-addition
+    phrase: "In addition,"
+    kind: linking
+    note: "Adds a further benefit of letting students follow their interests."
+    sense: in-addition.addition
+  - id: tend-to
+    phrase: "tend to work harder"
+    kind: vocabulary
+    note: "Makes a general claim careful: this is usually true, but not always."
+  - id: objection
+    phrase: "Some people worry that"
+    kind: structure
+    note: "Presents the other side fairly before answering it, which makes the opinion stronger."
+  - id: however
+    phrase: "However,"
+    kind: linking
+    note: "Turns from the objection to the writer's reply."
+    sense: however.contrast
+  - id: in-conclusion
+    phrase: "In conclusion,"
+    kind: linking
+    note: "Signals the final paragraph, which repeats the position in new words."
+    sense: in-conclusion.end
