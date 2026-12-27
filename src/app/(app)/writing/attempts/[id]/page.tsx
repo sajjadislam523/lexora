@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { WritingAttemptUnavailable, WritingAttemptView } from "@/features/writing/attempt-view";
 import { loadAssessments } from "@/features/writing/load-assessments";
 import { loadAttempt } from "@/features/writing/load-attempt";
+import { loadComparison } from "@/features/writing/load-comparison";
 import { loadModelAnswers } from "@/features/writing/load-model-answers";
 import { requireSession } from "@/server/auth/session";
 import { showDrafts, visibleContentStatuses } from "@/server/content/draft-preview";
@@ -29,15 +30,20 @@ export default async function WritingAttemptPage(props: Props) {
   const found = await loadAttempt(session.user.id, id);
   if (!found) return <WritingAttemptUnavailable id={id} />;
   // Read only once the attempt is known to be the learner's: a 404 reads nothing more (P10.8b).
-  const [modelAnswers, assessments] = await Promise.all([
+  const [modelAnswers, assessments, comparison] = await Promise.all([
     loadModelAnswers(found.prompt.id),
     loadAssessments(session.user.id, found.attempt.id),
+    // Only finished answers are compared, so nothing about it changes while the learner writes.
+    found.attempt.status === "completed"
+      ? loadComparison(session.user.id, found.attempt)
+      : undefined,
   ]);
   return (
     <WritingAttemptView
       {...found}
       modelAnswers={modelAnswers}
       assessments={assessments}
+      comparison={comparison}
       canStartAgain={visibleContentStatuses(showDrafts()).includes(found.prompt.status)}
       now={new Date()}
     />
