@@ -1,8 +1,8 @@
 id: task-2-experience-gifts-time-together
 prompt: task-2-experience-gifts
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-27, level: editorial }
 estimated_band: 6.5
 intro: >-
   This answer is clear and complete: it gives each question its own paragraph and an example. Its
