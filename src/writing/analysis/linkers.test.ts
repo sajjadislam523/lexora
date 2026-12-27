@@ -23,6 +23,7 @@ const LINKERS = [
   linker("however", ["contrast"], ["start", "middle", "end"]),
   linker("although", ["concession", "contrast"], ["start", "middle"], ["although", "though"]),
   linker("in addition", ["addition"], ["start", "middle"], ["in addition", "in addition to"]),
+  linker("because", ["cause"], ["start", "middle"]),
   linker("since", ["cause"], ["start", "middle"]),
   linker("while", ["contrast", "concession"], ["start", "middle"], ["while", "whilst"]),
   linker("what's more", ["addition"], ["start"], ["what's more", "whats more"]),
@@ -85,14 +86,29 @@ describe("finding linking words", () => {
     "It has risen since last year.",
     "They waited for a while.",
     "It is worth while.",
+    "They stayed because of the rain.",
   ])("finds none in %j", (text) => expect(texts(text)).toEqual([]));
 
   it.each([
+    ["They stayed because it rained.", ["because"]],
+    ["It works because, of course, it is quick.", ["because"]],
+    ["it works because of course it is quick", ["because"]],
     ["Since the cost is high, people drive.", ["Since"]],
     ["They drive, since it is quick.", ["since"]],
     ["While some drive, others walk.", ["While"]],
     ["It gave him an A, while she failed.", ["while"]],
   ])("finds the linker in %j", (text, expected) => expect(texts(text)).toEqual(expected));
+
+  it('tells "because of" from "because of course"', () => {
+    const linkers = [
+      linker("because", ["cause"], ["middle"]),
+      linker("because of", [], ["middle"]),
+    ];
+    const found = (text: string) =>
+      findLinkers(text, tokenise(text), linkers).map(({ headword }) => headword);
+    expect(found("they stayed because of the rain")).toEqual(["because of"]);
+    expect(found("it works because of course it is quick")).toEqual(["because"]);
+  });
 
   it("says one is overused from three uses, not before", () => {
     const used = (times: number) => find("However, it rose. ".repeat(times))[0]!;

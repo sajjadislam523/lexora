@@ -103,9 +103,15 @@ const TIME_AFTER_SINCE = new Set(
   ),
 );
 
-/** The two linkers whose word often means something else: "since 1990" and "for a while". */
+/** Linkers whose word is often something else: "since 1990", "for a while" and "because of". */
 function hasOtherMeaning(words: readonly string[], tokens: readonly Token[], at: number) {
+  if (words.join(" ") === "because of") return tokens[at + 2]?.normalised === "course";
   if (words.length > 1) return false;
+  if (words[0] === "because") {
+    const [of, noun] = [tokens[at + 1], tokens[at + 2]];
+    // "Because, of course, it is quick" still gives a reason.
+    return of?.normalised === "of" && !of.startsClause && noun?.normalised !== "course";
+  }
   if (words[0] === "while") {
     const before = tokens[at - 1]?.normalised;
     return !tokens[at]!.startsClause && (before === "a" || before === "worth");

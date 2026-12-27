@@ -22,7 +22,10 @@ import {
   type SpeakingAttempt,
   type SpeakingAttemptSummary,
 } from "@/server/repositories/speaking-attempts";
+import { usedExpressions } from "@/server/speaking/used-expressions";
 
+vi.mock("@/language", () => ({ languageContent: {} }));
+vi.mock("@/server/speaking/used-expressions", () => ({ usedExpressions: vi.fn() }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -80,6 +83,7 @@ beforeEach(() => {
   vi.mocked(listAnswersToQuestion)
     .mockReset()
     .mockResolvedValue({ answers: [answer], total: 1 });
+  vi.mocked(usedExpressions).mockReset().mockResolvedValue({ offered: 0, used: [] });
   vi.mocked(listSpeakingAttempts).mockReset().mockResolvedValue([summary]);
   vi.mocked(countSpeakingAttempts).mockReset().mockResolvedValue(1);
 });
@@ -160,6 +164,43 @@ describe("an attempt's page", () => {
     vi.mocked(listAnswersToQuestion).mockRejectedValue(new Error("secret"));
     const html = await attemptPage();
     expect(html).toContain("Your other answers aren’t available right now");
+    expect(html).toContain("Too many pauses.");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
+    log.mockRestore();
+  });
+
+  it("shows the useful expressions in the saved transcript (Phase 26)", async () => {
+    const transcript = "We went by public transport.";
+    vi.mocked(getSpeakingAttemptWithQuestion).mockResolvedValue({
+      attempt: { ...attempt, transcript },
+      question,
+    });
+    const term = {
+      senseId: "public-transport.travel",
+      term: "public transport",
+      meaning: "Buses and trains.",
+      href: "/language/public-transport",
+      times: 2,
+      excerpt: { text: transcript, start: 11, end: 27 },
+    };
+    vi.mocked(usedExpressions).mockResolvedValue({ offered: 20, used: [term] });
+    const html = await attemptPage();
+    expect(vi.mocked(usedExpressions).mock.calls[0]!.slice(0, 2)).toEqual([transcript, question]);
+    expect(html).toContain("Expressions you used");
+    expect(html).toMatch(/href="\/language\/public-transport" target="_blank"/);
+    expect(html).toContain("twice");
+    expect(html).toMatch(/We went by <mark[^>]*>public transport<\/mark>\./);
+
+    vi.mocked(usedExpressions).mockResolvedValue({ offered: 20, used: [] });
+    expect(await attemptPage()).toContain("None this time.");
+  });
+
+  it("shows no expressions without a transcript, and works when they can't be read", async () => {
+    expect(await attemptPage()).not.toContain("Expressions you used");
+    const log = vi.spyOn(console, "error").mockReturnValue();
+    vi.mocked(usedExpressions).mockRejectedValue(new Error("secret"));
+    const html = await attemptPage();
+    expect(html).toContain("The expressions aren’t available right now");
     expect(html).toContain("Too many pauses.");
     expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
     log.mockRestore();

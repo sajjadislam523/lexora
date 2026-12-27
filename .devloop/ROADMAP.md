@@ -299,3 +299,13 @@ Goal: a model answer for every kind of Task 1 question, and on more Task 2 topic
 - [ ] P25.3 Publish the approved answers and write the release runbook. Done when: only approved answers are `published`
 - [ ] P25.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
 - [ ] P25.5 Record the release and the content import
+
+## Phase 26: Expressions You Used
+
+Goal: a saved Speaking answer shows which of the question's useful expressions the learner used. No AI, no migration and no content import. The owner said "you can start building that" on 27 December 2026, while Phase 25 waits for the owner's review; Claude Code picked this one. Specification: [phase-26-expressions-used.md](../docs/specs/phase-26-expressions-used.md).
+
+- [x] P26.0 Kickoff: this section, the specification and the status lines
+- [x] P26.1 The expressions used, on a saved attempt's page. Done when: unit, integration, page and browser tests cover it, at 320px too
+- [x] P26.2 The [release runbook](../docs/specs/phase-26-release-runbook.md). Done when: it lists what the owner reads, runs and checks
+- [x] P26.3 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [x] P26.4 Record the release in the runbook and the status lines. Done when: the docs name `v0.26.0` as the latest release
