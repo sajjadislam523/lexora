@@ -27,6 +27,7 @@ import type {
   MistakeHit,
   PatternHit,
   RelationHit,
+  SenseForm,
   SenseFacets,
   SenseRef,
   SenseTexts,
@@ -643,10 +644,10 @@ export class DatabaseLanguageRepository
     }));
   }
 
-  async formsOfSenses(senseIds: readonly string[]): Promise<{ senseId: string; form: string }[]> {
+  async formsOfSenses(senseIds: readonly string[]): Promise<SenseForm[]> {
     if (senseIds.length === 0) return [];
     const rows = await this.db
-      .select({ senseId: senses.id, form: itemForms.normalized })
+      .select({ senseId: senses.id, form: itemForms.normalized, formType: itemForms.formType })
       .from(senses)
       .innerJoin(languageItems, eq(languageItems.id, senses.itemId))
       .innerJoin(itemForms, eq(itemForms.itemId, languageItems.id))

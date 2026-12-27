@@ -1,4 +1,3 @@
-import { ExternalLink } from "lucide-react";
 import { Suspense } from "react";
 
 import { SaveIconButton } from "@/components/language/save-icon-button";
@@ -8,22 +7,14 @@ import { FUNCTION_LABEL, TOPIC_LABEL } from "@/language/filter-labels";
 import type { Topic } from "@/language/schema/vocabulary";
 import type { UsefulExpression, UsefulExpressions } from "@/server/speaking/useful-expressions";
 
+import { ExpressionLink } from "./expression-link";
+
 function Expression({ expression }: { expression: UsefulExpression }) {
   const { term, senseLabel, meaning, href, senseId } = expression;
   return (
     <li className="flex items-start justify-between gap-3 py-2.5">
       <div className="min-w-0 space-y-0.5">
-        {/* A new tab: this page may hold a recording that isn't saved yet. */}
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener"
-          className="inline-flex max-w-full items-center gap-1 rounded-xs type-term-sm wrap-break-word text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {term}
-          <ExternalLink aria-hidden className="size-3.5 shrink-0 text-subtle-foreground" />
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+        <ExpressionLink term={term} href={href} />
         <p className="type-caption text-muted-foreground">{meaning}</p>
       </div>
       <SaveIconButton target={{ senseId, label: senseLabel ? `${term} — ${senseLabel}` : term }} />

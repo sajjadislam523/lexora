@@ -7,6 +7,7 @@ import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
 import { daysAgo } from "@/learning/days-ago";
 import type { AttemptedQuestion, SpeakingAttempt } from "@/server/repositories/speaking-attempts";
+import type { ExpressionsUsed } from "@/server/speaking/used-expressions";
 import type { SpeakingRatings } from "@/speaking/self-assessment";
 
 import { AnswerComparison } from "./answer-comparison";
@@ -16,6 +17,7 @@ import type { AnswerComparison as Comparison } from "./compare-answers";
 import { CueCardPoints } from "./cue-card-points";
 import { EditAssessment } from "./edit-assessment";
 import { partLabel, questionFacts, questionHref } from "./question-library";
+import { UsedExpressions } from "./used-expressions";
 
 function ratingsOf(attempt: SpeakingAttempt): SpeakingRatings | null {
   const { fluencyRating, vocabularyRating, grammarRating, pronunciationRating } = attempt;
@@ -33,6 +35,7 @@ export function SpeakingAttemptView({
   attempt,
   question,
   comparison,
+  expressions,
   canPractiseAgain,
   now,
 }: {
@@ -40,6 +43,8 @@ export function SpeakingAttemptView({
   question: AttemptedQuestion;
   /** Beside the learner's other answers to the question; null when they couldn't be read. */
   comparison: Comparison | null;
+  /** The question's useful expressions in the saved transcript; null when they couldn't be read. */
+  expressions: ExpressionsUsed | null;
   /** False when the question is no longer published. */
   canPractiseAgain: boolean;
   now: Date;
@@ -85,6 +90,7 @@ export function SpeakingAttemptView({
             transcript: attempt.transcript,
           }}
         />
+        <UsedExpressions found={expressions} />
         <AnswerComparison comparison={comparison} now={now} />
         {canPractiseAgain ? (
           <Button asChild variant="outline">
