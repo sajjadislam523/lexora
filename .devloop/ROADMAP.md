@@ -276,4 +276,5 @@ Goal: a learner who answers a Speaking question again sees their answers side by
 - [x] P23.0 Kickoff: this section, the specification and the status lines
 - [x] P23.1 The comparison on a saved attempt's page. Done when: unit, integration, page and browser tests cover it, by keyboard and at 320px
 - [x] P23.2 The [release runbook](../docs/specs/phase-23-release-runbook.md). Done when: it lists what the owner reads, runs and checks
-- [ ] P23.3 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [x] P23.3 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [x] P23.4 Record the release in the runbook and the status lines. Done when: the docs name `v0.23.0` as the latest release

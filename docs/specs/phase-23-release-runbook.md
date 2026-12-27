@@ -42,3 +42,14 @@ Signed in on the production site:
 ## 5. Rollback
 
 Use Vercel Instant Rollback to the latest deployment before this release. There is nothing to undo in the database. Until you undo the rollback or promote a deployment, Vercel doesn't put new production deployments on the domain.
+
+## 6. Release record (27 December 2026)
+
+Recorded by Claude Code from GitHub, Vercel and the live site.
+
+- **Label and merge.** The owner added `owner-approved` to PR #230 (head `5a78b17`) at 15:31 UTC. CI ran every check, merged it as `f8f1fb3` at 15:44 UTC and tagged `v0.23.0`, which points at the merge commit.
+- **Deploy.** Vercel's production deployment of `f8f1fb3` was ready at 15:45 UTC.
+- **Database.** Nothing to run: no migration and no content import.
+- **Checked signed out:** the landing page, Sign-in and Explore load, the design system page shows the new comparison, and the Speaking Lab and a saved attempt's address send a visitor to sign in.
+- **Runtime errors.** Vercel shows none since the deploy. The day before, on 26 December from 18:00:41 to 18:00:48 UTC, 42 page requests failed because the database refused connections ("server login has been failing"). That was about 21 hours before this release, and none are recorded since.
+- **Not checked yet:** section 4, which needs a signed-in learner.
