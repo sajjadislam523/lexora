@@ -1,8 +1,8 @@
 id: task-1-staff-training-hours-large-firms-ahead
 prompt: task-1-staff-training-hours
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-27, level: editorial }
 estimated_band: 7
 intro: >-
   This answer compares the two groups of firms sector by sector, from the most training to the

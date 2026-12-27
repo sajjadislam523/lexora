@@ -1,8 +1,8 @@
 id: task-2-farmland-back-to-nature-poorest-land-first
 prompt: task-2-farmland-back-to-nature
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-27, level: editorial }
 estimated_band: 8.5
 intro: >-
   This answer presents each position through the reasons people hold it, then decides between them

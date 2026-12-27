@@ -1,8 +1,8 @@
 id: task-1-home-technology-changing-places
 prompt: task-1-home-technology
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-27, level: editorial }
 estimated_band: 8
 intro: >-
   This answer groups the devices by how their ownership changed instead of describing the table row

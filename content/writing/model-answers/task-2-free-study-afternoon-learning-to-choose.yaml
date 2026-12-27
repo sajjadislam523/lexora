@@ -1,8 +1,8 @@
 id: task-2-free-study-afternoon-learning-to-choose
 prompt: task-2-free-study-afternoon
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-27, level: editorial }
 estimated_band: 7
 intro: >-
   This answer agrees strongly from the first paragraph, gives one reason in each main paragraph, and

@@ -1,8 +1,8 @@
 id: task-2-pay-later-shopping-easy-to-overspend
 prompt: task-2-pay-later-shopping
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-27, level: editorial }
 estimated_band: 8
 intro: >-
   This answer gives the benefits a fair hearing, but its opinion is clear from the start, and the

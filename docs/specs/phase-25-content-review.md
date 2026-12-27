@@ -2,6 +2,8 @@
 
 Written: 27 December 2026 · For: the owner · Content: 9 new Writing model answers
 
+> **Review record (27 December 2026).** The owner checked the answers and wrote "I approve all nine", with no changes. Claude Code ticked the boxes from those words, and the nine are published with `reviewer: owner`.
+
 Claude wrote these answers (`author: claude`), and a second Claude pass checked them. Learners see an answer only once it is approved here, published and imported. **Only the owner ticks a box here**, or someone the owner asks to.
 
 Everything you need is on this page, so you can read it on a phone: the question, its data or maps, the answer and the notes learners see.
@@ -17,7 +19,7 @@ The band is Lexora's own estimate and is never shown as an official IELTS score.
 
 ## 1. Staff training by sector and firm size
 
-- [ ] Task 1 · Bar chart · Intermediate · estimated band 7 · 213 words · [`task-1-staff-training-hours-large-firms-ahead`](../../content/writing/model-answers/task-1-staff-training-hours-large-firms-ahead.yaml)
+- [x] Task 1 · Bar chart · Intermediate · estimated band 7 · 213 words · [`task-1-staff-training-hours-large-firms-ahead`](../../content/writing/model-answers/task-1-staff-training-hours-large-firms-ahead.yaml)
 
 **Question**
 
@@ -59,7 +61,7 @@ This answer compares the two groups of firms sector by sector, from the most tra
 
 ## 2. Technology in the home, 2005–2025
 
-- [ ] Task 1 · Table · Advanced · estimated band 8 · 239 words · [`task-1-home-technology-changing-places`](../../content/writing/model-answers/task-1-home-technology-changing-places.yaml)
+- [x] Task 1 · Table · Advanced · estimated band 8 · 239 words · [`task-1-home-technology-changing-places`](../../content/writing/model-answers/task-1-home-technology-changing-places.yaml)
 
 **Question**
 
@@ -101,7 +103,7 @@ This answer groups the devices by how their ownership changed instead of describ
 
 ## 3. A new use for an office roof
 
-- [ ] Task 1 · Maps · Beginner · estimated band 7 · 181 words · [`task-1-office-roof-empty-space-filled`](../../content/writing/model-answers/task-1-office-roof-empty-space-filled.yaml)
+- [x] Task 1 · Maps · Beginner · estimated band 7 · 181 words · [`task-1-office-roof-empty-space-filled`](../../content/writing/model-answers/task-1-office-roof-empty-space-filled.yaml)
 
 **Question**
 
@@ -138,7 +140,7 @@ This answer describes the roof as it was and then as it is, working from north t
 
 ## 4. Plans for an old quarry
 
-- [ ] Task 1 · Maps · Advanced · estimated band 8 · 213 words · [`task-1-quarry-to-nature-park-same-layout`](../../content/writing/model-answers/task-1-quarry-to-nature-park-same-layout.yaml)
+- [x] Task 1 · Maps · Advanced · estimated band 8 · 213 words · [`task-1-quarry-to-nature-park-same-layout`](../../content/writing/model-answers/task-1-quarry-to-nature-park-same-layout.yaml)
 
 **Question**
 
@@ -175,7 +177,7 @@ The second map is a plan, not a finished park, so this answer uses "would" and "
 
 ## 5. An afternoon to study anything
 
-- [ ] Task 2 · Opinion · Beginner · estimated band 7 · 327 words · [`task-2-free-study-afternoon-learning-to-choose`](../../content/writing/model-answers/task-2-free-study-afternoon-learning-to-choose.yaml)
+- [x] Task 2 · Opinion · Beginner · estimated band 7 · 327 words · [`task-2-free-study-afternoon-learning-to-choose`](../../content/writing/model-answers/task-2-free-study-afternoon-learning-to-choose.yaml)
 
 **Question**
 
@@ -212,7 +214,7 @@ This answer agrees strongly from the first paragraph, gives one reason in each m
 
 ## 6. Fewer buses to villages
 
-- [ ] Task 2 · Problems and solutions · Intermediate · estimated band 7.5 · 330 words · [`task-2-rural-bus-cuts-bring-services-closer`](../../content/writing/model-answers/task-2-rural-bus-cuts-bring-services-closer.yaml)
+- [x] Task 2 · Problems and solutions · Intermediate · estimated band 7.5 · 330 words · [`task-2-rural-bus-cuts-bring-services-closer`](../../content/writing/model-answers/task-2-rural-bus-cuts-bring-services-closer.yaml)
 
 **Question**
 
@@ -249,7 +251,7 @@ This answer describes two problems and then links each of its solutions to one o
 
 ## 7. Buy now, pay later
 
-- [ ] Task 2 · Benefits and drawbacks · Intermediate · estimated band 8 · 319 words · [`task-2-pay-later-shopping-easy-to-overspend`](../../content/writing/model-answers/task-2-pay-later-shopping-easy-to-overspend.yaml)
+- [x] Task 2 · Benefits and drawbacks · Intermediate · estimated band 8 · 319 words · [`task-2-pay-later-shopping-easy-to-overspend`](../../content/writing/model-answers/task-2-pay-later-shopping-easy-to-overspend.yaml)
 
 **Question**
 
@@ -286,7 +288,7 @@ This answer gives the benefits a fair hearing, but its opinion is clear from the
 
 ## 8. Giving farmland back to nature
 
-- [ ] Task 2 · Discussion · Advanced · estimated band 8.5 · 348 words · [`task-2-farmland-back-to-nature-poorest-land-first`](../../content/writing/model-answers/task-2-farmland-back-to-nature-poorest-land-first.yaml)
+- [x] Task 2 · Discussion · Advanced · estimated band 8.5 · 348 words · [`task-2-farmland-back-to-nature-poorest-land-first`](../../content/writing/model-answers/task-2-farmland-back-to-nature-poorest-land-first.yaml)
 
 **Question**
 
@@ -323,7 +325,7 @@ This answer presents each position through the reasons people hold it, then deci
 
 ## 9. Experiences as gifts
 
-- [ ] Task 2 · Two-part question · Beginner · estimated band 6.5 · 310 words · [`task-2-experience-gifts-time-together`](../../content/writing/model-answers/task-2-experience-gifts-time-together.yaml)
+- [x] Task 2 · Two-part question · Beginner · estimated band 6.5 · 310 words · [`task-2-experience-gifts-time-together`](../../content/writing/model-answers/task-2-experience-gifts-time-together.yaml)
 
 **Question**
 
