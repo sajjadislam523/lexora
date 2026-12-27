@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray, lte, or, sql } from "drizzle-orm";
 
 import { visibleContentStatuses } from "@/server/content/draft-preview";
 import { db } from "@/server/db/client";
@@ -27,6 +27,8 @@ export type SpeakingRatings = {
   grammarRating: number;
   pronunciationRating: number;
 };
+
+type SpeakingRatingColumn = keyof SpeakingRatings;
 
 /** Where the browser keeps the recording: both fields or neither. */
 export type SpeakingAudioReference = {
@@ -230,6 +232,68 @@ export async function countSpeakingAttempts(userId: string): Promise<number> {
     .from(speakingAttempts)
     .where(eq(speakingAttempts.userId, userId));
   return row?.total ?? 0;
+}
+
+/** One of the learner's answers to a question, beside their others (Phase 23). */
+export type AnswerToQuestion = Pick<
+  SpeakingAttempt,
+  "id" | "durationSeconds" | "transcript" | "createdAt" | SpeakingRatingColumn
+> & {
+  /** 1 for the first answer the learner still has. Deleting one renumbers the later ones. */
+  number: number;
+};
+
+/**
+ * The learner's latest answers to one question, newest first, and always `attemptId` itself and
+ * the answer just before it, however old (Phase 23). `total` counts them all. Answers are in the order they were made: changing an
+ * old one's notes doesn't move it.
+ */
+export async function listAnswersToQuestion(
+  userId: string,
+  questionId: string,
+  attemptId: string,
+  limit: number,
+): Promise<{ answers: AnswerToQuestion[]; total: number }> {
+  const own = db
+    .select({
+      id: speakingAttempts.id,
+      durationSeconds: speakingAttempts.durationSeconds,
+      transcript: speakingAttempts.transcript,
+      createdAt: speakingAttempts.createdAt,
+      fluencyRating: speakingAttempts.fluencyRating,
+      vocabularyRating: speakingAttempts.vocabularyRating,
+      grammarRating: speakingAttempts.grammarRating,
+      pronunciationRating: speakingAttempts.pronunciationRating,
+      number:
+        sql<number>`(row_number() over (order by ${speakingAttempts.createdAt}, ${speakingAttempts.id}))::int`.as(
+          "number",
+        ),
+      /** The answer made after this one. */
+      next: sql<
+        string | null
+      >`lead(${speakingAttempts.id}) over (order by ${speakingAttempts.createdAt}, ${speakingAttempts.id})`.as(
+        "next",
+      ),
+      total: sql<number>`(count(*) over ())::int`.as("total"),
+    })
+    .from(speakingAttempts)
+    .where(and(eq(speakingAttempts.userId, userId), eq(speakingAttempts.questionId, questionId)))
+    .as("own");
+  const rows = await db
+    .select()
+    .from(own)
+    .where(
+      or(
+        lte(sql`${own.total} - ${own.number}`, limit - 1),
+        eq(own.id, attemptId),
+        eq(own.next, attemptId),
+      ),
+    )
+    .orderBy(desc(own.number));
+  return {
+    answers: rows.map(({ total: _total, next: _next, ...answer }) => answer),
+    total: rows[0]?.total ?? 0,
+  };
 }
 
 /**

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { SpeakingAttemptUnavailable, SpeakingAttemptView } from "@/features/speaking/attempt-view";
-import { loadAttempt } from "@/features/speaking/load-attempt";
+import { loadAttempt, loadComparison } from "@/features/speaking/load-attempt";
 import { requireSession } from "@/server/auth/session";
 import { showDrafts, visibleContentStatuses } from "@/server/content/draft-preview";
 
@@ -27,6 +27,7 @@ export default async function SpeakingAttemptPage(props: Props) {
   return (
     <SpeakingAttemptView
       {...found}
+      comparison={await loadComparison(session.user.id, found.attempt)}
       canPractiseAgain={visibleContentStatuses(showDrafts()).includes(found.question.status)}
       now={new Date()}
     />
