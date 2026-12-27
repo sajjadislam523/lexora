@@ -278,3 +278,12 @@ Goal: a learner who answers a Speaking question again sees their answers side by
 - [x] P23.2 The [release runbook](../docs/specs/phase-23-release-runbook.md). Done when: it lists what the owner reads, runs and checks
 - [x] P23.3 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
 - [x] P23.4 Record the release in the runbook and the status lines. Done when: the docs name `v0.23.0` as the latest release
+
+## Phase 24: Compare Your Essays
+
+Goal: a learner who answers a Writing prompt again sees their finished answers side by side. No AI, no migration and no content import. The owner chose "Smaller phases first" on 27 December 2026; Claude Code picked this one. Specification: [phase-24-compare-writing.md](../docs/specs/phase-24-compare-writing.md).
+
+- [x] P24.0 Kickoff: this section, the specification and the status lines
+- [x] P24.1 The comparison on a completed attempt's page, with one table for both labs. Done when: integration, page and browser tests cover it, by keyboard and at 320px
+- [x] P24.2 The [release runbook](../docs/specs/phase-24-release-runbook.md). Done when: it lists what the owner reads, runs and checks
+- [ ] P24.3 The phase PR into `main` for the owner. Done when: CI passes on the phase PR

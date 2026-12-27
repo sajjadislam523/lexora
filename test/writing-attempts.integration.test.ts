@@ -27,6 +27,7 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
   // Their own learners, so the attempts they need don't change what the lists above them hold.
   const returning = `it-returning-${run}`;
   const neighbour = `it-neighbour-${run}`;
+  const comparing = `it-comparing-${run}`;
   const ratings = {
     taskAchievementResponse: 6,
     coherenceCohesion: 7,
@@ -42,7 +43,7 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
     };
     const { db, schema } = mod;
     await db.insert(schema.users).values(
-      [learner, other, returning, neighbour].map((id) => ({
+      [learner, other, returning, neighbour, comparing].map((id) => ({
         id,
         name: "Writer",
         email: `${id}@lexora.test`,
@@ -82,7 +83,7 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
     const { db, schema } = mod;
     await db
       .delete(schema.users)
-      .where(inArray(schema.users.id, [learner, other, returning, neighbour]));
+      .where(inArray(schema.users.id, [learner, other, returning, neighbour, comparing]));
     await db
       .delete(schema.writingPrompts)
       .where(inArray(schema.writingPrompts.id, [published, draftPrompt, retired]));
@@ -587,6 +588,103 @@ describe.skipIf(!hasDatabase)("Writing attempts", () => {
       await mod.repo.addWritingAssessment(other, theirs.id, ratings);
       expect(await mod.repo.listLatestWritingAssessments(learner, [theirs.id])).toEqual([]);
       expect(await mod.repo.listLatestWritingAssessments(other, [theirs.id])).toHaveLength(1);
+    });
+  });
+
+  describe("comparing the answers to one prompt (Phase 24)", () => {
+    it("lists only the learner's finished answers, in the order they were finished", async () => {
+      const { db, schema } = mod;
+      const finish = async (userId: string, draft: string, day: number) => {
+        const { id } = (await start(userId))!;
+        await mod.repo.saveWritingDraft(userId, id, {
+          draft,
+          elapsedSeconds: 60 * day,
+          expectedRevision: 0,
+        });
+        await mod.repo.completeWritingAttempt(userId, id, { elapsedSeconds: 0 });
+        await db
+          .update(schema.writingAttempts)
+          // Started in the opposite order, which must not matter.
+          .set({
+            completedAt: new Date(Date.UTC(2026, 0, day)),
+            startedAt: new Date(Date.UTC(2025, 0, 20 - day)),
+          })
+          .where(eq(schema.writingAttempts.id, id));
+        return id;
+      };
+      const ids: string[] = [];
+      for (const [index, draft] of ["One.", "One two.", "One two three.", "Four."].entries()) {
+        ids.push(await finish(comparing, draft, index + 1));
+      }
+      const unfinished = (await start(comparing))!;
+      const archived = await finish(comparing, "Hidden.", 9);
+      await db
+        .update(schema.writingAttempts)
+        .set({ status: "archived" })
+        .where(eq(schema.writingAttempts.id, archived));
+      const theirs = await finish(neighbour, "Not yours.", 3);
+
+      const list = async (attemptId: string, limit: number, userId = comparing) => {
+        const { answers, total } = await mod.repo.listFinishedAnswersToPrompt(
+          userId,
+          published,
+          attemptId,
+          limit,
+        );
+        return {
+          total,
+          answers: answers.map(({ id, number, previousDraft }) => [number, id, previousDraft]),
+        };
+      };
+      const answer = (number: number, previousDraft: string | null = null) => [
+        number,
+        ids[number - 1],
+        previousDraft,
+      ];
+      expect(await list(ids[3]!, 10)).toEqual({
+        total: 4,
+        answers: [answer(4), answer(3, "One two three."), answer(2), answer(1)],
+      });
+      // An old answer comes with the one before it, whose text only it gets.
+      expect(await list(ids[1]!, 1)).toEqual({
+        total: 4,
+        answers: [answer(4), answer(2), answer(1, "One.")],
+      });
+      expect(await list(ids[0]!, 1)).toEqual({ total: 4, answers: [answer(4), answer(1)] });
+      expect(await list(unfinished.id, 1)).toEqual({ total: 4, answers: [answer(4)] });
+
+      const { answers } = await mod.repo.listFinishedAnswersToPrompt(
+        comparing,
+        published,
+        ids[2]!,
+        10,
+      );
+      expect(answers[1]).toEqual({
+        id: ids[2],
+        number: 3,
+        wordCount: 3,
+        elapsedSeconds: 180,
+        completedAt: new Date(Date.UTC(2026, 0, 3)),
+        previousDraft: null,
+      });
+      // Another learner asking for these gets only their own.
+      expect(await list(ids[3]!, 10, neighbour)).toEqual({
+        total: 1,
+        answers: [[1, theirs, null]],
+      });
+
+      // Two finished at the same moment keep one order.
+      await db
+        .update(schema.writingAttempts)
+        .set({ completedAt: new Date(Date.UTC(2026, 0, 9)) })
+        .where(inArray(schema.writingAttempts.id, ids.slice(2)));
+      const [older, newer] = ids.slice(2).sort();
+      const tied = (await list(newer!, 10)).answers.slice(0, 2);
+      expect(tied.map(([, id]) => id)).toEqual([newer, older]);
+      expect(tied.map(([, , previousDraft]) => previousDraft)).toEqual([
+        null,
+        (await row(older!)).draft,
+      ]);
     });
   });
 

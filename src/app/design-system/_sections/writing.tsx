@@ -2,6 +2,7 @@ import { TaskOneVisual } from "@/components/lexora/task-one-visual";
 import { AnalysisResults } from "@/components/analysis/analysis-results";
 import { AttemptStatus } from "@/features/writing/attempt-status";
 import { ModelAnswers } from "@/features/writing/model-answers";
+import { AnswerComparison } from "@/features/writing/answer-comparison";
 import { SelfAssessment } from "@/features/writing/self-assessment";
 import { WordCountIndicator } from "@/features/writing/word-count-indicator";
 
@@ -73,6 +74,44 @@ export function WritingSection() {
           now={SAMPLE_ASSESSMENTS_NOW}
           canAssess={false}
           headingId="sample-self-assessment-archived"
+        />
+      </Specimen>
+      <Specimen
+        title="Answers to one prompt"
+        note="On a completed attempt, once there are two (§10.3d). The links lead to the Writing Lab"
+        bare
+        className="max-w-reading"
+      >
+        <AnswerComparison
+          taskType="task_2"
+          now={new Date(SAMPLE_ASSESSMENTS_NOW)}
+          hrefOf={() => "/writing"}
+          comparison={{
+            total: 2,
+            answers: [2, 1].map((number) => ({
+              id: `sample-${number}`,
+              number,
+              completedAt: new Date(
+                new Date(SAMPLE_ASSESSMENTS_NOW).getTime() - (3 - number) * 432_000_000,
+              ),
+              elapsedSeconds: number === 1 ? 45 : 9_300,
+              wordCount: number === 1 ? 231 : 268,
+              ratings:
+                number === 1
+                  ? null
+                  : {
+                      taskAchievementResponse: 6,
+                      coherenceCohesion: 7,
+                      lexicalResource: 6,
+                      grammarAccuracy: 6,
+                    },
+              current: number === 2,
+            })),
+            previous: {
+              number: 1,
+              draft: "Many people now work from home.\n\nThis has two benefits.",
+            },
+          }}
         />
       </Specimen>
       <Specimen
