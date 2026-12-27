@@ -1,0 +1,84 @@
+id: task-2-farmland-back-to-nature-poorest-land-first
+prompt: task-2-farmland-back-to-nature
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 8.5
+intro: >-
+  This answer presents each position through the reasons people hold it, then decides between them
+  by asking which loss could be made good.
+paragraphs:
+  - >-
+    Where the soil is poor, farmers work hard for very little, and opinions differ on whether such
+    land should be given back to nature. While I understand the wish to keep every field in
+    production, I find the case for letting the weakest land recover more convincing.
+  - >-
+    Those who favour continued farming begin with food security. A country that gives up fields,
+    they contend, becomes more dependent on imports, and a bad season abroad can then push up prices
+    at home. They also point out that a farm is more than a source of food. In hill country, for
+    instance, a few sheep farms may keep the local school and shop open, and skills passed down over
+    generations disappear quickly once the land is abandoned. Seen in this light, even a small
+    harvest has value that does not appear in the accounts.
+  - >-
+    Supporters of restoration reply that the least productive land adds little to the food supply
+    but could do much for the environment. Wetlands hold back floodwater, young forests absorb
+    carbon, and both provide habitats for species that intensive farming has driven out. Moreover,
+    the gains are not limited to the land itself: insects that return to a restored valley also
+    pollinate crops on the farms around it.
+  - >-
+    I am persuaded by the second position chiefly because of what each side stands to lose. If the
+    poorest fields are taken out of use, the food they produced can be replaced, whether by wasting
+    less or by raising yields on better soil. A species that dies out, however, is gone for good.
+    The concerns about rural communities are legitimate, but they are a reason to manage the change
+    carefully rather than to prevent it. Farmers could be paid to look after the recovering land, so
+    that their income and knowledge would stay in the area.
+  - >-
+    Ultimately, not every field has to produce food in order to be useful. Fertile land should
+    certainly go on being farmed, but the poorest would serve society better as forest or wetland,
+    as long as the people who depend on it are supported.
+annotations:
+  - id: position
+    phrase: "I find the case for letting the weakest land recover more convincing"
+    kind: structure
+    note: "States the writer's view in the introduction and limits it to the weakest land."
+  - id: contend
+    phrase: "they contend,"
+    kind: vocabulary
+    note: "Reports a claim as somebody else's opinion, which keeps the writer neutral here."
+    sense: contend.argue
+  - id: dependent-on
+    phrase: "more dependent on imports"
+    kind: vocabulary
+    note: 'The adjective takes "on", not "of".'
+    sense: dependent-on.need
+  - id: seen-in-this-light
+    phrase: "Seen in this light,"
+    kind: grammar
+    note: "A past participle clause that looks back at the whole paragraph and draws its point together."
+  - id: habitats
+    phrase: "habitats"
+    kind: vocabulary
+    note: "The exact word for the places where plants and animals naturally live."
+    sense: habitat.home
+  - id: moreover
+    phrase: "Moreover,"
+    kind: linking
+    note: "Adds a point that makes the same argument stronger."
+    sense: moreover.addition
+  - id: stands-to-lose
+    phrase: "what each side stands to lose"
+    kind: structure
+    note: "Gives the test the writer will use to choose between the two positions."
+  - id: rather-than
+    phrase: "a reason to manage the change carefully rather than to prevent it"
+    kind: grammar
+    note: "Accepts the other side's concern but draws a different conclusion from it."
+  - id: ultimately
+    phrase: "Ultimately,"
+    kind: linking
+    note: "Introduces the final judgement after both sides have been heard."
+    sense: ultimately.in-the-end
+  - id: as-long-as
+    phrase: "as long as the people who depend on it are supported"
+    kind: grammar
+    note: "Adds a condition to the final view, so it takes in the strongest point of the other side."

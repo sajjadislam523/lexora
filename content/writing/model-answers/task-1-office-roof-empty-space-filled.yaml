@@ -1,0 +1,61 @@
+id: task-1-office-roof-empty-space-filled
+prompt: task-1-office-roof
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 7
+intro: >-
+  This answer describes the roof as it was and then as it is, working from north to south both times
+  so that the two plans are easy to compare.
+paragraphs:
+  - >-
+    The two plans show how the flat roof of an office block has changed since 2015.
+  - >-
+    Overall, a roof that was largely empty has been filled with new features, including places to
+    grow plants and an area for sitting outside. The stairs and the water tank are the only original
+    features that remain.
+  - >-
+    In 2015, there was a staircase in the north-west corner and a water tank in the north-east, with
+    nothing between them. A wide empty space stretched across the middle of the roof from west to
+    east. To the south of it, there was a storage shed on the western side and air conditioning on
+    the eastern side.
+  - >-
+    Today, the stairs and the tank are still in the same corners, but solar panels have been
+    installed between them. The centre of the roof, which used to be empty, is now covered with
+    vegetable beds. There have been two changes in the south as well. The shed has been replaced by
+    a greenhouse of the same size, and there is a seating area where the air conditioning used to
+    be.
+annotations:
+  - id: present-perfect
+    phrase: "has changed since 2015"
+    kind: grammar
+    note: "The present perfect links the past to today, which is exactly what these two plans compare."
+  - id: overall
+    phrase: "Overall,"
+    kind: linking
+    note: "Signals the overview: the biggest change, and what has stayed the same."
+    sense: overall.summary
+  - id: remain
+    phrase: "the only original features that remain"
+    kind: structure
+    note: "The overview says what has not changed as well as what has."
+  - id: stretched
+    phrase: "stretched across the middle of the roof"
+    kind: vocabulary
+    note: 'Describes a long, wide area more exactly than "was in the middle".'
+  - id: to-the-south
+    phrase: "To the south of it,"
+    kind: structure
+    note: "Places the next features by direction, so the reader can follow the plan without seeing it."
+  - id: installed
+    phrase: "have been installed between them"
+    kind: grammar
+    note: "The passive keeps the attention on the new feature. Nobody needs to know who installed it."
+  - id: used-to
+    phrase: "which used to be empty"
+    kind: grammar
+    note: '"Used to" reminds the reader of the earlier plan while describing the later one.'
+  - id: replaced
+    phrase: "replaced by a greenhouse"
+    kind: vocabulary
+    note: "Names the old and the new feature together, so it is clear what took the place of what."

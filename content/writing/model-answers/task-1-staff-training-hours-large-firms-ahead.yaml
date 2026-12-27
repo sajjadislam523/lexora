@@ -1,0 +1,67 @@
+id: task-1-staff-training-hours-large-firms-ahead
+prompt: task-1-staff-training-hours
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 7
+intro: >-
+  This answer compares the two groups of firms sector by sector, from the most training to the
+  least, and points out the widest and narrowest gaps.
+paragraphs:
+  - >-
+    The bar chart shows how much training, in average hours per employee, companies in six sectors
+    of one country provided in 2024. Small firms, with under 50 employees, are compared with large
+    ones, which have at least 250.
+  - >-
+    Overall, staff at large firms received more training than those at small firms in every sector.
+    Healthcare and finance were the two leading sectors in both groups, although their order was
+    different, while hospitality came last in both.
+  - >-
+    Among large firms, finance employees had the most training, at 40 hours a year, followed by
+    healthcare workers, with 33 hours. In small firms, by contrast, healthcare was in first place
+    with 30 hours, well ahead of finance with 22. Finance was also the sector with the widest gap
+    between the two groups, at 18 hours, whereas the difference in healthcare was only 3 hours, the
+    smallest of all.
+  - >-
+    Manufacturing was third in both groups, and its large firms offered 26 hours, 11 more than its
+    small ones. Next came construction, where the figures were 18 hours at large firms and 12 at
+    small ones, and then retail, with 14 and 8 hours respectively. Hospitality staff received the
+    least training: just 5 hours at small firms and twice as much as that, 10 hours, at large ones.
+annotations:
+  - id: definition
+    phrase: "with under 50 employees"
+    kind: structure
+    note: 'Explains what "small" means in the writer''s own words, so the comparison is clear from the start.'
+  - id: overall
+    phrase: "Overall,"
+    kind: linking
+    note: "Signals the overview: the main patterns, before any figures."
+    sense: overall.summary
+  - id: although
+    phrase: "although their order was different"
+    kind: linking
+    note: "Adds an exception to a shared pattern in the same sentence."
+    sense: although.concession
+  - id: followed-by
+    phrase: "followed by healthcare workers"
+    kind: grammar
+    note: "A short way to put items in order without starting a new sentence."
+  - id: whereas
+    phrase: "whereas the difference in healthcare"
+    kind: linking
+    note: "Sets the widest gap directly against the narrowest one."
+    sense: whereas.contrast
+  - id: group-order
+    phrase: "third in both groups"
+    kind: structure
+    note: "One phrase covers two bars, so the reader isn't given the same ranking twice."
+  - id: respectively
+    phrase: "14 and 8 hours respectively"
+    kind: vocabulary
+    note: "Matches the two figures to large and small firms, in the order just used."
+    sense: respectively.in-order
+  - id: twice
+    phrase: "twice as much as"
+    kind: vocabulary
+    note: "Compares two figures as a multiple, which shows the size of the gap at once."
+    sense: twice-as-much-as.double

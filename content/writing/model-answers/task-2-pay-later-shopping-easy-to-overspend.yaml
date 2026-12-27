@@ -1,0 +1,82 @@
+id: task-2-pay-later-shopping-easy-to-overspend
+prompt: task-2-pay-later-shopping
+status: draft
+source: lexora-editorial
+review: { author: claude }
+estimated_band: 8
+intro: >-
+  This answer gives the benefits a fair hearing, but its opinion is clear from the start, and the
+  fourth paragraph explains why one side weighs more.
+paragraphs:
+  - >-
+    Paying for online purchases in interest-free instalments has become an everyday option. Although
+    it can be genuinely useful to careful shoppers, I believe that the drawbacks are greater,
+    because it makes purchases feel cheaper than they really are.
+  - >-
+    The chief benefit is flexibility. When something essential breaks down, such as a fridge, many
+    households struggle to replace it at once, and spreading the cost over several months allows
+    them to do so without borrowing at a high rate of interest. Paying in stages can also suit
+    people whose income changes from month to month. Provided that every payment is made on time,
+    the customer pays no more than the original price.
+  - >-
+    On the other hand, the same convenience encourages people to buy things they cannot afford. A
+    coat that costs 120 dollars looks far cheaper when the screen shows only the first of four
+    payments of 30, and one quick tap leaves no time for second thoughts. A further drawback is that
+    small commitments are easy to lose track of. Someone with five or six plans at different shops
+    may not notice how much of next month's salary has already been spent. If a payment is then
+    missed, there may be a late fee, and what began as a free service becomes a costly one.
+  - >-
+    Of the two sides, I find the drawbacks more serious. The benefits are real, but they go mainly
+    to shoppers who plan carefully and never miss a payment. The risks, by contrast, fall on those
+    with the least money to spare, for whom even a minor mistake can lead to debt. Only when an
+    unexpected bill arrives do many of them realise how little money they have left.
+  - >-
+    On balance, interest-free instalments are a helpful tool in an occasional emergency but a risky
+    habit for everyday shopping. Now that they are offered on so many ordinary purchases, their
+    disadvantages for shoppers outweigh their benefits.
+annotations:
+  - id: position
+    phrase: "I believe that the drawbacks are greater"
+    kind: structure
+    note: "Answers the question in the introduction, so the reader isn't left waiting for the writer's view."
+  - id: chief-benefit
+    phrase: "The chief benefit is flexibility."
+    kind: structure
+    note: "A very short topic sentence that names the point before explaining it."
+  - id: provided-that
+    phrase: "Provided that every payment is made on time"
+    kind: grammar
+    note: 'A more exact alternative to "if": it presents this as a condition that must be met.'
+  - id: other-hand
+    phrase: "On the other hand,"
+    kind: linking
+    note: "Moves from the benefits to the drawbacks."
+    sense: on-the-other-hand.other-side
+  - id: encourages
+    phrase: "encourages people to buy"
+    kind: vocabulary
+    note: "Shows influence without claiming that people are forced to buy."
+    sense: encourage.persuade
+  - id: further-drawback
+    phrase: "A further drawback"
+    kind: vocabulary
+    note: "Adds a second negative point and names it with a formal noun."
+    sense: drawback.disadvantage
+  - id: what-began
+    phrase: "what began as a free service becomes a costly one"
+    kind: grammar
+    note: 'A "what" clause as the subject brings out the change from free to expensive.'
+  - id: inversion
+    phrase: "Only when an unexpected bill arrives do many of them realise"
+    kind: grammar
+    note: 'After "Only when …" at the start, the main clause puts "do" before its subject, which adds emphasis.'
+  - id: on-balance
+    phrase: "On balance,"
+    kind: linking
+    note: "Signals a judgement made after looking at both sides."
+    sense: on-balance.weighing
+  - id: outweigh
+    phrase: "outweigh their benefits"
+    kind: vocabulary
+    note: "Answers the question about which side is greater in one precise verb."
+    sense: outweigh.more-important

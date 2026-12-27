@@ -288,3 +288,14 @@ Goal: a learner who answers a Writing prompt again sees their finished answers s
 - [x] P24.2 The [release runbook](../docs/specs/phase-24-release-runbook.md). Done when: it lists what the owner reads, runs and checks
 - [x] P24.3 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
 - [x] P24.4 Record the release in the runbook and the status lines. Done when: the docs name `v0.24.0` as the latest release
+
+## Phase 25: More Model Answers
+
+Goal: a model answer for every kind of Task 1 question, and on more Task 2 topics. Content only. The owner said "Yes, model answers" on 27 December 2026. Specification: [phase-25-model-answers.md](../docs/specs/phase-25-model-answers.md).
+
+- [x] P25.0 Kickoff: this section, the specification and the status lines
+- [x] P25.1 Nine draft model answers and the [review worksheet](../docs/specs/phase-25-content-review.md). Done when: `pnpm content:check` passes and a second pass has compared every Task 1 claim with the data
+- [ ] P25.2 Owner: read the worksheet and say which answers are ready
+- [ ] P25.3 Publish the approved answers and write the release runbook. Done when: only approved answers are `published`
+- [ ] P25.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [ ] P25.5 Record the release and the content import
