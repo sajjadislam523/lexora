@@ -12,7 +12,6 @@ Written: 27 December 2026 · For: the owner, releasing `phase/24-compare-writing
 - [ ] **Not while writing.** An attempt in progress shows no comparison and isn't counted.
 - [ ] **No verdict.** It shows figures and the learner's own latest ratings. It never says which answer is better.
 - [ ] **Speaking looks the same.** Its comparison now uses the same table, with the same columns and words. On a narrow tablet it scrolls sideways, and says so.
-- [ ] **PR #231.** This branch contains that docs-only record of `v0.23.0`. If #231 isn't merged yet, this release brings it in.
 
 ## 2. Check the branch (read-only)
 
