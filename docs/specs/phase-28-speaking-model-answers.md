@@ -4,7 +4,7 @@ Written: 28 December 2026 · Branch: `phase/28-speaking-model-answers` · Releas
 
 After saving a Speaking answer, a learner can read how Lexora would answer the same question, with notes on the language that makes it work. Writing has 17 model answers; the 35 Speaking questions have none. The owner chose "Speaking model answers" on 28 December 2026. No AI and no new dependency.
 
-**Waiting for the owner:** the new database table in section 3. Nothing that depends on it is built before they agree.
+The owner agreed to the new database table in section 3 the same day ("Yes, add the new table").
 
 ## 1. What the learner sees
 
@@ -23,10 +23,10 @@ After saving a Speaking answer, a learner can read how Lexora would answer the s
 
 Ten are few enough to read in one sitting. The other 25 questions can follow in later batches.
 
-- **Length** fits the question's speaking time: about 40 to 80 words in Part 1, 200 to 280 in Part 2 and 100 to 150 in Part 3.
+- **Length** fits the question's speaking time: 40 to 90 words in Part 1, 200 to 290 in Part 2 and 90 to 160 in Part 3.
 - **Style:** natural speech, with contractions and everyday linking, not a written essay. A Part 2 answer covers every point on its card.
 - Original text about an invented speaker, with no real people, places or brands. Three to eight notes each.
-- Claude drafts them. They stay `status: draft`, which production never shows, until the owner approves them.
+- Claude drafts them ([worksheet](phase-28-content-review.md)). They stay `status: draft`, which production never shows, until the owner approves them.
 
 ## 3. Data
 
@@ -37,6 +37,8 @@ The answers are YAML files in `content/speaking/model-answers/`, checked by `pnp
 Without the table there is no place for the answers: a Speaking question has no field for one, and the app never reads YAML at runtime.
 
 ## 4. Steps
+
+P28.1 to P28.3 are built together.
 
 1. **P28.1** Format, checks, table and import.
 2. **P28.2** The section on the attempt's page, shared with Writing where the markup is the same.

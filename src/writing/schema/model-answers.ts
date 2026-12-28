@@ -29,7 +29,8 @@ import {
   type AnnotationKind,
 } from "./vocabulary";
 
-const annotationSchema = z.strictObject({
+/** One note on a phrase of a model answer. Speaking's answers use it too (src/speaking/schema). */
+export const annotationSchema = z.strictObject({
   /** Unique within the answer. */
   id: key,
   /** Quoted exactly as it appears in the answer: same case, whole words, once. */
@@ -88,6 +89,61 @@ export function locateAnnotations(
 const senseKinds: readonly AnnotationKind[] = SENSE_ANNOTATION_KINDS;
 const promptPrefixes = Object.values(WRITING_TASK_DEFAULTS).map((task) => task.idPrefix);
 
+/** The notes' own rules: unique IDs, senses only where allowed, and phrases found once, apart. */
+export function checkAnnotations(
+  answer: { paragraphs: string[]; annotations: WritingAnnotationFile[] },
+  ctx: z.core.$RefinementCtx,
+) {
+  checkUnique(
+    ctx,
+    answer.annotations.map((a) => a.id),
+    "annotation id",
+    (i) => ["annotations", i, "id"],
+  );
+
+  for (const [i, annotation] of answer.annotations.entries()) {
+    if (annotation.sense !== undefined && !senseKinds.includes(annotation.kind)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["annotations", i, "sense"],
+        message: "only vocabulary and linking annotations link to a sense",
+      });
+    }
+  }
+
+  const located: { id: string; span: AnnotationSpan }[] = [];
+  const locations = locateAnnotations(answer.paragraphs, answer.annotations);
+  for (const [i, location] of locations.entries()) {
+    const annotation = answer.annotations[i]!;
+    const path = ["annotations", i, "phrase"];
+    if (location.status === "missing") {
+      ctx.addIssue({
+        code: "custom",
+        path,
+        message: `"${annotation.phrase}" doesn't occur in the answer (exact case, whole words)`,
+      });
+    } else if (location.status === "repeated") {
+      ctx.addIssue({
+        code: "custom",
+        path,
+        message: `"${annotation.phrase}" occurs ${location.count} times; quote enough words to make it unique`,
+      });
+    } else {
+      const { span } = location;
+      const other = located.find(
+        (seen) =>
+          seen.span.paragraph === span.paragraph &&
+          seen.span.start < span.end &&
+          span.start < seen.span.end,
+      );
+      if (other) {
+        ctx.addIssue({ code: "custom", path, message: `overlaps annotation "${other.id}"` });
+      }
+      located.push({ id: annotation.id, span });
+    }
+  }
+}
+
 export const writingModelAnswerSchema = z
   .strictObject({
     /** Permanent: `<prompt id>-<suffix>`, equal to the file name. */
@@ -130,55 +186,8 @@ export const writingModelAnswerSchema = z
       });
     }
 
-    checkUnique(
-      ctx,
-      answer.annotations.map((a) => a.id),
-      "annotation id",
-      (i) => ["annotations", i, "id"],
-    );
-
-    for (const [i, annotation] of answer.annotations.entries()) {
-      if (annotation.sense !== undefined && !senseKinds.includes(annotation.kind)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["annotations", i, "sense"],
-          message: "only vocabulary and linking annotations link to a sense",
-        });
-      }
-    }
-
-    const located: { id: string; span: AnnotationSpan }[] = [];
-    const locations = locateAnnotations(answer.paragraphs, answer.annotations);
-    for (const [i, location] of locations.entries()) {
-      const annotation = answer.annotations[i]!;
-      const path = ["annotations", i, "phrase"];
-      if (location.status === "missing") {
-        ctx.addIssue({
-          code: "custom",
-          path,
-          message: `"${annotation.phrase}" doesn't occur in the answer (exact case, whole words)`,
-        });
-      } else if (location.status === "repeated") {
-        ctx.addIssue({
-          code: "custom",
-          path,
-          message: `"${annotation.phrase}" occurs ${location.count} times; quote enough words to make it unique`,
-        });
-      } else {
-        const { span } = location;
-        const other = located.find(
-          (seen) =>
-            seen.span.paragraph === span.paragraph &&
-            seen.span.start < span.end &&
-            span.start < seen.span.end,
-        );
-        if (other) {
-          ctx.addIssue({ code: "custom", path, message: `overlaps annotation "${other.id}"` });
-        }
-        located.push({ id: annotation.id, span });
-      }
-    }
+    checkAnnotations(answer, ctx);
   });
 
 export type WritingModelAnswerFile = z.output<typeof writingModelAnswerSchema>;
-export type WritingAnnotationFile = WritingModelAnswerFile["annotations"][number];
+export type WritingAnnotationFile = z.output<typeof annotationSchema>;

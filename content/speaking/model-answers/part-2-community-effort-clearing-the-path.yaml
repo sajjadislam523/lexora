@@ -1,0 +1,61 @@
+id: part-2-community-effort-clearing-the-path
+question: part-2-community-effort
+status: draft
+source: lexora-editorial
+review: { author: claude }
+intro: >-
+  This answer describes a small local event. A Part 2 story doesn't need to be dramatic if the
+  details are clear.
+paragraphs:
+  - >-
+    I'm going to describe a weekend when the people in my village cleared an old footpath.
+    It runs along the river to the primary school, but after a big storm a few winters ago
+    it was blocked by fallen branches and mud. That meant children had to walk along the
+    main road instead, which has no pavement, so parents were really concerned about it.
+  - >-
+    The council said it could take months, so one of my neighbours, a retired nurse, decided
+    not to wait. She put a notice in the shop and set up a group chat, and within a few days
+    about thirty people had signed up. She was brilliant at organising. She divided us into
+    teams and gave each team a short section of the path, so nobody felt it was too much.
+  - >-
+    My own part was pretty small. I haven't got any tools, so I borrowed a wheelbarrow and
+    spent most of the Saturday moving mud. I also made far too many sandwiches. Other people
+    brought saws and spades, and even the teenagers got involved, which nobody expected.
+  - >-
+    By Sunday afternoon the whole path was open again, and on Monday morning the children
+    walked to school along the river. We were exhausted, but it was a lovely feeling.
+  - >-
+    The best result, though, was something we hadn't planned. I'd lived there for three
+    years and hardly knew anyone. Now I can't get to the shop without stopping for a chat,
+    and the same group meets every spring to keep the path clear.
+annotations:
+  - id: passive
+    phrase: "it was blocked by fallen branches and mud"
+    kind: grammar
+    note: "The passive keeps the path as the topic of the sentence."
+  - id: concerned
+    phrase: "parents were really concerned about it"
+    kind: vocabulary
+    note: "Slightly more formal than worried, and followed by about."
+    sense: concerned-about.worried
+  - id: signed-up
+    phrase: "about thirty people had signed up"
+    kind: grammar
+    note: "The past perfect after within a few days shows how quickly it was done."
+  - id: organising
+    phrase: "brilliant at organising"
+    kind: grammar
+    note: "Good, bad and brilliant take at + -ing for a skill."
+  - id: involved
+    phrase: "even the teenagers got involved"
+    kind: vocabulary
+    note: "Get involved means to start taking part. Use in before an activity."
+    sense: involved-in.taking-part
+  - id: best-result
+    phrase: "The best result, though,"
+    kind: structure
+    note: "Saves the most interesting point for the end, so the answer doesn't fade out."
+  - id: hardly
+    phrase: "hardly knew anyone"
+    kind: vocabulary
+    note: "Hardly means almost not. It goes with anyone, not with nobody."

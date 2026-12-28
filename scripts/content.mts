@@ -32,11 +32,18 @@ async function validate(): Promise<ValidatedContent | undefined> {
     console.error(`\n✗ ${count} content ${count === 1 ? "issue" : "issues"}`);
     return undefined;
   }
-  const { items, intents, sources, writingPrompts, writingModelAnswers, speakingQuestions } =
-    result.content;
+  const {
+    items,
+    intents,
+    sources,
+    writingPrompts,
+    writingModelAnswers,
+    speakingQuestions,
+    speakingModelAnswers,
+  } = result.content;
   const senses = items.reduce((total, item) => total + item.senses.length, 0);
   console.log(
-    `✓ content is valid: ${items.length} items, ${senses} senses, ${intents.length} intents, ${writingPrompts.length} writing prompts, ${writingModelAnswers.length} model answers, ${speakingQuestions.length} speaking questions, ${sources.length} sources`,
+    `✓ content is valid: ${items.length} items, ${senses} senses, ${intents.length} intents, ${writingPrompts.length} writing prompts, ${writingModelAnswers.length} model answers, ${speakingQuestions.length} speaking questions, ${speakingModelAnswers.length} speaking model answers, ${sources.length} sources`,
   );
   return result.content;
 }
@@ -106,6 +113,8 @@ function reportStats(content: ValidatedContent) {
   const questions = content.speakingQuestions.filter((q) => q.status === "published");
   const taskOf = new Map(content.writingPrompts.map((p) => [p.id, p.task_type]));
   const answers = content.writingModelAnswers.filter((a) => a.status === "published");
+  const partOf = new Map(content.speakingQuestions.map((q) => [q.id, q.part]));
+  const speakingAnswers = content.speakingModelAnswers.filter((a) => a.status === "published");
   const examples = senses.flatMap((sense) => sense.examples);
   const accepted = examples.reduce(
     (n, e) => n + (e.practice?.accept?.length ?? 0) + (e.practice?.accept_preposition?.length ?? 0),
@@ -130,6 +139,7 @@ function reportStats(content: ValidatedContent) {
     `writing prompts by essay type: ${tally(prompts.flatMap((p) => (p.task_type === "task_2" ? [p.essay_type] : []))).join(", ") || "none"}`,
     `model answers by task: ${tally(answers.map((a) => taskOf.get(a.prompt) ?? "unknown")).join(", ") || "none"}`,
     `speaking questions by part: ${tally(questions.map((q) => q.part)).join(", ") || "none"}`,
+    `speaking model answers by part: ${tally(speakingAnswers.map((a) => partOf.get(a.question) ?? "unknown")).join(", ") || "none"}`,
   ];
   console.log(`\nPublished dataset\n${lines.map((line) => `  ${line}`).join("\n")}`);
 }

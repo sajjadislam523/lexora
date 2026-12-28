@@ -83,3 +83,17 @@ export const SPEAKING_ATTEMPT_LIMITS = {
   notesChars: 2_000,
   audioKeyChars: 100,
 } as const;
+
+// ── Model answers ──────────────────────────────────────────────────────────────────────────
+
+/** How long an answer to each part may be, in words, to fit its speaking time at a natural pace. */
+export const SPEAKING_MODEL_ANSWER_WORDS = {
+  part_1: [40, 90],
+  part_2: [200, 290],
+  part_3: [90, 160],
+} as const satisfies Record<SpeakingPart, readonly [number, number]>;
+
+export const SPEAKING_MODEL_ANSWER_COUNTS = {
+  paragraphs: [1, 5],
+  annotations: [3, 8],
+} as const;

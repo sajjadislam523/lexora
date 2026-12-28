@@ -15,6 +15,7 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
+import type { WritingAnnotationFile } from "@/writing/schema/model-answers";
 import {
   SPEAKING_AUDIO_STORAGE_TYPES,
   SPEAKING_DIFFICULTIES,
@@ -103,6 +104,42 @@ export const speakingQuestions = pgTable(
       "speaking_questions_timings",
       sql`${table.speakingSeconds} > 0 and ${table.preparationSeconds} >= 0 and (${table.part} = 'part_2') = (${table.preparationSeconds} > 0)`,
     ),
+  ],
+);
+
+/** Like Writing's (Phase 28), without a band: a text can't show fluency or pronunciation. */
+export const speakingModelAnswers = pgTable(
+  "speaking_model_answers",
+  {
+    id: text().primaryKey(),
+    questionId: text()
+      .notNull()
+      .references(() => speakingQuestions.id, { onDelete: "restrict" }),
+    /** The paragraphs joined by blank lines. */
+    content: text().notNull(),
+    /** The editorial note shown before the answer; not part of the answer. */
+    intro: text(),
+    annotations: jsonb().$type<WritingAnnotationFile[]>().notNull(),
+    status: contentStatus().notNull(),
+    replacedBy: text(),
+    sourceId: text()
+      .notNull()
+      .references(() => contentSources.id),
+    authoredBy: text().notNull(),
+    reviewedBy: text(),
+    reviewedOn: date(),
+    reviewLevel: reviewLevel(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    // Named here for the same reason as the question's link above.
+    foreignKey({
+      name: "speaking_model_answers_replaced_by_fk",
+      columns: [table.replacedBy],
+      foreignColumns: [table.id],
+    }),
+    index("speaking_model_answers_question_status_idx").on(table.questionId, table.status),
   ],
 );
 

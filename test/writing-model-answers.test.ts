@@ -1,10 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  loadModelAnswers,
-  modelAnswerParagraphs,
-  modelAnswerViews,
-} from "@/features/writing/load-model-answers";
+import { modelAnswerParagraphs, modelAnswerViews } from "@/writing/model-answer-views";
+import { loadModelAnswers } from "@/features/writing/load-model-answers";
 import { languageContent } from "@/language";
 import { showDrafts } from "@/server/content/draft-preview";
 import {

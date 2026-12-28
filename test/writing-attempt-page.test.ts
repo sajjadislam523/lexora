@@ -8,8 +8,9 @@ import { WritingAutosaveIndicator } from "@/features/writing/autosave-indicator"
 import { openDraft } from "@/features/writing/draft-keeper";
 import { loadAssessments } from "@/features/writing/load-assessments";
 import { loadAttempt } from "@/features/writing/load-attempt";
-import { loadModelAnswers, type ModelAnswerView } from "@/features/writing/load-model-answers";
-import { estimateText, ModelAnswers } from "@/features/writing/model-answers";
+import type { ModelAnswerView } from "@/writing/model-answer-views";
+import { loadModelAnswers } from "@/features/writing/load-model-answers";
+import { estimateText, ModelAnswers } from "@/components/model-answers/model-answers";
 import { SelfAssessment } from "@/features/writing/self-assessment";
 import { openAttemptTimer, type TimerKeeper } from "@/features/writing/timer-keeper";
 import { WordCountIndicator } from "@/features/writing/word-count-indicator";

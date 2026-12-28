@@ -5,7 +5,7 @@
  */
 import type { LanguageResultCardProps } from "@/components/lexora/language-result-card";
 import type { BarChartData, LineChartData, TaskOneVisualData } from "@/writing/schema/content";
-import type { ModelAnswerView } from "@/features/writing/load-model-answers";
+import type { ModelAnswerView } from "@/writing/model-answer-views";
 import type { WritingAnalysis } from "@/writing/analysis/results";
 import type { SavedAssessment } from "@/writing/self-assessment";
 
