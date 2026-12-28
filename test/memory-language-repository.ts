@@ -317,12 +317,13 @@ export class MemoryLanguageRepository implements LanguageSearchRepository {
   async listCheckedMistakes() {
     return this.rows.mistakes
       .filter((m) => m.checkPatterns && this.isLiveSense(m.senseId))
-      .map(({ id, senseId, wrong, right, explanation, checkPatterns }) => ({
+      .map(({ id, senseId, wrong, right, explanation, type, checkPatterns }) => ({
         id,
         senseId,
         wrong,
         right,
         explanation,
+        type,
         patterns: checkPatterns!,
       }))
       .sort((a, b) => (a.id < b.id ? -1 : 1));

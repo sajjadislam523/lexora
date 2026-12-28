@@ -101,3 +101,10 @@ senses:
         explanation: Depends is already the verb, so it doesn't need "is" before it.
         check:
           - it's/its depends/depend
+      - id: in
+        wrong: "It depends in the weather."
+        right: "It depends on the weather."
+        type: preposition
+        explanation: 'Depend takes "on" before what decides the result.'
+        check:
+          - "depend/depends/depended in the weather/situation/person/price/budget"

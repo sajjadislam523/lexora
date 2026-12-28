@@ -52,3 +52,7 @@ senses:
         right: The rise can be attributed to higher prices.
         type: preposition
         explanation: Attribute always takes "to" before the cause.
+        check:
+          - "attributed by the fact that"
+          - "attributed by the increase/rise/growth/decline/lack in/of"
+          - "be attributed by higher/lower/rising/falling prices/costs/demand/wages/incomes/taxes"

@@ -45,3 +45,6 @@ senses:
         right: Students must adapt to a new culture.
         type: preposition
         explanation: '"Adapt to" + the new situation.'
+        check:
+          - "adapt/adapts/adapting with a/the/this/their new/different culture/environment/climate/situation/lifestyle/surroundings/country"
+          - "adapt/adapts/adapting with new/different cultures/environments/situations/surroundings"

@@ -45,3 +45,10 @@ senses:
         explanation: Dependent takes "on", like "depend on".
         check:
           - is/are/was/were/become/becoming/highly/heavily/too dependent of
+      - id: from
+        wrong: "The economy is dependent from tourism."
+        right: "The economy is dependent on tourism."
+        type: preposition
+        explanation: 'Dependent takes "on" before what is needed.'
+        check:
+          - "is/are/be/become/highly/heavily/too/very dependent from oil/tourism/technology/others/parents/imports/exports/coal/tourists"

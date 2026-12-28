@@ -47,6 +47,8 @@ senses:
         right: The council's response to the complaints was quick.
         type: preposition
         explanation: '"A response to" + what someone reacts to.'
+        check:
+          - "response for the/this/these/their complaint/complaints/criticism was/were/is"
     relations:
       - type: alternative
         to: solution.answer

@@ -199,9 +199,14 @@ function byFunction(linkers: WithSuggestions<LinkerFinding>[]) {
 
 /** A common mistake (Phase 21): what the learner wrote, then the authored example and reason. */
 function Mistake({ finding, ...card }: { text: string; finding: MistakeFinding } & Actions) {
-  const { wrong, right, explanation, headword, href, occurrences } = finding;
+  const { wrong, right, explanation, headword, href, usage, occurrences } = finding;
   return (
     <FindingCard term={occurrences[0]!.text} count="found" finding={finding} open {...card}>
+      {usage ? (
+        <p className="type-body text-muted-foreground">
+          Preposition: <span className="type-label text-foreground">{usage}</span>
+        </p>
+      ) : null}
       <div className="space-y-2">
         <p className="type-label text-foreground">A similar mistake, corrected</p>
         <div className="rounded-lg border border-border-subtle">

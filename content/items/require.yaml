@@ -48,3 +48,6 @@ senses:
         right: The job requires a degree.
         type: preposition
         explanation: Require takes a direct object, with no preposition.
+        check:
+          - "^ the/this job/course/position/work/role/project requires of a degree/qualification/certificate"
+          - "^ the/this job/course/position/work/role/project requires of skills/money/time/effort/experience/patience"

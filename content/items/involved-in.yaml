@@ -35,3 +35,12 @@ senses:
         pattern: (get / be) involved in + noun / -ing
         complement: noun_or_ing
         note: the activity
+    mistakes:
+      - id: to
+        wrong: "Parents should be involved to their children's education."
+        right: "Parents should be involved in their children's education."
+        type: preposition
+        explanation: 'Involved takes "in" before the activity.'
+        check:
+          - "be/get/become/is/are/was/were involved to their children's/child's education"
+          - "^ parents/students/people/citizens/residents/children should/must be involved to the/this/these/their project/activity/activities/community/education/decision/decisions/process"

@@ -71,6 +71,9 @@ senses:
         right: Tourism plays a crucial role in the economy.
         type: preposition
         explanation: '"Play a role" takes "in" before the process or area.'
+        check:
+          - "play/plays/played/playing a/an crucial/important/key/vital/major/significant/big role for the economy/success"
+          - "play/plays/played/playing a/an crucial/important/key/vital/major/significant/big role for the development of"
       - id: very
         wrong: play a very crucial role
         right: play a crucial role

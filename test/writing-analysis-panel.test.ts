@@ -173,6 +173,15 @@ describe("what was found", () => {
     expect(mistake).toContain("One verb is enough.");
     expect(mistake).toMatch(/<a href="\/language\/rest" target="_blank" rel="noopener"/);
     expect(html).toContain("Lexora checks only for mistakes it knows");
+    expect(mistake).not.toContain("Preposition:");
+  });
+
+  it("names the right preposition when the check knows how the word is used", () => {
+    const mistakes = [{ ...FOUND.mistakes[0]!, usage: "depend on + noun" }];
+    const shown = renderToStaticMarkup(
+      createElement(AnalysisResults, { text: TEXT, analysis: { ...FOUND, mistakes } }),
+    );
+    expect(shown).toMatch(/Preposition: <span[^>]*>depend on \+ noun<\/span>/);
   });
 
   it("groups linkers by what they do, and opens one used often, saying so in words", () => {

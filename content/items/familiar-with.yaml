@@ -51,3 +51,10 @@ senses:
         explanation: '"Familiar with" + what you know.'
         check:
           - familiar about
+      - id: of
+        wrong: "Not everyone is familiar of these rules."
+        right: "Not everyone is familiar with these rules."
+        type: preposition
+        explanation: 'Familiar takes "with" before the thing you know.'
+        check:
+          - "am/is/are/was/were/be/become familiar of"

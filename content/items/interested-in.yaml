@@ -61,3 +61,10 @@ senses:
         check:
           - am/i'm interesting in
           - am/i'm very interesting in
+      - id: "on"
+        wrong: "I'm interested on history."
+        right: "I'm interested in history."
+        type: preposition
+        explanation: 'Interested takes "in" before the topic or activity.'
+        check:
+          - "am/i'm/is/are/be/was/were/very/more/really/not interested on history/science/sport/sports/music/politics/art/technology"

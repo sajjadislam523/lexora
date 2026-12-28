@@ -67,6 +67,9 @@ senses:
         right: Young workers have an advantage over older ones.
         type: preposition
         explanation: '"An advantage over" someone.'
+        check:
+          - "have/has/had/having an advantage on older/younger people/workers/students/children/candidates/applicants"
+          - "young/younger people/workers/students/candidates have/had an advantage on older ones"
     relations:
       - type: alternative
         to: merit.good-quality

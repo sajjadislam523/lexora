@@ -62,3 +62,6 @@ senses:
         right: Exercise contributes to good health.
         type: preposition
         explanation: Contribute takes "to" before the result.
+        check:
+          - "exercise/sport/sleep/diet/food contributes for good/better health"
+          - "^ tourism/education/this/it contributes for the economy/success/problem"

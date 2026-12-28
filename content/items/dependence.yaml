@@ -49,6 +49,8 @@ senses:
         right: our dependence on technology
         type: preposition
         explanation: '"Dependence on" + what you need, like "depend on".'
+        check:
+          - "our/their/my/your dependence of"
     relations:
       - type: derived_form
         to: depend-on.rely

@@ -45,7 +45,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Latest release.** `v0.25.0`, Phase 25 (More Model Answers), on 27 December 2026 ([release record](specs/phase-25-release-runbook.md#7-release-record-28-december-2026)). It came out after `v0.26.0`, Phase 26 (Expressions You Used), on the same day ([release record](specs/phase-26-release-runbook.md#6-release-record-27-december-2026)), and contains it. Before them, `v0.24.0`, Phase 24 (Compare Your Essays), on 27 December 2026 ([release record](specs/phase-24-release-runbook.md#6-release-record-27-december-2026)), `v0.23.0`, Phase 23 (Compare Your Answers), on 27 December 2026 ([release record](specs/phase-23-release-runbook.md#6-release-record-27-december-2026)), `v0.22.0`, Phase 22 (Transcript Check), on 26 December 2026 ([release record](specs/phase-22-release-runbook.md#6-release-record-26-december-2026)), `v0.21.0`, Phase 21 (Common Mistakes in the Writing Check), on 25 December 2026 ([release record](specs/phase-21-release-runbook.md#7-release-record-25-december-2026)), and `v0.20.0`, Phase 20 (Task 1 Maps), on 24 December 2026 ([release record](specs/phase-20-release-runbook.md#7-release-record-25-december-2026)), a few hours after `v0.19.0`, Phase 19 (Word Order; [release record](specs/phase-19-release-runbook.md#7-release-record-25-december-2026)). No phase is in progress; the owner chooses the next one.
+**Latest release.** `v0.25.0`, Phase 25 (More Model Answers), on 27 December 2026 ([release record](specs/phase-25-release-runbook.md#7-release-record-28-december-2026)). It came out after `v0.26.0`, Phase 26 (Expressions You Used), on the same day ([release record](specs/phase-26-release-runbook.md#6-release-record-27-december-2026)), and contains it. Before them, `v0.24.0`, Phase 24 (Compare Your Essays), on 27 December 2026 ([release record](specs/phase-24-release-runbook.md#6-release-record-27-december-2026)), `v0.23.0`, Phase 23 (Compare Your Answers), on 27 December 2026 ([release record](specs/phase-23-release-runbook.md#6-release-record-27-december-2026)), `v0.22.0`, Phase 22 (Transcript Check), on 26 December 2026 ([release record](specs/phase-22-release-runbook.md#6-release-record-26-december-2026)), `v0.21.0`, Phase 21 (Common Mistakes in the Writing Check), on 25 December 2026 ([release record](specs/phase-21-release-runbook.md#7-release-record-25-december-2026)), and `v0.20.0`, Phase 20 (Task 1 Maps), on 24 December 2026 ([release record](specs/phase-20-release-runbook.md#7-release-record-25-december-2026)), a few hours after `v0.19.0`, Phase 19 (Word Order; [release record](specs/phase-19-release-runbook.md#7-release-record-25-december-2026)). Phase 27 (Preposition Check) is in progress.
 
 ---
 
@@ -838,6 +838,20 @@ Every answer is checked on the server and recorded on the existing review card, 
 **Not in Phase 26:** the same for Writing, any score or list of what was missed, telling meanings apart, anything stored.
 
 **Exit criteria:** the section follows the saved transcript, works at 320px, the attempt's page works without it, and CI passes on the phase head.
+
+---
+
+## Phase 27 — Preposition Check 🚧
+
+**Status:** in progress on `phase/27-preposition-check`. The owner chose "Preposition check" on 28 December 2026 ([specification](specs/phase-27-preposition-check.md), [review worksheet](specs/phase-27-content-review.md)). Release: `v0.27.0`, with a content import after the merge and no migration.
+
+**Goal:** the check of essays and transcripts finds more wrong prepositions, and shows the right one.
+
+**In Phase 27:** 25 published mistakes the check didn't look for, 19 new ones, and a line on how the word is used.
+
+**Not in Phase 27:** mistakes whose words are often right, any guess at prepositions no author wrote about, any change to the learner's text.
+
+**Exit criteria:** the owner has reviewed the new mistakes, no published correct text is flagged, and CI passes on the phase head.
 
 ---
 

@@ -80,6 +80,8 @@ senses:
         right: a big change in people's habits
         type: preposition
         explanation: '"A change in" + what changed. "A change of" is used for replacing one thing with another (a change of plan).'
+        check:
+          - "big/great/huge/significant/major change/changes of people's/our/their habits/behaviour/behavior/attitudes/lifestyles"
     relations:
       - type: derived_form
         to: change.verb

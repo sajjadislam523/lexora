@@ -79,6 +79,9 @@ senses:
         right: a drop in unemployment
         type: preposition
         explanation: '"A drop in" + what fell; "a drop of" + the amount (a drop of 10%).'
+        check:
+          - "a drop of sales/prices/profits/unemployment/demand/employment/temperature"
+          - "a sharp/slight/steady/significant/gradual/sudden/dramatic/big drop of sales/prices/profits/unemployment/demand/employment/temperature"
     relations:
       - type: opposite
         to: rise.noun

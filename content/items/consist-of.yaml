@@ -46,3 +46,10 @@ senses:
         explanation: Consist has no passive. Use "consists of" or "is made up of".
         check:
           - is/are/was/were/be/been consisted of
+      - id: from
+        wrong: "The course consists from four modules."
+        right: "The course consists of four modules."
+        type: preposition
+        explanation: 'Consist takes "of" before the parts.'
+        check:
+          - "consist/consists/consisted/consisting from two/three/four/five/six/several/many/different/various"

@@ -43,6 +43,8 @@ senses:
         right: They made a big contribution to the project.
         type: preposition
         explanation: '"A contribution to" + what is helped, like "contribute to".'
+        check:
+          - "make/makes/made/making a/an big/great/huge/important/significant/major/valuable contribution for the project/economy/country/environment"
     relations:
       - type: derived_form
         to: contribute-to.help-cause

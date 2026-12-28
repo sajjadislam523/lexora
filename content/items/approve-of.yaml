@@ -48,3 +48,5 @@ senses:
         right: My parents don't approve of my friends.
         type: preposition
         explanation: For an opinion, use "approve of". "Approve" with no preposition means to officially accept (the council approved the plan).
+        check:
+          - "parents/mother/father don't/doesn't/didn't approve my/our/their/his/her friends/boyfriend/girlfriend/lifestyle/hobby/hobbies/clothes"

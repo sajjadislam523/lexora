@@ -52,3 +52,5 @@ senses:
         right: She wants a career in medicine.
         type: preposition
         explanation: '"A career in" + the field.'
+        check:
+          - "want/wants/wanted/pursue/choose/chose/start a career of medicine/law/engineering/journalism/nursing/finance/science"

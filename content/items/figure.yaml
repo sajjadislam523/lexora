@@ -43,6 +43,8 @@ senses:
         right: The figure for Japan was lower.
         type: preposition
         explanation: Use "the figure for" + the category. "A figure of" + the number itself (a figure of 20%).
+        check:
+          - "the figure of japan/china/india/germany/france/italy/spain/canada/australia/brazil/russia/sweden/korea/indonesia/mexico was/is/rose/fell/increased/decreased"
     relations:
       - type: alternative
         to: proportion.part
