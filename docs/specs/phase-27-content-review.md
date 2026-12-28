@@ -2,7 +2,9 @@
 
 Written: 28 December 2026 · For: the owner · Content: 19 new common mistakes with prepositions
 
-Claude wrote these pairs. They are not live: learners see them only after you approve them here, label the release and import the content. **Only the owner ticks a box here**, or someone the owner asks to.
+> **Review record (28 December 2026).** The owner approved all 19, unchanged, in another Claude chat that listed each wrong and right pair ("I approve all 19"), and then allowed a message to this session that says so. Claude Code ticked the boxes from those words. The word patterns in the second half weren't part of that list.
+
+Claude wrote these pairs. Learners see them after the release is labelled and the content is imported. **Only the owner ticks a box here**, or someone the owner asks to.
 
 ## How to review
 
@@ -12,43 +14,43 @@ An approved mistake appears in four places: the check in both labs, the word's p
 
 ## The new mistakes
 
-- [ ] **1. relevant to** · ~~This point is not relevant with the question.~~ → This point is not relevant to the question.  
+- [x] **1. relevant to** · ~~This point is not relevant with the question.~~ → This point is not relevant to the question.  
       Relevant takes "to" before the subject it is connected with.
-- [ ] **2. rely on** · ~~Many people rely of their cars.~~ → Many people rely on their cars.  
+- [x] **2. rely on** · ~~Many people rely of their cars.~~ → Many people rely on their cars.  
       Rely takes "on" before the person or thing you need.
-- [ ] **3. capable of** · ~~Robots are capable for doing simple jobs.~~ → Robots are capable of doing simple jobs.  
+- [x] **3. capable of** · ~~Robots are capable for doing simple jobs.~~ → Robots are capable of doing simple jobs.  
       Capable takes "of" before a noun or an -ing form.
-- [ ] **4. consist of** · ~~The course consists from four modules.~~ → The course consists of four modules.  
+- [x] **4. consist of** · ~~The course consists from four modules.~~ → The course consists of four modules.  
       Consist takes "of" before the parts.
-- [ ] **5. involved in** · ~~Parents should be involved to their children's education.~~ → Parents should be involved in their children's education.  
+- [x] **5. involved in** · ~~Parents should be involved to their children's education.~~ → Parents should be involved in their children's education.  
       Involved takes "in" before the activity.
-- [ ] **6. succeed in** · ~~The city succeeded on reducing traffic.~~ → The city succeeded in reducing traffic.  
+- [x] **6. succeed in** · ~~The city succeeded on reducing traffic.~~ → The city succeeded in reducing traffic.  
       Succeed takes "in" before what was achieved.
-- [ ] **7. insist on** · ~~She insisted in paying for dinner.~~ → She insisted on paying for dinner.  
+- [x] **7. insist on** · ~~She insisted in paying for dinner.~~ → She insisted on paying for dinner.  
       Insist takes "on" before a noun or an -ing form.
-- [ ] **8. concerned about** · ~~Many people are concerned of pollution.~~ → Many people are concerned about pollution.  
+- [x] **8. concerned about** · ~~Many people are concerned of pollution.~~ → Many people are concerned about pollution.  
       Concerned takes "about" before what worries someone.
-- [ ] **9. fall** · ~~There was a sharp fall of prices.~~ → There was a sharp fall in prices.  
+- [x] **9. fall** · ~~There was a sharp fall of prices.~~ → There was a sharp fall in prices.  
       Use "in" for what went down. Use "of" only for the amount: "a fall of 5%".
-- [ ] **10. decrease** · ~~There was a decrease of unemployment.~~ → There was a decrease in unemployment.  
+- [x] **10. decrease** · ~~There was a decrease of unemployment.~~ → There was a decrease in unemployment.  
       Use "in" for what went down. Use "of" only for the amount: "a decrease of 5%".
-- [ ] **11. depend on** · ~~It depends in the weather.~~ → It depends on the weather.  
+- [x] **11. depend on** · ~~It depends in the weather.~~ → It depends on the weather.  
       Depend takes "on" before what decides the result.
-- [ ] **12. interested in** · ~~I'm interested on history.~~ → I'm interested in history.  
+- [x] **12. interested in** · ~~I'm interested on history.~~ → I'm interested in history.  
       Interested takes "in" before the topic or activity.
-- [ ] **13. familiar with** · ~~Not everyone is familiar of these rules.~~ → Not everyone is familiar with these rules.  
+- [x] **13. familiar with** · ~~Not everyone is familiar of these rules.~~ → Not everyone is familiar with these rules.  
       Familiar takes "with" before the thing you know.
-- [ ] **14. similar** · ~~My job is similar as my brother's.~~ → My job is similar to my brother's.  
+- [x] **14. similar** · ~~My job is similar as my brother's.~~ → My job is similar to my brother's.  
       Similar takes "to", not "as", before the thing compared.
-- [ ] **15. different** · ~~City life is different of village life.~~ → City life is different from village life.  
+- [x] **15. different** · ~~City life is different of village life.~~ → City life is different from village life.  
       Use "different from" (or "different to" in British English), not "different of".
-- [ ] **16. object to** · ~~Residents objected against the plan.~~ → Residents objected to the plan.  
+- [x] **16. object to** · ~~Residents objected against the plan.~~ → Residents objected to the plan.  
       Object takes "to" before what someone is against.
-- [ ] **17. arise from** · ~~Many problems arise of poor planning.~~ → Many problems arise from poor planning.  
+- [x] **17. arise from** · ~~Many problems arise of poor planning.~~ → Many problems arise from poor planning.  
       Arise takes "from" before the cause.
-- [ ] **18. dependent on** · ~~The economy is dependent from tourism.~~ → The economy is dependent on tourism.  
+- [x] **18. dependent on** · ~~The economy is dependent from tourism.~~ → The economy is dependent on tourism.  
       Dependent takes "on" before what is needed.
-- [ ] **19. devote** · ~~Students should devote more time for studying.~~ → Students should devote more time to studying.  
+- [x] **19. devote** · ~~Students should devote more time for studying.~~ → Students should devote more time to studying.  
       Devote takes "to" before what receives the time, money or attention.
 
 ## The words the check looks for (reading is optional)

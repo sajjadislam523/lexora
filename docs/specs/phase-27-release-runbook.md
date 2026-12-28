@@ -9,7 +9,7 @@ Written: 28 December 2026 · For: the owner, releasing `phase/27-preposition-che
 ## 1. Read before you approve
 
 - [ ] **The Phase 25 import is done.** This import also contains its nine model answers, so if that one didn't finish, this one completes it.
-- [ ] **The 19 new mistakes** are reviewed ([worksheet](phase-27-content-review.md)). After the import they can be corrected. Treat their ids as permanent, because learners' answers refer to them.
+- [ ] **The 19 new mistakes.** You approved all of them ([worksheet](phase-27-content-review.md)). After the import they can be corrected. Treat their ids as permanent, because learners' answers refer to them.
 - [ ] **What learners will see.** Both checks find more wrong prepositions and say how the word is used ("Preposition: depend on + noun"). The new mistakes also show on the words' pages, in the Finder and in Practice.
 - [ ] **What it doesn't do.** It finds only mistakes Lexora knows. No person has read the word patterns, so a correct sentence may be flagged now and then. The learner can dismiss it; tell Claude Code, and the pattern is narrowed.
 
