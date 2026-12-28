@@ -1,8 +1,8 @@
 id: part-2-community-effort-clearing-the-path
 question: part-2-community-effort
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-28, level: editorial }
 intro: >-
   This answer describes a small local event. A Part 2 story doesn't need to be dramatic if the
   details are clear.

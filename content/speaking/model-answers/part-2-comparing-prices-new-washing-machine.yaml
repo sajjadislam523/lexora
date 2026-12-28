@@ -1,8 +1,8 @@
 id: part-2-comparing-prices-new-washing-machine
 question: part-2-comparing-prices
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-28, level: editorial }
 intro: >-
   This answer tells the story in the order it happened, and ends with a clear opinion on
   whether the effort was worth it.

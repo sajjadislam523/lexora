@@ -1,8 +1,8 @@
 id: part-3-time-spent-travelling-depends-on-control
 question: part-3-time-spent-travelling
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-28, level: editorial }
 intro: >-
   This answer gives an opinion, supports it with a contrast, and then admits a limit.
 paragraphs:

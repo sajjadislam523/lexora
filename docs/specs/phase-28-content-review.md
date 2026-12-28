@@ -2,6 +2,8 @@
 
 Written: 28 December 2026 · For: the owner · Content: 10 Speaking model answers
 
+> **Review record (28 December 2026).** The owner was shown the full text of all ten answers in a chat, with a link to this page for the notes, and was asked whether they approve the answers and their notes. They wrote "I approve all ten", with no changes. Claude Code ticked the boxes from those words, and the ten are published with `reviewer: owner`.
+
 Claude wrote these answers (`author: claude`), and a second Claude pass checked them. Learners see an answer only once it is approved here, published and imported. **Only the owner ticks a box here**, or someone the owner asks to.
 
 Everything you need is on this page, so you can read it on a phone: the question, the answer and the notes learners see.
@@ -18,7 +20,7 @@ Publishing can't be undone: a published answer can be corrected or retired, but 
 
 ## 1. How often do you cook a meal for yourself?
 
-- [ ] Part 1 · Beginner · 61 words · [`part-1-cooking-at-home-most-evenings`](../../content/speaking/model-answers/part-1-cooking-at-home-most-evenings.yaml)
+- [x] Part 1 · Beginner · 61 words · [`part-1-cooking-at-home-most-evenings`](../../content/speaking/model-answers/part-1-cooking-at-home-most-evenings.yaml)
 
 **Introduction to the answer**
 
@@ -38,7 +40,7 @@ This answer gives a frequency straight away, then adds one exception and one det
 
 ## 2. Have you ever had a part-time or holiday job? What was it like?
 
-- [ ] Part 1 · Intermediate · 66 words · [`part-1-holiday-jobs-garden-centre`](../../content/speaking/model-answers/part-1-holiday-jobs-garden-centre.yaml)
+- [x] Part 1 · Intermediate · 66 words · [`part-1-holiday-jobs-garden-centre`](../../content/speaking/model-answers/part-1-holiday-jobs-garden-centre.yaml)
 
 **Introduction to the answer**
 
@@ -58,7 +60,7 @@ This answer covers both parts of the question: what the job was, and what it was
 
 ## 3. Has the street or area where you live changed much since you first moved there?
 
-- [ ] Part 1 · Advanced · 72 words · [`part-1-street-changes-quieter-street`](../../content/speaking/model-answers/part-1-street-changes-quieter-street.yaml)
+- [x] Part 1 · Advanced · 72 words · [`part-1-street-changes-quieter-street`](../../content/speaking/model-answers/part-1-street-changes-quieter-street.yaml)
 
 **Introduction to the answer**
 
@@ -78,7 +80,7 @@ This answer compares then and now, and says how the speaker feels about the chan
 
 ## 4. Is there anything you are saving money for at the moment?
 
-- [ ] Part 1 · Intermediate · 61 words · [`part-1-saving-money-second-hand-piano`](../../content/speaking/model-answers/part-1-saving-money-second-hand-piano.yaml)
+- [x] Part 1 · Intermediate · 61 words · [`part-1-saving-money-second-hand-piano`](../../content/speaking/model-answers/part-1-saving-money-second-hand-piano.yaml)
 
 **Introduction to the answer**
 
@@ -97,7 +99,7 @@ This answer names one thing, gives the reason, and explains how the saving is go
 
 ## 5. Describe a regular journey you make that you wish were quicker.
 
-- [ ] Part 2 · Beginner · 258 words · [`part-2-journey-to-speed-up-bus-to-work`](../../content/speaking/model-answers/part-2-journey-to-speed-up-bus-to-work.yaml)
+- [x] Part 2 · Beginner · 258 words · [`part-2-journey-to-speed-up-bus-to-work`](../../content/speaking/model-answers/part-2-journey-to-speed-up-bus-to-work.yaml)
 
 **The card asks for**
 
@@ -135,7 +137,7 @@ This answer takes the four points on the card in order, and gives the most time 
 
 ## 6. Describe a time you compared prices carefully before buying something.
 
-- [ ] Part 2 · Intermediate · 251 words · [`part-2-comparing-prices-new-washing-machine`](../../content/speaking/model-answers/part-2-comparing-prices-new-washing-machine.yaml)
+- [x] Part 2 · Intermediate · 251 words · [`part-2-comparing-prices-new-washing-machine`](../../content/speaking/model-answers/part-2-comparing-prices-new-washing-machine.yaml)
 
 **The card asks for**
 
@@ -172,7 +174,7 @@ This answer tells the story in the order it happened, and ends with a clear opin
 
 ## 7. Describe an occasion when people in your community worked together to get something done.
 
-- [ ] Part 2 · Advanced · 253 words · [`part-2-community-effort-clearing-the-path`](../../content/speaking/model-answers/part-2-community-effort-clearing-the-path.yaml)
+- [x] Part 2 · Advanced · 253 words · [`part-2-community-effort-clearing-the-path`](../../content/speaking/model-answers/part-2-community-effort-clearing-the-path.yaml)
 
 **The card asks for**
 
@@ -209,7 +211,7 @@ This answer describes a small local event. A Part 2 story doesn't need to be dra
 
 ## 8. Do you think most people mind a long journey to work or school if they can use the time well? Why?
 
-- [ ] Part 3 · Beginner · 137 words · [`part-3-time-spent-travelling-depends-on-control`](../../content/speaking/model-answers/part-3-time-spent-travelling-depends-on-control.yaml)
+- [x] Part 3 · Beginner · 137 words · [`part-3-time-spent-travelling-depends-on-control`](../../content/speaking/model-answers/part-3-time-spent-travelling-depends-on-control.yaml)
 
 Follows card 5.
 
@@ -236,7 +238,7 @@ This answer gives an opinion, supports it with a contrast, and then admits a lim
 
 ## 9. Why do people take great care over the price of some purchases but hardly think about the cost of others?
 
-- [ ] Part 3 · Advanced · 145 words · [`part-3-judging-value-price-we-notice`](../../content/speaking/model-answers/part-3-judging-value-price-we-notice.yaml)
+- [x] Part 3 · Advanced · 145 words · [`part-3-judging-value-price-we-notice`](../../content/speaking/model-answers/part-3-judging-value-price-we-notice.yaml)
 
 Follows card 6.
 
@@ -263,7 +265,7 @@ This answer offers three reasons, with everyday examples.
 
 ## 10. Why do some community projects attract lots of helpers while others struggle to find anyone, even when the cause is similar?
 
-- [ ] Part 3 · Intermediate · 139 words · [`part-3-getting-neighbours-involved-easy-to-join`](../../content/speaking/model-answers/part-3-getting-neighbours-involved-easy-to-join.yaml)
+- [x] Part 3 · Intermediate · 139 words · [`part-3-getting-neighbours-involved-easy-to-join`](../../content/speaking/model-answers/part-3-getting-neighbours-involved-easy-to-join.yaml)
 
 Follows card 7.
 

@@ -1,8 +1,8 @@
 id: part-1-saving-money-second-hand-piano
 question: part-1-saving-money
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-28, level: editorial }
 intro: >-
   This answer names one thing, gives the reason, and explains how the saving is going.
 paragraphs:

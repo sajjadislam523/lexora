@@ -1,8 +1,8 @@
 id: part-2-journey-to-speed-up-bus-to-work
 question: part-2-journey-to-speed-up
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-28, level: editorial }
 intro: >-
   This answer takes the four points on the card in order, and gives the most time to what
   slows the journey down.
