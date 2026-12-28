@@ -297,8 +297,8 @@ Goal: a model answer for every kind of Task 1 question, and on more Task 2 topic
 - [x] P25.1 Nine draft model answers and the [review worksheet](../docs/specs/phase-25-content-review.md). Done when: `pnpm content:check` passes and a second pass has compared every Task 1 claim with the data
 - [x] P25.2 Owner: read the worksheet and say which answers are ready
 - [x] P25.3 Publish the approved answers and write the [release runbook](../docs/specs/phase-25-release-runbook.md). Done when: only approved answers are `published`
-- [ ] P25.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
-- [ ] P25.5 Record the release and the content import
+- [x] P25.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [x] P25.5 Record the release and the content import. The import is reported as run; its result is still to be confirmed ([record](../docs/specs/phase-25-release-runbook.md#7-release-record-28-december-2026))
 
 ## Phase 26: Expressions You Used
 
