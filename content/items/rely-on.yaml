@@ -39,3 +39,11 @@ senses:
         pattern: rely on + noun (+ to + verb / for + noun)
         complement: noun
         note: what or who you need
+    mistakes:
+      - id: of
+        wrong: "Many people rely of their cars."
+        right: "Many people rely on their cars."
+        type: preposition
+        explanation: 'Rely takes "on" before the person or thing you need.'
+        check:
+          - "rely/relies/relied/relying of"

@@ -105,6 +105,7 @@ PHRASE · results · guide 6
 PREPOSITION · results · exact → depend
 [] depend-on.rely:on, depend-on.vary:on
 mistake: Many families depend of one income.
+mistake: It depends in the weather.
 
 ## "rose sharply"
 LOOKUP · results · exact → rise sharply · guide 2
@@ -224,6 +225,7 @@ ALTERNATIVE · results · exact → furthermore · guide 4
 PREPOSITION · results · exact → interested
 [] interested-in.want:in
 mistake: I'm interested about history.
+mistake: I'm interested on history.
 
 ## "contribute + ?"
 PREPOSITION · results · exact → contribute

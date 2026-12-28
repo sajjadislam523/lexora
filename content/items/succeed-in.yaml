@@ -49,3 +49,10 @@ senses:
           - succeeded to reduce/improve/achieve
           - succeeded to reduce/improve/build/ban/invest/increase/spend/use/make/create/provide/encourage/protect/introduce/limit/raise/avoid/teach/find/pass/persuade/get/win/solve/become/finish/learn/achieve/attract/change
           - ^ they/we/he/she/i succeed/succeeds to reduce/improve/find/pass/get/win/solve/become/finish/learn
+      - id: "on"
+        wrong: "The city succeeded on reducing traffic."
+        right: "The city succeeded in reducing traffic."
+        type: preposition
+        explanation: 'Succeed takes "in" before what was achieved.'
+        check:
+          - "succeed/succeeds/succeeded/succeeding on reducing/finding/passing/improving/solving"

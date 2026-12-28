@@ -121,6 +121,15 @@ senses:
         pattern: a decrease in + noun
         complement: noun
         note: what went down; "of" + the amount
+    mistakes:
+      - id: of-what
+        wrong: "There was a decrease of unemployment."
+        right: "There was a decrease in unemployment."
+        type: preposition
+        explanation: 'Use "in" for what went down. Use "of" only for the amount: "a decrease of 5%".'
+        check:
+          - "a decrease of sales/prices/profits/unemployment/demand/employment/pollution/crime/population"
+          - "a sharp/slight/steady/significant/gradual/sudden/dramatic/big decrease of sales/prices/profits/unemployment/demand/employment/pollution/crime/population"
     relations:
       - type: synonym
         to: fall.noun

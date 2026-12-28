@@ -126,7 +126,7 @@
 - query: preposition after depend
   intent: PREPOSITION
   top: [depend on]
-  mistakes: [Many families depend of one income.]
+  mistakes: [Many families depend of one income., It depends in the weather.]
 
 - query: rose sharply
   intent: LOOKUP
@@ -277,7 +277,7 @@
 - query: preposition after interested
   intent: PREPOSITION
   only: [interested in]
-  mistakes: [I'm interested about history.]
+  mistakes: [I'm interested about history., I'm interested on history.]
 
 # The "+ ?" shorthand.
 - query: contribute + ?

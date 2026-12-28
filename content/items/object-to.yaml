@@ -51,3 +51,11 @@ senses:
           - objected to build
           - they/we/people/residents object to pay for/more/higher/the
           - objected to pay for/more/higher/the
+      - id: against
+        wrong: "Residents objected against the plan."
+        right: "Residents objected to the plan."
+        type: preposition
+        explanation: 'Object takes "to" before what someone is against.'
+        check:
+          - "objected/objecting against the/this/these plan/plans/proposal/idea/law/project/decision/policy"
+          - "people/residents/parents/they/we object against the/this/these plan/plans/proposal/idea/law/project/decision/policy"

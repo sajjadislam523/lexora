@@ -61,6 +61,8 @@ senses:
         right: The main argument for banning cars is safety.
         type: preposition
         explanation: '"An argument for" (or "against") + what it supports or opposes.'
+        check:
+          - "main/strongest/another/key argument of banning/allowing/introducing/raising"
     relations:
       - type: alternative
         to: viewpoint.opinion

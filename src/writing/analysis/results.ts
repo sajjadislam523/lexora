@@ -38,6 +38,8 @@ export type MistakeFinding = Pick<CheckedMistakeHit, "id" | "wrong" | "right" | 
   /** The word it belongs to, and that word's page. */
   headword: string;
   href: string;
+  /** For a wrong preposition, how the word is used: "depend on + noun" (Phase 27). */
+  usage?: string;
   occurrences: Occurrence[];
 };
 

@@ -43,6 +43,9 @@ senses:
         right: more investment in schools
         type: preposition
         explanation: '"Investment in" + what receives the money, like "invest in".'
+        check:
+          - "is/be more/little investment on schools/education/healthcare/infrastructure/research/hospitals/transport"
+          - "need/needs/needed more investment on schools/education/healthcare/infrastructure/research/hospitals/transport"
     relations:
       - type: derived_form
         to: invest.money

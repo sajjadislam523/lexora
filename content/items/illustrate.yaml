@@ -40,3 +40,6 @@ senses:
         right: The chart illustrates energy use.
         type: preposition
         explanation: Illustrate takes a direct object, with no "about".
+        check:
+          - "^ the/this/these chart/charts/graph/graphs/table/tables/diagram/diagrams/map/maps illustrate/illustrates/illustrated about how/energy/changes/information/different"
+          - "^ the/this/these chart/charts/graph/graphs/table/tables/diagram/diagrams/map/maps illustrate/illustrates/illustrated about the number/percentage/amount/proportion/use/changes"

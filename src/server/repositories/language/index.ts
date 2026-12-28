@@ -246,6 +246,7 @@ export class DatabaseLanguageRepository
         wrong: mistakes.wrong,
         right: mistakes.right,
         explanation: mistakes.explanation,
+        type: mistakes.type,
         patterns: mistakes.checkPatterns,
       })
       .from(mistakes)

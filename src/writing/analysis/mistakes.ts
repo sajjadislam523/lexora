@@ -110,7 +110,7 @@ export function findMistakes(
  * "it decreased on average". Their first word isn't the learner's preposition.
  */
 const ADVERBIAL =
-  /^(of course|on average|on (my|our|your|their|its|his|her) own|for the most part|about \p{N}.*|to (some|any|a|an|the|what|such an?)( \S+){0,2} (extent|degree)|with regard)( |$)/u;
+  /^(of (course|late)|on average|on (my|our|your|their|its|his|her) own|for the most part|about \p{N}.*|to (some|any|a|an|the|what|such an?)( \S+){0,2} (extent|degree)|with regard)( |$)/u;
 
 function matches(
   { words, commaBefore, startsSentence, beforeComma }: Pattern,

@@ -46,7 +46,7 @@ describe("drills (published content)", () => {
   it("asks prepositions: the blanks, typed or chosen, and the preposition mistakes", () => {
     expect(counts("prepositions")).toEqual({
       senses: 140,
-      byType: { preposition: 211, preposition_choice: 120, mistake: 96, correction: 96 },
+      byType: { preposition: 211, preposition_choice: 148, mistake: 115, correction: 115 },
     });
     for (const material of materials) {
       for (const { prompt, source } of drill(material, "prepositions")) {
@@ -139,7 +139,7 @@ describe("drills (published content)", () => {
         moved++;
       });
     }
-    expect(moved).toBe(120);
+    expect(moved).toBe(148);
   });
 });
 
