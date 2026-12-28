@@ -27,9 +27,9 @@ import type { ValidatedContent } from "./validate";
  * 2: examples carry `practice` (Phase 5 Step 3). 3: senses carry `has_exercise` (Phase 7.4).
  * 4: Writing prompts and model answers (P8.10a). 5: Speaking questions (P8.10b).
  * 6: Writing prompts carry `essay_type` (P18.2). 7: examples carry `practice.order` (P19.1).
- * 8: mistakes carry `check` (Phase 21).
+ * 8: mistakes carry `check` (Phase 21). 9: Speaking model answers (Phase 28).
  */
-export const IMPORTER_VERSION = 8;
+export const IMPORTER_VERSION = 9;
 
 type Insert<T extends { $inferInsert: unknown }> = T["$inferInsert"];
 
@@ -52,6 +52,7 @@ export type ContentRows = {
   writingPrompts: Insert<typeof schema.writingPrompts>[];
   writingModelAnswers: Insert<typeof schema.writingModelAnswers>[];
   speakingQuestions: Insert<typeof schema.speakingQuestions>[];
+  speakingModelAnswers: Insert<typeof schema.speakingModelAnswers>[];
 };
 
 export function senseId(item: ItemFile, sense: SenseFile) {
@@ -92,6 +93,7 @@ export function buildRows(content: ValidatedContent): ContentRows {
     writingPrompts: [],
     writingModelAnswers: [],
     speakingQuestions: [],
+    speakingModelAnswers: [],
   };
 
   for (const item of content.items) {
@@ -383,6 +385,16 @@ function buildSpeaking(rows: ContentRows, content: ValidatedContent) {
       preparationSeconds: question.part === "part_2" ? question.preparation_seconds : 0,
       speakingSeconds: question.speaking_seconds,
       ...provenance(question),
+    });
+  }
+  for (const answer of content.speakingModelAnswers) {
+    rows.speakingModelAnswers.push({
+      id: answer.id,
+      questionId: answer.question,
+      content: answer.paragraphs.join("\n\n"),
+      intro: answer.intro ?? null,
+      annotations: answer.annotations,
+      ...provenance(answer),
     });
   }
 }

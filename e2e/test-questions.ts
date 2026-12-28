@@ -12,12 +12,16 @@ export const TEST_CARD = {
   points: ["E2E where it is", "E2E when you go there", "E2E why you like it"],
 };
 
+/** The card's published model answer (Phase 28). */
+export const TEST_ANSWER = "E2E model answer: a small park behind the library.";
+
 export async function removeTestQuestions(sql: ReturnType<typeof postgres>) {
   await sql`delete from speaking_attempts where question_id like 'e2e-%'`;
+  await sql`delete from speaking_model_answers where question_id like 'e2e-%'`;
   await sql`delete from speaking_questions where id like 'e2e-%'`;
 }
 
-/** Adds the published card. Remove it with `removeTestQuestions`. */
+/** Adds the published card and its model answer. Remove them with `removeTestQuestions`. */
 export async function addTestQuestions(sql: ReturnType<typeof postgres>) {
   await sql`insert into speaking_questions
     (id, part, topic, difficulty, question, cue_card_points, follow_up_questions,
@@ -25,4 +29,8 @@ export async function addTestQuestions(sql: ReturnType<typeof postgres>) {
     values (${TEST_CARD.id}, 'part_2', 'cities', 'intermediate', ${TEST_CARD.question},
             ${TEST_CARD.points}, ${[] as string[]}, 60, 120, 'published', 'lexora-editorial',
             'e2e')`;
+  await sql`insert into speaking_model_answers
+    (id, question_id, content, annotations, status, source_id, authored_by)
+    values (${`${TEST_CARD.id}-answer`}, ${TEST_CARD.id}, ${TEST_ANSWER}, '[]'::jsonb, 'published',
+            'lexora-editorial', 'e2e')`;
 }

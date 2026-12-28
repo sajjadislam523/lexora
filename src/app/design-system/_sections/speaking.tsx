@@ -2,6 +2,7 @@ import { AnswerComparison } from "@/features/speaking/answer-comparison";
 import { CueCardPoints } from "@/features/speaking/cue-card-points";
 import { EditAssessment } from "@/features/speaking/edit-assessment";
 import { SpeakingTimers } from "@/features/speaking/speaking-timers";
+import { ModelAnswers } from "@/components/model-answers/model-answers";
 import { UsedExpressions } from "@/features/speaking/used-expressions";
 
 import { Section, Specimen } from "./section";
@@ -102,6 +103,37 @@ export function SpeakingSection() {
             ],
           }}
         />
+      </Specimen>
+      <Specimen
+        title="Model answers"
+        note="On a saved attempt (§10.3j): Writing's section, without a band"
+        bare
+        className="max-w-reading space-y-8"
+      >
+        <ModelAnswers
+          lab="speaking"
+          headingId="sample-speaking-model-answers"
+          answers={[
+            {
+              id: "sample",
+              intro: "This answer gives a habit and an exception.",
+              estimatedBand: null,
+              status: "published",
+              paragraphs: ["Most evenings, actually. Fridays are different, though."],
+              notes: [
+                {
+                  id: "though",
+                  phrase: "though",
+                  kind: "linking",
+                  note: "In speech, though often comes at the end.",
+                  span: { paragraph: 0, start: 48, end: 54 },
+                  link: null,
+                },
+              ],
+            },
+          ]}
+        />
+        <ModelAnswers lab="speaking" headingId="sample-speaking-model-answers-empty" answers={[]} />
       </Specimen>
     </Section>
   );

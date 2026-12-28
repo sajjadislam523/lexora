@@ -1,0 +1,47 @@
+id: part-3-time-spent-travelling-depends-on-control
+question: part-3-time-spent-travelling
+status: draft
+source: lexora-editorial
+review: { author: claude }
+intro: >-
+  This answer gives an opinion, supports it with a contrast, and then admits a limit.
+paragraphs:
+  - >-
+    I think a lot of people mind less than you'd expect, as long as the time feels like
+    their own. If you're sitting on a train with a seat and a good connection, you can read,
+    answer messages or simply do nothing for a while, and some people really value that gap
+    between home and work.
+  - >-
+    It's completely different if you're driving, though, or standing on a packed bus. You
+    can't do much with that time, so it just feels wasted.
+  - >-
+    Even when the journey is comfortable, I'd say there's a limit. An hour each way adds up
+    to ten hours a week, and that has an effect on your family life and your sleep, however
+    many books you get through. So people may not mind the journey itself, but they probably
+    do mind what they're missing.
+annotations:
+  - id: less-than
+    phrase: "mind less than you'd expect"
+    kind: structure
+    note: "Gives a clear opinion at once, and one that is more interesting than yes or no."
+  - id: as-long-as
+    phrase: "as long as the time feels like their own"
+    kind: linking
+    note: "Sets a condition on the opinion. It means only if."
+  - id: different
+    phrase: "It's completely different if you're driving"
+    kind: structure
+    note: "Turns to the opposite case, so the answer looks at both sides."
+  - id: adds-up
+    phrase: "adds up to ten hours a week"
+    kind: vocabulary
+    note: "Shows how small amounts become a large total."
+  - id: effect
+    phrase: "has an effect on your family life"
+    kind: vocabulary
+    note: "Have an effect on is the usual combination, with on before the thing that changes."
+    sense: effect.result
+  - id: however-many
+    phrase: "however many books you get through"
+    kind: grammar
+    note: "Here however means no matter how, not but."

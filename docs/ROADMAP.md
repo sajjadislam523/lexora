@@ -857,7 +857,7 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ## Phase 28 — Speaking Model Answers 🚧
 
-**Status:** planned on `phase/28-speaking-model-answers`. The owner chose "Speaking model answers" on 28 December 2026 ([specification](specs/phase-28-speaking-model-answers.md)). The new table waits for the owner's agreement. Release: `v0.28.0`, with a migration before the label and a content import after the merge.
+**Status:** in progress on `phase/28-speaking-model-answers`. The owner chose "Speaking model answers" on 28 December 2026 ([specification](specs/phase-28-speaking-model-answers.md), [review worksheet](specs/phase-28-content-review.md)), and agreed to the new table the same day. The ten answers are drafts until the owner approves them. Release: `v0.28.0`, with a migration before the label and a content import after the merge.
 
 **Goal:** after answering a Speaking question, a learner can compare their answer with a good one.
 

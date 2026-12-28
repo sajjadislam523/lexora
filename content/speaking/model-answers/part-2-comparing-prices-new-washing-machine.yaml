@@ -1,0 +1,62 @@
+id: part-2-comparing-prices-new-washing-machine
+question: part-2-comparing-prices
+status: draft
+source: lexora-editorial
+review: { author: claude }
+intro: >-
+  This answer tells the story in the order it happened, and ends with a clear opinion on
+  whether the effort was worth it.
+paragraphs:
+  - >-
+    This was about a year ago, when our washing machine broke down in the middle of a wash
+    and left water all over the kitchen floor. It was twelve years old, so repairing it
+    didn't make sense, and with two small children we needed a new one fast.
+  - >-
+    I started online that same evening. I made a list of three models that were the right
+    size, and then I checked what each one cost in five or six different shops. What
+    surprised me was how much the prices varied. The same machine was nearly a hundred
+    pounds cheaper in one place than in another. But then I noticed that the cheap shop
+    charged extra for delivery, and for taking the old machine away, so the difference was
+    much smaller than it looked.
+  - >-
+    On the Saturday I went to a local shop as well, just to see the machines for myself. I
+    told the man there what I'd found online, and he offered to match the price and deliver
+    it for free.
+  - >-
+    So in the end I bought it from him. It wasn't the cheapest model on my list, but it was
+    the most efficient one, and he told me it should last a good ten years.
+  - >-
+    Was it worth the effort? For something that expensive, definitely. I probably spent
+    three hours on it altogether, and I saved about eighty pounds. I wouldn't do that for a
+    kettle, though! For small things, I think your time is worth more than the money.
+annotations:
+  - id: broke-down
+    phrase: "broke down in the middle of a wash"
+    kind: vocabulary
+    note: "The natural phrasal verb for a machine that stops working."
+  - id: make-sense
+    phrase: "repairing it didn't make sense"
+    kind: grammar
+    note: "An -ing form as the subject keeps the sentence short."
+  - id: surprised
+    phrase: "What surprised me was how much the prices varied."
+    kind: grammar
+    note: "This pattern builds interest before giving the information."
+  - id: nearly
+    phrase: "nearly a hundred pounds cheaper"
+    kind: vocabulary
+    note: "A little less than a hundred. In a story, an approximate figure is enough."
+    sense: nearly.almost
+  - id: had-found
+    phrase: "what I'd found online"
+    kind: grammar
+    note: "The past perfect shows that the search came before the visit."
+  - id: efficient
+    phrase: "the most efficient one"
+    kind: vocabulary
+    note: "Here it means using less water and electricity."
+    sense: efficient.no-waste
+  - id: question
+    phrase: "Was it worth the effort?"
+    kind: structure
+    note: "Asking the card's last point aloud shows the listener where the answer has got to."

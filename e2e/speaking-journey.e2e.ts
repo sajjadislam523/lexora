@@ -4,7 +4,7 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
 import { main } from "./streamed-html";
-import { TEST_CARD, addTestQuestions, removeTestQuestions } from "./test-questions";
+import { TEST_ANSWER, TEST_CARD, addTestQuestions, removeTestQuestions } from "./test-questions";
 
 /**
  * One Speaking attempt over HTTP against a production build (P11.10): the learner finds the card,
@@ -86,6 +86,9 @@ describe("a Speaking attempt from start to finish", () => {
     const attempt = await page(`/speaking/attempts/${id}`);
     expect(attempt).toContain(TEST_CARD.question);
     expect(attempt).toContain(answer.notes);
+    // Lexora's answer comes after the learner's own, never on the question's page (Phase 28).
+    expect(attempt).toContain(TEST_ANSWER);
+    expect(await page(`/speaking/questions/${TEST_CARD.id}`)).not.toContain(TEST_ANSWER);
     const link = `href="/speaking/attempts/${id}"`;
     expect(main(await page("/speaking"))).toContain(link);
     const history = main(await page("/speaking/history"));

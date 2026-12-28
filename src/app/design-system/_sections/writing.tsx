@@ -1,7 +1,7 @@
 import { TaskOneVisual } from "@/components/lexora/task-one-visual";
 import { AnalysisResults } from "@/components/analysis/analysis-results";
 import { AttemptStatus } from "@/features/writing/attempt-status";
-import { ModelAnswers } from "@/features/writing/model-answers";
+import { ModelAnswers } from "@/components/model-answers/model-answers";
 import { AnswerComparison } from "@/features/writing/answer-comparison";
 import { SelfAssessment } from "@/features/writing/self-assessment";
 import { WordCountIndicator } from "@/features/writing/word-count-indicator";
