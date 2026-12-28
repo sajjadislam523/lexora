@@ -11,7 +11,7 @@ Phases 21 and 22 already check essays and transcripts for published mistakes. Of
 ## 2. What changes
 
 1. **25 published mistakes** are now looked for as well ("a drop of unemployment", "cause to cancer").
-2. **19 new mistakes** for words that had a preposition but too few mistakes ("rely of", "consists from", "dependent from"). The owner reviews each one ([worksheet](phase-27-content-review.md)). They also appear on the word's page, in the Finder and in Practice, which gains 66 exercises.
+2. **19 new mistakes** for words that had a preposition but too few mistakes ("rely of", "consists from", "dependent from"). The owner approved all 19 on 28 December 2026 ([worksheet](phase-27-content-review.md)). They also appear on the word's page, in the Finder and in Practice, which gains 66 exercises.
 3. **The right preposition.** A finding says how the word is used: "Preposition: depend on + noun". It comes from the published preposition pattern: the one its author linked to the mistake, or else the only one of that meaning whose preposition the correction adds. When the right sentence has no preposition ("discuss this problem"), the line is left out.
 
 ## 3. Which mistakes are not looked for, and why

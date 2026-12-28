@@ -316,7 +316,7 @@ Goal: the check of essays and transcripts finds more wrong prepositions and show
 
 - [x] P27.0 Kickoff: this section, the specification and the status lines
 - [x] P27.1 Look for more published mistakes, add new ones, and show how the word is used. Done when: `content:check` passes, a second reader has tried to write correct sentences the patterns flag, and unit, page and integration tests cover it
-- [ ] P27.2 The owner reviews the 19 new mistakes ([worksheet](../docs/specs/phase-27-content-review.md))
-- [ ] P27.3 Apply the review and write the release runbook. Done when: only approved mistakes are left
+- [x] P27.2 The owner reviews the 19 new mistakes ([worksheet](../docs/specs/phase-27-content-review.md))
+- [x] P27.3 Apply the review and write the [release runbook](../docs/specs/phase-27-release-runbook.md). Done when: only approved mistakes are left
 - [ ] P27.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
 - [ ] P27.5 Record the release and the content import
