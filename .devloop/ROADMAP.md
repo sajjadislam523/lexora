@@ -320,3 +320,16 @@ Goal: the check of essays and transcripts finds more wrong prepositions and show
 - [x] P27.3 Apply the review and write the [release runbook](../docs/specs/phase-27-release-runbook.md). Done when: only approved mistakes are left
 - [x] P27.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
 - [x] P27.5 Record the release and the content import ([record](../docs/specs/phase-27-release-runbook.md#7-release-record-28-december-2026))
+
+## Phase 28: Speaking Model Answers
+
+The specification is [docs/specs/phase-28-speaking-model-answers.md](../docs/specs/phase-28-speaking-model-answers.md).
+
+- [x] P28.0 Kickoff: this section, the specification and the status lines
+- [ ] P28.1 Format, checks, table and import. Needs the owner's agreement to the new table. Done when: `content:check` rejects each broken rule in a test, and an integration test imports, updates and retires an answer
+- [ ] P28.2 The section on a saved attempt's page. Done when: unit and page tests cover answers, none, and a failed read, and it works by keyboard and at 320px
+- [ ] P28.3 Ten draft answers and the review worksheet
+- [ ] P28.4 The owner reviews the ten answers
+- [ ] P28.5 Publish what is approved, and write the release runbook
+- [ ] P28.6 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [ ] P28.7 Record the release, the migration and the content import

@@ -69,4 +69,5 @@ Recorded by Claude Code from GitHub, Vercel, the live site and a message from an
 - **Content import: finished.** The owner ran it. Production's `content_releases` table shows release 16 from commit `2e783d4`, imported at 16:40 UTC with 276 mistakes and 17 model answers, and the rows in both tables match. The owner missed the script's last lines, so another Claude session read this with a read-only query and the owner asked for the result to be passed on.
 - **Checked signed out:** the landing page and Explore load, and the public pages of "rely on", "depend on" and "relevant to" show their new mistakes.
 - **Runtime errors.** Vercel shows none in the 12 hours up to this check.
-- **Not checked yet:** section 5, because the checks need a signed-in learner.
+- **Writing check, signed in: reported as passed.** Another Claude session said on 28 December that the test text showed both mistakes on the live site, each with a "Preposition:" line, and that it deleted the attempt.
+- **Not checked yet:** the Speaking check on a phone, and the second `counts` run.
