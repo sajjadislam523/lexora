@@ -83,4 +83,5 @@ Recorded by Claude Code from GitHub, Vercel, the live site and a message from an
 - **Content import: finished.** The owner's first try stopped with exit code 13 before it printed a result; the cause isn't known. The second try is release 17 from `f730d8e`, imported at 20:02 UTC with 10 Speaking model answers, 17 Writing model answers and 276 mistakes. All ten Speaking answers are published.
 - **Checked signed out:** the landing page, Explore, Sign-in and the page of "rely on" load, and `/speaking` asks for a sign-in.
 - **Runtime errors.** Vercel showed none in the hour up to the deploy check, shortly after 19:41 UTC.
-- **Not checked yet:** section 6's signed-in test, the phone check and the second `counts` run.
+- **Signed-in desktop check: reported as passed.** At about 20:11 UTC the other session tried "How often do you cook a meal for yourself?" on the live site, in the owner's Chrome with a test account. The question's page showed no model answer. A saved attempt, typed and without a recording, ended with "Model answers", closed at first, and opening it showed the answer, its highlights and all five notes. That session then deleted the attempt.
+- **Not checked yet:** the other nine answers on the live site, an attempt at a question without a model answer, an attempt with a recording, a phone, and the second `counts` run.
