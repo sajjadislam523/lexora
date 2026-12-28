@@ -8,7 +8,7 @@ Claude wrote these pairs. They are not live: learners see them only after you ap
 
 For each one, ask: is the crossed-out sentence really wrong, is the correction right, and is the reason true? Tick it if so. If not, leave it empty and say what to change. You can also say "approve all" in your own words.
 
-An approved mistake appears in three places: the check in both labs, the word's page, and Practice, as exercises such as "Which is correct?" for learners who saved that word.
+An approved mistake appears in four places: the check in both labs, the word's page, the Finder ("preposition after depend"), and Practice, as exercises such as "Which is correct?" for learners who saved that word.
 
 ## The new mistakes
 
