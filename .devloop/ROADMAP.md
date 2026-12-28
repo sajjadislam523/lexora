@@ -329,7 +329,7 @@ The specification is [docs/specs/phase-28-speaking-model-answers.md](../docs/spe
 - [x] P28.1 Format, checks, table (migration 0015) and import. The owner agreed to the new table on 28 December 2026. Done when: `content:check` rejects each broken rule in a test, and an integration test imports, updates and retires an answer
 - [x] P28.2 The section on a saved attempt's page. Done when: unit and page tests cover answers, none, and a failed read, and it works by keyboard and at 320px
 - [x] P28.3 Ten draft answers and the [review worksheet](../docs/specs/phase-28-content-review.md)
-- [ ] P28.4 The owner reviews the ten answers ([worksheet](../docs/specs/phase-28-content-review.md))
-- [ ] P28.5 Publish what is approved, and write the release runbook
+- [x] P28.4 The owner reviews the ten answers ([worksheet](../docs/specs/phase-28-content-review.md))
+- [x] P28.5 Publish what is approved (all ten), and write the [release runbook](../docs/specs/phase-28-release-runbook.md)
 - [ ] P28.6 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
 - [ ] P28.7 Record the release, the migration and the content import
