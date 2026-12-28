@@ -1,0 +1,67 @@
+id: part-2-journey-to-speed-up-bus-to-work
+question: part-2-journey-to-speed-up
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-28, level: editorial }
+intro: >-
+  This answer takes the four points on the card in order, and gives the most time to what
+  slows the journey down.
+paragraphs:
+  - >-
+    I'd like to talk about my journey to work, which I make five days a week. I live in a
+    small town on the coast, and my office is in the nearest city, only about fifteen
+    kilometres away. On paper that's nothing, but door to door it usually takes me an hour
+    and ten minutes.
+  - >-
+    I go by bus, mainly because parking in the city costs a fortune. I walk to the stop at
+    the end of my road, catch the ten past seven, and then change to a second bus near the
+    hospital.
+  - >-
+    What really slows it down is that change. The two timetables don't match, so I often
+    watch the second bus pulling away just as I'm getting off the first one. Then I've got a
+    fifteen-minute wait, which is miserable in the rain. On top of that, there's a narrow
+    bridge on the way into the city, and at rush hour the congestion there is terrible. Some
+    mornings we don't move for ten minutes.
+  - >-
+    As for making it quicker, I don't think it would take much. If the second bus left just
+    five minutes later, everybody could make the connection. A bus lane on the approach to
+    the bridge would help as well, because at the moment a bus with sixty people on it has
+    to queue behind cars with one person in each.
+  - >-
+    Having said that, I don't hate the journey completely. I get through a lot of books. But
+    if somebody gave me back even half an hour a day, I'd be delighted.
+annotations:
+  - id: opening
+    phrase: "I'd like to talk about my journey to work"
+    kind: structure
+    note: "A simple opening that names the topic and leads straight into the first point."
+  - id: on-paper
+    phrase: "On paper that's nothing"
+    kind: vocabulary
+    note: "On paper means in theory. It prepares the listener for a different reality."
+  - id: what-cleft
+    phrase: "What really slows it down is that change."
+    kind: grammar
+    note: "Starting with What puts the stress on the main cause."
+  - id: on-top
+    phrase: "On top of that, there's a narrow bridge"
+    kind: linking
+    note: "An informal way to add a second problem to the first."
+    sense: on-top-of-that.addition
+  - id: congestion
+    phrase: "the congestion there is terrible"
+    kind: vocabulary
+    note: "A more exact word than traffic for roads that are too full."
+    sense: congestion.traffic
+  - id: as-for
+    phrase: "As for making it quicker"
+    kind: linking
+    note: "Moves clearly to the last point on the card."
+  - id: conditional
+    phrase: "If the second bus left just five minutes later"
+    kind: grammar
+    note: "The second conditional suits an imagined improvement."
+  - id: having-said
+    phrase: "Having said that"
+    kind: linking
+    note: "Introduces a point that softens what came before."

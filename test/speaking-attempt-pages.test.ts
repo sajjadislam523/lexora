@@ -22,9 +22,13 @@ import {
   type SpeakingAttempt,
   type SpeakingAttemptSummary,
 } from "@/server/repositories/speaking-attempts";
+import { listSpeakingModelAnswers } from "@/server/repositories/speaking-model-answers";
 import { usedExpressions } from "@/server/speaking/used-expressions";
 
-vi.mock("@/language", () => ({ languageContent: {} }));
+vi.mock("@/language", () => ({ languageContent: { getSenseSummaries: vi.fn(async () => []) } }));
+vi.mock("@/server/repositories/speaking-model-answers", () => ({
+  listSpeakingModelAnswers: vi.fn(),
+}));
 vi.mock("@/server/speaking/used-expressions", () => ({ usedExpressions: vi.fn() }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
@@ -84,6 +88,7 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({ answers: [answer], total: 1 });
   vi.mocked(usedExpressions).mockReset().mockResolvedValue({ offered: 0, used: [] });
+  vi.mocked(listSpeakingModelAnswers).mockReset().mockResolvedValue([]);
   vi.mocked(listSpeakingAttempts).mockReset().mockResolvedValue([summary]);
   vi.mocked(countSpeakingAttempts).mockReset().mockResolvedValue(1);
 });
@@ -193,6 +198,41 @@ describe("an attempt's page", () => {
 
     vi.mocked(usedExpressions).mockResolvedValue({ offered: 20, used: [] });
     expect(await attemptPage()).toContain("None this time.");
+  });
+
+  it("shows Lexora's model answer closed, without a band (Phase 28)", async () => {
+    vi.mocked(listSpeakingModelAnswers).mockResolvedValue([
+      {
+        id: "part-2-trip-by-boat",
+        content: "Last spring I took a boat.\n\nIt was slow, but lovely.",
+        intro: "This answer keeps to one trip.",
+        annotations: [
+          { id: "but", phrase: "slow, but lovely", kind: "grammar", note: "A short contrast." },
+        ],
+        status: "published",
+      },
+    ]);
+    const html = await attemptPage();
+    expect(listSpeakingModelAnswers).toHaveBeenCalledWith("part-2-trip", { includeDrafts: false });
+    const section = html.slice(html.indexOf('aria-labelledby="model-answers-title"'));
+    expect(section).toMatch(/<details(?![^>]* open)[^>]*>/);
+    for (const text of ["Last spring I took a boat.", "slow, but lovely", "A short contrast."]) {
+      expect(section).toContain(text);
+    }
+    expect(section).not.toContain("estimate");
+    expect(section).not.toContain("before you finish");
+    expect(html).not.toContain(">Draft<");
+  });
+
+  it("says when there is no model answer, and works when they can't be read", async () => {
+    expect(await attemptPage()).toContain("No model answer for this question yet.");
+    const log = vi.spyOn(console, "error").mockReturnValue();
+    vi.mocked(listSpeakingModelAnswers).mockRejectedValue(new Error("secret"));
+    const html = await attemptPage();
+    expect(html).toContain("Model answers aren’t available right now");
+    expect(html).toContain("Practise this question");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
+    log.mockRestore();
   });
 
   it("shows no expressions without a transcript, and works when they can't be read", async () => {

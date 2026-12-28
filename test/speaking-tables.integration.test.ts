@@ -80,12 +80,16 @@ describe.skipIf(!hasDatabase)("speaking tables on a fresh database (PostgreSQL)"
     expect(await enumValues("limited_action")).toEqual(expected);
   });
 
-  it("creates the two tables", async () => {
+  it("creates the Speaking tables", async () => {
     const rows = await temp.db.execute<{ name: string }>(sql`
       select table_name as name from information_schema.tables
         where table_schema = 'public' and table_name like 'speaking_%' order by table_name
     `);
-    expect(rows.map((row) => row.name)).toEqual(["speaking_attempts", "speaking_questions"]);
+    expect(rows.map((row) => row.name)).toEqual([
+      "speaking_attempts",
+      "speaking_model_answers",
+      "speaking_questions",
+    ]);
   });
 });
 

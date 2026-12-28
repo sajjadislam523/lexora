@@ -1,0 +1,49 @@
+id: part-3-getting-neighbours-involved-easy-to-join
+question: part-3-getting-neighbours-involved
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-28, level: editorial }
+intro: >-
+  This answer gives three reasons, and compares successful projects with struggling ones along
+  the way.
+paragraphs:
+  - >-
+    I suspect the cause matters less than the way people are asked. If a poster just says
+    that volunteers are needed, everyone assumes somebody else will do it. But if a
+    neighbour knocks on your door and asks for two hours on Saturday morning, it's much
+    harder to say no, and you know exactly what you're agreeing to.
+  - >-
+    The size of the job plays a part too. Projects that succeed usually offer small tasks
+    with a clear end, whereas the ones that struggle often want people to join a committee
+    and come to meetings for ever.
+  - >-
+    And success attracts more success, I suppose. When people can see a garden or a
+    playground taking shape, they want to be part of it. A project that's still only an idea
+    has to depend on trust, and that takes time to build.
+annotations:
+  - id: suspect
+    phrase: "I suspect the cause matters less than"
+    kind: structure
+    note: "I suspect gives an opinion with a little caution, which suits a question about reasons."
+  - id: assumes
+    phrase: "everyone assumes somebody else will do it"
+    kind: grammar
+    note: "Everyone takes a singular verb, even though it means many people."
+  - id: plays-part
+    phrase: "plays a part too"
+    kind: vocabulary
+    note: "Says that something is one of several causes."
+  - id: whereas
+    phrase: "whereas the ones that struggle"
+    kind: linking
+    note: "Puts the two kinds of project side by side in one sentence."
+    sense: whereas.contrast
+  - id: taking-shape
+    phrase: "taking shape"
+    kind: vocabulary
+    note: "Used when a plan or a place starts to look like its final form."
+  - id: depend-on
+    phrase: "has to depend on trust"
+    kind: vocabulary
+    note: "Before a noun, depend takes on, never of or from."
+    sense: depend-on.rely

@@ -20,8 +20,9 @@ content/
     │   └── part-1-morning-routines.yaml
     ├── part-2/      # cue cards: a longer answer after preparation time
     │   └── part-2-useful-skill.yaml
-    └── part-3/      # discussion questions, each following on from a Part 2 card
-        └── part-3-practical-learning.yaml
+    ├── part-3/      # discussion questions, each following on from a Part 2 card
+    │   └── part-3-practical-learning.yaml
+    └── model-answers/ # annotated model answers to Speaking questions
 ```
 
 ## The model in one paragraph
@@ -445,6 +446,30 @@ Speaking time can be set from 15 to 180 seconds. Parts 1 and 3 have no preparati
 - **Cue-card wording.** A Part 2 `question` starts with "Describe …" and ends with a full stop. Its 3–5 `cue_card_points` are short lower-case phrases without a final full stop ("what you did yourself, if anything"); the last one is a plain "why …", "whether …", "what …" or "how …" phrase, never the official "and explain why …". The screen supplies its own heading, so cards never include a "You should say" line. A card may end with one short closing follow-up.
 - **Part 3 wording.** A Part 3 question asks about people, society and trends in general, not the candidate's own experience (the Part 2 card covers that), and shares its card's topic. Its follow-ups move from concrete to abstract: an example or comparison first, then speculating about the future, then judging.
 
+## Speaking model answers
+
+One file per answer in `speaking/model-answers/`; a question may have several. The format is Writing's (Writing model answers, above), with these differences:
+
+```yaml
+id: part-1-cooking-at-home-most-evenings # <question id>-<suffix> = file name; permanent
+question: part-1-cooking-at-home # the Speaking question this answers
+status: draft
+source: lexora-editorial
+review: { author: claude }
+intro: >- # optional, at most 60 words; not counted
+  This answer gives a frequency straight away, then adds one exception and one detail.
+paragraphs: # 1–5, each at most 160 words
+  - >-
+    Most evenings, actually. I get home at about six …
+annotations: # 3–8, as in Writing
+```
+
+- **Length** fits the part's speaking time: 40 to 90 words in Part 1, 200 to 290 in Part 2 and 90 to 160 in Part 3.
+- **No `estimated_band`.** A text can't show fluency or pronunciation, so the field is an error.
+- **Spoken English.** Contractions, short sentences and everyday linking, not a written essay. No fillers ("um", "like") and no slang that would date.
+- **Part 2** covers every point on its card. **Part 3** talks about people in general, as its question does.
+- The speaker is invented. No real people, organisations, places or brands.
+
 ## Provenance
 
 - Every item names a `source` from `sources.yaml`; the source must permit each use (definitions, examples, relations, notes, mistakes).
@@ -474,7 +499,7 @@ Checked automatically, for drafts as well as published content (drafts only skip
 - published senses of words, phrases, collocations, linkers and expressions have a relation, or `standalone` with a reason
 - linkers have linker details; preposition-pattern items have patterns; sentence-pattern items have frames
 - patterns contain their base and preposition; mistakes differ from their correction and never treat a US spelling as wrong
-- `check` patterns are well formed, find their own mistake, and match no published example, correction, collocation, Writing prompt or model answer
+- `check` patterns are well formed, find their own mistake, and match no published example, correction, collocation, Writing prompt or model answer (Writing or Speaking)
 - one default form per item, British or neutral
 - sources exist and permit their use; external sources have a licence check date; published items have a reviewer and date
 - retired content only: `replaced_by`, pointing at published content
@@ -482,6 +507,7 @@ Checked automatically, for drafts as well as published content (drafts only skip
 - writing prompts: file name = ID with the task's prefix; required fields and limits; Task 1 has exactly one valid visual and Task 2 none; Task 2 has an `essay_type` and that type's standard instruction, and Task 1 has no `essay_type`; one value per category, column or segment, values within the value axis, pie charts summing to 100; titles unique among prompts that aren't retired; an editorial source; a reviewer and date when published; `replaced_by` only on retired prompts, pointing at a published prompt of the same task
 - writing model answers: file name = ID starting with its prompt's ID; required fields and limits; the prompt exists and is reachable, and the length fits it; annotation IDs unique, phrases found exactly once (exact case, whole words) without overlapping, senses only on vocabulary and linking annotations and reachable; `estimated_band` 6–9 in half steps; an editorial source; a reviewer and date when published; `replaced_by` only on retired answers, pointing at a published answer to the same task
 - speaking questions: file name = ID with the part's prefix, in the part's folder; required fields, limits and timings; cue-card points only on Part 2, `related_question` only (and always) on Part 3, pointing at a Part 2 card that is reachable as described above; no repeated points, follow-ups or questions; an editorial source; a reviewer and date when published; `replaced_by` only on retired questions, pointing at a published question of the same part
+- speaking model answers: as for Writing's, with the question in place of the prompt, a length that fits the question's part, and no `estimated_band`; `replaced_by` points at a published answer to the same part
 
 ## Importing
 

@@ -1,0 +1,31 @@
+id: part-1-saving-money-second-hand-piano
+question: part-1-saving-money
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-28, level: editorial }
+intro: >-
+  This answer names one thing, gives the reason, and explains how the saving is going.
+paragraphs:
+  - >-
+    Yes, I'm putting some money aside for a second-hand piano. I used to play as a child,
+    and I've wanted to start again for years. I save a little every month, and I've got
+    nearly half of what I need. To be honest, it would be quicker if I bought fewer coffees,
+    but I'm not ready to give those up yet!
+annotations:
+  - id: aside
+    phrase: "putting some money aside"
+    kind: vocabulary
+    note: "A natural phrase for saving money bit by bit, usually for a purpose."
+  - id: used-to
+    phrase: "I used to play as a child"
+    kind: grammar
+    note: "Used to describes a past habit that has stopped."
+  - id: nearly
+    phrase: "nearly half of what I need"
+    kind: vocabulary
+    note: "Nearly shows the amount is a little less than half."
+    sense: nearly.almost
+  - id: conditional
+    phrase: "it would be quicker if I bought fewer coffees"
+    kind: grammar
+    note: "The second conditional describes something that isn't happening now."

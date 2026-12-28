@@ -17,12 +17,13 @@ const CONTENT_FOLDERS = [
   "speaking/part-1",
   "speaking/part-2",
   "speaking/part-3",
+  "speaking/model-answers",
 ];
 
 /**
  * Reads `sources.yaml`, then the YAML files of each folder in `CONTENT_FOLDERS` (`items/`,
- * `intents/`, `writing/prompts/`, `writing/model-answers/`, `speaking/part-{1,2,3}/`), in that
- * folder order and sorted by name within each, so validation and import see the same order on
+ * `intents/`, `writing/prompts/`, `writing/model-answers/`, `speaking/part-{1,2,3}/`,
+ * `speaking/model-answers/`), in that folder order and sorted by name within each, so validation and import see the same order on
  * every machine. Paths always use `/`. Other files (README.md, SOURCES.md) are ignored.
  */
 export async function readContentDir(dir = CONTENT_DIR): Promise<ContentFile[]> {

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { BackLink } from "@/components/lexora/back-link";
 import { Callout } from "@/components/lexora/callout";
 import { PageHeader } from "@/components/lexora/page-header";
+import { ModelAnswers } from "@/components/model-answers/model-answers";
+import type { ModelAnswerView } from "@/writing/model-answer-views";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
 import { daysAgo } from "@/learning/days-ago";
@@ -36,6 +38,7 @@ export function SpeakingAttemptView({
   question,
   comparison,
   expressions,
+  modelAnswers,
   canPractiseAgain,
   now,
 }: {
@@ -45,6 +48,8 @@ export function SpeakingAttemptView({
   comparison: Comparison | null;
   /** The question's useful expressions in the saved transcript; null when they couldn't be read. */
   expressions: ExpressionsUsed | null;
+  /** Lexora's answers to the question; null when they couldn't be read. */
+  modelAnswers: ModelAnswerView[] | null;
   /** False when the question is no longer published. */
   canPractiseAgain: boolean;
   now: Date;
@@ -92,6 +97,7 @@ export function SpeakingAttemptView({
         />
         <UsedExpressions found={expressions} />
         <AnswerComparison comparison={comparison} now={now} />
+        <ModelAnswers answers={modelAnswers} lab="speaking" />
         {canPractiseAgain ? (
           <Button asChild variant="outline">
             <Link href={questionHref(question.id)}>Practise this question again</Link>

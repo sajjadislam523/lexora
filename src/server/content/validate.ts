@@ -28,7 +28,11 @@ import {
 import { normaliseAnswer } from "@/learning/answers";
 import type { PracticeBlank } from "@/language/schema/vocabulary";
 import { speakingQuestionSchema, type SpeakingQuestionFile } from "@/speaking/schema/content";
-import { SPEAKING_PART_DEFAULTS } from "@/speaking/schema/vocabulary";
+import {
+  speakingModelAnswerSchema,
+  type SpeakingModelAnswerFile,
+} from "@/speaking/schema/model-answers";
+import { SPEAKING_MODEL_ANSWER_WORDS, SPEAKING_PART_DEFAULTS } from "@/speaking/schema/vocabulary";
 import { findMistakes, parsePattern } from "@/writing/analysis/mistakes";
 import { tokenise } from "@/writing/analysis/tokens";
 import { writingPromptSchema, type WritingPromptFile } from "@/writing/schema/content";
@@ -67,6 +71,8 @@ export type ValidatedContent = {
   writingModelAnswers: WritingModelAnswerFile[];
   /** Validated from P8.4; imported from P8.10b. */
   speakingQuestions: SpeakingQuestionFile[];
+  /** Phase 28. */
+  speakingModelAnswers: SpeakingModelAnswerFile[];
 };
 
 export type ValidationResult =
@@ -135,6 +141,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
   const writingPrompts: { data: WritingPromptFile; map: SourceMap }[] = [];
   const writingModelAnswers: { data: WritingModelAnswerFile; map: SourceMap }[] = [];
   const speakingQuestions: { data: SpeakingQuestionFile; map: SourceMap }[] = [];
+  const speakingModelAnswers: { data: SpeakingModelAnswerFile; map: SourceMap }[] = [];
 
   // Stage 1: YAML syntax and per-file schema.
   for (const file of files) {
@@ -159,7 +166,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       issues.add(
         map,
         [],
-        "unexpected file: content is sources.yaml, items/, intents/, writing/prompts/, writing/model-answers/ and speaking/part-{1,2,3}/",
+        "unexpected file: content is sources.yaml, items/, intents/, writing/prompts/, writing/model-answers/, speaking/part-{1,2,3}/ and speaking/model-answers/",
       );
       continue;
     }
@@ -176,7 +183,12 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       sources.push({ data: parsed.data as SourceFile[], map });
     } else {
       const data = parsed.data as
-        ItemFile | IntentFile | WritingPromptFile | WritingModelAnswerFile | SpeakingQuestionFile;
+        | ItemFile
+        | IntentFile
+        | WritingPromptFile
+        | WritingModelAnswerFile
+        | SpeakingQuestionFile
+        | SpeakingModelAnswerFile;
       const expected = file.path.slice(folder.length + 1, -".yaml".length);
       if (data.id !== expected) {
         issues.add(map, ["id"], `must match the file name: "${expected}"`);
@@ -187,6 +199,8 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
         writingPrompts.push({ data: data as WritingPromptFile, map });
       } else if (folder === "writing/model-answers") {
         writingModelAnswers.push({ data: data as WritingModelAnswerFile, map });
+      } else if (folder === "speaking/model-answers") {
+        speakingModelAnswers.push({ data: data as SpeakingModelAnswerFile, map });
       } else {
         const question = data as SpeakingQuestionFile;
         const home = SPEAKING_PART_DEFAULTS[question.part].folder;
@@ -220,6 +234,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       writingPrompts,
       writingModelAnswers,
       speakingQuestions,
+      speakingModelAnswers,
     },
     issues,
   );
@@ -229,7 +244,10 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
   }
 
   // Stage 3: the writing check finds each mistake it names, and none in correct text.
-  checkMistakePatterns({ items, writingPrompts, writingModelAnswers }, issues);
+  checkMistakePatterns(
+    { items, writingPrompts, modelAnswers: [...writingModelAnswers, ...speakingModelAnswers] },
+    issues,
+  );
 
   // And review-exercise data (`practice` on examples) agrees with what the examples make.
   checkPractice(
@@ -250,6 +268,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       writingPrompts: writingPrompts.map((entry) => entry.data).sort(byId),
       writingModelAnswers: writingModelAnswers.map((entry) => entry.data).sort(byId),
       speakingQuestions: speakingQuestions.map((entry) => entry.data).sort(byId),
+      speakingModelAnswers: speakingModelAnswers.map((entry) => entry.data).sort(byId),
     },
   };
 }
@@ -264,6 +283,7 @@ function schemaFor(path: string): z.ZodType | undefined {
   if (/^intents\/[^/]+\.yaml$/.test(path)) return intentSchema;
   if (/^writing\/prompts\/[^/]+\.yaml$/.test(path)) return writingPromptSchema;
   if (/^writing\/model-answers\/[^/]+\.yaml$/.test(path)) return writingModelAnswerSchema;
+  if (/^speaking\/model-answers\/[^/]+\.yaml$/.test(path)) return speakingModelAnswerSchema;
   if (/^speaking\/part-[123]\/[^/]+\.yaml$/.test(path)) return speakingQuestionSchema;
   return undefined;
 }
@@ -287,6 +307,7 @@ function checkIntegrity(
     writingPrompts: Entry<WritingPromptFile>[];
     writingModelAnswers: Entry<WritingModelAnswerFile>[];
     speakingQuestions: Entry<SpeakingQuestionFile>[];
+    speakingModelAnswers: Entry<SpeakingModelAnswerFile>[];
   },
   issues: Issues,
 ) {
@@ -632,6 +653,13 @@ function checkIntegrity(
     sources,
     issues,
   );
+  checkSpeakingModelAnswers(
+    content.speakingModelAnswers,
+    content.speakingQuestions.map((entry) => entry.data),
+    sensesById,
+    sources,
+    issues,
+  );
 }
 
 /**
@@ -703,17 +731,7 @@ function checkWritingModelAnswers(
       }
     }
 
-    for (const [i, annotation] of answer.annotations.entries()) {
-      if (annotation.sense === undefined) continue;
-      const path = ["annotations", i, "sense"];
-      const target = sensesById.get(annotation.sense);
-      if (!target) issues.add(map, path, `unknown sense "${annotation.sense}"`);
-      else if (live && (target.item.status === "retired" || target.sense.retired)) {
-        issues.add(map, path, `"${annotation.sense}" is retired`);
-      } else if (published && target.item.status !== "published") {
-        issues.add(map, path, `"${annotation.sense}" is not published`);
-      }
-    }
+    checkAnnotationSenses(answer, map, sensesById, issues);
 
     if (answer.replaced_by !== undefined) {
       const replacement = answersById.get(answer.replaced_by);
@@ -726,6 +744,101 @@ function checkWritingModelAnswers(
         issues.add(map, ["replaced_by"], `"${answer.replaced_by}" is not published`);
       } else if (prompt && replacementPrompt && prompt.task_type !== replacementPrompt.task_type) {
         issues.add(map, ["replaced_by"], `"${answer.replaced_by}" answers a different task`);
+      }
+    }
+  }
+}
+
+/** The senses a model answer's notes link must exist, and be reachable when the answer is. */
+function checkAnnotationSenses(
+  answer: Pick<WritingModelAnswerFile, "status" | "annotations">,
+  map: SourceMap,
+  sensesById: Map<string, { item: ItemFile; sense: SenseFile }>,
+  issues: Issues,
+) {
+  for (const [i, annotation] of answer.annotations.entries()) {
+    if (annotation.sense === undefined) continue;
+    const path = ["annotations", i, "sense"];
+    const target = sensesById.get(annotation.sense);
+    if (!target) issues.add(map, path, `unknown sense "${annotation.sense}"`);
+    else if (
+      answer.status !== "retired" &&
+      (target.item.status === "retired" || target.sense.retired)
+    ) {
+      issues.add(map, path, `"${annotation.sense}" is retired`);
+    } else if (answer.status === "published" && target.item.status !== "published") {
+      issues.add(map, path, `"${annotation.sense}" is not published`);
+    }
+  }
+}
+
+/**
+ * Speaking model answers across files (content/README.md → Speaking model answers): the Writing
+ * rules, with a length that fits the speaking time of the question's part.
+ */
+function checkSpeakingModelAnswers(
+  answers: Entry<SpeakingModelAnswerFile>[],
+  questions: SpeakingQuestionFile[],
+  sensesById: Map<string, { item: ItemFile; sense: SenseFile }>,
+  sources: Map<string, SourceFile>,
+  issues: Issues,
+) {
+  const questionsById = new Map(questions.map((question) => [question.id, question]));
+  const answersById = new Map(answers.map(({ data }) => [data.id, data]));
+
+  for (const { data: answer, map } of answers) {
+    const live = answer.status !== "retired";
+    const published = answer.status === "published";
+
+    const source = sources.get(answer.source);
+    if (!source) issues.add(map, ["source"], `unknown source "${answer.source}"`);
+    else if (source.kind !== "editorial") {
+      issues.add(
+        map,
+        ["source"],
+        `model answers are original: source "${answer.source}" is not editorial`,
+      );
+    }
+
+    if (published && (!answer.review.reviewer || !answer.review.on)) {
+      issues.add(map, ["review"], "published model answers need a reviewer and a review date");
+    }
+
+    const question = questionsById.get(answer.question);
+    if (!question) {
+      issues.add(map, ["question"], `unknown speaking question "${answer.question}"`);
+    } else if (live && question.status === "retired") {
+      issues.add(map, ["question"], `"${answer.question}" is retired`);
+    } else if (published && question.status !== "published") {
+      issues.add(map, ["question"], `"${answer.question}" is not published`);
+    }
+
+    if (question && live) {
+      const words = answer.paragraphs.reduce((total, p) => total + countWords(p), 0);
+      const [minimum, maximum] = SPEAKING_MODEL_ANSWER_WORDS[question.part];
+      if (words < minimum || words > maximum) {
+        const { label } = SPEAKING_PART_DEFAULTS[question.part];
+        issues.add(
+          map,
+          ["paragraphs"],
+          `has ${words} words; an answer to a ${label} has ${minimum} to ${maximum}`,
+        );
+      }
+    }
+
+    checkAnnotationSenses(answer, map, sensesById, issues);
+
+    if (answer.replaced_by !== undefined) {
+      const replacement = answersById.get(answer.replaced_by);
+      const replacementPart = replacement && questionsById.get(replacement.question)?.part;
+      if (live) {
+        issues.add(map, ["replaced_by"], "only retired model answers have a replacement");
+      } else if (!replacement) {
+        issues.add(map, ["replaced_by"], `unknown model answer "${answer.replaced_by}"`);
+      } else if (replacement.status !== "published") {
+        issues.add(map, ["replaced_by"], `"${answer.replaced_by}" is not published`);
+      } else if (question && replacementPart && question.part !== replacementPart) {
+        issues.add(map, ["replaced_by"], `"${answer.replaced_by}" answers a different part`);
       }
     }
   }
@@ -927,7 +1040,8 @@ function checkMistakePatterns(
   content: {
     items: Entry<ItemFile>[];
     writingPrompts: Entry<WritingPromptFile>[];
-    writingModelAnswers: Entry<WritingModelAnswerFile>[];
+    /** Both labs'. */
+    modelAnswers: Entry<{ paragraphs: string[] }>[];
   },
   issues: Issues,
 ) {
@@ -963,7 +1077,7 @@ function checkMistakePatterns(
       ]),
     ),
     ...content.writingPrompts.map(({ data }) => data.prompt),
-    ...content.writingModelAnswers.flatMap(({ data }) => data.paragraphs),
+    ...content.modelAnswers.flatMap(({ data }) => data.paragraphs),
   ];
   const all = [...checked].map(([id, { patterns }]) => ({ id, patterns }));
   for (const text of correct) {
@@ -991,6 +1105,7 @@ function checkPractice(sources: SourceFile[], items: Entry<ItemFile>[], issues: 
         writingPrompts: [],
         writingModelAnswers: [],
         speakingQuestions: [],
+        speakingModelAnswers: [],
       }),
     );
     for (const [s, sense] of item.senses.entries()) {

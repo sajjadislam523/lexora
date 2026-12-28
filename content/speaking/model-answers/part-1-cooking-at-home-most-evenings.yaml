@@ -1,0 +1,35 @@
+id: part-1-cooking-at-home-most-evenings
+question: part-1-cooking-at-home
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-28, level: editorial }
+intro: >-
+  This answer gives a frequency straight away, then adds one exception and one detail.
+paragraphs:
+  - >-
+    Most evenings, actually. I get home at about six, and I find chopping vegetables quite
+    relaxing after a day at a screen. It's usually something simple, such as rice with
+    whatever's left in the fridge. Fridays are different, though. By then I've run out of
+    energy, so I tend to order a pizza and eat it in front of a film.
+annotations:
+  - id: frequency
+    phrase: "Most evenings, actually."
+    kind: structure
+    note: "Answers the question in three words, so the rest of the time goes on details."
+  - id: find
+    phrase: "I find chopping vegetables quite relaxing"
+    kind: grammar
+    note: "Find + something + adjective is a natural way to give a personal reaction."
+  - id: such-as
+    phrase: "such as rice with whatever's left"
+    kind: linking
+    note: "Adds a quick example without starting a new sentence."
+    sense: such-as.example
+  - id: though
+    phrase: "Fridays are different, though."
+    kind: linking
+    note: "In speech, though often comes at the end to introduce an exception."
+  - id: tend-to
+    phrase: "I tend to order a pizza"
+    kind: grammar
+    note: "Tend to describes a habit that isn't true every single time."

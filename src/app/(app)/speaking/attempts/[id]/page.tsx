@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { SpeakingAttemptUnavailable, SpeakingAttemptView } from "@/features/speaking/attempt-view";
 import { loadAttempt, loadComparison, loadExpressionsUsed } from "@/features/speaking/load-attempt";
+import { loadModelAnswers } from "@/features/speaking/load-model-answers";
 import { requireSession } from "@/server/auth/session";
 import { showDrafts, visibleContentStatuses } from "@/server/content/draft-preview";
 
@@ -24,15 +25,17 @@ export default async function SpeakingAttemptPage(props: Props) {
   const { id } = await props.params;
   const found = await loadAttempt(session.user.id, id);
   if (!found) return <SpeakingAttemptUnavailable id={id} />;
-  const [comparison, expressions] = await Promise.all([
+  const [comparison, expressions, modelAnswers] = await Promise.all([
     loadComparison(session.user.id, found.attempt),
     loadExpressionsUsed(found.attempt, found.question),
+    loadModelAnswers(found.question.id),
   ]);
   return (
     <SpeakingAttemptView
       {...found}
       comparison={comparison}
       expressions={expressions}
+      modelAnswers={modelAnswers}
       canPractiseAgain={visibleContentStatuses(showDrafts()).includes(found.question.status)}
       now={new Date()}
     />

@@ -32,7 +32,7 @@ import type { ValidatedContent } from "./validate";
  *    on missing from the content.
  * 3. Upsert sources, items, forms, senses, keyed child rows, then Writing prompts and their model
  *    answers, then Speaking questions (Part 2 cards before the Part 3 questions that follow them)
- *    by their authored IDs. Rows whose values didn't change aren't touched.
+ *    and their model answers, by their authored IDs. Rows whose values didn't change aren't touched.
  * 4. Delete child rows (examples, collocations, patterns, frames, mistakes, relations, triggers,
  *    entries) that are no longer authored. Items, senses, prompts, model answers and questions are
  *    never deleted, except drafts that were never published (model answers before their prompts;
@@ -301,7 +301,19 @@ async function checkSpeakingSafety(tx: Transaction, rows: ContentRows, problems:
     }
   }
 
-  return { speakingQuestions: drafts.filter((id) => !attempted.has(id)) };
+  const answers = await tx
+    .select({ id: schema.speakingModelAnswers.id, status: schema.speakingModelAnswers.status })
+    .from(schema.speakingModelAnswers);
+  return {
+    speakingQuestions: drafts.filter((id) => !attempted.has(id)),
+    speakingModelAnswers: missingDrafts(
+      problems,
+      "speaking model answer",
+      () => "content/speaking/model-answers/",
+      answers,
+      rows.speakingModelAnswers,
+    ),
+  };
 }
 
 /**
@@ -310,7 +322,12 @@ async function checkSpeakingSafety(tx: Transaction, rows: ContentRows, problems:
  * move away from a draft card deleted in the same import, and its stored link would block the delete.
  */
 async function removeDrafts(tx: Transaction, drafts: Awaited<ReturnType<typeof checkSafety>>) {
-  // Answers first: a model answer restricts deleting its prompt.
+  // Answers first: a model answer restricts deleting its prompt or question.
+  if (drafts.speakingModelAnswers.length > 0) {
+    await tx
+      .delete(schema.speakingModelAnswers)
+      .where(inArray(schema.speakingModelAnswers.id, drafts.speakingModelAnswers));
+  }
   if (drafts.writingModelAnswers.length > 0) {
     await tx
       .delete(schema.writingModelAnswers)
@@ -436,6 +453,14 @@ async function writeSpeaking(tx: Transaction, rows: ContentRows, drafts: string[
     { updatedAt: sql`now()` },
   );
   await setReplacements(tx, schema.speakingQuestions, rows.speakingQuestions);
+  await upsert(
+    tx,
+    schema.speakingModelAnswers,
+    rows.speakingModelAnswers.map(({ replacedBy: _, ...answer }) => answer),
+    ["id"],
+    { updatedAt: sql`now()` },
+  );
+  await setReplacements(tx, schema.speakingModelAnswers, rows.speakingModelAnswers);
   if (drafts.length === 0) return;
   await tx
     .delete(schema.speakingQuestions)
@@ -528,7 +553,8 @@ async function setReplacements(
     | typeof schema.senses
     | typeof schema.writingPrompts
     | typeof schema.writingModelAnswers
-    | typeof schema.speakingQuestions,
+    | typeof schema.speakingQuestions
+    | typeof schema.speakingModelAnswers,
   rows: { id: string; replacedBy?: string | null }[],
 ) {
   const replaced = rows.filter((row) => row.replacedBy);
@@ -590,5 +616,6 @@ function countRows(content: ValidatedContent, rows: ContentRows) {
     writingPrompts: rows.writingPrompts.length,
     writingModelAnswers: rows.writingModelAnswers.length,
     speakingQuestions: rows.speakingQuestions.length,
+    speakingModelAnswers: rows.speakingModelAnswers.length,
   };
 }

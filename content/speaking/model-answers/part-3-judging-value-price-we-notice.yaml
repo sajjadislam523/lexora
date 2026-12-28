@@ -1,0 +1,49 @@
+id: part-3-judging-value-price-we-notice
+question: part-3-judging-value
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-28, level: editorial }
+intro: >-
+  This answer offers three reasons, with everyday examples.
+paragraphs:
+  - >-
+    I think it comes down to how often we buy something, and how big the price looks. With a
+    sofa or a laptop, you pay a large amount in one go, so it feels like a risk, and people
+    naturally want to be sure. A daily coffee or a phone subscription costs so little each
+    time that nobody stops to think, even though it can add up to more over a year than the
+    sofa cost.
+  - >-
+    Habit is another factor. Once you've bought the same brand of coffee a hundred times,
+    you're not really making a decision any more.
+  - >-
+    There's probably an emotional side to it as well. People will spend weeks comparing
+    prices for themselves, but they won't question the bill when they're out with friends,
+    because they don't want to look mean. We're not as logical about money as we like to
+    believe.
+annotations:
+  - id: comes-down
+    phrase: "it comes down to how often we buy something"
+    kind: vocabulary
+    note: "Come down to introduces the most important reason."
+  - id: in-one-go
+    phrase: "in one go"
+    kind: vocabulary
+    note: "An informal phrase for all at the same time."
+  - id: even-though
+    phrase: "even though it can add up to more over a year"
+    kind: linking
+    note: "Adds a surprising fact that goes against the first idea."
+    sense: even-though.concession
+  - id: factor
+    phrase: "Habit is another factor."
+    kind: vocabulary
+    note: "A short sentence that signals a second reason."
+    sense: factor.influence
+  - id: once
+    phrase: "Once you've bought the same brand"
+    kind: grammar
+    note: "Once + present perfect means after this has happened."
+  - id: as-as
+    phrase: "not as logical about money as we like to believe"
+    kind: grammar
+    note: "A not as … as comparison sums up the answer politely."

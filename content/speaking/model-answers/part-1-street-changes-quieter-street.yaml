@@ -1,0 +1,37 @@
+id: part-1-street-changes-quieter-street
+question: part-1-street-changes
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-28, level: editorial }
+intro: >-
+  This answer compares then and now, and says how the speaker feels about the change.
+paragraphs:
+  - >-
+    It has, yes, mostly for the better. When I moved in about eight years ago, the road was
+    full of traffic, and there was a row of empty shops at the end. Since then, the council
+    has closed the street to through traffic, and a bakery and a small gym have opened. The
+    only drawback is that rents have gone up, so a few of my old neighbours have had to
+    leave.
+annotations:
+  - id: better
+    phrase: "mostly for the better"
+    kind: vocabulary
+    note: "A fixed phrase for a change that improved something. The opposite is for the worse."
+  - id: since-then
+    phrase: "Since then, the council has closed"
+    kind: grammar
+    note: "Since then means from that time until now, so it goes with the present perfect."
+  - id: through-traffic
+    phrase: "through traffic"
+    kind: vocabulary
+    note: "Precise words for vehicles that only pass through an area without stopping."
+  - id: drawback
+    phrase: "The only drawback is that"
+    kind: vocabulary
+    note: "Introduces one negative point in a mostly positive answer."
+    sense: drawback.disadvantage
+  - id: gone-up
+    phrase: "rents have gone up"
+    kind: vocabulary
+    note: "The everyday way to say that prices have increased."
+    sense: go-up.increase

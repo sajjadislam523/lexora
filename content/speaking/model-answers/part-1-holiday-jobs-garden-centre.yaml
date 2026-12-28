@@ -1,0 +1,35 @@
+id: part-1-holiday-jobs-garden-centre
+question: part-1-holiday-jobs
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-28, level: editorial }
+intro: >-
+  This answer covers both parts of the question: what the job was, and what it was like.
+paragraphs:
+  - >-
+    Yes, I worked at a garden centre for two summers when I was a student. I was responsible
+    for watering the plants, which sounds easy, but there were thousands of them! It was
+    hard work, especially in the heat, and the pay wasn't great. Still, I really liked the
+    people, and I learned to talk to customers without feeling shy, so I'm glad I did it.
+annotations:
+  - id: past
+    phrase: "I worked at a garden centre for two summers"
+    kind: grammar
+    note: "The past simple, because the job is finished and the time is clear."
+  - id: responsible
+    phrase: "responsible for watering the plants"
+    kind: vocabulary
+    note: "Names a duty in a job. For is followed by a noun or an -ing form."
+    sense: responsible-for.duty
+  - id: which
+    phrase: "which sounds easy"
+    kind: grammar
+    note: "Here the which clause comments on the whole idea before it, not on one noun."
+  - id: still
+    phrase: "Still, I really liked the people"
+    kind: linking
+    note: "A conversational way to turn from the bad points to the good ones."
+  - id: glad
+    phrase: "so I'm glad I did it"
+    kind: structure
+    note: "Ends with an overall feeling, which answers what it was like."
