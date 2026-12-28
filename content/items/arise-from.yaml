@@ -50,3 +50,11 @@ senses:
         explanation: Arise is irregular — arise, arose, arisen.
         check:
           - arised
+      - id: of
+        wrong: "Many problems arise of poor planning."
+        right: "Many problems arise from poor planning."
+        type: preposition
+        explanation: 'Arise takes "from" before the cause.'
+        check:
+          - "arise/arises/arose/arising of poor planning/management/communication/education"
+          - "arise/arises/arose/arising of the fact/lack"

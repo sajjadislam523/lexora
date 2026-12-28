@@ -111,6 +111,15 @@ senses:
         pattern: a fall in + noun
         complement: noun
         note: what went down
+    mistakes:
+      - id: of
+        wrong: "There was a sharp fall of prices."
+        right: "There was a sharp fall in prices."
+        type: preposition
+        explanation: 'Use "in" for what went down. Use "of" only for the amount: "a fall of 5%".'
+        check:
+          - "a fall of sales/prices/profits/unemployment/demand/employment/temperature"
+          - "a sharp/slight/steady/significant/gradual/sudden/dramatic/big fall of sales/prices/profits/unemployment/demand/employment/temperature"
     relations:
       - type: synonym
         to: drop.noun

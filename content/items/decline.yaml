@@ -85,6 +85,9 @@ senses:
         right: a decline in sales
         type: preposition
         explanation: '"A decline in" + what fell.'
+        check:
+          - "a decline of sales/prices/profits/unemployment/demand"
+          - "a sharp/slight/steady/significant/gradual/rapid/dramatic decline of sales/prices/profits/unemployment/demand"
     relations:
       - type: synonym
         to: fall.noun

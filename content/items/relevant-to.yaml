@@ -35,3 +35,11 @@ senses:
         pattern: be relevant to + noun
         complement: noun
         note: what it is connected with
+    mistakes:
+      - id: with
+        wrong: "This point is not relevant with the question."
+        right: "This point is not relevant to the question."
+        type: preposition
+        explanation: 'Relevant takes "to" before the subject it is connected with.'
+        check:
+          - "is/are/not/very/directly/completely relevant with the/this/my/our/their question/topic/subject/course/studies/needs"

@@ -85,7 +85,7 @@ export type MistakeHit = {
 /** A mistake the writing check looks for, with what it tells the learner (Phase 21). */
 export type CheckedMistakeHit = Pick<
   MistakeHit,
-  "id" | "senseId" | "wrong" | "right" | "explanation"
+  "id" | "senseId" | "wrong" | "right" | "explanation" | "type"
 > & { patterns: string[] };
 
 export type IntentDefinition = {

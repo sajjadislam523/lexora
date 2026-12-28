@@ -50,6 +50,9 @@ senses:
         right: a key factor in success
         type: preposition
         explanation: '"A factor in" + what is influenced.'
+        check:
+          - "key/main/important/major/crucial factor of success"
+          - "key/main/important/major/crucial factor of the/this problem/success/increase"
     relations:
       - type: alternative
         to: cause.noun

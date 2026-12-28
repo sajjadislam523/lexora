@@ -101,6 +101,24 @@ describe("a draft's analysis", () => {
     expect(mistakes[0]).not.toHaveProperty("patterns");
   });
 
+  it("shows how a word is used when its preposition is wrong, and only then (Phase 27)", async () => {
+    const usage = async (text: string) => {
+      const { mistakes } = await analyzeWriting(text, language);
+      expect(mistakes, text).toHaveLength(1);
+      return mistakes[0]!.usage;
+    };
+    // Linked to the mistake by its author.
+    expect(await usage("Children depend of their parents.")).toMatch(/^depend on \+ noun/);
+    // The word has two patterns, "to" and "by": the one the correction uses.
+    expect(await usage("Profits decreased of 5%.")).toBe("decrease by + amount");
+    expect(await usage("It depends in the weather.")).toMatch(/^depend on \+ noun \/ wh-clause/);
+    // The correction has no preposition, though the word has a pattern: "benefit from".
+    expect(await usage("The policy will benefit to farmers.")).toBeUndefined();
+    expect(await usage("We must discuss about this problem.")).toBeUndefined();
+    // Not a preposition mistake.
+    expect(await usage("Problems arised from the new rules.")).toBeUndefined();
+  });
+
   it("makes the same few reads for a long draft as for a short one", async () => {
     const reads = async (text: string) => {
       const count = vi.fn();
@@ -117,8 +135,9 @@ describe("a draft's analysis", () => {
       await analyzeWriting(text, counted);
       return count.mock.calls.length;
     };
+    // Nine reads at most: the ninth is the prepositions of the mistakes found (Phase 27).
     const short = await reads("However, it rose.");
-    expect(short).toBeLessThanOrEqual(8);
+    expect(short).toBeLessThanOrEqual(9);
     expect(await reads(DRAFT.repeat(20))).toBe(short);
   });
 

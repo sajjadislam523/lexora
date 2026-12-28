@@ -59,3 +59,10 @@ senses:
         explanation: After "devote … to", use a noun or an -ing form, not the base form of a verb.
         check:
           - devote/devoted/devotes/devoting her/his/their/my/our life/lives/time to help/improve/teach/save
+      - id: for
+        wrong: "Students should devote more time for studying."
+        right: "Students should devote more time to studying."
+        type: preposition
+        explanation: 'Devote takes "to" before what receives the time, money or attention.'
+        check:
+          - "devote/devotes/devoting more/much/some time/money/attention/resources for exercise/education/study/studying/sport/research"

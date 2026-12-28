@@ -4,8 +4,10 @@ import { languageHref } from "@/language/links";
 import { normaliseTerm } from "@/language/normalise";
 import { isOwnForm } from "@/language/own-form";
 import type {
+  CheckedMistakeHit,
   LanguageSearchRepository,
   LinkerHit,
+  PatternHit,
   RelationHit,
   SenseRef,
 } from "@/language/search/repository";
@@ -25,6 +27,7 @@ export type AnalysisLanguage = Pick<
   LanguageSearchRepository,
   | "listLinkers"
   | "listCheckedMistakes"
+  | "patternsOf"
   | "formsOfSenses"
   | "findFormsIn"
   | "sensesOfItems"
@@ -68,6 +71,9 @@ export async function analyzeWriting(
     ...checkedMistakes.find((mistake) => mistake.id === id)!,
     occurrences,
   }));
+  const patterns = await language.patternsOf(
+    mistakes.flatMap(({ type, senseId }) => (type === "preposition" ? [senseId] : [])),
+  );
   const linkers = findLinkers(
     text,
     tokens,
@@ -157,12 +163,16 @@ export async function analyzeWriting(
       .slice(0, SUGGESTIONS_PER_FINDING);
 
   return {
-    mistakes: mistakes.flatMap(({ id, senseId, wrong, right, explanation, occurrences }) => {
+    mistakes: mistakes.flatMap((mistake) => {
+      const { id, senseId, wrong, right, explanation, occurrences } = mistake;
       const summary = summaries.get(senseId);
       if (!summary) return [];
+      const usage = usageFor(mistake, patterns);
       const { headword, slug, senseLabel } = summary;
       const href = languageHref(slug, { id: senseId, label: senseLabel });
-      return [{ id, wrong, right, explanation, headword, href, occurrences }];
+      return [
+        { id, wrong, right, explanation, headword, href, ...(usage && { usage }), occurrences },
+      ];
     }),
     linkers: linkers.map((finding, at) => ({
       ...finding,
@@ -173,6 +183,28 @@ export async function analyzeWriting(
       suggestions: suggestions(repeatedCandidates[at]!),
     })),
   };
+}
+
+/**
+ * How the word is used, for a wrong preposition (Phase 27): the pattern its author linked to the
+ * mistake, or the only one whose preposition the correction adds. None for "discuss about", where
+ * the correction has no preposition.
+ */
+export function usageFor(
+  mistake: Pick<CheckedMistakeHit, "id" | "senseId" | "type" | "wrong" | "right">,
+  patterns: readonly PatternHit[],
+): string | undefined {
+  if (mistake.type !== "preposition") return undefined;
+  const own = patterns.filter(({ senseId }) => senseId === mistake.senseId);
+  const linked = own.find(({ mistakeId }) => mistakeId === mistake.id);
+  if (linked) return linked.pattern;
+  const [right, wrong] = [mistake.right, mistake.wrong].map((text) =>
+    normaliseTerm(text).split(" "),
+  );
+  const added = own.filter(
+    ({ preposition }) => right!.includes(preposition) && !wrong!.includes(preposition),
+  );
+  return added.length === 1 ? added[0]!.pattern : undefined;
 }
 
 /** One sense's alternatives, strongest relation first, as the repository orders them. */

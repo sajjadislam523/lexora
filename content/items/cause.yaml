@@ -49,6 +49,10 @@ senses:
         right: Smoking can cause cancer.
         type: preposition
         explanation: Cause takes a direct object. "Lead to" and "contribute to" are the ones with "to".
+        check:
+          - "^ smoking/pollution/stress/alcohol/this/it can/may/could/might/will/would cause to cancer/pollution/stress/problems/obesity/unemployment/accidents/disease/diseases/illness/deaths/crime/poverty/congestion"
+          - "^ air pollution can/may/could/might cause to cancer/pollution/stress/problems/obesity/unemployment/accidents/disease/diseases/illness/deaths/crime/poverty/congestion"
+          - "^ this/it/smoking causes/caused to cancer/pollution/stress/problems/obesity/unemployment/accidents/disease/diseases/illness/deaths/crime/poverty/congestion"
     relations:
       - type: alternative
         to: result-in.cause
@@ -106,6 +110,9 @@ senses:
         right: the main cause of the problem
         type: preposition
         explanation: '"The cause of" a problem; "the reason for" a problem.'
+        check:
+          - "main/biggest/major/primary/leading/another/key/first cause for the/this/these problem/problems/increase/rise/decline/decrease/fall/change/growth"
+          - "main/biggest/major/primary/leading/another/key/first cause for pollution/obesity/unemployment/poverty/crime is/was"
     relations:
       - type: alternative
         to: reason.why

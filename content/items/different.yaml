@@ -50,6 +50,13 @@ senses:
         check:
           - different with yours/mine/hers
           - different with that of
+      - id: of
+        wrong: "City life is different of village life."
+        right: "City life is different from village life."
+        type: preposition
+        explanation: 'Use "different from" (or "different to" in British English), not "different of".'
+        check:
+          - "is/are/was/were/very/completely/totally different of"
     relations:
       - type: derived_form
         to: differ.vary

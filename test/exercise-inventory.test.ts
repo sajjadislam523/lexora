@@ -38,13 +38,13 @@ describe("exercise inventory (published content)", () => {
       senses: 442,
       term: 896,
       preposition: 211,
-      mistake: 257,
-      correction: 257,
+      mistake: 276,
+      correction: 276,
       term_choice: 66,
-      preposition_choice: 120,
+      preposition_choice: 148,
       register: 82,
       word_order: 67,
-      total: 1956,
+      total: 2022,
     });
   });
 
@@ -57,20 +57,21 @@ describe("exercise inventory (published content)", () => {
         (senses[exercise.prompt.type] ??= new Set()).add(material.senseId);
       }
     }
-    // The coverage audit in docs/specs/phase-15-practice-types.md §1.
+    // The coverage audit in docs/specs/phase-15-practice-types.md §1, plus the 19 preposition
+    // mistakes of Phase 27.
     expect(counts).toEqual({
       term: 896,
       preposition: 211,
-      mistake: 257,
-      correction: 257,
+      mistake: 276,
+      correction: 276,
       term_choice: 66,
-      preposition_choice: 120,
+      preposition_choice: 148,
       register: 82,
       word_order: 67, // Phase 19: the examples marked with `practice.order`, at most one a sense
     });
     expect(
       Object.fromEntries(Object.entries(senses).map(([type, set]) => [type, set.size])),
-    ).toMatchObject({ correction: 213, term_choice: 30, preposition_choice: 62, register: 65 });
+    ).toMatchObject({ correction: 218, term_choice: 30, preposition_choice: 76, register: 65 });
   });
 
   it("gives every sense at least two exercises", () => {
@@ -78,15 +79,15 @@ describe("exercise inventory (published content)", () => {
     expect(inventory.withoutExercises).toEqual([]);
     expect(inventory.sensesWithExercises).toEqual({ none: 0, one: 0, twoOrMore: 442 });
     // Phase 15's types (P15.7b) moved 31 senses off a single type; none has all seven.
-    // Phase 19's word order then moved 23 more off one.
+    // Phase 19's word order then moved 23 more off one, and Phase 27's 19 mistakes three.
     expect(inventory.sensesWithTypes).toEqual({
       0: 0,
-      1: 157,
-      2: 62,
-      3: 82,
-      4: 78,
-      5: 47,
-      6: 16,
+      1: 154,
+      2: 60,
+      3: 76,
+      4: 85,
+      5: 50,
+      6: 17,
       7: 0,
       8: 0,
     });

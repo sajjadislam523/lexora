@@ -45,6 +45,13 @@ senses:
         right: Residents are concerned about the rise in crime.
         type: confusion
         explanation: '"Concerned about" means worried. "Concerned with" means dealing with or about a subject.'
+      - id: of
+        wrong: "Many people are concerned of pollution."
+        right: "Many people are concerned about pollution."
+        type: preposition
+        explanation: 'Concerned takes "about" before what worries someone.'
+        check:
+          - "am/is/are/was/were/be concerned of the/their/this/these/pollution/climate/crime/health"
   - key: about-subject
     label: dealing with a subject
     pos: adjective_phrase

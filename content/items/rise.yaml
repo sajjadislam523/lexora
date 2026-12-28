@@ -123,6 +123,9 @@ senses:
         right: a rise in unemployment
         type: preposition
         explanation: '"A rise in" + what changed; "a rise of" + the amount (a rise of 3%).'
+        check:
+          - "a rise of sales/prices/profits/unemployment/demand/employment/temperature"
+          - "a sharp/slight/steady/significant/gradual/sudden/rapid/dramatic/big rise of sales/prices/profits/unemployment/demand/employment/temperature"
     relations:
       - type: opposite
         to: fall.noun

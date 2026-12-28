@@ -48,3 +48,10 @@ senses:
         check:
           - insist/insists/insisted/insisting to pay/have/go/take/use/do/be/make/stay/keep/get/work
           - insist/insists/insisted/insisting to leave/see/know/speak/continue/send/buy/wear/play/eat/teach/learn/build/raise
+      - id: in
+        wrong: "She insisted in paying for dinner."
+        right: "She insisted on paying for dinner."
+        type: preposition
+        explanation: 'Insist takes "on" before a noun or an -ing form.'
+        check:
+          - "insist/insists/insisted/insisting in paying/using/having/going/keeping"
