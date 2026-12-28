@@ -72,3 +72,15 @@ Signed in on the production site:
 ## 7. Rollback
 
 Use Vercel Instant Rollback to the `v0.27.0` deployment. Leave the table and the answers in place: older versions ignore them. To take one answer away, don't roll back: retire it through a content PR and import again.
+
+## 8. Release record (28 December 2026)
+
+Recorded by Claude Code from GitHub, Vercel, the live site and a message from another Claude session, which read production's database with read-only queries.
+
+- **Migration: before the label.** The owner ran it on their computer. At 19:18 UTC the other session found 16 migrations applied and the `speaking_model_answers` table in place.
+- **Label and merge.** The owner added `owner-approved` to PR #249 (head `48f9253`) at 19:23 UTC. CI ran every check, merged it as `f730d8e` at 19:39 UTC and tagged `v0.28.0`, which points at the merge commit.
+- **Deploy.** Vercel's production deployment of `f730d8e` was ready at 19:41 UTC and serves the production domain.
+- **Content import: finished.** The owner's first try stopped with exit code 13 before it printed a result; the cause isn't known. The second try is release 17 from `f730d8e`, imported at 20:02 UTC with 10 Speaking model answers, 17 Writing model answers and 276 mistakes. All ten Speaking answers are published.
+- **Checked signed out:** the landing page, Explore, Sign-in and the page of "rely on" load, and `/speaking` asks for a sign-in.
+- **Runtime errors.** Vercel showed none in the hour up to the deploy check, shortly after 19:41 UTC.
+- **Not checked yet:** section 6's signed-in test, the phone check and the second `counts` run.

@@ -331,5 +331,5 @@ The specification is [docs/specs/phase-28-speaking-model-answers.md](../docs/spe
 - [x] P28.3 Ten draft answers and the [review worksheet](../docs/specs/phase-28-content-review.md)
 - [x] P28.4 The owner reviews the ten answers ([worksheet](../docs/specs/phase-28-content-review.md))
 - [x] P28.5 Publish what is approved (all ten), and write the [release runbook](../docs/specs/phase-28-release-runbook.md)
-- [ ] P28.6 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
-- [ ] P28.7 Record the release, the migration and the content import
+- [x] P28.6 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [x] P28.7 Record the release, the migration and the content import ([record](../docs/specs/phase-28-release-runbook.md#8-release-record-28-december-2026))
