@@ -81,7 +81,7 @@ Recorded by Claude Code from GitHub, Vercel, the live site and a message from an
 
 - **Label and merge.** The owner added `owner-approved` to PR #240 (head `d586124`) at 19:32 UTC on 27 December. CI ran every check, merged it as `0032822` at 19:42 UTC and tagged `v0.25.0`, which points at the merge commit.
 - **Deploy.** Vercel's production deployment of `0032822` was ready at 19:43 UTC.
-- **Content import: reported, not confirmed.** A message from another Claude session on 28 December, 06:12 UTC, which the owner allowed to be sent, said that the import had been run on the owner's computer. Its output wasn't shared, so the count of 17 model answers isn't confirmed.
+- **Content import: finished, confirmed later on 28 December.** Production's `content_releases` table shows release 15 from commit `0032822`, imported at 06:07 UTC on 28 December with 17 model answers. Another Claude session read it with a read-only query on the owner's computer, and the owner asked for the result to be passed on.
 - **Checked signed out:** the landing page, Sign-in and Explore load, and the Writing Lab sends a visitor to sign in. None of these shows whether the import worked: model answers are only visible to a signed-in learner.
 - **Runtime errors.** Vercel shows none in the 12 hours up to this check.
-- **Not checked yet:** the results section 4 asks for, and section 5.
+- **Not checked yet:** section 5.

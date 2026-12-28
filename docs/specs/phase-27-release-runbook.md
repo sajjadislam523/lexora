@@ -59,3 +59,14 @@ Signed in on the production site:
 ## 6. Rollback
 
 Use Vercel Instant Rollback to the `v0.25.0` deployment. It works with the new content too: only the "Preposition:" line goes. If one mistake is flagged wrongly, don't roll back: narrow or remove its `check` through a content PR and import again.
+
+## 7. Release record (28 December 2026)
+
+Recorded by Claude Code from GitHub, Vercel, the live site and a message from another Claude session.
+
+- **Label and merge.** The owner added `owner-approved` to PR #244 (head `b9a086e`) at 07:46 UTC. CI ran every check, merged it as `2e783d4` at 08:04 UTC and tagged `v0.27.0`, which points at the merge commit.
+- **Deploy.** Vercel's production deployment of `2e783d4` was ready at 08:05 UTC.
+- **Content import: finished.** The owner ran it. Production's `content_releases` table shows release 16 from commit `2e783d4`, imported at 16:40 UTC with 276 mistakes and 17 model answers, and the rows in both tables match. The owner missed the script's last lines, so another Claude session read this with a read-only query and the owner asked for the result to be passed on.
+- **Checked signed out:** the landing page and Explore load, and the public pages of "rely on", "depend on" and "relevant to" show their new mistakes.
+- **Runtime errors.** Vercel shows none in the 12 hours up to this check.
+- **Not checked yet:** section 5, because the checks need a signed-in learner.

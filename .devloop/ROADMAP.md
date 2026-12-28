@@ -298,7 +298,7 @@ Goal: a model answer for every kind of Task 1 question, and on more Task 2 topic
 - [x] P25.2 Owner: read the worksheet and say which answers are ready
 - [x] P25.3 Publish the approved answers and write the [release runbook](../docs/specs/phase-25-release-runbook.md). Done when: only approved answers are `published`
 - [x] P25.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
-- [x] P25.5 Record the release and the content import. The import is reported as run; its result is still to be confirmed ([record](../docs/specs/phase-25-release-runbook.md#7-release-record-28-december-2026))
+- [x] P25.5 Record the release and the content import. The import finished on 28 December 2026 ([record](../docs/specs/phase-25-release-runbook.md#7-release-record-28-december-2026))
 
 ## Phase 26: Expressions You Used
 
@@ -318,5 +318,5 @@ Goal: the check of essays and transcripts finds more wrong prepositions and show
 - [x] P27.1 Look for more published mistakes, add new ones, and show how the word is used. Done when: `content:check` passes, a second reader has tried to write correct sentences the patterns flag, and unit, page and integration tests cover it
 - [x] P27.2 The owner reviews the 19 new mistakes ([worksheet](../docs/specs/phase-27-content-review.md))
 - [x] P27.3 Apply the review and write the [release runbook](../docs/specs/phase-27-release-runbook.md). Done when: only approved mistakes are left
-- [ ] P27.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
-- [ ] P27.5 Record the release and the content import
+- [x] P27.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [x] P27.5 Record the release and the content import ([record](../docs/specs/phase-27-release-runbook.md#7-release-record-28-december-2026))
