@@ -433,6 +433,19 @@ Acceptance criteria:
 - Public pages stay static, and signed-in pages keep a Content-Security-Policy without `'unsafe-inline'` scripts.
 - Printing uses the light theme. Account emails stay light.
 
+### G. Reading Lab (from Phase 31)
+
+The learner reads an original passage, answers IELTS Academic style questions, and sees which answers were right and why. Added on 29 December 2026 with the owner's approval. The plan, its five phases and its decisions are in `docs/specs/phase-31-reading-lab.md`.
+
+Acceptance criteria:
+
+- Every question has a fixed answer. Marking is deterministic, happens on the server and uses no AI.
+- No answer, reason or evidence reaches the browser before the learner checks the attempt.
+- Answers save themselves, and a checked attempt can't be changed.
+- After checking, every question shows the learner's answer, the right answer, a reason and its evidence in the passage.
+- The result is the number correct, never a band.
+- Passages are original text on true subjects, with their facts checked and the sources listed for the owner's review.
+
 ## Not in MVP (later)
 
 These features are intentionally excluded from the 4–6 week target.
@@ -448,7 +461,6 @@ These features are intentionally excluded from the 4–6 week target.
 | Automatic essay scoring                     | Carefully evaluated scoring model with clear limitations.                                                                                                                                                                                                                       |
 | IELTS mock examination                      | Full timed Listening, Reading, Writing and Speaking simulations.                                                                                                                                                                                                                |
 | Listening Lab                               | Audio-based exercises and comprehension tests.                                                                                                                                                                                                                                  |
-| Reading Lab                                 | Passage-based questions and timed practice.                                                                                                                                                                                                                                     |
 | More exercise types                         | Phase 15 added word and preposition choice, correction and register. Still later: sentence construction and transformation.                                                                                                                                                     |
 | Personalized learning recommendations       | Recommendations based on learner performance and recurring mistakes.                                                                                                                                                                                                            |
 | Teacher/admin content management            | Editorial dashboard for prompts, questions, model answers and language content.                                                                                                                                                                                                 |

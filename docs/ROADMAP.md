@@ -897,15 +897,27 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ---
 
+## Phase 31 — Reading Lab 🚧
+
+**Status:** in progress on `phase/31-reading-lab`. The owner answered "Yes, start Phase 31" on 29 December 2026 ([plan](specs/phase-31-reading-lab.md)). Release: `v0.31.0`, with a migration before the label and a content import after the merge.
+
+**Goal:** the learner reads a passage, answers IELTS-style questions, and sees which answers were right and why.
+
+**In Phase 31:** the lab's pages, three passages, three question types, saved answers, checking, history and deleting.
+
+**Not in Phase 31:** a timer, links to language pages, Progress and Home, other question types, a full test, a band.
+
+**Exit criteria:** the owner has reviewed every published passage, no answer reaches the browser before checking, and CI passes on the phase head.
+
+---
+
 ## Planned, not yet scheduled
 
 These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Practice types is Phase 15 and dark mode is Phase 16. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)); their outlines below are kept for history.
 
-### Reading Lab ⬜
+### Reading Lab, after Phase 31 ⬜
 
-**Status:** proposed. On 29 December 2026 the owner asked for a plan only ("Plan Reading Lab"). It splits the lab into five small phases, starting with Phase 31, and lists the owner's decisions ([plan](specs/phase-31-reading-lab.md)). Nothing is built until the owner approves it.
-
-**Goal:** the learner reads a passage, answers IELTS-style questions with fixed answers, and saves useful language from it.
+Phases 32 to 35 of the [plan](specs/phase-31-reading-lab.md): language from the passage, timer and Progress, more question types, and a full practice. Each needs the owner's own yes.
 
 ### Writing Lab ⬜
 

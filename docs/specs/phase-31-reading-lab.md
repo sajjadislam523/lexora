@@ -1,8 +1,8 @@
 # Reading Lab: plan
 
-Written: 29 December 2026 · For: the owner · Status: **a proposal. Nothing is built.**
+Written: 29 December 2026 · For: the owner · Status: **approved on 29 December 2026. Phase 31 is being built.**
 
-The owner asked for this plan on 29 December 2026 ("Plan Reading Lab"). It covers the whole lab, split into five small phases. Only the first, Phase 31, is planned step by step. Each later phase needs its own yes.
+The owner asked for this plan on 29 December 2026 ("Plan Reading Lab"). The same day they were shown the six recommendations in section 2, asked whether they accept all six, and answered "Yes, start Phase 31". It covers the whole lab, split into five small phases. Only the first, Phase 31, is planned step by step. Each later phase needs its own yes.
 
 ## 1. In short
 
@@ -12,18 +12,18 @@ The owner asked for this plan on 29 December 2026 ("Plan Reading Lab"). It cover
 - **Cost:** no new service, no paid tool and no new dependency.
 - **Database:** two new tables. No existing table changes.
 
-## 2. Your decisions
+## 2. The owner's decisions
 
-"Go with your recommendations" is enough to accept all six.
+All six recommendations were accepted on 29 December 2026.
 
-| #   | Question                                   | Recommendation                                                                                                                                                                                                                                      |
-| --- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | May the lab add **two database tables**?   | **Yes.** One holds the passages, the other the learners' attempts. You would run one migration before the release. Without them there is nowhere to keep either.                                                                                    |
-| 2   | Are the passages **true or invented**?     | **True, on general subjects**, with the facts checked by web search and the sources listed for you. No invented studies, experts or figures. Invented passages are quicker to write, but learners could take them for facts.                        |
-| 3   | **How many passages** first, and how long? | **Three, of 700 to 900 words with 13 questions each.** That is close to a real test in size. It means about 2,500 words and 39 questions for you to review. Shorter passages would be quicker to review but worse exam practice.                    |
-| 4   | Which **question types** first?            | **Three:** True / False / Not Given, multiple choice, and sentence completion. They cover choosing and typing. Matching headings and the rest follow in Phase 34.                                                                                   |
-| 5   | Show an **estimated band**?                | **No.** Show "9 of 13 correct". The official band comes from 40 questions, and the conversion differs between versions of the test, so a band from one passage would mislead.                                                                       |
-| 6   | May I **update SPEC.md**?                  | **Yes, two edits:** take Reading Lab off the "Not in MVP (later)" list, and add a short section that describes it. SPEC.md is yours, so I don't touch it without your word. With a no, this page stays the only specification, as in recent phases. |
+| #   | Question                                   | Recommendation                                                                                                                                                                                                                   |
+| --- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | May the lab add **two database tables**?   | **Yes.** One holds the passages, the other the learners' attempts. You would run one migration before the release. Without them there is nowhere to keep either.                                                                 |
+| 2   | Are the passages **true or invented**?     | **True, on general subjects**, with the facts checked by web search and the sources listed for you. No invented studies, experts or figures. Invented passages are quicker to write, but learners could take them for facts.     |
+| 3   | **How many passages** first, and how long? | **Three, of 700 to 900 words with 13 questions each.** That is close to a real test in size. It means about 2,500 words and 39 questions for you to review. Shorter passages would be quicker to review but worse exam practice. |
+| 4   | Which **question types** first?            | **Three:** True / False / Not Given, multiple choice, and sentence completion. They cover choosing and typing. Matching headings and the rest follow in Phase 34.                                                                |
+| 5   | Show an **estimated band**?                | **No.** Show "9 of 13 correct". The official band comes from 40 questions, and the conversion differs between versions of the test, so a band from one passage would mislead.                                                    |
+| 6   | May I **update SPEC.md**?                  | **Yes, two edits:** take Reading Lab off the "Not in MVP (later)" list, and add a short section that describes it. Both were made with this plan.                                                                                |
 
 ## 3. What a learner can do
 
