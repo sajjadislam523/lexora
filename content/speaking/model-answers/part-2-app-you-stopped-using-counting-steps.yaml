@@ -1,0 +1,60 @@
+id: part-2-app-you-stopped-using-counting-steps
+question: part-2-app-you-stopped-using
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer tells a story with a turning point, and answers the last point on the card with
+  both sides.
+paragraphs:
+  - >-
+    The app I'd like to describe is one that counted my steps. You set yourself a target,
+    say ten thousand steps a day, and the app gave you a little gold star whenever you
+    reached it. It also had a chart where you could see how your friends were doing.
+  - >-
+    I downloaded it three years ago, when I'd just started an office job and was worried
+    about sitting down all day. To begin with, I loved it. I checked it ten or fifteen times
+    a day, and I took the stairs everywhere just to push the number up. If I was a few
+    hundred steps short at bedtime, I'd walk round and round the living room until I got my
+    star.
+  - >-
+    In the end, it was a weekend by the sea that made me stop. Some friends and I went for a
+    beautiful long walk along the cliffs, but my phone had run out of battery, and I caught
+    myself thinking that the walk didn't count. That struck me as ridiculous. I'd stopped
+    enjoying walking and started collecting numbers instead. So I deleted the app on the
+    train home.
+  - >-
+    I do miss it now and then. It got me moving at a time when I really needed a push, and I
+    probably walk a little less these days. But I notice more things when I'm out, like
+    birds and people's gardens, and I don't feel guilty on a lazy Sunday. So on balance, I'm
+    better off without it.
+annotations:
+  - id: say
+    phrase: "say ten thousand steps a day"
+    kind: vocabulary
+    note: "In speech, say can mean for example, before a number or an amount."
+  - id: short
+    phrase: "a few hundred steps short"
+    kind: vocabulary
+    note: "Short after an amount means that much less than you need."
+  - id: would
+    phrase: "I'd walk round and round the living room"
+    kind: grammar
+    note: "Would describes something you did again and again in the past."
+  - id: what-made
+    phrase: "it was a weekend by the sea that made me stop"
+    kind: structure
+    note: "It was + something + that puts the stress on the cause. It signals the turning point of the story, which is also the third point on the card."
+  - id: caught
+    phrase: "I caught myself thinking"
+    kind: vocabulary
+    note: "Means you suddenly noticed that you were doing something, often something you didn't like."
+  - id: struck
+    phrase: "That struck me as ridiculous."
+    kind: vocabulary
+    note: "Strike someone as + adjective gives a sudden impression."
+  - id: on-balance
+    phrase: "So on balance, I'm better off without it."
+    kind: linking
+    note: "On balance gives a decision after looking at both sides."
+    sense: on-balance.weighing

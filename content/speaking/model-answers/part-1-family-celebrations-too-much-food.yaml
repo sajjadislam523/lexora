@@ -1,0 +1,37 @@
+id: part-1-family-celebrations-too-much-food
+question: part-1-family-celebrations
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer describes a family habit, explains how it has changed, and finishes with a warm
+  detail.
+paragraphs:
+  - >-
+    It nearly always involves far more food than we can eat. Whoever's birthday it is gets
+    to choose the main dish, and the rest of us each bring something to go with it. We're
+    spread across three cities now, so getting everyone round one table has become the real
+    celebration. After the meal, somebody usually digs out the old photo albums, and we end
+    up laughing at the same haircuts every year.
+annotations:
+  - id: nearly
+    phrase: "It nearly always involves"
+    kind: vocabulary
+    note: "Nearly always is stronger than usually, but still allows an exception."
+    sense: nearly.almost
+  - id: whoever
+    phrase: "Whoever's birthday it is gets to choose"
+    kind: grammar
+    note: "Whoever's means it doesn't matter whose. Get to means to have the chance to."
+  - id: spread
+    phrase: "We're spread across three cities now"
+    kind: vocabulary
+    note: "A natural way to say that people in a group live far apart."
+  - id: getting
+    phrase: "getting everyone round one table"
+    kind: grammar
+    note: "An -ing phrase is the subject here, so the verb after it is singular: has become."
+  - id: end-up
+    phrase: "we end up laughing"
+    kind: grammar
+    note: "End up + -ing describes a result that nobody planned."

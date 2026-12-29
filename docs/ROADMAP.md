@@ -869,6 +869,20 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ---
 
+## Phase 29 — More Speaking Model Answers 🚧
+
+**Status:** in progress on `phase/29-more-speaking-answers`. The owner chose "More Speaking answers" on 29 December 2026 ([specification](specs/phase-29-more-speaking-answers.md), [review worksheet](specs/phase-29-content-review.md)). The owner approved all ten answers the same day. Release: `v0.29.0` ([runbook](specs/phase-29-release-runbook.md)), with a content import after the merge and no migration.
+
+**Goal:** more learners find a model answer after answering a Speaking question.
+
+**In Phase 29:** ten more model answers, so 20 of the 35 questions have one.
+
+**Not in Phase 29:** audio, a band estimate, answers for the other 15 questions.
+
+**Exit criteria:** the owner has reviewed every published answer, a draft never shows in production, and CI passes on the phase head.
+
+---
+
 ## Planned, not yet scheduled
 
 These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Practice types is Phase 15 and dark mode is Phase 16. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)); their outlines below are kept for history.

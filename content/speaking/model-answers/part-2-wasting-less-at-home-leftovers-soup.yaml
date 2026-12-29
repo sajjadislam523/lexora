@@ -1,0 +1,57 @@
+id: part-2-wasting-less-at-home-leftovers-soup
+question: part-2-wasting-less-at-home
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer describes two small habits, and uses exact details to show the effort and the
+  result.
+paragraphs:
+  - >-
+    I'm going to talk about how I stopped throwing away so much food. It started about two
+    years ago, when I cleaned out my fridge and filled a whole bag with things I'd forgotten
+    about. I felt quite guilty, because I'd paid for all of it.
+  - >-
+    So now I do two simple things. Before I go shopping, I take a photo of the inside of my
+    fridge, so I know exactly what I've already got. And every Sunday I make what I call
+    leftovers soup, which means I cook whatever vegetables need eating before they go off.
+    It's a bit different every week, and most of the time it's delicious.
+  - >-
+    It doesn't take much effort at all. The photo takes five seconds, and the soup takes
+    about forty minutes, but most of that is just waiting for it to cook. The hardest part
+    was remembering to do it, so for the first month I had a note on the fridge door.
+  - >-
+    I live with my sister, and at first she thought the whole thing was a bit silly. Then
+    she noticed that we were spending less on food, and now she takes the photo more often
+    than I do! She still won't eat the soup if there's cabbage in it, though.
+  - >-
+    I know that one kitchen isn't going to save the planet. But we used to empty the kitchen
+    bin twice a week, and now it's only once, so we must have reduced our waste quite a lot.
+    And we save a bit of money every month as well, which is a pretty good reason to carry
+    on.
+annotations:
+  - id: past-perfect
+    phrase: "things I'd forgotten about"
+    kind: grammar
+    note: "The past perfect shows that the forgetting came before the cleaning."
+  - id: what-i-call
+    phrase: "what I call leftovers soup"
+    kind: vocabulary
+    note: "Introduces a name you have made up, so the listener isn't confused."
+  - id: go-off
+    phrase: "before they go off"
+    kind: vocabulary
+    note: "In British English, food that goes off becomes too old to eat."
+  - id: remembering
+    phrase: "The hardest part was remembering to do it"
+    kind: grammar
+    note: "Remember to do something means not to forget it. Remember doing something is about a memory."
+  - id: planet
+    phrase: "one kitchen isn't going to save the planet"
+    kind: structure
+    note: "Admits that the effect is small, which makes the next point easier to believe."
+  - id: reduced
+    phrase: "reduced our waste quite a lot"
+    kind: vocabulary
+    note: "Quite a lot is natural in speech for an amount you haven't measured."
+    sense: reduce.make-smaller

@@ -1,0 +1,48 @@
+id: part-3-habits-that-last-make-it-easy
+question: part-3-habits-that-last
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer gives two reasons why habits fail, and then says what the successful ones have
+  in common.
+paragraphs:
+  - >-
+    Mainly because they try to change too much at once, I'd say. Somebody watches a
+    documentary about plastic, and the next day they decide never to buy anything in a
+    packet again. That's exhausting, so the first time they slip up, they feel they've
+    failed and go back to their old ways.
+  - >-
+    Another problem is that you rarely see a result. If you save money, you can watch the
+    total grow, but if you throw away less rubbish, nobody thanks you and nothing seems to
+    change.
+  - >-
+    I think the habits that last are the ones you can keep up on a bad day. If your shopping
+    bags hang by the front door, for example, you'll pick one up without thinking. So it's
+    less about willpower and more about making the right choice the easy one.
+annotations:
+  - id: mainly
+    phrase: "Mainly because they try to change too much at once"
+    kind: structure
+    note: "In a conversation, an answer to why can start with because. Mainly shows there are other reasons."
+  - id: slip-up
+    phrase: "the first time they slip up"
+    kind: vocabulary
+    note: "An informal phrasal verb for making a small mistake."
+  - id: old-ways
+    phrase: "go back to their old ways"
+    kind: vocabulary
+    note: "A fixed phrase for returning to earlier habits, usually bad ones."
+  - id: rarely
+    phrase: "you rarely see a result"
+    kind: grammar
+    note: "Rarely already has a negative meaning, so the verb has no not."
+  - id: for-example
+    phrase: "for example"
+    kind: linking
+    note: "Introduces one small, everyday picture of the general point."
+    sense: for-example.example
+  - id: less-more
+    phrase: "it's less about willpower and more about"
+    kind: structure
+    note: "Less about one thing and more about another is a neat way to sum up an opinion."

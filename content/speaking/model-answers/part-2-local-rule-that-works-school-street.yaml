@@ -1,0 +1,63 @@
+id: part-2-local-rule-that-works-school-street
+question: part-2-local-rule-that-works
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer describes a simple rule clearly, reports what other people thought, and then
+  gives two reasons.
+paragraphs:
+  - >-
+    I'd like to describe a rule about the road outside our primary school. For forty-five
+    minutes every morning and afternoon, in term time, cars aren't allowed to drive along
+    it. People who live there can get a permit, and so can drivers with a disability, but
+    everybody else has to park further away and walk.
+  - >-
+    The council brought it in about three years ago, after a group of parents had asked for
+    it. At first, a couple of volunteers in yellow jackets stood at each end and put out
+    barriers. Now there's a camera that reads number plates, and if you ignore the signs,
+    you get a fine in the post.
+  - >-
+    The reaction was pretty mixed when it began. Most families were delighted, but some
+    shopkeepers were afraid they'd lose customers, and a few parents complained that they'd
+    be late for work. There was even a petition against it. But within a term or so, most of
+    that had died down, because people could see that it worked.
+  - >-
+    And I think it works for two reasons. Firstly, it's very limited. It only applies when
+    children are arriving or leaving, so nobody feels that their whole day has been
+    disrupted. Secondly, the benefit is so obvious. The street used to be jammed with cars
+    with their engines running, and you could smell the fumes in the playground. These days
+    you see children chatting and riding scooters down the middle of the road. My neighbour,
+    who signed the petition, now walks his grandson to school every day and says he wouldn't
+    go back to the old system.
+annotations:
+  - id: so-can
+    phrase: "so can drivers with a disability"
+    kind: grammar
+    note: "So + can + subject means that the same is true for them."
+  - id: brought-in
+    phrase: "The council brought it in"
+    kind: vocabulary
+    note: "Bring in a rule means to introduce it. The pronoun it goes in the middle."
+  - id: mixed
+    phrase: "The reaction was pretty mixed"
+    kind: vocabulary
+    note: "Some people liked it and some didn't. Pretty makes the phrase more conversational."
+  - id: died-down
+    phrase: "most of that had died down"
+    kind: vocabulary
+    note: "Used for noise, anger or excitement that slowly becomes weaker."
+  - id: firstly
+    phrase: "Firstly, it's very limited."
+    kind: linking
+    note: "Announcing two reasons and then numbering them makes a long answer easy to follow."
+    sense: firstly.sequence
+  - id: applies
+    phrase: "It only applies when children are arriving or leaving"
+    kind: vocabulary
+    note: "Apply is the usual verb for when or where a rule is in force."
+  - id: obvious
+    phrase: "the benefit is so obvious"
+    kind: vocabulary
+    note: "Something obvious needs no explanation, because everyone can see it."
+    sense: obvious.easy-to-see

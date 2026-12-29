@@ -1,0 +1,53 @@
+id: part-3-technology-that-sticks-problem-every-day
+question: part-3-technology-that-sticks
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer explains why some technology lasts, and then adds a point that makes the opinion
+  less simple.
+paragraphs:
+  - >-
+    I'd say the ones that last solve a problem you have every single day. Maps on your phone
+    are a good example. Once you're used to never getting lost, you're not going to go back
+    to a paper map. A lot of other gadgets are fun for a week, but they answer a question
+    nobody was really asking.
+  - >-
+    Other people matter as well. A messaging app is only useful if your friends are on it,
+    so once a whole family is using one, it's very hard for anybody to leave, even if
+    something better comes along.
+  - >-
+    Mind you, some of it is probably just luck and timing. There must be plenty of clever
+    devices that failed because they came out five years too early, when they cost too much
+    or the internet was too slow. So being forgotten doesn't necessarily mean that an idea
+    was a bad one.
+annotations:
+  - id: solve
+    phrase: "solve a problem you have every single day"
+    kind: vocabulary
+    note: "Solve and problem often go together. Every single day is stronger than every day."
+    sense: solve.find-answer
+  - id: used-to
+    phrase: "Once you're used to never getting lost"
+    kind: grammar
+    note: "Be used to + -ing means something is normal for you. It isn't the same as used to + verb."
+  - id: question
+    phrase: "they answer a question nobody was really asking"
+    kind: vocabulary
+    note: "A figurative way to say that a product isn't needed."
+  - id: comes-along
+    phrase: "even if something better comes along"
+    kind: vocabulary
+    note: "Come along means to appear or become available."
+  - id: mind-you
+    phrase: "Mind you, some of it is probably just luck"
+    kind: linking
+    note: "A conversational British phrase that adds a point on the other side."
+  - id: must-be
+    phrase: "There must be plenty of clever devices"
+    kind: grammar
+    note: "Must be shows a logical guess, not a rule."
+  - id: necessarily
+    phrase: "doesn't necessarily mean"
+    kind: structure
+    note: "Avoids too strong a claim, which suits a discussion question."

@@ -1,0 +1,35 @@
+id: part-1-study-space-kitchen-table
+question: part-1-study-space
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer names a place, compares it with the obvious choice, and explains why it works.
+paragraphs:
+  - >-
+    At the kitchen table, strangely enough. I've got a desk in my room, but my bed is right
+    next to it, and that's far too tempting. In the kitchen I can spread my books out, and a
+    bit of background noise actually helps me focus on what I'm doing. Then at dinner time I
+    have to clear everything away, of course, and start again afterwards.
+annotations:
+  - id: strangely
+    phrase: "strangely enough"
+    kind: vocabulary
+    note: "Tells the listener that you know your answer is a little surprising."
+  - id: far-too
+    phrase: "far too tempting"
+    kind: grammar
+    note: "Far makes too stronger. We don't say very too."
+  - id: background
+    phrase: "a bit of background noise"
+    kind: vocabulary
+    note: "Sounds you can hear but don't need to listen to."
+  - id: focus
+    phrase: "helps me focus on what I'm doing"
+    kind: vocabulary
+    note: "Focus is followed by on, then the thing that gets your attention."
+    sense: focus-on.attention
+  - id: clear-away
+    phrase: "clear everything away"
+    kind: grammar
+    note: "In many two-part verbs, the object can go in the middle. A pronoun has to: clear it away."
