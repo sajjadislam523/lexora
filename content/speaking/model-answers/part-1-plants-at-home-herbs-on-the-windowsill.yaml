@@ -1,0 +1,35 @@
+id: part-1-plants-at-home-herbs-on-the-windowsill
+question: part-1-plants-at-home
+status: draft
+source: lexora-editorial
+review: { author: claude }
+intro: >-
+  This answer describes what is growing now, mentions a failure, and ends with a plan.
+paragraphs:
+  - >-
+    Yes, I've got a row of herbs on the kitchen windowsill, mostly basil and mint. They're
+    doing surprisingly well, considering how often I forget to water them. I tried growing
+    tomatoes on the balcony as well, but the wind kept knocking the pots over, so I gave up
+    on those. Next spring I'm hoping to have another go with something lower and tougher,
+    like strawberries.
+annotations:
+  - id: doing-well
+    phrase: "They're doing surprisingly well"
+    kind: vocabulary
+    note: "Plants, people and businesses can all do well, which means grow or succeed."
+  - id: considering
+    phrase: "considering how often I forget to water them"
+    kind: linking
+    note: "Considering introduces a fact that makes the first part surprising."
+  - id: tried-growing
+    phrase: "I tried growing tomatoes"
+    kind: grammar
+    note: "Try + -ing means to do something as an experiment. Try to + verb means to make an effort."
+  - id: kept
+    phrase: "the wind kept knocking the pots over"
+    kind: grammar
+    note: "Keep + -ing is for something that happens again and again, often something annoying."
+  - id: another-go
+    phrase: "have another go"
+    kind: vocabulary
+    note: "An informal British phrase that means to try again."

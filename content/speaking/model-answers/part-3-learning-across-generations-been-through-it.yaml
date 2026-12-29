@@ -1,0 +1,48 @@
+id: part-3-learning-across-generations-been-through-it
+question: part-3-learning-across-generations
+status: draft
+source: lexora-editorial
+review: { author: claude }
+intro: >-
+  This answer deals with both halves of the question in turn, and then adds a point that
+  matters for both.
+paragraphs:
+  - >-
+    Anything to do with technology is the obvious one. Young people have grown up with it,
+    so they can show you a shortcut in seconds, and there's no shame in asking, because
+    nobody can keep up with every new app.
+  - >-
+    It's different with things that affect your pride or your private life. If you were
+    learning to live on a pension, for example, or to cook for one after losing your husband
+    or wife, I imagine you'd want to hear it from somebody who'd been through it too. A
+    twenty-year-old might know the facts, but not how it feels.
+  - >-
+    If you ask me, though, the teacher's attitude matters more than their age. Most older
+    people will happily learn from anybody who's patient and doesn't grab the mouse out of
+    their hand!
+annotations:
+  - id: to-do-with
+    phrase: "Anything to do with technology"
+    kind: vocabulary
+    note: "To do with means connected with. It is useful for naming a wide topic quickly."
+  - id: grown-up-with
+    phrase: "Young people have grown up with it"
+    kind: vocabulary
+    note: "Grow up with something means that it was part of your life from childhood."
+  - id: no-shame
+    phrase: "there's no shame in asking"
+    kind: grammar
+    note: "No shame in + -ing says that nobody should feel bad about doing something."
+  - id: been-through
+    phrase: "somebody who'd been through it too"
+    kind: vocabulary
+    note: "Go through something means to experience something difficult."
+  - id: facts
+    phrase: "might know the facts, but not how it feels"
+    kind: structure
+    note: "Might … but accepts one point and then shows its limit."
+  - id: attitude
+    phrase: "the teacher's attitude matters more than their age"
+    kind: vocabulary
+    note: "Attitude is how someone thinks and behaves towards something. Their can refer to one person when we don't say he or she."
+    sense: attitude.feeling
