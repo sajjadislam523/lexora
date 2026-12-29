@@ -13,9 +13,23 @@ import { attemptHref } from "./attempt-presentation";
 import { AttemptWorkspace } from "./attempt-workspace";
 import { passageFacts, passageHref, passageLength, READING_HREF } from "./passage-presentation";
 import { PassageText } from "./passage-text";
+import { ResultSheet } from "./result-sheet";
 
-/** One of the learner's attempts (P31.3): the passage beside the questions. */
-export function ReadingAttemptView({ attempt, passage }: ReadingAttemptWithPassage) {
+/**
+ * One of the learner's attempts (P31.3): the passage beside the questions, or beside the result once
+ * the answers are checked (P31.4).
+ */
+export function ReadingAttemptView({
+  attempt,
+  passage,
+  result,
+  canStartAgain,
+  now,
+}: ReadingAttemptWithPassage & {
+  /** Whether the learner may still attempt the passage: false once it is retired. */
+  canStartAgain: boolean;
+  now: Date;
+}) {
   return (
     <PageContainer className="space-y-6">
       <div className="space-y-4">
@@ -33,14 +47,27 @@ export function ReadingAttemptView({ attempt, passage }: ReadingAttemptWithPassa
       </div>
       <AttemptWorkspace
         passage={<PassageText paragraphs={passage.paragraphs} />}
+        // A checked attempt opens on its score.
+        initialView={result ? "questions" : "passage"}
         questions={
-          <AnswerSheet
-            key={attempt.id}
-            attemptId={attempt.id}
-            groups={passage.groups}
-            initialAnswers={attempt.answers}
-            initialRevision={attempt.revision}
-          />
+          result ? (
+            <ResultSheet
+              attemptId={attempt.id}
+              passageId={passage.id}
+              groups={passage.groups}
+              result={result}
+              canStartAgain={canStartAgain}
+              now={now}
+            />
+          ) : (
+            <AnswerSheet
+              key={attempt.id}
+              attemptId={attempt.id}
+              groups={passage.groups}
+              initialAnswers={attempt.answers}
+              initialRevision={attempt.revision}
+            />
+          )
         }
       />
     </PageContainer>

@@ -16,6 +16,13 @@ export const answeredText = (answered: number, total: number) => `${answered} of
 /** "9 of 13 correct". */
 export const scoreText = (correct: number, total: number) => `${correct} of ${total} correct`;
 
+/** What the check's dialog says about empty questions: "Questions 4, 7 and 12 are empty." */
+export function emptyText(numbers: readonly number[]) {
+  if (numbers.length === 0) return "You’ve answered every question.";
+  if (numbers.length === 1) return `Question ${numbers[0]} is empty.`;
+  return `Questions ${numbers.slice(0, -1).join(", ")} and ${numbers.at(-1)} are empty.`;
+}
+
 /** "4 of 13 answered · Edited 3 days ago", for the attempt a learner can continue. */
 export const openAttemptText = (attempt: OpenReadingAttempt, total: number, now: Date) =>
   `${answeredText(attempt.answered, total)} · Edited ${daysAgo(attempt.updatedAt, now)}`;

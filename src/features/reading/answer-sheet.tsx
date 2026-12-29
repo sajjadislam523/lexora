@@ -13,6 +13,7 @@ import { saveStatus } from "@/writing/autosave";
 
 import { answeredText, attemptHref } from "./attempt-presentation";
 import { openAnswers } from "./attempt-requests";
+import { CheckAnswers } from "./check-answers";
 import { GapText, QuestionGroupSection } from "./question-group";
 
 const noSubscription = () => () => {};
@@ -78,6 +79,7 @@ export function AnswerSheet({
   const answer = (id: string, value: string) =>
     keeper.type(packAnswers(ids, { ...unpackAnswers(keeper.read().text), [id]: value }));
   const firsts = firstNumbers(groups);
+  const empty = ids.flatMap((id, i) => (Object.hasOwn(answers, id) ? [] : [i + 1]));
 
   return (
     <section aria-labelledby="questions-title" className="space-y-8">
@@ -151,6 +153,7 @@ export function AnswerSheet({
           field={heading}
           onRetry={keeper.retry}
         />
+        <CheckAnswers attemptId={attemptId} keeper={keeper} empty={empty} ready={hydrated} />
       </div>
     </section>
   );

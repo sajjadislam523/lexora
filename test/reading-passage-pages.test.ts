@@ -8,6 +8,7 @@ import ReadingNotFound from "@/app/(app)/reading/not-found";
 import ReadingPage from "@/app/(app)/reading/page";
 import ReadingPassagePage, { generateMetadata } from "@/app/(app)/reading/passages/[id]/page";
 import ReadingAttemptPage from "@/app/(app)/reading/attempts/[id]/page";
+import { emptyText } from "@/features/reading/attempt-presentation";
 import { RecentAttempts } from "@/features/reading/recent-attempts";
 import { requireSession } from "@/server/auth/session";
 import {
@@ -15,6 +16,7 @@ import {
   getReadingAttemptWithPassage,
   listReadingAttempts,
   type ReadingAttemptSummary,
+  type ReadingResult,
 } from "@/server/repositories/reading-attempts";
 import {
   getReadingPassage,
@@ -209,7 +211,7 @@ describe("an open attempt's page", () => {
   const open = async () => renderToStaticMarkup(await ReadingAttemptPage(props(ID)));
 
   it("shows the passage, every question and the saved answers", async () => {
-    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({ attempt, passage });
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({ attempt, passage, result: null });
     const html = await open();
     expect(html).toContain(passage.paragraphs[0]);
     expect(html).toContain("Questions 1–1");
@@ -222,10 +224,90 @@ describe("an open attempt's page", () => {
     expect(getReadingAttemptWithPassage).toHaveBeenCalledWith("learner", ID);
   });
 
+  it("says which questions are empty before checking", () => {
+    expect(emptyText([])).toBe("You’ve answered every question.");
+    expect(emptyText([3])).toBe("Question 3 is empty.");
+    expect(emptyText([4, 7, 12])).toBe("Questions 4, 7 and 12 are empty.");
+  });
+
   it("is a 404 for anyone else's, and says when it can't be read", async () => {
     vi.mocked(getReadingAttemptWithPassage).mockResolvedValueOnce(null);
     await expect(open()).rejects.toMatchObject({ digest: expect.stringContaining("404") });
     vi.mocked(getReadingAttemptWithPassage).mockRejectedValueOnce(new Error("down"));
     expect(await open()).toContain("This attempt isn’t available right now");
+  });
+});
+
+describe("a checked attempt's page", () => {
+  const result: ReadingResult = {
+    checkedAt: new Date(),
+    correctCount: 1,
+    questionCount: 3,
+    questions: {
+      a: {
+        answer: "true",
+        correct: true,
+        tooLong: false,
+        right: ["true"],
+        reason: "The first line says so.",
+        evidence: "word word",
+      },
+      b: {
+        answer: "a very bright red",
+        correct: false,
+        tooLong: true,
+        right: ["bright red", "vivid red"],
+        reason: "The keeper chose it.",
+        evidence: "word word",
+      },
+      c: {
+        answer: "",
+        correct: false,
+        tooLong: false,
+        right: ["museum"],
+        reason: "It closed as a harbour.",
+        evidence: "word word",
+      },
+    },
+  };
+  const attempt = {
+    id: "0f8fad5b-d9cb-469f-a165-70867728950e",
+    answers: {},
+    revision: 1,
+    startedAt: new Date(),
+    updatedAt: new Date(),
+  };
+  const checked = async (status: ReadingPassage["status"] = "published") => {
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
+      attempt,
+      passage: { ...passage, status },
+      result,
+    });
+    return renderToStaticMarkup(await ReadingAttemptPage(props(attempt.id)));
+  };
+
+  it("shows the score, and each question's answer, reason and way to its evidence", async () => {
+    const html = await checked();
+    expect(html).toMatch(/<h2[^>]*>1 of 3 correct<\/h2>/);
+    expect(html).toContain("the score isn’t an IELTS band");
+    for (const [state, label] of [
+      ["correct", "Correct"],
+      ["wrong", "Not correct"],
+      ["empty", "No answer"],
+    ]) {
+      expect(html).toMatch(new RegExp(`data-state="${state}".*?</svg>${label}</p>`));
+    }
+    expect(html).toContain("Your answer is longer than 2 words, so it’s marked wrong.");
+    expect(html).toContain("bright red</strong> (or vivid red)");
+    for (const { reason } of Object.values(result.questions)) expect(html).toContain(reason);
+    expect(html.match(/Show in the passage/g)).toHaveLength(3);
+    // Nothing left to answer or check.
+    expect(html).not.toContain("<input");
+    expect(html).not.toContain("Check answers");
+  });
+
+  it("offers the passage again only while the learner may attempt it", async () => {
+    expect(await checked()).toContain("Start this passage again");
+    expect(await checked("retired")).not.toContain("Start this passage again");
   });
 });
