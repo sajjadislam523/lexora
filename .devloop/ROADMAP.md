@@ -360,7 +360,7 @@ The plan is [docs/specs/phase-31-reading-lab.md](../docs/specs/phase-31-reading-
 
 - [x] P31.0 The plan, the owner's decisions and the SPEC.md edits
 - [x] P31.1 The passage format, its checks, the two tables (migration 0016) and the import
-- [ ] P31.2 The Reading Lab page and the page of a passage
+- [x] P31.2 The Reading Lab page and the page of a passage
 - [ ] P31.3 The attempt: passage beside questions, and answers that save themselves
 - [ ] P31.4 Checking, the score, the reasons and the evidence
 - [ ] P31.5 History and deleting

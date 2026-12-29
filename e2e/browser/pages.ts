@@ -35,6 +35,7 @@ export const PERSONAL = [
   "/speaking/part-2",
   "/speaking/part-3",
   "/speaking/history",
+  "/reading",
   "/progress",
   "/settings",
 ];

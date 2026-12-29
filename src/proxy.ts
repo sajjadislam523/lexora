@@ -45,6 +45,7 @@ export const config = {
     "/practice/:path*",
     "/writing/:path*",
     "/speaking/:path*",
+    "/reading/:path*",
     "/progress/:path*",
     "/settings/:path*",
   ],

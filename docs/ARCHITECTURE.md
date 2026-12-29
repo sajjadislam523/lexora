@@ -72,7 +72,7 @@ lexora/
     │   │   └── language/[slug]/page.tsx   # Language pages from PostgreSQL (ISR, SEO metadata)
     │   ├── (auth)/               # sign-in, sign-up, forgot/reset password, verify email — own layout, public
     │   ├── (app)/                # Personal learning: requireSession() in layout.tsx; persistent AppShell
-    │   │   ├── home|finder|bank|practice|writing|speaking|progress|settings/page.tsx
+    │   │   ├── home|finder|bank|practice|writing|speaking|reading|progress|settings/page.tsx
     │   │   ├── writing/task-1|task-2/page.tsx   # Prompt libraries
     │   │   ├── writing/prompts/[id]/page.tsx    # One prompt
     │   │   ├── writing/attempts/[id]/page.tsx   # One of the learner's attempts, with its prompt
@@ -81,6 +81,7 @@ lexora/
     │   │   ├── speaking/part-1|part-2|part-3/page.tsx # Question libraries
     │   │   ├── speaking/questions|attempts/[id]/page.tsx # One question, where an answer is recorded; one saved answer
     │   │   ├── speaking/history/page.tsx · loading.tsx   # Every Speaking attempt; the only loading file under speaking/
+    │   │   ├── reading/passages/[id]/page.tsx        # One passage: what it asks for
     │   │   ├── <area>/[...unknown]/page.tsx    # Each area's 404, rendered per request for its nonce (§4.7)
     │   │   ├── writing/not-found.tsx · error.tsx # The Writing 404 and error boundary, inside the shell
     │   │   └── error.tsx
@@ -97,7 +98,7 @@ lexora/
     │   ├── language/             # Shared save flow: SavedLanguageProvider, save gate, saveable cards
     │   ├── site/                 # Public header, footer, logo, analytics
     │   └── shell/                # AppShell, sidebar, user menu, top bar, command palette
-    ├── features/                 # Screen composition: auth, bank, dashboard, discovery, finder, language, practice, progress, settings, speaking, writing
+    ├── features/                 # Screen composition: auth, bank, dashboard, discovery, finder, language, practice, progress, reading, settings, speaking, writing
     ├── language/                 # Shared language engine (§7)
     │   ├── model.ts · engine.ts  #   Domain types and the content repository interface
     │   ├── schema/               #   Authored content format (Zod) and the closed vocabularies shared with the DB enums
@@ -113,6 +114,7 @@ lexora/
     │   ├── timer-store.ts        #   A running timer for components, and the one module here that reads clocks (P11.4)
     │   ├── analysis/             #   Words with their offsets, linking words, repetition (Phase 10) and common mistakes (Phase 21) in a draft
     │   └── schema/               #   Writing prompt and model-answer formats (Zod), their closed vocabularies and limits
+    ├── reading/                  # Reading engine, pure and lint-isolated (Phase 31): passage format, questions without answers, labels
     ├── speaking/                 # Speaking engine, pure and lint-isolated (Phase 8 onward)
     │   ├── recording.ts          #   What a recorder may do next (a state machine), and the 10-minute limit
     │   ├── self-assessment.ts    #   The four criteria, and what the form may save
@@ -168,7 +170,7 @@ Public Discovery Layer      /  ·  /explore  ·  /language/[slug]            (no
 Shared Language Engine      src/language — LanguageRepository + LanguageSearchService
           ▲  reads language through
           │
-Authenticated Personal Learning   /home · /finder · /bank · /practice · /writing · /speaking · /progress · /settings
+Authenticated Personal Learning   /home · /finder · /bank · /practice · /writing · /speaking · /reading · /progress · /settings
 ```
 
 | Route                                    | Access        | Rendering                        | Notes                                                                                                                                                                                                                                                                                           |
@@ -192,6 +194,8 @@ Authenticated Personal Learning   /home · /finder · /bank · /practice · /wri
 | `/speaking/questions/[id]`               | Authenticated | Dynamic                          | One question with published expressions for its topic and part (`src/server/speaking/useful-expressions.ts`, P11.3); 404 for a question the learner may not see                                                                                                                                 |
 | `/speaking/attempts/[id]`                | Authenticated | Dynamic                          | One of the learner's saved answers: its recording where this browser has it, transcript, the useful expressions in it (Phase 26), ratings and notes (P11.8); 404 for anyone else's                                                                                                              |
 | `/speaking/history`                      | Authenticated | Dynamic                          | All the learner's Speaking attempts, each of which can be deleted (P11.8)                                                                                                                                                                                                                       |
+| `/reading`                               | Authenticated | Dynamic                          | Reading Lab: the passages a learner may see (P31.2)                                                                                                                                                                                                                                             |
+| `/reading/passages/[id]`                 | Authenticated | Dynamic                          | What a passage asks for, never its answer key; 404 for a passage the learner may not see (P31.2)                                                                                                                                                                                                |
 | `/progress`                              | Authenticated | Dynamic                          | The learner's vocabulary, Writing and Speaking in numbers and lists, one small trend, and their recent activity (Phase 12, §9.2)                                                                                                                                                                |
 | `/api/auth/*`                            | Public        | —                                | Better Auth (origin-checked, rate-limited)                                                                                                                                                                                                                                                      |
 | `/api/bank/saved?senses=…`               | Authenticated | —                                | Which of the listed senses (max 60) the learner saved; 401 without a session, 400 malformed                                                                                                                                                                                                     |
@@ -407,6 +411,7 @@ app → features → domain
 
 - `learning/` (the scheduler and review status) is pure TypeScript: no UI, server, app or prototype imports.
 - `writing/` (the Writing content format, the word count, and the draft analysis in `writing/analysis/`) is pure in the same way, except `timer-store.ts`, which reads the clocks for a timer on a page. It may import the language engine's schema helpers (`language/schema`) and its text normaliser (`language/normalise`), so a learner's word and an authored form compare on equal terms.
+- `reading/` (the Reading passage format, its questions without their answers) is pure in the same way. The stored questions hold the answer key, so only `src/server/` reads them, and `withoutAnswers` is what may reach a browser before checking.
 - `speaking/` (the Speaking question format, recording state and self-assessment) is pure in the same way, may import `language/schema`, and may reuse `writing/` logic such as the timer.
 - `language/` (the shared engine) imports no UI, server or app code. `language/index.ts` is server-only; client components import only the client-safe `language/examples` and types.
 - Public routes (`app/(public)`) and public features (`discovery`, `finder`, `language`) never import `server`; public routes never import `demo`.
