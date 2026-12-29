@@ -427,15 +427,15 @@ All have an accessible label. Placeholders are prompts ("What do you want to say
 
 **Rectangles say what something is. Pills say where you are with it.**
 
-| Component               | Shape              | Use                                                                                                                                                |
-| ----------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lexora/category-badge` | Rectangle, `xs`    | The kind of language. `soft` chip or quiet `dot` variant                                                                                           |
-| `lexora/tag-badge`      | Rectangle, neutral | Register (academic / formal / neutral / informal) and skill (writing / speaking)                                                                   |
-| `lexora/draft-badge`    | Rectangle, warning | Content still `status: draft`, only in local draft preview (Writing, Speaking). File icon and the word "Draft"; screen readers hear it is a draft  |
-| `lexora/status-badge`   | Pill               | New (ink), Learning (warning), Due (charcoal), Known (success); retired, no exercise (muted). The bank shows the stage and says "Due now" in words |
-| `lexora/fit-badge`      | Pill               | The Phase 3 verb-frame fit: Fits (success), Different preposition (warning), Doesn’t fit (neutral)                                                 |
-| `lexora/verdict-badge`  | Pill               | Context-fit verdict: Fits · Likely fits · Depends · Unlikely · Not supported. Icon and label, never a score                                        |
-| `ui/badge`              | Rectangle          | Generic labels (`default`, `secondary`, `ink`, `outline`, `destructive`)                                                                           |
+| Component               | Shape              | Use                                                                                                                                                        |
+| ----------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lexora/category-badge` | Rectangle, `xs`    | The kind of language. `soft` chip or quiet `dot` variant                                                                                                   |
+| `lexora/tag-badge`      | Rectangle, neutral | Register (academic / formal / neutral / informal) and skill (writing / speaking)                                                                           |
+| `lexora/draft-badge`    | Rectangle, warning | Content still `status: draft`, only in local draft preview (Writing, Speaking, Reading). File icon and the word "Draft"; screen readers hear it is a draft |
+| `lexora/status-badge`   | Pill               | New (ink), Learning (warning), Due (charcoal), Known (success); retired, no exercise (muted). The bank shows the stage and says "Due now" in words         |
+| `lexora/fit-badge`      | Pill               | The Phase 3 verb-frame fit: Fits (success), Different preposition (warning), Doesn’t fit (neutral)                                                         |
+| `lexora/verdict-badge`  | Pill               | Context-fit verdict: Fits · Likely fits · Depends · Unlikely · Not supported. Icon and label, never a score                                                |
+| `ui/badge`              | Rectangle          | Generic labels (`default`, `secondary`, `ink`, `outline`, `destructive`)                                                                                   |
 
 All badges are 20px tall with `type-micro` text.
 
@@ -487,7 +487,7 @@ The generic container: white, flat, `rounded-lg`, 20px padding, with an optional
 - **Sidebar** (`shell/app-sidebar`):
   - `bg-sidebar`, `border-r`, persistent from `lg` and sticky at full height.
   - Expanded it is `w-sidebar` (248px). It collapses to a 56px icon rail with the header button or ⌘\ / Ctrl+\, animating width over 180ms.
-  - From top to bottom: the logo mark and name, a SearchTrigger (an icon button when collapsed), primary nav (Home, Language Finder, Language bank, Practice, Writing Lab, Speaking Lab, Progress), then Design system and Settings behind a hairline.
+  - From top to bottom: the logo mark and name, a SearchTrigger (an icon button when collapsed), primary nav (Home, Language Finder, Language bank, Practice, Writing Lab, Speaking Lab, Reading Lab, Progress), then Design system and Settings behind a hairline.
   - Below `lg` the same contents open in a left **sheet** from the top bar's menu button. Choosing a destination closes the sheet.
 - **Top bar** (`shell/top-bar`):
   - 48px, sticky, `border` bottom, canvas at 95% with a light blur.
@@ -855,6 +855,12 @@ What the learner has done and how it's going (P12.4–P12.6): numbers and lists 
 - **Recent activity:** the twelve latest events as `AttemptRow`s, each opening its attempt, Practice or the bank: "Answered 5 review questions", "Saved 3 meanings", "Started “…”", "Finished “…”", "Assessed “…”", "Answered “…”".
 - **New learner:** one highlighter panel, "Nothing to show yet", with three ways to start. No zeros.
 - **Unavailable:** a danger `Callout` with _Try again_.
+
+### 10.3l Reading Lab (`/reading`, `/reading/passages/[id]`)
+
+- **Start page (P31.2):** the standard `PageHeader`, then _Passages_ in one `max-w-reading` column: cards as in the Writing libraries (§10.3b), two across from `sm`. Each says the title, one line about the passage, "Transport · Intermediate" and "13 questions · about 20 minutes", with a `DraftBadge` on a draft. No filters while there are few.
+- **Passage page (P31.2):** a back link, the title and its one line, then a card headed "What you’ll do": each question type with its number of questions, then topic, difficulty, length and suggested time. The passage's text isn't here: it opens beside the questions, in an attempt.
+- **States:** no passages yet (`EmptyState`); a danger `Callout` with _Try again_ when they can't be read; the Reading Lab's own 404, inside the shell, for an unknown, draft or retired passage.
 
 ### 10.4 Language detail (`/language/[slug]`)
 

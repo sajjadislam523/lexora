@@ -1,0 +1,14 @@
+/** What learners see for the Reading Lab's closed values. The one place these names live. */
+import type { ReadingQuestionType, TruthValue } from "./schema/vocabulary";
+
+export const QUESTION_TYPE_LABEL: Record<ReadingQuestionType, string> = {
+  true_false_not_given: "True / False / Not Given",
+  multiple_choice: "Multiple choice",
+  sentence_completion: "Sentence completion",
+};
+
+export const TRUTH_LABEL: Record<TruthValue, string> = {
+  true: "True",
+  false: "False",
+  not_given: "Not Given",
+};

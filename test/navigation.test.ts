@@ -36,6 +36,13 @@ describe("the top bar's breadcrumb", () => {
     });
   });
 
+  it("shows a passage's page inside the Reading Lab", () => {
+    expect(resolveBreadcrumb("/reading/passages/reading-harbour")).toMatchObject({
+      parent: { href: "/reading", label: "Reading Lab" },
+      label: "Passage",
+    });
+  });
+
   it("shows a destination on its own", () => {
     expect(resolveBreadcrumb("/writing")).toEqual({ label: "Writing Lab" });
     expect(resolveBreadcrumb("/bank")).toEqual({ label: "Language bank" });

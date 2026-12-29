@@ -80,6 +80,16 @@ const boundaries = [
     ]),
   },
   {
+    // The reading engine (passage format, questions, marking): pure, like writing.
+    files: ["src/reading/**"],
+    rules: restrict([
+      pattern(
+        ["@/features/*", "@/components/*", "@/app/*", "@/server/*"],
+        "The reading engine is pure: it must not depend on UI or server code.",
+      ),
+    ]),
+  },
+  {
     // Its composition root wires in the database repository, and nothing else from the server.
     files: ["src/language/index.ts"],
     rules: restrict([

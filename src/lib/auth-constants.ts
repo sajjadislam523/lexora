@@ -16,6 +16,7 @@ export const PROTECTED_ROUTES = [
   "/practice",
   "/writing",
   "/speaking",
+  "/reading",
   "/progress",
   "/settings",
 ] as const;
