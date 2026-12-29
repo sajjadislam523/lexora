@@ -57,3 +57,15 @@ Signed in on the production site:
 ## 6. Rollback
 
 The code doesn't change, so a Vercel rollback isn't needed for the answers. To take one away, retire it through a content PR and import again.
+
+## 7. Release record (29 December 2026)
+
+Recorded by Claude Code from GitHub, Vercel, the live site and a message from another Claude session, which read production's database and tried the live site.
+
+- **Label and merge.** The owner added `owner-approved` to PR #253 (head `07122eb`) at 13:46 UTC. CI ran every check, merged it as `81687c0` at 13:59 UTC and tagged `v0.29.0`, which points at the merge commit.
+- **Deploy.** Vercel's production deployment of `81687c0` was ready when checked at about 14:01 UTC.
+- **Content import: finished.** It ran on the owner's computer. The other session found release 18 in production's `content_releases` table, imported at 16:39 UTC with 20 Speaking model answers (10 before), 17 Writing model answers and 276 mistakes.
+- **Checked signed out:** the landing page, Explore, Sign-in and the page of "rely on" load, and `/speaking` asks for a sign-in.
+- **Runtime errors.** Vercel showed none in the hour up to about 14:01 UTC, before the import.
+- **Signed-in desktop check: reported as passed.** The other session saved an attempt at "Where do you find it easiest to study or concentrate?" on the live site, in the owner's Chrome. Its page ended with "Model answers", which opened with the answer and its five notes. That session then deleted the attempt.
+- **Not checked yet:** the other nine new answers on the live site, including the Part 2 card in section 5, a phone, and the second `counts` run.
