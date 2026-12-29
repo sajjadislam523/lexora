@@ -885,7 +885,7 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ## Phase 30 — The Last Speaking Model Answers 🚧
 
-**Status:** in progress on `phase/30-last-speaking-answers`. The owner chose "The last 15 answers" on 29 December 2026 ([specification](specs/phase-30-last-speaking-answers.md), [review worksheet](specs/phase-30-content-review.md)). Release: `v0.30.0`, with a content import after the merge and no migration.
+**Status:** in progress on `phase/30-last-speaking-answers`. The owner chose "The last 15 answers" on 29 December 2026 ([specification](specs/phase-30-last-speaking-answers.md), [review worksheet](specs/phase-30-content-review.md)). The owner approved all 15 answers the same day. Release: `v0.30.0` ([runbook](specs/phase-30-release-runbook.md)), with a content import after the merge and no migration.
 
 **Goal:** every Speaking question has a model answer to read after answering it.
 

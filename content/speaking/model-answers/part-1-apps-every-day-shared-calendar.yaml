@@ -1,8 +1,8 @@
 id: part-1-apps-every-day-shared-calendar
 question: part-1-apps-every-day
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
 intro: >-
   This answer picks one app, shows how it helps with two everyday examples, and compares it
   with something less useful.

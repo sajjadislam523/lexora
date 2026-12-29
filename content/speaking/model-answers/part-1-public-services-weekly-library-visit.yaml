@@ -1,8 +1,8 @@
 id: part-1-public-services-weekly-library-visit
 question: part-1-public-services
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
 intro: >-
   This answer names one service, gives several reasons for using it, and mentions a recent
   change.

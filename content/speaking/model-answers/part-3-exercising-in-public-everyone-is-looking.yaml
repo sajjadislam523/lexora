@@ -1,8 +1,8 @@
 id: part-3-exercising-in-public-everyone-is-looking
 question: part-3-exercising-in-public
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
 intro: >-
   This answer explains the feeling first, then its effect on people's choices, and ends with a
   solution.

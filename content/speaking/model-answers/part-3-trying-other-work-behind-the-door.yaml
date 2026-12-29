@@ -1,8 +1,8 @@
 id: part-3-trying-other-work-behind-the-door
 question: part-3-trying-other-work
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
 intro: >-
   This answer suggests two reasons, and then shows that the opposite result can be useful as
   well.
