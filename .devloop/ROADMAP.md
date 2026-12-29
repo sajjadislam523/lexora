@@ -351,5 +351,5 @@ The specification is [docs/specs/phase-30-last-speaking-answers.md](../docs/spec
 - [x] P30.1 The plan, 15 draft answers and the [review worksheet](../docs/specs/phase-30-content-review.md)
 - [x] P30.2 The owner reviews the 15 answers ([worksheet](../docs/specs/phase-30-content-review.md))
 - [x] P30.3 Publish what is approved (all 15), and write the [release runbook](../docs/specs/phase-30-release-runbook.md)
-- [ ] P30.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
-- [ ] P30.5 Record the release and the content import
+- [x] P30.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [x] P30.5 Record the release and the content import ([record](../docs/specs/phase-30-release-runbook.md#7-release-record-29-december-2026))
