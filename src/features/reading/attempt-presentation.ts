@@ -8,6 +8,12 @@ import { questionTotal } from "./passage-presentation";
 
 /** An attempt's address, and the words its row uses. Pure: the caller passes the time. */
 
+export const HISTORY_HREF = "/reading/history";
+
+/** One page of the history. The first has no `?page=`. */
+export const historyHref = (page: number) =>
+  page > 1 ? `${HISTORY_HREF}?page=${page}` : HISTORY_HREF;
+
 export const attemptHref = (id: string) => `/reading/attempts/${id}`;
 
 /** "4 of 13 answered". */
@@ -28,7 +34,7 @@ export const openAttemptText = (attempt: OpenReadingAttempt, total: number, now:
   `${answeredText(attempt.answered, total)} · Edited ${daysAgo(attempt.updatedAt, now)}`;
 
 /** "9 of 13 correct · Checked 3 days ago", or how far an unchecked attempt got. */
-export function recentAttemptDetails(attempt: ReadingAttemptSummary, now: Date) {
+export function attemptDetails(attempt: ReadingAttemptSummary, now: Date) {
   const { checkedAt, correctCount, questionCount, answered, updatedAt } = attempt;
   return [
     checkedAt && correctCount !== null
@@ -40,3 +46,22 @@ export function recentAttemptDetails(attempt: ReadingAttemptSummary, now: Date) 
 /** Never "Draft": that word marks unpublished content (DraftBadge). */
 export const attemptStatusLabel = (attempt: Pick<ReadingAttemptSummary, "checkedAt">) =>
   attempt.checkedAt ? "Checked" : "In progress";
+
+type Named = Pick<
+  ReadingAttemptSummary,
+  "title" | "startedAt" | "checkedAt" | "correctCount" | "questionCount" | "answered"
+>;
+
+/** How far it got, which tells two attempts on one passage apart. */
+const resultText = ({ correctCount, answered, questionCount }: Named) =>
+  correctCount === null
+    ? answeredText(answered, questionCount)
+    : scoreText(correctCount, questionCount);
+
+/** The delete button's name. */
+export const deleteAttemptLabel = (attempt: Named, now: Date) =>
+  `Delete “${attempt.title}”, started ${daysAgo(attempt.startedAt, now)}, ${resultText(attempt)}`;
+
+/** What the confirmation says goes, and that it can't come back. */
+export const deleteAttemptWarning = (attempt: Named, now: Date) =>
+  `Your attempt at “${attempt.title}”, started ${daysAgo(attempt.startedAt, now)}, will be deleted with its answers${attempt.checkedAt ? " and score" : ""}. You can’t undo this.`;

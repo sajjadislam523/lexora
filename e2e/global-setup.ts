@@ -7,6 +7,7 @@ import {
   signUp,
   withDatabase,
 } from "./learners";
+import { removeTestPassages } from "./test-passages";
 import { removeTestPrompts } from "./test-prompts";
 import { removeTestQuestions } from "./test-questions";
 
@@ -30,6 +31,7 @@ export default async function setup(project: TestProject) {
   // Left over from a run that was killed: a published one would make `content:import` refuse.
   await withDatabase(removeTestPrompts);
   await withDatabase(removeTestQuestions);
+  await withDatabase(removeTestPassages);
   const learners: [Learner, Learner] = [
     await signUp(BASE_URL, "E2E Learner A"),
     await signUp(BASE_URL, "E2E Learner B"),
@@ -41,5 +43,6 @@ export default async function setup(project: TestProject) {
       await deleteLearners(sql, learners);
       await removeTestPrompts(sql);
       await removeTestQuestions(sql);
+      await removeTestPassages(sql);
     });
 }

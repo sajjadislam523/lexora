@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { checkAttempt, saveAnswers } from "@/features/reading/attempt-requests";
+import { checkAttempt, deleteAttempt, saveAnswers } from "@/features/reading/attempt-requests";
 import type { SettledDraft } from "@/lib/draft-keeper";
 
 /** What the learner is told when checking the answers works, or doesn't (P31.4). */
@@ -81,4 +81,29 @@ it("sends every answer with a save, not the packed text", async () => {
     revision: 5,
   });
   expect(vi.mocked(fetch).mock.calls[0]![1]!.body).toBe('{"answers":{"one":"true"},"revision":4}');
+});
+
+describe("deleting an attempt", () => {
+  it.each([
+    [200, { deleted: true }],
+    [404, { error: "not_found" }],
+  ])("is done when the server says it is gone: %i", async (status, body) => {
+    answer(status, body);
+    expect(await deleteAttempt(ID)).toEqual({ ok: true });
+    expect(vi.mocked(fetch).mock.calls[0]![1]!.method).toBe("DELETE");
+  });
+
+  it.each([
+    [200, {}, "Couldn’t delete"],
+    [404, {}, "Couldn’t delete"],
+    [401, {}, "Your session ended"],
+    [429, {}, "a little fast"],
+    [503, {}, "Couldn’t delete"],
+  ])("says what went wrong otherwise: %i %j", async (status, body, words) => {
+    answer(status, body);
+    expect(await deleteAttempt(ID)).toMatchObject({
+      ok: false,
+      error: expect.stringContaining(words),
+    });
+  });
 });

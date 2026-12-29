@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
+import { HISTORY_HREF } from "@/features/reading/attempt-presentation";
 
 export const metadata: Metadata = { title: "Page not found" };
 
@@ -22,6 +23,9 @@ export default function ReadingNotFound() {
       <div className="flex max-w-reading flex-wrap gap-2">
         <Button asChild>
           <Link href="/reading">Go to the Reading Lab</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href={HISTORY_HREF}>See your attempt history</Link>
         </Button>
       </div>
     </PageContainer>

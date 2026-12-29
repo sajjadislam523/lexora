@@ -866,6 +866,7 @@ What the learner has done and how it's going (P12.4–P12.6): numbers and lists 
 - **Checking (P31.4):** _Check answers_ opens an `alertdialog` that names the empty questions and says the answers can't be changed afterwards. _Keep working_ has the focus first.
 - **Result:** the score is the pane's heading (`type-heading`) and takes the focus once. Each question has a bordered verdict with an icon and words: _Correct_ (`success`), _Not correct_ (`danger`), _No answer_ (`border-strong`), then the learner's answer, the right one, the reason and _Show in the passage_.
 - **Evidence:** the exact words in a `mark` with `bg-highlight`, centred and focused, with _Back to question 5_ under the paragraph. On a phone both buttons switch the view.
+- **History (P31.5):** as in the other labs: rows with a status pill, a delete button that asks first, and `Pagination`.
 - **States:** no passages yet (`EmptyState`); a danger `Callout` with _Try again_ when they can't be read; the Reading Lab's own 404, inside the shell, for an unknown, draft or retired passage.
 
 ### 10.4 Language detail (`/language/[slug]`)
@@ -943,7 +944,7 @@ The first thing a visitor sees is the product working, not a sign-up form (UX pr
   2. **Showcase:** a real result — the fit guide plus two saveable result cards for "better word for important".
   3. **How it works** (`#how-it-works`, `bg-sidebar`): three numbered cards — describe, see how it's used, save and practise.
   4. **Context tool:** "Choose the word that fits the sentence", the interactive gap sentence.
-  5. **Then use it in your own answers** (`bg-sidebar`, P13.9): three cards in the style of _How it works_, for the Writing Lab, the Speaking Lab and Progress. Each has its name as a link (a visitor signs in first) and three lines that say only what the page does.
+  5. **Then use it in your own answers** (`bg-sidebar`, P13.9): four cards in the style of _How it works_, two across from `md`, for the Writing, Speaking and Reading Labs and Progress. Each has its name as a link (a visitor signs in first) and three lines that say only what the page does.
   6. **Closing call to action:** "Keep the language you find", "A free account saves language to your own bank and brings it back for review when it's due.", then _Create free account_ / _Keep exploring_ (or _Open Lexora_ when signed in).
      Sections are separated by hairlines with `py-14 sm:py-20` rhythm, content at `max-w-page`; the hero sits at `max-w-3xl`.
 - **Save gate:** a `Dialog`, not a page. Ink bookmark icon, `type-heading` "Save this to your Language Bank", one line on what an account adds ("Create a free Lexora account to save language and review it when it's due."), the term being saved in a muted well (`type-term-sm`), a caption promising the return, and _Create free account_ (primary) + _Sign in_ (outline) in the dialog footer — stacked with the primary on top below `sm`, primary on the right from `sm`, and the primary first in keyboard order. Closing it changes nothing.

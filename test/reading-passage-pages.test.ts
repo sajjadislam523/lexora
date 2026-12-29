@@ -7,11 +7,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import ReadingNotFound from "@/app/(app)/reading/not-found";
 import ReadingPage from "@/app/(app)/reading/page";
 import ReadingPassagePage, { generateMetadata } from "@/app/(app)/reading/passages/[id]/page";
+import ReadingHistoryPage from "@/app/(app)/reading/history/page";
 import ReadingAttemptPage from "@/app/(app)/reading/attempts/[id]/page";
 import { emptyText } from "@/features/reading/attempt-presentation";
 import { RecentAttempts } from "@/features/reading/recent-attempts";
 import { requireSession } from "@/server/auth/session";
 import {
+  countReadingAttempts,
   getOpenReadingAttempt,
   getReadingAttemptWithPassage,
   listReadingAttempts,
@@ -30,6 +32,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
 }));
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
 vi.mock("@/server/repositories/reading-attempts", () => ({
+  countReadingAttempts: vi.fn(),
   getOpenReadingAttempt: vi.fn(),
   getReadingAttemptWithPassage: vi.fn(),
   listReadingAttempts: vi.fn(),
@@ -309,5 +312,47 @@ describe("a checked attempt's page", () => {
   it("offers the passage again only while the learner may attempt it", async () => {
     expect(await checked()).toContain("Start this passage again");
     expect(await checked("retired")).not.toContain("Start this passage again");
+  });
+});
+
+describe("the attempt history", () => {
+  const row: ReadingAttemptSummary = {
+    id: "one",
+    passageId: passage.id,
+    title: "The harbour",
+    correctCount: 9,
+    questionCount: 13,
+    answered: 12,
+    checkedAt: new Date(),
+    startedAt: new Date(),
+    updatedAt: new Date(),
+  };
+  const history = async (page?: string) =>
+    renderToStaticMarkup(
+      await ReadingHistoryPage({
+        params: Promise.resolve({}),
+        searchParams: Promise.resolve({ page }),
+      }),
+    );
+
+  it("lists the learner's own attempts, each with a named delete button", async () => {
+    vi.mocked(countReadingAttempts).mockResolvedValue(21);
+    vi.mocked(listReadingAttempts).mockResolvedValue([row]);
+    const html = await history("2");
+    expect(countReadingAttempts).toHaveBeenCalledWith("learner");
+    expect(listReadingAttempts).toHaveBeenCalledWith("learner", { limit: 20, offset: 20 });
+    expect(html).toContain('href="/reading/attempts/one"');
+    expect(html).toContain(
+      'aria-label="Delete “The harbour”, started less than a day ago, 9 of 13 correct"',
+    );
+    expect(html).toContain('href="/reading/history"');
+  });
+
+  it("says when there are none, and when they can't be read", async () => {
+    vi.mocked(countReadingAttempts).mockResolvedValue(0);
+    vi.mocked(listReadingAttempts).mockResolvedValue([]);
+    expect(await history()).toContain("No attempts yet");
+    vi.mocked(countReadingAttempts).mockRejectedValueOnce(new Error("down"));
+    expect(await history()).toContain("Your attempts aren’t available right now");
   });
 });
