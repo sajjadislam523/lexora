@@ -1,8 +1,8 @@
 id: part-2-app-you-stopped-using-counting-steps
 question: part-2-app-you-stopped-using
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
 intro: >-
   This answer tells a story with a turning point, and answers the last point on the card with
   both sides.

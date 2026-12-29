@@ -1,8 +1,8 @@
 id: part-3-technology-that-sticks-problem-every-day
 question: part-3-technology-that-sticks
-status: draft
+status: published
 source: lexora-editorial
-review: { author: claude }
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
 intro: >-
   This answer explains why some technology lasts, and then adds a point that makes the opinion
   less simple.
