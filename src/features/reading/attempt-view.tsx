@@ -1,0 +1,68 @@
+import Link from "next/link";
+
+import { BackLink } from "@/components/lexora/back-link";
+import { Callout } from "@/components/lexora/callout";
+import { DraftBadge } from "@/components/lexora/draft-badge";
+import { PageHeader } from "@/components/lexora/page-header";
+import { PageContainer } from "@/components/shell/page-container";
+import { Button } from "@/components/ui/button";
+import type { ReadingAttemptWithPassage } from "@/server/repositories/reading-attempts";
+
+import { AnswerSheet } from "./answer-sheet";
+import { attemptHref } from "./attempt-presentation";
+import { AttemptWorkspace } from "./attempt-workspace";
+import { passageFacts, passageHref, passageLength, READING_HREF } from "./passage-presentation";
+import { PassageText } from "./passage-text";
+
+/** One of the learner's attempts (P31.3): the passage beside the questions. */
+export function ReadingAttemptView({ attempt, passage }: ReadingAttemptWithPassage) {
+  return (
+    <PageContainer className="space-y-6">
+      <div className="space-y-4">
+        <BackLink href={passageHref(passage.id)}>About this passage</BackLink>
+        <PageHeader
+          eyebrow={
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="type-overline text-subtle-foreground">Your attempt</p>
+              {passage.status === "draft" ? <DraftBadge /> : null}
+            </div>
+          }
+          title={passage.title}
+          description={`${passageFacts(passage)} · ${passageLength(passage)}`}
+        />
+      </div>
+      <AttemptWorkspace
+        passage={<PassageText paragraphs={passage.paragraphs} />}
+        questions={
+          <AnswerSheet
+            key={attempt.id}
+            attemptId={attempt.id}
+            groups={passage.groups}
+            initialAnswers={attempt.answers}
+            initialRevision={attempt.revision}
+          />
+        }
+      />
+    </PageContainer>
+  );
+}
+
+/** Shown when the attempt couldn't be read: an outage, not a missing attempt. */
+export function ReadingAttemptUnavailable({ id }: { id: string }) {
+  return (
+    <PageContainer className="space-y-8">
+      <div className="space-y-4">
+        <BackLink href={READING_HREF}>Reading Lab</BackLink>
+        <PageHeader title="Reading attempt" />
+      </div>
+      <div className="max-w-reading min-w-0">
+        <Callout tone="danger" title="This attempt isn’t available right now" role="alert">
+          <p>Something went wrong on our side. Your saved answers are safe; please try again.</p>
+          <Button asChild variant="outline" size="sm" className="mt-3">
+            <Link href={attemptHref(id)}>Try again</Link>
+          </Button>
+        </Callout>
+      </div>
+    </PageContainer>
+  );
+}

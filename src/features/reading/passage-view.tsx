@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { ReadingPassage } from "@/server/repositories/reading-passages";
 
+import { attemptHref, openAttemptText } from "./attempt-presentation";
+import type { OpenAttempt } from "./load-attempts";
 import {
   groupLine,
   passageFacts,
@@ -17,9 +19,66 @@ import {
   READING_HREF,
   wordsLine,
 } from "./passage-presentation";
+import { StartAttemptButton } from "./start-attempt-button";
+
+/**
+ * Continue the open attempt, or start one. With several open, only the latest is offered; the
+ * Reading Lab's page lists the latest attempts on any passage.
+ */
+function AttemptActions({
+  passage,
+  open,
+  now,
+}: {
+  passage: ReadingPassage;
+  open: OpenAttempt;
+  now: Date;
+}) {
+  const start = { passageId: passage.id, returnTo: passageHref(passage.id) };
+  if (open === null) return <StartAttemptButton {...start} />;
+  if (open === "unavailable") {
+    return (
+      <div className="space-y-3">
+        <p className="type-caption text-muted-foreground">
+          We couldn’t check for an attempt you’ve already started. Look in the{" "}
+          <Link
+            href={READING_HREF}
+            className="rounded-xs text-ink underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Reading Lab
+          </Link>{" "}
+          before starting another.
+        </p>
+        <StartAttemptButton {...start} />
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-3">
+      <p id="open-attempt" className="type-caption text-muted-foreground">
+        {openAttemptText(open, passage.questionCount, now)}
+      </p>
+      <StartAttemptButton {...start} label="Start another attempt" variant="outline">
+        <Button asChild size="lg">
+          <Link href={attemptHref(open.id)} aria-describedby="open-attempt">
+            Continue your attempt
+          </Link>
+        </Button>
+      </StartAttemptButton>
+    </div>
+  );
+}
 
 /** One passage's page (P31.2): what it is about and what it asks for. The text opens in an attempt. */
-export function ReadingPassageView({ passage }: { passage: ReadingPassage }) {
+export function ReadingPassageView({
+  passage,
+  open,
+  now,
+}: {
+  passage: ReadingPassage;
+  open: OpenAttempt;
+  now: Date;
+}) {
   return (
     <PageContainer className="space-y-8">
       <div className="space-y-4">
@@ -49,6 +108,7 @@ export function ReadingPassageView({ passage }: { passage: ReadingPassage }) {
             </p>
           </CardContent>
         </Card>
+        <AttemptActions passage={passage} open={open} now={now} />
       </div>
     </PageContainer>
   );

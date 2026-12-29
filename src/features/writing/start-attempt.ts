@@ -1,7 +1,6 @@
-import { attemptHref } from "./attempt-presentation";
+import type { StartFailure, StartResult } from "@/components/lexora/start-attempt-button";
 
-export type StartFailure = { ok: false; error: string; signedOut?: boolean };
-export type StartResult = { ok: true; href: string } | StartFailure;
+import { attemptHref } from "./attempt-presentation";
 
 const FAILED: StartFailure = { ok: false, error: "Couldn’t start your attempt. Try again." };
 

@@ -142,6 +142,7 @@ const SUB_PAGE_PREFIXES = [
   { prefix: "/speaking/questions/", parentId: "speaking", label: "Question" },
   { prefix: "/speaking/attempts/", parentId: "speaking", label: "Attempt" },
   { prefix: "/reading/passages/", parentId: "reading", label: "Passage" },
+  { prefix: "/reading/attempts/", parentId: "reading", label: "Attempt" },
 ];
 
 /** Breadcrumb for the top bar. Language pages are public and render outside the app shell. */
