@@ -36,6 +36,11 @@ references:
   - title: Street smarts required in heat mitigation (Arizona State University)
     url: https://news.asu.edu/20200505-discoveries-street-smarts-required-heat-mitigation
     checked_on: 2026-12-29
+  - title:
+      "Solar reflective pavements: a policy panacea to heat mitigation? (Middel and others, 2020,
+      abstract)"
+    url: https://doi.org/10.1088/1748-9326/ab87d4
+    checked_on: 2026-12-29
   - title: Street trees, heat waves and drought (EurekAlert news release)
     url: https://www.eurekalert.org/news-releases/1151594
     checked_on: 2026-12-29
@@ -78,14 +83,7 @@ paragraphs:
     28 degrees cooler. Less heat enters the building, and less air conditioning is needed. There
     is a price to pay in winter, when the building also receives less warmth from the sun. In
     the United States, though, this loss is usually small compared with what is saved in summer.
-  - It might seem to follow that roads should be made pale as well. In Los Angeles, researchers
-    tested streets that had been covered with a reflective coating. The surface was indeed
-    cooler, by up to six degrees Celsius in the afternoon, although the temperature of the air
-    hardly changed. More surprisingly, around midday a person standing on the coated road was
-    exposed to more heat than a person standing on ordinary asphalt, because the sunlight that
-    no longer warmed the road was reflected onto the body instead. The researchers did not
-    measure what happened at night, and they did not claim that such coatings were useless. A
-    road where few people walk may be a good place for one. A school playground may not.
+  - It might seem to follow that roads should be made pale as well. In Los Angeles, researchers tested streets that had been covered with a reflective coating. The surface was indeed cooler, by up to six degrees Celsius in the afternoon. The air above it, however, was only about half a degree cooler at that time, and after sunset it was hardly cooler at all. More surprisingly, around midday a person standing on the coated road was exposed to more heat than a person standing on ordinary asphalt, because the sunlight that no longer warmed the road was reflected onto the body instead. The researchers did not claim that such coatings were useless. What matters is how a place is used. In a playground, where children run about on the ground itself, a cooler surface may be worth having. Where people walk or wait in the midday sun, shade is likely to help them more.
   - "The lesson is that 'cooler' needs to be defined before money is spent. A change that lowers
     the temperature of a surface may do little for the air above it, and may even be unpleasant
     for the people who use it. No single measure suits every street. Two centuries after Howard
@@ -175,9 +173,7 @@ groups:
         answer: c
         evidence: around midday a person standing on the coated road was exposed to more heat than a
           person standing on ordinary asphalt
-        reason: The surface was up to six degrees cooler, but reflected sunlight reached the person
-          instead. Nights weren't measured, and the researchers didn't call the coatings
-          useless.
+        reason: The surface was up to six degrees cooler, but reflected sunlight reached the person instead. After sunset the air was hardly cooler at all, and the researchers didn't call the coatings useless.
   - type: sentence_completion
     max_words: 2
     questions:

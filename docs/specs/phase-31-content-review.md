@@ -20,6 +20,7 @@ Publishing can't be undone: a published passage can be corrected or retired, but
 
 - **Two blind tests.** Two other Claude readers each answered all 39 questions without the answers. The first matched every answer in the first version. Their report led to about 40 changes of wording. The second matched every answer in the changed version, and three more small changes followed.
 - **Facts.** Each fact was checked by web search on 29 December 2026, using what the search reported from the pages listed under each passage. The pages themselves couldn't be opened here, because this environment's network blocks those sites. Some general statements, such as how slow coach travel was, are common knowledge and have no source of their own.
+- **Corrected after a second check.** The first version of passage 2 said the Los Angeles researchers didn't measure the night, and suggested that a coating may not suit a playground. Both were wrong. The paragraph about roads and the reason for question 9 were corrected on 29 December 2026, after the blind tests, so no blind reader has seen the new wording.
 - **Where sources disagree.** The 98 per cent in the railway passage is described differently in different sources (public clocks, or towns), so the passage calls it "one estimate". Howard's figure of about two degrees at night was found in one paper that quotes him.
 
 ## 1. How the railways changed the clock
@@ -143,7 +144,7 @@ Publishing can't be undone: a published passage can be corrected or retired, but
 
 ## 2. Why cities stay warm, and how to cool them
 
-- [ ] Cities · Intermediate · 783 words · 13 questions · 20 minutes · [`reading-city-heat`](../../content/reading/reading-city-heat.yaml)
+- [ ] Cities · Intermediate · 814 words · 13 questions · 20 minutes · [`reading-city-heat`](../../content/reading/reading-city-heat.yaml)
 
 **In the list:** How streets and buildings hold the day's heat, and what trees, roofs and pale roads can do about it.
 
@@ -161,7 +162,7 @@ Publishing can't be undone: a published passage can be corrected or retired, but
 >
 > Roofs offer another opportunity. On a sunny summer afternoon, an ordinary dark roof can reach 65 degrees Celsius or more, but a roof with a pale, reflective surface may stay about 28 degrees cooler. Less heat enters the building, and less air conditioning is needed. There is a price to pay in winter, when the building also receives less warmth from the sun. In the United States, though, this loss is usually small compared with what is saved in summer.
 >
-> It might seem to follow that roads should be made pale as well. In Los Angeles, researchers tested streets that had been covered with a reflective coating. The surface was indeed cooler, by up to six degrees Celsius in the afternoon, although the temperature of the air hardly changed. More surprisingly, around midday a person standing on the coated road was exposed to more heat than a person standing on ordinary asphalt, because the sunlight that no longer warmed the road was reflected onto the body instead. The researchers did not measure what happened at night, and they did not claim that such coatings were useless. A road where few people walk may be a good place for one. A school playground may not.
+> It might seem to follow that roads should be made pale as well. In Los Angeles, researchers tested streets that had been covered with a reflective coating. The surface was indeed cooler, by up to six degrees Celsius in the afternoon. The air above it, however, was only about half a degree cooler at that time, and after sunset it was hardly cooler at all. More surprisingly, around midday a person standing on the coated road was exposed to more heat than a person standing on ordinary asphalt, because the sunlight that no longer warmed the road was reflected onto the body instead. The researchers did not claim that such coatings were useless. What matters is how a place is used. In a playground, where children run about on the ground itself, a cooler surface may be worth having. Where people walk or wait in the midday sun, shade is likely to help them more.
 >
 > The lesson is that 'cooler' needs to be defined before money is spent. A change that lowers the temperature of a surface may do little for the air above it, and may even be unpleasant for the people who use it. No single measure suits every street. Two centuries after Howard compared his readings, the most useful question is still the one he asked: how warm is it here, at this hour, compared with somewhere else?
 
@@ -223,7 +224,7 @@ Publishing can't be undone: a published passage can be corrected or retired, but
    - D: Reflective roads should not be used in any city.
    - **Answer: C**
    - Proof: "around midday a person standing on the coated road was exposed to more heat than a person standing on ordinary asphalt"
-   - Reason: The surface was up to six degrees cooler, but reflected sunlight reached the person instead. Nights weren't measured, and the researchers didn't call the coatings useless.
+   - Reason: The surface was up to six degrees cooler, but reflected sunlight reached the person instead. After sunset the air was hardly cooler at all, and the researchers didn't call the coatings useless.
 
 **Complete each sentence with no more than two words from the passage**
 
@@ -261,6 +262,7 @@ Publishing can't be undone: a published passage can be corrected or retired, but
 - [Luke Howard: studying the clouds (Science Museum)](https://blog.sciencemuseum.org.uk/luke-howard-studying-the-clouds)
 - [Urban heat island behaviors in dryland regions (abstract)](https://ui.adsabs.harvard.edu/abs/2019ERCom...1h1005D)
 - [Street smarts required in heat mitigation (Arizona State University)](https://news.asu.edu/20200505-discoveries-street-smarts-required-heat-mitigation)
+- [Solar reflective pavements: a policy panacea to heat mitigation? (Middel and others, 2020, abstract)](https://doi.org/10.1088/1748-9326/ab87d4)
 - [Street trees, heat waves and drought (EurekAlert news release)](https://www.eurekalert.org/news-releases/1151594)
 
 ## 3. Planting trees in the wrong place
