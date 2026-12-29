@@ -1,14 +1,24 @@
 import { BookOpenText } from "lucide-react";
 import Link from "next/link";
 
-import { AttemptList, AttemptListSkeleton, AttemptRow } from "@/components/lexora/attempt-list";
+import {
+  AttemptList,
+  AttemptListSkeleton,
+  AttemptRow,
+  RecentAttemptsHeading,
+} from "@/components/lexora/attempt-list";
 import { Callout } from "@/components/lexora/callout";
 import { EmptyState } from "@/components/lexora/empty-state";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ReadingAttemptSummary } from "@/server/repositories/reading-attempts";
 
-import { attemptHref, attemptStatusLabel, recentAttemptDetails } from "./attempt-presentation";
+import {
+  attemptDetails,
+  attemptHref,
+  attemptStatusLabel,
+  HISTORY_HREF,
+} from "./attempt-presentation";
 import { READING_HREF } from "./passage-presentation";
 
 /** Where the attempt stands, as a pill (DESIGN.md §9.6): text and a dot, never colour alone. */
@@ -55,12 +65,6 @@ export function NoAttempts({ action }: { action?: React.ReactNode }) {
   );
 }
 
-const Heading = ({ id }: { id?: string }) => (
-  <h2 id={id} className="mb-3 type-heading text-foreground">
-    Recent attempts
-  </h2>
-);
-
 /** The learner's latest attempts, opening their own pages. */
 export function RecentAttempts({
   attempts,
@@ -72,7 +76,11 @@ export function RecentAttempts({
 }) {
   return (
     <section aria-labelledby="attempts-title">
-      <Heading id="attempts-title" />
+      <RecentAttemptsHeading
+        id="attempts-title"
+        historyHref={HISTORY_HREF}
+        viewAll={!!attempts && attempts.length > 0}
+      />
       {attempts === null ? (
         <AttemptsUnavailable retryHref={READING_HREF} />
       ) : attempts.length === 0 ? (
@@ -85,7 +93,7 @@ export function RecentAttempts({
               id={attempt.id}
               href={attemptHref(attempt.id)}
               name={attempt.title}
-              details={recentAttemptDetails(attempt, now)}
+              details={attemptDetails(attempt, now)}
               status={<AttemptStatus attempt={attempt} />}
             />
           ))}
@@ -99,7 +107,7 @@ export function RecentAttempts({
 export function RecentAttemptsSkeleton() {
   return (
     <div>
-      <Heading />
+      <RecentAttemptsHeading historyHref={HISTORY_HREF} viewAll={false} />
       <AttemptListSkeleton label="Loading your recent attempts…" captionLines={1} />
     </div>
   );

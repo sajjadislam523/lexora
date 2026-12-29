@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import type { ReadingAnswers } from "@/reading/answers";
 import { markAnswers, type QuestionResult, resultsOf } from "@/reading/marking";
@@ -202,6 +202,15 @@ export async function listReadingAttempts(
     .offset(options.offset ?? 0);
 }
 
+/** How many attempts `listReadingAttempts` lists for the learner, for the history's pages. */
+export async function countReadingAttempts(userId: string): Promise<number> {
+  const [row] = await db
+    .select({ total: count() })
+    .from(readingAttempts)
+    .where(eq(readingAttempts.userId, userId));
+  return row?.total ?? 0;
+}
+
 function sameAnswers(a: ReadingAnswers, b: ReadingAnswers) {
   const ids = Object.keys(a);
   return ids.length === Object.keys(b).length && ids.every((id) => a[id] === b[id]);
@@ -307,4 +316,17 @@ export async function checkReadingAttempt(
   if (updated.length > 0) return { status: "checked", correctCount, questionCount: marks.length };
   // Another tab saved, checked or deleted the attempt in between.
   return settled(await read());
+}
+
+/**
+ * Deletes the learner's attempt for good, checked or not (P31.5). False when the attempt is missing,
+ * another learner's or its ID is malformed, and then nothing changes.
+ */
+export async function deleteReadingAttempt(userId: string, attemptId: string): Promise<boolean> {
+  if (!isUuid(attemptId)) return false;
+  const deleted = await db
+    .delete(readingAttempts)
+    .where(owned(userId, attemptId))
+    .returning({ id: readingAttempts.id });
+  return deleted.length > 0;
 }

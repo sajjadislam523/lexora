@@ -52,6 +52,7 @@ const PERSONAL = [
   "/speaking/part-3",
   "/speaking/part-3?topic=health",
   "/reading",
+  "/reading/history",
   "/progress",
   "/settings",
 ];

@@ -12,7 +12,7 @@ import {
 } from "./reading-lab-fixture";
 
 /**
- * /api/reading/attempts and its repository against PostgreSQL (P31.3, P31.4): each request authenticates
+ * /api/reading/attempts and its repository against PostgreSQL (P31.3–P31.5): each request authenticates
  * itself and comes from the app, it reaches only the learner's own attempts, a save never replaces
  * a newer one, and nothing before the check says a word of the answer key.
  */
@@ -96,6 +96,8 @@ describe.skipIf(!hasDatabase)("Reading attempts over the API", () => {
     mod.single.PATCH(request("PATCH", body, sender), context(id));
   const check = (id: string, revision: unknown, sender: Sender = {}) =>
     mod.check.POST(request("POST", { revision }, sender), context(id));
+  const remove = (id: string, sender: Sender = {}) =>
+    mod.single.DELETE(request("DELETE", undefined, sender), context(id));
   const startedId = async () => {
     const response = await start();
     expect(response.status).toBe(201);
@@ -143,6 +145,7 @@ describe.skipIf(!hasDatabase)("Reading attempts over the API", () => {
       (sender: Sender) => start(undefined, sender),
       (sender: Sender) => save(id, body, sender),
       (sender: Sender) => check(id, 0, sender),
+      (sender: Sender) => remove(id, sender),
     ]) {
       expect((await send({ cookie: null })).status).toBe(401);
       expect((await send({ origin: "https://evil.example" })).status).toBe(403);
@@ -225,6 +228,9 @@ describe.skipIf(!hasDatabase)("Reading attempts over the API", () => {
       const checked = await check(target, 0, sender);
       expect(checked.status).toBe(404);
       expect(await checked.json()).toEqual({ error: "not_found" });
+      const removed = await remove(target, sender);
+      expect(removed.status).toBe(404);
+      expect(await removed.json()).toEqual({ error: "not_found" });
     }
     expect(await mod.attempts.getReadingAttemptWithPassage(bob.id, id)).toBeNull();
     expect(await mod.attempts.getReadingAttemptWithPassage(alice.id, "not-a-uuid")).toBeNull();
@@ -315,6 +321,23 @@ describe.skipIf(!hasDatabase)("Reading attempts over the API", () => {
         .set({ questionGroups: before!.questionGroups })
         .where(passage);
     }
+  });
+
+  it("deletes an attempt, checked or not, and counts and pages the rest", async () => {
+    const ids = [await startedId(), await startedId(), await startedId()];
+    await check(ids[0]!, 0);
+    expect(await mod.attempts.countReadingAttempts(alice.id)).toBe(3);
+    expect(await mod.attempts.countReadingAttempts(bob.id)).toBe(0);
+    const paged = async (offset: number) =>
+      (await mod.attempts.listReadingAttempts(alice.id, { limit: 2, offset })).map((a) => a.id);
+    expect([...(await paged(0)), ...(await paged(2))].sort()).toEqual([...ids].sort());
+    for (const id of ids.slice(0, 2)) {
+      const response = await remove(id);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ deleted: true });
+      expect((await remove(id)).status).toBe(404);
+    }
+    expect(await paged(0)).toEqual([ids[2]]);
   });
 
   it("opens and lists an unchecked attempt without a word of the answer key", async () => {
