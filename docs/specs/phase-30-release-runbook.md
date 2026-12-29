@@ -57,3 +57,15 @@ Signed in on the production site:
 ## 6. Rollback
 
 The code doesn't change, so a Vercel rollback isn't needed for the answers. To take one away, retire it through a content PR and import again.
+
+## 7. Release record (29 December 2026)
+
+Recorded by Claude Code from GitHub, Vercel, the live site, the owner's word that the import is done, and a message from another Claude session, which read production's database and tried the live site.
+
+- **Label and merge.** The owner added `owner-approved` to PR #257 (head `db3a987`) at 18:33 UTC. CI ran every check, merged it as `2eed53b` at 18:44 UTC and tagged `v0.30.0`, which points at the merge commit.
+- **Deploy.** Vercel's production deployment of `2eed53b` was ready when checked a few minutes later.
+- **Content import: finished.** The owner reported it done. The other session found release 19 in production's `content_releases` table, imported at 18:52 UTC with 35 Speaking model answers (20 before) for 35 Speaking questions, 17 Writing model answers and 276 mistakes. No migration was pending.
+- **Checked signed out:** the landing page, Explore, Sign-in and the page of "rely on" load, and `/speaking` asks for a sign-in.
+- **Runtime errors.** Vercel showed none in the hour before the check, which was before the import.
+- **Signed-in desktop check: reported as passed.** The other session saved an attempt at "Which app on your phone would you find hardest to live without?" on the live site, in the owner's Chrome. Its page showed "Model answers", which opened with the answer and its six notes. That session then deleted the attempt.
+- **Not checked yet:** the other 14 new answers on the live site, including the Part 2 card in section 5, a phone, and the second `counts` run.
