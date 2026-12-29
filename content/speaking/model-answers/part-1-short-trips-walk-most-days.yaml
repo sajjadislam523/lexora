@@ -1,0 +1,35 @@
+id: part-1-short-trips-walk-most-days
+question: part-1-short-trips
+status: draft
+source: lexora-editorial
+review: { author: claude }
+intro: >-
+  This answer makes a choice at once, gives two quick reasons, and then says when the choice
+  would change.
+paragraphs:
+  - >-
+    I'd rather walk, definitely. For ten minutes it isn't worth waiting for a bus, because
+    you could be there by the time it comes. I do have a bike, but I'd have to carry it down
+    two flights of stairs first! So I only take the bus if it's pouring with rain or I've
+    got heavy shopping.
+annotations:
+  - id: rather
+    phrase: "I'd rather walk, definitely."
+    kind: grammar
+    note: "Would rather takes the verb without to: I'd rather walk, not I'd rather to walk."
+  - id: worth
+    phrase: "it isn't worth waiting for a bus"
+    kind: grammar
+    note: "When a verb follows worth, it takes the -ing form."
+  - id: by-the-time
+    phrase: "by the time it comes"
+    kind: grammar
+    note: "After by the time, use the present simple for a future event, not will."
+  - id: do-have
+    phrase: "I do have a bike, but"
+    kind: grammar
+    note: "Do adds stress. It admits one point before the but."
+  - id: pouring
+    phrase: "it's pouring with rain"
+    kind: vocabulary
+    note: "The everyday British way to say that it is raining very hard."

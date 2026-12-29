@@ -1,0 +1,36 @@
+id: part-1-staying-active-two-stops-early
+question: part-1-staying-active
+status: draft
+source: lexora-editorial
+review: { author: claude }
+intro: >-
+  This answer explains a method, supports it with two everyday habits, and ends with a joke.
+paragraphs:
+  - >-
+    I try to build it into things I already do. I get off the bus two stops early, for
+    instance, so I walk for about twenty minutes on the way to work. I also play badminton
+    with a colleague every Wednesday, and because someone's waiting for me, I can't make
+    excuses. If I relied on motivation alone, I'd never do anything!
+annotations:
+  - id: build-into
+    phrase: "build it into things I already do"
+    kind: vocabulary
+    note: "Build something into a routine means to make it a normal part of it."
+  - id: for-instance
+    phrase: "for instance"
+    kind: linking
+    note: "In speech, for instance can come after the example has started."
+    sense: for-instance.example
+  - id: way-to-work
+    phrase: "on the way to work"
+    kind: vocabulary
+    note: "A fixed phrase. There is no the before work."
+  - id: excuses
+    phrase: "I can't make excuses"
+    kind: vocabulary
+    note: "Excuses go with make, not with do."
+  - id: relied
+    phrase: "If I relied on motivation alone"
+    kind: vocabulary
+    note: "Rely is followed by on. The past form after if imagines a different situation."
+    sense: rely-on.depend
