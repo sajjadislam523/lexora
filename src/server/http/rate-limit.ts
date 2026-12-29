@@ -23,6 +23,10 @@ export const RATE_LIMITS: Record<LimitedAction, number> = {
   writing_analyze: 20,
   // POST, PATCH and DELETE /api/speaking/attempts (P11.7, P11.8).
   speaking_attempt_write: 30,
+  // Starting, checking and deleting Reading attempts (P31.3 to P31.5).
+  reading_attempt_write: 20,
+  // Saving Reading answers while the learner works (P31.3).
+  reading_answer_save: 60,
 };
 
 const WINDOW_MS = 60_000;

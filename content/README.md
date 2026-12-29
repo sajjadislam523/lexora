@@ -470,6 +470,57 @@ annotations: # 3–8, as in Writing
 - **Part 2** covers every point on its card. **Part 3** talks about people in general, as its question does.
 - The speaker is invented. No real people, organisations, places or brands.
 
+## Reading passages
+
+One file per passage in `reading/` (Phase 31). A passage is original text about something true. The questions, their answers and the reasons are in the same file.
+
+```yaml
+id: reading-example-title # = file name; permanent
+title: An example title # at most 100 characters; unique among passages that aren't retired
+summary: What the passage is about, in one line. # for the list; gives no answer away; at most 30 words
+topic: transport # one of the topics (Topics)
+difficulty: intermediate # beginner · intermediate · advanced
+status: draft # draft · published · retired
+source: lexora-editorial # must be an editorial source: passages are original
+review: { author: claude } # published passages also need reviewer and on (YYYY-MM-DD)
+suggested_minutes: 20 # optional: 20 (10–30)
+references: # where the facts were checked; for the review, never imported or shown
+  - { title: Page title, url: "https://example.org/page", checked_on: 2026-12-29 }
+paragraphs: # 4–9 paragraphs, 600–1,000 words together
+  - >-
+    First paragraph …
+groups: # 2–4 groups, 10–14 questions together; numbered from 1 across the groups
+  - type: true_false_not_given # each of the three answers is used at least once
+    questions:
+      - id: first-statement # unique in the passage; permanent, because attempts store answers under it
+        statement: The statement to judge.
+        answer: not_given # true · false · not_given
+        evidence: the exact words of the passage # found there once; for Not Given, the nearest part
+        reason: Why the answer is right, shown after checking. # at most 60 words
+  - type: multiple_choice
+    questions:
+      - id: first-choice
+        question: What does the writer say about …?
+        options: { a: One, b: Two, c: Three, d: Four }
+        answer: b
+        evidence: …
+        reason: …
+  - type: sentence_completion
+    max_words: 2 # 1–3; the instruction on the page is written from it
+    questions:
+      - id: first-gap
+        sentence: The first clocks were made of ___ . # exactly one gap
+        accept: [colour, color] # every accepted answer; the first is in the evidence
+        evidence: …
+        reason: …
+```
+
+- **A question ID never changes**, and an ID isn't reused for a different question: attempts store answers under it.
+- **Answers stay on the server.** `groups` holds the answers, reasons and evidence, so pages read passages through the repository, which leaves them out until the learner has checked.
+- **Marking.** Typed answers ignore case, extra spaces and a final full stop. Spelling matters, so list both spellings where British and American English differ. An answer over `max_words` is wrong.
+- **Facts.** Check every fact against at least one reputable source and list it in `references`. Where sources disagree, leave the detail out or say that accounts differ. No invented studies, experts or figures.
+- **Two readers.** Before the owner's review, a second reader answers the questions without the key. A question they answer differently is changed, not argued for.
+
 ## Provenance
 
 - Every item names a `source` from `sources.yaml`; the source must permit each use (definitions, examples, relations, notes, mistakes).
@@ -519,6 +570,8 @@ Checked automatically, for drafts as well as published content (drafts only skip
 4. It writes inverse relations, rebuilds the full-text search vectors, stores whether Practice can offer each sense (`has_exercise`: published, with at least one exercise its content generates) and records a release (git commit, checksum, counts, including `writingPrompts`, `writingModelAnswers` and `speakingQuestions`) in `content_releases`.
 5. After the commit, it refreshes PostgreSQL's statistics for the content tables (`analyze`), so search is planned for the new row counts straight away instead of after autovacuum.
 
+Reading passages are written last, with their questions and answers as one field; `references` stay in the file. The refusals in step 2 cover them too: a published passage can't go missing or return to draft, and a draft with learner attempts can't be deleted.
+
 The production procedure is in the main [README](../README.md#production-vercel--neon).
 
 ## Reviewer checklist (content PRs)
@@ -542,3 +595,11 @@ The production procedure is in the main [README](../README.md#production-vercel-
 - [ ] Task 1 model answers: every figure and label matches the prompt's data, with no causes or opinions
 - [ ] Model answers fit their estimated band, and each linked sense is the one the phrase uses
 - [ ] No real person, place, organisation or brand, and no statistic presented as real
+
+### Reading
+
+- [ ] The passage is original text, and every fact in it was checked against its `references`
+- [ ] No invented study, expert, quotation or figure
+- [ ] Each question has one defensible answer, found in the passage alone; the evidence proves it
+- [ ] For Not Given, the passage neither confirms nor contradicts the statement
+- [ ] A second reader answered every question without the key, and any disagreement was settled by changing the question

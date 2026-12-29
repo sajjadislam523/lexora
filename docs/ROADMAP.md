@@ -45,7 +45,7 @@ Before it, Phase 7.1 (PR #72, `v0.7.1`) was released on 13 December 2026, the fi
 
 **After the release:** Phase 9's content import hadn't been run when `v0.13.0` was released, so the live Writing and Speaking Labs had no questions. It was run on 22 December 2026 from `main` at `fc75193`, after the last two Speaking questions were published (PR #164): content release 7, with 20 prompts, 8 model answers and 35 Speaking questions, all published.
 
-**Latest release.** `v0.29.0`, Phase 29 (More Speaking Model Answers), on 29 December 2026 ([release record](specs/phase-29-release-runbook.md#7-release-record-29-december-2026)). Before it, `v0.28.0`, Phase 28 (Speaking Model Answers), on 28 December 2026 ([release record](specs/phase-28-release-runbook.md#8-release-record-28-december-2026)), `v0.27.0`, Phase 27 (Preposition Check), on 28 December 2026 ([release record](specs/phase-27-release-runbook.md#7-release-record-28-december-2026)), and `v0.25.0`, Phase 25 (More Model Answers), on 27 December 2026 ([release record](specs/phase-25-release-runbook.md#7-release-record-28-december-2026)). It came out after `v0.26.0`, Phase 26 (Expressions You Used), on the same day ([release record](specs/phase-26-release-runbook.md#6-release-record-27-december-2026)), and contains it. Before them, `v0.24.0`, Phase 24 (Compare Your Essays), on 27 December 2026 ([release record](specs/phase-24-release-runbook.md#6-release-record-27-december-2026)), `v0.23.0`, Phase 23 (Compare Your Answers), on 27 December 2026 ([release record](specs/phase-23-release-runbook.md#6-release-record-27-december-2026)), `v0.22.0`, Phase 22 (Transcript Check), on 26 December 2026 ([release record](specs/phase-22-release-runbook.md#6-release-record-26-december-2026)), `v0.21.0`, Phase 21 (Common Mistakes in the Writing Check), on 25 December 2026 ([release record](specs/phase-21-release-runbook.md#7-release-record-25-december-2026)), and `v0.20.0`, Phase 20 (Task 1 Maps), on 24 December 2026 ([release record](specs/phase-20-release-runbook.md#7-release-record-25-december-2026)), a few hours after `v0.19.0`, Phase 19 (Word Order; [release record](specs/phase-19-release-runbook.md#7-release-record-25-december-2026)). Phase 27 (Preposition Check) is released.
+**Latest release.** `v0.30.0`, Phase 30 (The Last Speaking Model Answers), on 29 December 2026 ([release record](specs/phase-30-release-runbook.md#7-release-record-29-december-2026)). Before it, `v0.29.0`, Phase 29 (More Speaking Model Answers), on 29 December 2026 ([release record](specs/phase-29-release-runbook.md#7-release-record-29-december-2026)), `v0.28.0`, Phase 28 (Speaking Model Answers), on 28 December 2026 ([release record](specs/phase-28-release-runbook.md#8-release-record-28-december-2026)), `v0.27.0`, Phase 27 (Preposition Check), on 28 December 2026 ([release record](specs/phase-27-release-runbook.md#7-release-record-28-december-2026)), and `v0.25.0`, Phase 25 (More Model Answers), on 27 December 2026 ([release record](specs/phase-25-release-runbook.md#7-release-record-28-december-2026)). It came out after `v0.26.0`, Phase 26 (Expressions You Used), on the same day ([release record](specs/phase-26-release-runbook.md#6-release-record-27-december-2026)), and contains it. Before them, `v0.24.0`, Phase 24 (Compare Your Essays), on 27 December 2026 ([release record](specs/phase-24-release-runbook.md#6-release-record-27-december-2026)), `v0.23.0`, Phase 23 (Compare Your Answers), on 27 December 2026 ([release record](specs/phase-23-release-runbook.md#6-release-record-27-december-2026)), `v0.22.0`, Phase 22 (Transcript Check), on 26 December 2026 ([release record](specs/phase-22-release-runbook.md#6-release-record-26-december-2026)), `v0.21.0`, Phase 21 (Common Mistakes in the Writing Check), on 25 December 2026 ([release record](specs/phase-21-release-runbook.md#7-release-record-25-december-2026)), and `v0.20.0`, Phase 20 (Task 1 Maps), on 24 December 2026 ([release record](specs/phase-20-release-runbook.md#7-release-record-25-december-2026)), a few hours after `v0.19.0`, Phase 19 (Word Order; [release record](specs/phase-19-release-runbook.md#7-release-record-25-december-2026)). Phase 27 (Preposition Check) is released.
 
 ---
 
@@ -883,9 +883,9 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ---
 
-## Phase 30 — The Last Speaking Model Answers 🚧
+## Phase 30 — The Last Speaking Model Answers ✅ (approved, PR #257, `v0.30.0`)
 
-**Status:** in progress on `phase/30-last-speaking-answers`. The owner chose "The last 15 answers" on 29 December 2026 ([specification](specs/phase-30-last-speaking-answers.md), [review worksheet](specs/phase-30-content-review.md)). The owner approved all 15 answers the same day. Release: `v0.30.0` ([runbook](specs/phase-30-release-runbook.md)), with a content import after the merge and no migration.
+**Status:** released on 29 December 2026. The owner chose "The last 15 answers" on 29 December 2026 ([specification](specs/phase-30-last-speaking-answers.md), [review worksheet](specs/phase-30-content-review.md)). The owner approved all 15 answers the same day. Release: `v0.30.0` (29 December 2026, PR #257, merge `2eed53b`; [runbook](specs/phase-30-release-runbook.md)), with a content import after the merge and no migration. The import finished the same day.
 
 **Goal:** every Speaking question has a model answer to read after answering it.
 
@@ -897,9 +897,27 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ---
 
+## Phase 31 — Reading Lab 🚧
+
+**Status:** in progress on `phase/31-reading-lab`. The owner answered "Yes, start Phase 31" on 29 December 2026 ([plan](specs/phase-31-reading-lab.md)). Release: `v0.31.0`, with a migration before the label and a content import after the merge.
+
+**Goal:** the learner reads a passage, answers IELTS-style questions, and sees which answers were right and why.
+
+**In Phase 31:** the lab's pages, three passages, three question types, saved answers, checking, history and deleting.
+
+**Not in Phase 31:** a timer, links to language pages, Progress and Home, other question types, a full test, a band.
+
+**Exit criteria:** the owner has reviewed every published passage, no answer reaches the browser before checking, and CI passes on the phase head.
+
+---
+
 ## Planned, not yet scheduled
 
 These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Practice types is Phase 15 and dark mode is Phase 16. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)); their outlines below are kept for history.
+
+### Reading Lab, after Phase 31 ⬜
+
+Phases 32 to 35 of the [plan](specs/phase-31-reading-lab.md): language from the passage, timer and Progress, more question types, and a full practice. Each needs the owner's own yes.
 
 ### Writing Lab ⬜
 

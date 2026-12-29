@@ -76,8 +76,9 @@ describe.skipIf(!hasDatabase)("speaking tables on a fresh database (PostgreSQL)"
 
   it("appends the Phase 8 limited actions after the existing ones", async () => {
     const expected = ["bank_write", "review_answer", ...NEW_ACTIONS];
-    expect(s.limitedAction.enumValues).toEqual(expected);
-    expect(await enumValues("limited_action")).toEqual(expected);
+    // Later phases append after these (Reading in Phase 31).
+    expect(s.limitedAction.enumValues.slice(0, expected.length)).toEqual(expected);
+    expect(await enumValues("limited_action")).toEqual(s.limitedAction.enumValues);
   });
 
   it("creates the Speaking tables", async () => {

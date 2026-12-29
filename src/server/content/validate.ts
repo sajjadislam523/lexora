@@ -27,6 +27,7 @@ import {
 } from "@/learning/exercises";
 import { normaliseAnswer } from "@/learning/answers";
 import type { PracticeBlank } from "@/language/schema/vocabulary";
+import { readingPassageSchema, type ReadingPassageFile } from "@/reading/schema/content";
 import { speakingQuestionSchema, type SpeakingQuestionFile } from "@/speaking/schema/content";
 import {
   speakingModelAnswerSchema,
@@ -73,6 +74,8 @@ export type ValidatedContent = {
   speakingQuestions: SpeakingQuestionFile[];
   /** Phase 28. */
   speakingModelAnswers: SpeakingModelAnswerFile[];
+  /** Phase 31. */
+  readingPassages: ReadingPassageFile[];
 };
 
 export type ValidationResult =
@@ -142,6 +145,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
   const writingModelAnswers: { data: WritingModelAnswerFile; map: SourceMap }[] = [];
   const speakingQuestions: { data: SpeakingQuestionFile; map: SourceMap }[] = [];
   const speakingModelAnswers: { data: SpeakingModelAnswerFile; map: SourceMap }[] = [];
+  const readingPassages: { data: ReadingPassageFile; map: SourceMap }[] = [];
 
   // Stage 1: YAML syntax and per-file schema.
   for (const file of files) {
@@ -166,7 +170,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       issues.add(
         map,
         [],
-        "unexpected file: content is sources.yaml, items/, intents/, writing/prompts/, writing/model-answers/, speaking/part-{1,2,3}/ and speaking/model-answers/",
+        "unexpected file: content is sources.yaml, items/, intents/, writing/prompts/, writing/model-answers/, speaking/part-{1,2,3}/, speaking/model-answers/ and reading/",
       );
       continue;
     }
@@ -188,7 +192,8 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
         | WritingPromptFile
         | WritingModelAnswerFile
         | SpeakingQuestionFile
-        | SpeakingModelAnswerFile;
+        | SpeakingModelAnswerFile
+        | ReadingPassageFile;
       const expected = file.path.slice(folder.length + 1, -".yaml".length);
       if (data.id !== expected) {
         issues.add(map, ["id"], `must match the file name: "${expected}"`);
@@ -201,6 +206,8 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
         writingModelAnswers.push({ data: data as WritingModelAnswerFile, map });
       } else if (folder === "speaking/model-answers") {
         speakingModelAnswers.push({ data: data as SpeakingModelAnswerFile, map });
+      } else if (folder === "reading") {
+        readingPassages.push({ data: data as ReadingPassageFile, map });
       } else {
         const question = data as SpeakingQuestionFile;
         const home = SPEAKING_PART_DEFAULTS[question.part].folder;
@@ -235,6 +242,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       writingModelAnswers,
       speakingQuestions,
       speakingModelAnswers,
+      readingPassages,
     },
     issues,
   );
@@ -269,6 +277,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       writingModelAnswers: writingModelAnswers.map((entry) => entry.data).sort(byId),
       speakingQuestions: speakingQuestions.map((entry) => entry.data).sort(byId),
       speakingModelAnswers: speakingModelAnswers.map((entry) => entry.data).sort(byId),
+      readingPassages: readingPassages.map((entry) => entry.data).sort(byId),
     },
   };
 }
@@ -284,6 +293,7 @@ function schemaFor(path: string): z.ZodType | undefined {
   if (/^writing\/prompts\/[^/]+\.yaml$/.test(path)) return writingPromptSchema;
   if (/^writing\/model-answers\/[^/]+\.yaml$/.test(path)) return writingModelAnswerSchema;
   if (/^speaking\/model-answers\/[^/]+\.yaml$/.test(path)) return speakingModelAnswerSchema;
+  if (/^reading\/[^/]+\.yaml$/.test(path)) return readingPassageSchema;
   if (/^speaking\/part-[123]\/[^/]+\.yaml$/.test(path)) return speakingQuestionSchema;
   return undefined;
 }
@@ -308,6 +318,7 @@ function checkIntegrity(
     writingModelAnswers: Entry<WritingModelAnswerFile>[];
     speakingQuestions: Entry<SpeakingQuestionFile>[];
     speakingModelAnswers: Entry<SpeakingModelAnswerFile>[];
+    readingPassages: Entry<ReadingPassageFile>[];
   },
   issues: Issues,
 ) {
@@ -646,6 +657,7 @@ function checkIntegrity(
   checkIntents(content.intents, sensesById, issues);
   checkWritingPrompts(content.writingPrompts, sources, issues);
   checkSpeakingQuestions(content.speakingQuestions, sources, issues);
+  checkReadingPassages(content.readingPassages, sources, issues);
   checkWritingModelAnswers(
     content.writingModelAnswers,
     content.writingPrompts.map((entry) => entry.data),
@@ -977,6 +989,53 @@ function checkSpeakingQuestions(
   }
 }
 
+/**
+ * Reading passages across files (content/README.md → Reading passages): unique IDs and titles, an
+ * editorial source (passages are original), a review before publishing, and replacements that are
+ * published. Drafts get every check except the review.
+ */
+function checkReadingPassages(
+  passages: Entry<ReadingPassageFile>[],
+  sources: Map<string, SourceFile>,
+  issues: Issues,
+) {
+  const byPassageId = new Map(passages.map(({ data }) => [data.id, data]));
+  const titles = new Map<string, string>();
+  for (const { data: passage, map } of passages) {
+    const source = sources.get(passage.source);
+    if (!source) issues.add(map, ["source"], `unknown source "${passage.source}"`);
+    else if (source.kind !== "editorial") {
+      issues.add(
+        map,
+        ["source"],
+        `reading passages are original: source "${passage.source}" is not editorial`,
+      );
+    }
+
+    if (passage.status === "published" && (!passage.review.reviewer || !passage.review.on)) {
+      issues.add(map, ["review"], "published passages need a reviewer and a review date");
+    }
+
+    if (passage.replaced_by !== undefined) {
+      const replacement = byPassageId.get(passage.replaced_by);
+      if (passage.status !== "retired") {
+        issues.add(map, ["replaced_by"], "only retired passages have a replacement");
+      } else if (!replacement) {
+        issues.add(map, ["replaced_by"], `unknown passage "${passage.replaced_by}"`);
+      } else if (replacement.status !== "published") {
+        issues.add(map, ["replaced_by"], `"${passage.replaced_by}" is not published`);
+      }
+    }
+
+    if (passage.status !== "retired") {
+      const title = normaliseTerm(passage.title);
+      const owner = titles.get(title);
+      if (owner) issues.add(map, ["title"], `same title as "${owner}"`);
+      else titles.set(title, passage.id);
+    }
+  }
+}
+
 function checkSlugs(items: Entry<ItemFile>[], issues: Issues) {
   const owners = new Map<string, string>();
   for (const { data: item, map } of items) {
@@ -1106,6 +1165,7 @@ function checkPractice(sources: SourceFile[], items: Entry<ItemFile>[], issues: 
         writingModelAnswers: [],
         speakingQuestions: [],
         speakingModelAnswers: [],
+        readingPassages: [],
       }),
     );
     for (const [s, sense] of item.senses.entries()) {

@@ -1,0 +1,112 @@
+/**
+ * Two short Reading passages for tests: one published, one draft. Each call returns fresh objects,
+ * so a test can break exactly one rule. Test data only: real passages live in content/reading/.
+ */
+import { stringify } from "yaml";
+
+import type { ContentFile } from "@/server/content/files";
+
+import { fixtureContent, toFiles } from "./content-fixture";
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- tests break these on purpose */
+export type PassageData = Record<string, any>;
+
+const filler = (seed: string) =>
+  Array.from({ length: 150 }, (_, i) => `${seed}${i % 7 === 0 ? "s" : ""}`).join(" ") + ".";
+
+function passage(id: string, title: string): PassageData {
+  return {
+    id,
+    title,
+    summary: "A short passage used only in tests.",
+    topic: "transport",
+    difficulty: "intermediate",
+    status: "published",
+    source: "lexora-editorial",
+    review: { author: "claude", reviewer: "owner", on: "2026-12-29" },
+    references: [{ title: "A page", url: "https://example.org/", checked_on: "2026-12-29" }],
+    paragraphs: [
+      `The harbour opened in spring. The first boats carried grey stone. ${filler("water")}`,
+      `Nobody recorded the cost. Children were not allowed on the pier. ${filler("harbour")}`,
+      `The lamp was painted a bright colour. Storms closed the road twice. ${filler("lamp")}`,
+      `Today the pier is a museum. Visitors arrive by train. ${filler("museum")}`,
+    ],
+    groups: [
+      {
+        type: "true_false_not_given",
+        questions: [
+          tfng("spring", "The harbour opened in spring.", "true", "The harbour opened in spring."),
+          tfng("children", "Children could use the pier.", "false", "Children were not allowed"),
+          tfng("cost", "The harbour was expensive.", "not_given", "Nobody recorded the cost."),
+          tfng("road", "The road was never closed.", "false", "Storms closed the road twice."),
+        ],
+      },
+      {
+        type: "multiple_choice",
+        questions: [
+          choice("today", "What is the pier now?", "c", "Today the pier is a museum."),
+          choice("travel", "What do visitors use?", "a", "Visitors arrive by train."),
+          choice("opened", "What opened in spring?", "b", "The harbour opened"),
+        ],
+      },
+      {
+        type: "sentence_completion",
+        max_words: 2,
+        questions: [
+          gap(
+            "stone",
+            "The first boats carried ___.",
+            ["grey stone", "gray stone"],
+            "carried grey stone",
+          ),
+          gap("lamp", "The lamp was a bright ___.", ["colour", "color"], "painted a bright colour"),
+          gap("museum", "The pier is now a ___.", ["museum"], "is a museum"),
+        ],
+      },
+    ],
+  };
+}
+
+const reason = "The passage says so.";
+
+function tfng(id: string, statement: string, answer: string, evidence: string) {
+  return { id, statement, answer, evidence, reason };
+}
+
+function choice(id: string, question: string, answer: string, evidence: string) {
+  const options = { a: "the first", b: "the second", c: "the third", d: "the fourth" };
+  return { id, question, options, answer, evidence, reason };
+}
+
+function gap(id: string, sentence: string, accept: string[], evidence: string) {
+  return { id, sentence, accept, evidence, reason };
+}
+
+export const PUBLISHED_PASSAGE = "reading-harbour";
+export const DRAFT_PASSAGE = "reading-lighthouse";
+
+export function readingFixtures(): Record<string, PassageData> {
+  return {
+    [PUBLISHED_PASSAGE]: passage(PUBLISHED_PASSAGE, "The harbour"),
+    [DRAFT_PASSAGE]: {
+      ...passage(DRAFT_PASSAGE, "The lighthouse"),
+      status: "draft",
+      review: { author: "claude" },
+    },
+  };
+}
+
+/** The language fixture plus both passages, after `mutate` breaks one rule. */
+export function readingFilesWith(
+  mutate?: (passages: Record<string, PassageData>) => void,
+): ContentFile[] {
+  const passages = readingFixtures();
+  mutate?.(passages);
+  return [
+    ...toFiles(fixtureContent()),
+    ...Object.entries(passages).map(([id, data]) => ({
+      path: `reading/${id}.yaml`,
+      source: stringify(data),
+    })),
+  ];
+}

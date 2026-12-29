@@ -351,5 +351,20 @@ The specification is [docs/specs/phase-30-last-speaking-answers.md](../docs/spec
 - [x] P30.1 The plan, 15 draft answers and the [review worksheet](../docs/specs/phase-30-content-review.md)
 - [x] P30.2 The owner reviews the 15 answers ([worksheet](../docs/specs/phase-30-content-review.md))
 - [x] P30.3 Publish what is approved (all 15), and write the [release runbook](../docs/specs/phase-30-release-runbook.md)
-- [ ] P30.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
-- [ ] P30.5 Record the release and the content import
+- [x] P30.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
+- [x] P30.5 Record the release and the content import ([record](../docs/specs/phase-30-release-runbook.md#7-release-record-29-december-2026))
+
+## Phase 31: Reading Lab
+
+The plan is [docs/specs/phase-31-reading-lab.md](../docs/specs/phase-31-reading-lab.md).
+
+- [x] P31.0 The plan, the owner's decisions and the SPEC.md edits
+- [x] P31.1 The passage format, its checks, the two tables (migration 0016) and the import
+- [ ] P31.2 The Reading Lab page and the page of a passage
+- [ ] P31.3 The attempt: passage beside questions, and answers that save themselves
+- [ ] P31.4 Checking, the score, the reasons and the evidence
+- [ ] P31.5 History and deleting
+- [x] P31.6 Three draft passages, the blind test and the [review worksheet](../docs/specs/phase-31-content-review.md) (done before P31.2)
+- [ ] P31.7 The owner reviews the passages
+- [ ] P31.8 Publish what is approved, and write the release runbook
+- [ ] P31.9 The phase PR into `main`, then the release record
