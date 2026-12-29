@@ -1,0 +1,64 @@
+id: part-2-shared-outdoor-space-square-with-a-fountain
+question: part-2-shared-outdoor-space
+status: draft
+source: lexora-editorial
+review: { author: claude }
+intro: >-
+  This answer follows one place from morning to evening, and uses a short story to show how
+  people share it.
+paragraphs:
+  - >-
+    The place I've chosen is the square in the middle of my neighbourhood. It's not a park
+    exactly, more of a paved area with a few big trees, some benches and a fountain with a
+    low stone wall round it.
+  - >-
+    It changes completely during the day. In the mornings it belongs to older people, who
+    sit under the trees and chat or play chess. At about half past three, parents turn up
+    with small children, who splash about in the fountain when it's hot. Then in the evening
+    the teenagers take over, mostly with skateboards and music.
+  - >-
+    Most of the time they get on fine, because they keep to different corners. But there's a
+    bit of tension over the wall. It's perfect for skateboarding, and it's also where some
+    of the older men like to sit, so every now and then there's an argument about who was
+    there first. I once saw a man of about eighty settle one of them by asking for a turn on
+    a skateboard. He only managed two metres, but everybody clapped, and things were much
+    calmer after that.
+  - >-
+    If it were up to me, I'd do two things. I'd build a couple of proper ramps at the far
+    end, so that the skateboarders had a space of their own. And I'd put in more lights,
+    because one side gets very dark, and some people avoid it after sunset. I wouldn't want
+    to separate everybody completely, though. A ten-year-old and an eighty-year-old can sit
+    on the same bench there, and I can't think of many other places like that.
+annotations:
+  - id: not-exactly
+    phrase: "It's not a park exactly, more of a paved area"
+    kind: structure
+    note: "Corrects a possible idea first, and then gives a more accurate one."
+  - id: turn-up
+    phrase: "parents turn up with small children"
+    kind: vocabulary
+    note: "An informal phrasal verb for arrive."
+  - id: take-over
+    phrase: "the teenagers take over"
+    kind: vocabulary
+    note: "Means that they become the main group, in place of the people before them."
+  - id: tension
+    phrase: "a bit of tension over the wall"
+    kind: vocabulary
+    note: "Tension is a feeling that an argument could start. Over introduces the cause."
+  - id: now-and-then
+    phrase: "every now and then"
+    kind: vocabulary
+    note: "Means sometimes, but not often."
+  - id: settle
+    phrase: "settle one of them by asking for a turn"
+    kind: vocabulary
+    note: "Settle an argument means to end it."
+  - id: up-to-me
+    phrase: "If it were up to me, I'd do two things."
+    kind: structure
+    note: "If it were up to me means if I could decide. Announcing two things prepares the listener."
+  - id: own
+    phrase: "a space of their own"
+    kind: vocabulary
+    note: "Of their own means that it belongs only to them."

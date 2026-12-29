@@ -1,0 +1,65 @@
+id: part-2-job-for-a-week-small-bakery
+question: part-2-job-for-a-week
+status: draft
+source: lexora-editorial
+review: { author: claude }
+intro: >-
+  This answer imagines a working day in detail, and is honest about why the dream would not
+  last.
+paragraphs:
+  - >-
+    If I could try any job for a week, I'd be a baker. I don't mean somebody who decorates
+    wedding cakes. I mean a baker in a small shop, who makes the bread that people buy on
+    their way to work.
+  - >-
+    I imagine the day starts horribly early, at about three in the morning, when everybody
+    else is asleep. You'd mix the dough, shape it by hand and get the first loaves into the
+    oven before it was light. Then there'd be a second round of baking, followed by a lot of
+    cleaning. By lunchtime you'd be finished, covered in flour and ready for bed.
+  - >-
+    I'd hope to learn how to judge things by touch and smell. At home I follow recipes to
+    the letter, and my bread still comes out as hard as a brick. A real baker can tell that
+    the dough is ready just by pressing it with a finger, and I'd love to have that kind of
+    skill. I might learn some patience too, because you can't hurry bread.
+  - >-
+    But a week would be plenty. I'm a night person, so getting up at half past two would
+    soon make me miserable, and I'd hardly ever see my friends. I also suspect that the
+    magic would wear off. Baking a loaf for fun on a Sunday is one thing, but making three
+    hundred of them every single day is quite another.
+  - >-
+    So I'd enjoy my week, take home as much bread as I could carry, and go back to my desk
+    with a lot more respect for people who do it for a living.
+annotations:
+  - id: dont-mean
+    phrase: "I don't mean somebody who decorates wedding cakes. I mean"
+    kind: structure
+    note: "Saying what you don't mean first makes the real topic very clear."
+  - id: youd-mix
+    phrase: "You'd mix the dough"
+    kind: grammar
+    note: "Would shows that this day is imagined. You means anyone who does the job."
+  - id: to-the-letter
+    phrase: "I follow recipes to the letter"
+    kind: vocabulary
+    note: "Means to follow instructions exactly."
+  - id: can-tell
+    phrase: "can tell that the dough is ready"
+    kind: vocabulary
+    note: "Here tell means to know something from what you see or feel."
+  - id: skill
+    phrase: "that kind of skill"
+    kind: vocabulary
+    note: "That kind of refers back to the ability you have just described."
+    sense: skill.ability
+  - id: wear-off
+    phrase: "the magic would wear off"
+    kind: vocabulary
+    note: "Used for a feeling or an effect that slowly disappears."
+  - id: one-thing
+    phrase: "every single day is quite another"
+    kind: structure
+    note: "One thing … quite another shows that two similar activities are really very different."
+  - id: living
+    phrase: "for a living"
+    kind: vocabulary
+    note: "Means as your job, to earn money."
