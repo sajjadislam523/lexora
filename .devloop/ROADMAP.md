@@ -339,7 +339,7 @@ The specification is [docs/specs/phase-28-speaking-model-answers.md](../docs/spe
 The specification is [docs/specs/phase-29-more-speaking-answers.md](../docs/specs/phase-29-more-speaking-answers.md).
 
 - [x] P29.1 The plan, ten draft answers and the [review worksheet](../docs/specs/phase-29-content-review.md)
-- [ ] P29.2 The owner reviews the ten answers ([worksheet](../docs/specs/phase-29-content-review.md))
-- [ ] P29.3 Publish what is approved, and write the release runbook
+- [x] P29.2 The owner reviews the ten answers ([worksheet](../docs/specs/phase-29-content-review.md))
+- [x] P29.3 Publish what is approved (all ten), and write the [release runbook](../docs/specs/phase-29-release-runbook.md)
 - [ ] P29.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
 - [ ] P29.5 Record the release and the content import

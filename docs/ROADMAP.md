@@ -871,7 +871,7 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ## Phase 29 — More Speaking Model Answers 🚧
 
-**Status:** in progress on `phase/29-more-speaking-answers`. The owner chose "More Speaking answers" on 29 December 2026 ([specification](specs/phase-29-more-speaking-answers.md), [review worksheet](specs/phase-29-content-review.md)). The ten answers are drafts until the owner approves them. Release: `v0.29.0`, with a content import after the merge and no migration.
+**Status:** in progress on `phase/29-more-speaking-answers`. The owner chose "More Speaking answers" on 29 December 2026 ([specification](specs/phase-29-more-speaking-answers.md), [review worksheet](specs/phase-29-content-review.md)). The owner approved all ten answers the same day. Release: `v0.29.0` ([runbook](specs/phase-29-release-runbook.md)), with a content import after the merge and no migration.
 
 **Goal:** more learners find a model answer after answering a Speaking question.
 

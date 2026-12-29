@@ -2,6 +2,8 @@
 
 Written: 29 December 2026 · For: the owner · Content: 10 more Speaking model answers
 
+> **Review record (29 December 2026).** The owner was shown the full text of all ten answers in a chat, with a link to this page for the notes, and was asked whether they approve the answers and their notes. They wrote "I approve all ten", with no changes. Claude Code ticked the boxes from those words, and the ten are published with `reviewer: owner`.
+
 Claude wrote these answers (`author: claude`), and a second Claude pass checked them. Learners see an answer only once it is approved here, published and imported. **Only the owner ticks a box here**, or someone the owner asks to.
 
 Everything you need is on this page, so you can read it on a phone: the question, the answer and the notes learners see.
@@ -18,7 +20,7 @@ Publishing can't be undone: a published answer can be corrected or retired, but 
 
 ## 1. For a short trip of about ten minutes, would you rather walk, cycle or take a bus?
 
-- [ ] Part 1 · Beginner · 57 words · [`part-1-short-trips-walk-most-days`](../../content/speaking/model-answers/part-1-short-trips-walk-most-days.yaml)
+- [x] Part 1 · Beginner · 57 words · [`part-1-short-trips-walk-most-days`](../../content/speaking/model-answers/part-1-short-trips-walk-most-days.yaml)
 
 **Introduction to the answer**
 
@@ -38,7 +40,7 @@ This answer makes a choice at once, gives two quick reasons, and then says when 
 
 ## 2. Where do you find it easiest to study or concentrate?
 
-- [ ] Part 1 · Beginner · 65 words · [`part-1-study-space-kitchen-table`](../../content/speaking/model-answers/part-1-study-space-kitchen-table.yaml)
+- [x] Part 1 · Beginner · 65 words · [`part-1-study-space-kitchen-table`](../../content/speaking/model-answers/part-1-study-space-kitchen-table.yaml)
 
 **Introduction to the answer**
 
@@ -58,7 +60,7 @@ This answer names a place, compares it with the obvious choice, and explains why
 
 ## 3. How do you fit some exercise into a busy week?
 
-- [ ] Part 1 · Intermediate · 61 words · [`part-1-staying-active-two-stops-early`](../../content/speaking/model-answers/part-1-staying-active-two-stops-early.yaml)
+- [x] Part 1 · Intermediate · 61 words · [`part-1-staying-active-two-stops-early`](../../content/speaking/model-answers/part-1-staying-active-two-stops-early.yaml)
 
 **Introduction to the answer**
 
@@ -78,7 +80,7 @@ This answer explains a method, supports it with two everyday habits, and ends wi
 
 ## 4. How does your family usually mark a special occasion?
 
-- [ ] Part 1 · Advanced · 72 words · [`part-1-family-celebrations-too-much-food`](../../content/speaking/model-answers/part-1-family-celebrations-too-much-food.yaml)
+- [x] Part 1 · Advanced · 72 words · [`part-1-family-celebrations-too-much-food`](../../content/speaking/model-answers/part-1-family-celebrations-too-much-food.yaml)
 
 **Introduction to the answer**
 
@@ -98,7 +100,7 @@ This answer describes a family habit, explains how it has changed, and finishes 
 
 ## 5. Describe something you do at home to waste less.
 
-- [ ] Part 2 · Beginner · 268 words · [`part-2-wasting-less-at-home-leftovers-soup`](../../content/speaking/model-answers/part-2-wasting-less-at-home-leftovers-soup.yaml)
+- [x] Part 2 · Beginner · 268 words · [`part-2-wasting-less-at-home-leftovers-soup`](../../content/speaking/model-answers/part-2-wasting-less-at-home-leftovers-soup.yaml)
 
 **The card asks for**
 
@@ -134,7 +136,7 @@ This answer describes two small habits, and uses exact details to show the effor
 
 ## 6. Describe an app or device that you used a lot but then stopped using.
 
-- [ ] Part 2 · Intermediate · 248 words · [`part-2-app-you-stopped-using-counting-steps`](../../content/speaking/model-answers/part-2-app-you-stopped-using-counting-steps.yaml)
+- [x] Part 2 · Intermediate · 248 words · [`part-2-app-you-stopped-using-counting-steps`](../../content/speaking/model-answers/part-2-app-you-stopped-using-counting-steps.yaml)
 
 **The card asks for**
 
@@ -169,7 +171,7 @@ This answer tells a story with a turning point, and answers the last point on th
 
 ## 7. Describe a local rule in your area that you think makes daily life better.
 
-- [ ] Part 2 · Advanced · 265 words · [`part-2-local-rule-that-works-school-street`](../../content/speaking/model-answers/part-2-local-rule-that-works-school-street.yaml)
+- [x] Part 2 · Advanced · 265 words · [`part-2-local-rule-that-works-school-street`](../../content/speaking/model-answers/part-2-local-rule-that-works-school-street.yaml)
 
 **The card asks for**
 
@@ -204,7 +206,7 @@ This answer describes a simple rule clearly, reports what other people thought, 
 
 ## 8. Why do people often start a habit like wasting less with good intentions, but then give it up after a few weeks?
 
-- [ ] Part 3 · Intermediate · 135 words · [`part-3-habits-that-last-make-it-easy`](../../content/speaking/model-answers/part-3-habits-that-last-make-it-easy.yaml)
+- [x] Part 3 · Intermediate · 135 words · [`part-3-habits-that-last-make-it-easy`](../../content/speaking/model-answers/part-3-habits-that-last-make-it-easy.yaml)
 
 Follows card 5.
 
@@ -231,7 +233,7 @@ This answer gives two reasons why habits fail, and then says what the successful
 
 ## 9. Why do some apps and devices become part of everyday life, while others are popular for a short time and then forgotten?
 
-- [ ] Part 3 · Advanced · 148 words · [`part-3-technology-that-sticks-problem-every-day`](../../content/speaking/model-answers/part-3-technology-that-sticks-problem-every-day.yaml)
+- [x] Part 3 · Advanced · 148 words · [`part-3-technology-that-sticks-problem-every-day`](../../content/speaking/model-answers/part-3-technology-that-sticks-problem-every-day.yaml)
 
 Follows card 6.
 
@@ -259,7 +261,7 @@ This answer explains why some technology lasts, and then adds a point that makes
 
 ## 10. What makes people follow a local rule willingly, even when nobody is checking whether they do?
 
-- [ ] Part 3 · Advanced · 149 words · [`part-3-why-rules-are-followed-makes-sense`](../../content/speaking/model-answers/part-3-why-rules-are-followed-makes-sense.yaml)
+- [x] Part 3 · Advanced · 149 words · [`part-3-why-rules-are-followed-makes-sense`](../../content/speaking/model-answers/part-3-why-rules-are-followed-makes-sense.yaml)
 
 Follows card 7.
 
