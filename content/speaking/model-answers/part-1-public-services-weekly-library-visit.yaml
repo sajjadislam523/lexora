@@ -1,0 +1,35 @@
+id: part-1-public-services-weekly-library-visit
+question: part-1-public-services
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer names one service, gives several reasons for using it, and mentions a recent
+  change.
+paragraphs:
+  - >-
+    I'd have to say the library. I go about once a week, partly for the books and partly
+    because it's warm and quiet. You can print things cheaply there too, and the staff will
+    order almost any book for you if you ask. They cut the opening hours last year, which
+    was a shame, so now I have to plan my visits a bit more carefully.
+annotations:
+  - id: have-to-say
+    phrase: "I'd have to say the library."
+    kind: structure
+    note: "Introduces your choice after a moment of thought. Nobody is forcing you to say it."
+  - id: partly
+    phrase: "partly for the books and partly because it's warm and quiet"
+    kind: linking
+    note: "Joins two reasons. Use for before a noun, and because before a subject and verb."
+  - id: will-order
+    phrase: "the staff will order almost any book"
+    kind: grammar
+    note: "Will can describe what people are usually willing to do."
+  - id: cut
+    phrase: "They cut the opening hours"
+    kind: vocabulary
+    note: "Cut is the everyday verb for reducing time, money or services."
+  - id: shame
+    phrase: "which was a shame"
+    kind: vocabulary
+    note: "In conversation, a shame means something disappointing."

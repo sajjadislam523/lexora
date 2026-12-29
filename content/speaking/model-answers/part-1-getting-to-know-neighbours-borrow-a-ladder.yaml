@@ -1,0 +1,36 @@
+id: part-1-getting-to-know-neighbours-borrow-a-ladder
+question: part-1-getting-to-know-neighbours
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer describes a plan in small steps, and adds a reason from the speaker's
+  personality.
+paragraphs:
+  - >-
+    I'd start by saying hello to everyone, and I'd try to learn a few names in the first
+    week. Then I'd find a reason to knock on some doors. Borrowing a ladder works well,
+    because most people like being asked for help, and you have to go back to return it! I'd
+    avoid a big party, though. I'm quite shy, so I'm better at meeting people one at a time.
+annotations:
+  - id: start-by
+    phrase: "I'd start by saying hello"
+    kind: grammar
+    note: "Start by + -ing names the first step of a plan. Would fits, because the question is imaginary."
+  - id: reason
+    phrase: "find a reason to knock on some doors"
+    kind: vocabulary
+    note: "Reason can be followed by to + verb."
+    sense: reason.why
+  - id: being-asked
+    phrase: "most people like being asked for help"
+    kind: grammar
+    note: "Being + past participle is the passive after like: other people ask them."
+  - id: better-at
+    phrase: "I'm better at meeting people"
+    kind: grammar
+    note: "Good at and better at are followed by a noun or an -ing form."
+  - id: one-at-a-time
+    phrase: "one at a time"
+    kind: vocabulary
+    note: "Separately, not all together."

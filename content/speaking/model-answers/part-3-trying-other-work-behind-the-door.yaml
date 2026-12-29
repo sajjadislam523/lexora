@@ -1,0 +1,54 @@
+id: part-3-trying-other-work-behind-the-door
+question: part-3-trying-other-work
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer suggests two reasons, and then shows that the opposite result can be useful as
+  well.
+paragraphs:
+  - >-
+    Curiosity, first of all. When you choose a career at eighteen or twenty, you close a lot
+    of doors, and it's natural to wonder what was behind them. A week on a farm or in a
+    restaurant kitchen lets you have a look without giving up your salary.
+  - >-
+    It can also help you work out what's missing from your own job. Somebody who sits at a
+    screen all day might realise how much they'd enjoy being outdoors or making things. They
+    may not change career, but they might take up gardening, or ask for different duties.
+  - >-
+    For other people it probably has the opposite effect. After five days of lifting boxes
+    in the cold, they may find that their old office looks rather comfortable. In my
+    opinion, that isn't a waste of time at all. It's good to know that you're in a job
+    because you want to be, and not just because you've never tried anything else.
+annotations:
+  - id: curiosity
+    phrase: "Curiosity, first of all."
+    kind: structure
+    note: "One noun can answer a why question in speech. First of all promises more reasons."
+  - id: close-doors
+    phrase: "you close a lot of doors"
+    kind: vocabulary
+    note: "A figurative phrase: each choice makes other choices impossible."
+  - id: salary
+    phrase: "without giving up your salary"
+    kind: vocabulary
+    note: "When a verb follows without, it takes the -ing form. A salary is regular pay from a job."
+    sense: salary.pay
+  - id: work-out
+    phrase: "work out what's missing"
+    kind: vocabulary
+    note: "Work something out means to find the answer by thinking."
+  - id: take-up
+    phrase: "they might take up gardening"
+    kind: vocabulary
+    note: "Take up means to start a new hobby or activity."
+  - id: opposite
+    phrase: "it probably has the opposite effect"
+    kind: vocabulary
+    note: "An opposite effect is a result that is completely different from the one just described."
+    sense: effect.result
+  - id: opinion
+    phrase: "In my opinion, that isn't a waste of time at all."
+    kind: linking
+    note: "Introduces a personal view that not everyone would share."
+    sense: in-my-opinion.opinion

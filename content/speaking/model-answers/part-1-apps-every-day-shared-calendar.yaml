@@ -1,0 +1,40 @@
+id: part-1-apps-every-day-shared-calendar
+question: part-1-apps-every-day
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer picks one app, shows how it helps with two everyday examples, and compares it
+  with something less useful.
+paragraphs:
+  - >-
+    Probably my calendar, boring as that sounds. I share it with my partner, so we can both
+    see who's picking up our daughter and when the car needs to go to the garage. Without
+    it, we'd be ringing each other all day long. I could give up social media tomorrow, but
+    if I lost that calendar, I'd miss half my appointments.
+annotations:
+  - id: probably
+    phrase: "Probably my calendar"
+    kind: structure
+    note: "A short answer to a which question. You don't need to repeat the whole question."
+  - id: boring-as
+    phrase: "boring as that sounds"
+    kind: grammar
+    note: "Adjective + as + subject + verb means although: although that sounds boring."
+  - id: picking-up
+    phrase: "who's picking up our daughter"
+    kind: vocabulary
+    note: "Pick someone up means to collect them and take them somewhere, often by car."
+  - id: ringing
+    phrase: "we'd be ringing each other all day long"
+    kind: vocabulary
+    note: "In British English, ring means to phone. All day long is stronger than all day."
+  - id: social-media
+    phrase: "I could give up social media tomorrow"
+    kind: vocabulary
+    note: "Could + tomorrow is a lively way to say that something would be easy to do."
+    sense: social-media.platforms
+  - id: half
+    phrase: "I'd miss half my appointments"
+    kind: vocabulary
+    note: "A small exaggeration, which is common in friendly conversation."

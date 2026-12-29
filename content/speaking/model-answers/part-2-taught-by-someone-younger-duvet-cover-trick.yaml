@@ -1,0 +1,60 @@
+id: part-2-taught-by-someone-younger-duvet-cover-trick
+question: part-2-taught-by-someone-younger
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer turns a very ordinary job into a funny story, and gives a balanced opinion at
+  the end.
+paragraphs:
+  - >-
+    The task is putting a clean cover on a duvet, which may be the most annoying job in the
+    house. I used to do it by climbing inside the cover with a corner of the duvet in each
+    hand and shaking it until everything was more or less flat. It took me about ten
+    minutes, and I always came out hot and cross.
+  - >-
+    The person who showed me another way was my niece, who was thirteen at the time. She was
+    staying with us for a weekend, and she couldn't stop laughing when she saw my legs
+    sticking out of the cover. Then she turned the cover inside out, laid it on the bed, put
+    the duvet on top and rolled the two up together like a giant sausage. She folded the
+    open end of the cover round the roll, unrolled it, and it was done in under two minutes.
+  - >-
+    It was harder to change than you might think. I kept rolling it up from the wrong end,
+    so I had to unroll the whole thing and start again. But the real difficulty was my
+    pride. I'd been doing that job for over twenty years, and it isn't easy to be corrected
+    by somebody who still needs a lift to school.
+  - >-
+    Her way really is better, at least for big duvets, because it's quicker and I don't lose
+    my temper. With a small one, I still use my old method now and again. The biggest change
+    is that I ask her for advice more often. Last month she showed me how to fold a fitted
+    sheet, and I'm still practising that one.
+annotations:
+  - id: by-climbing
+    phrase: "I used to do it by climbing inside the cover"
+    kind: grammar
+    note: "By + -ing explains how somebody does something."
+  - id: more-or-less
+    phrase: "more or less flat"
+    kind: vocabulary
+    note: "Means almost, but not perfectly."
+  - id: sticking-out
+    phrase: "my legs sticking out of the cover"
+    kind: vocabulary
+    note: "Stick out of something means to be partly outside it."
+  - id: inside-out
+    phrase: "she turned the cover inside out"
+    kind: vocabulary
+    note: "Inside out means that the inner side is on the outside."
+  - id: harder-than
+    phrase: "harder to change than you might think"
+    kind: structure
+    note: "Than you might think prepares the listener for a surprising reason."
+  - id: had-been-doing
+    phrase: "I'd been doing that job for over twenty years"
+    kind: grammar
+    note: "The past perfect continuous describes a long activity up to a moment in the past."
+  - id: advice
+    phrase: "I ask her for advice"
+    kind: vocabulary
+    note: "Advice has no plural and no an: say some advice or a piece of advice."
+    sense: advice.suggestion

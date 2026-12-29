@@ -883,6 +883,20 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ---
 
+## Phase 30 — The Last Speaking Model Answers 🚧
+
+**Status:** in progress on `phase/30-last-speaking-answers`. The owner chose "The last 15 answers" on 29 December 2026 ([specification](specs/phase-30-last-speaking-answers.md), [review worksheet](specs/phase-30-content-review.md)). The owner approved all 15 answers the same day. Release: `v0.30.0` ([runbook](specs/phase-30-release-runbook.md)), with a content import after the merge and no migration.
+
+**Goal:** every Speaking question has a model answer to read after answering it.
+
+**In Phase 30:** the last 15 model answers, so all 35 questions have one.
+
+**Not in Phase 30:** second answers, audio, a band estimate, any change to the page.
+
+**Exit criteria:** the owner has reviewed every published answer, a draft never shows in production, and CI passes on the phase head.
+
+---
+
 ## Planned, not yet scheduled
 
 These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Practice types is Phase 15 and dark mode is Phase 16. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)); their outlines below are kept for history.

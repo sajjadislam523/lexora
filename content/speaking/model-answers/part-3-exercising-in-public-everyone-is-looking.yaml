@@ -1,0 +1,47 @@
+id: part-3-exercising-in-public-everyone-is-looking
+question: part-3-exercising-in-public
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer explains the feeling first, then its effect on people's choices, and ends with a
+  solution.
+paragraphs:
+  - >-
+    Usually it's the feeling that everyone's looking at them, when in fact hardly anybody
+    is. If you're new to something, you feel clumsy, and a room full of mirrors and very fit
+    people only makes that worse. For some people it's about their body, and for others it's
+    simply a fear of getting it wrong.
+  - >-
+    So they look for somewhere more private. Plenty of people stop going to the gym and
+    exercise in their living room with a video, or they go for a run after dark so that they
+    won't bump into anyone they know. That suits some of them, but it can be lonely, and
+    it's easier to give up when nobody notices.
+  - >-
+    I think that's why beginners' classes and walking groups are so popular. If you're all
+    equally bad at something, there's nothing to be embarrassed about.
+annotations:
+  - id: in-fact
+    phrase: "when in fact hardly anybody is"
+    kind: linking
+    note: "When in fact introduces the truth after a mistaken belief."
+  - id: only-worse
+    phrase: "only makes that worse"
+    kind: vocabulary
+    note: "Only here means that the result is the opposite of helpful."
+  - id: some-others
+    phrase: "For some people it's about their body, and for others"
+    kind: structure
+    note: "For some … for others avoids saying that everybody is the same."
+  - id: bump-into
+    phrase: "bump into anyone they know"
+    kind: vocabulary
+    note: "Means to meet somebody by chance."
+  - id: bad-at
+    phrase: "equally bad at something"
+    kind: grammar
+    note: "Equally means to the same degree. It goes before the adjective: equally bad, equally important."
+  - id: nothing-to
+    phrase: "there's nothing to be embarrassed about"
+    kind: grammar
+    note: "The preposition about stays at the end, because embarrassed about belongs together."

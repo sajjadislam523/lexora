@@ -1,0 +1,35 @@
+id: part-1-weather-plans-bike-ride-in-the-rain
+question: part-1-weather-plans
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer separates weekdays from weekends, and says what the speaker does when it rains.
+paragraphs:
+  - >-
+    Not during the week, because I work indoors. It's more of a problem at weekends. If I've
+    planned a bike ride and it starts raining, I usually put it off until the following
+    weekend and meet a friend for coffee instead. I keep an umbrella in my bag all year
+    round, even in July, because you can never be sure with the weather here.
+annotations:
+  - id: not-during
+    phrase: "Not during the week, because I work indoors."
+    kind: structure
+    note: "A short negative answer sounds friendly when a reason follows it."
+  - id: problem
+    phrase: "more of a problem at weekends"
+    kind: vocabulary
+    note: "More of a + noun compares two situations. British speakers say at weekends."
+    sense: problem.difficulty
+  - id: put-off
+    phrase: "I usually put it off until the following weekend"
+    kind: vocabulary
+    note: "Put something off means to do it later than you planned."
+  - id: instead
+    phrase: "meet a friend for coffee instead"
+    kind: linking
+    note: "Instead, at the end, shows that this takes the place of the first plan."
+  - id: year-round
+    phrase: "all year round"
+    kind: vocabulary
+    note: "Means in every season."

@@ -1,0 +1,59 @@
+id: part-2-place-to-keep-fit-sports-centre
+question: part-2-place-to-keep-fit
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer moves through the day to describe who uses the place, and uses a personal memory
+  to explain what should change.
+paragraphs:
+  - >-
+    There's a sports centre about ten minutes from my flat, just behind the train station.
+    It's open from half past six in the morning until ten at night, so you can go before or
+    after work, although it closes a bit earlier on Sundays.
+  - >-
+    It isn't very modern, but there's plenty to do. Downstairs there's a swimming pool, and
+    upstairs there's a gym with running machines, bikes and weights. They run classes as
+    well, in things like yoga and dance, and there's a big hall where you can play badminton
+    or table tennis if you book in advance.
+  - >-
+    You see all sorts of people there, depending on the time of day. Early in the morning
+    it's mainly office workers, who swim very fast and don't talk to anyone. Later on,
+    there's a group of retired people who do exercises in the water, and they seem to have
+    the most fun. After four o'clock the place fills up with teenagers.
+  - >-
+    I think it could be friendlier to beginners, though. The first time I went to the gym, I
+    had no idea how anything worked, and I was too embarrassed to ask. I pretended to read a
+    poster for about five minutes! It would help if there was somebody to show new people
+    round, even for just an hour a week. They could also have a quiet time for beginners, so
+    nobody feels they're being watched. Small changes like that would make a big difference,
+    because a lot of people never come back after their first visit.
+annotations:
+  - id: in-advance
+    phrase: "if you book in advance"
+    kind: vocabulary
+    note: "In advance means before the time when you need something."
+  - id: all-sorts
+    phrase: "You see all sorts of people there"
+    kind: vocabulary
+    note: "An informal way to say many different kinds."
+  - id: depending
+    phrase: "depending on the time of day"
+    kind: linking
+    note: "Shows that the answer changes, and introduces the three groups that follow."
+  - id: fills-up
+    phrase: "the place fills up with teenagers"
+    kind: vocabulary
+    note: "Fill up with means to become full of people or things."
+  - id: too-to
+    phrase: "I was too embarrassed to ask"
+    kind: grammar
+    note: "Too + adjective + to means that the feeling stopped you from doing something."
+  - id: would-help
+    phrase: "It would help if there was somebody"
+    kind: grammar
+    note: "A polite way to suggest an improvement. The past form was is about an imagined situation."
+  - id: difference
+    phrase: "would make a big difference"
+    kind: vocabulary
+    note: "The usual verb with difference is make, not do."

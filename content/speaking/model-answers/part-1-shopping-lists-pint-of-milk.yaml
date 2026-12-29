@@ -1,0 +1,39 @@
+id: part-1-shopping-lists-pint-of-milk
+question: part-1-shopping-lists
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer says that both choices are true, explains when each one applies, and ends with a
+  funny example.
+paragraphs:
+  - >-
+    A bit of both. I write a list of basics such as milk, bread and eggs, and I always stick
+    to that part. For everything else, I wait and see what looks fresh or what's on special
+    offer. It's a risky system if I'm hungry. Last week I went in for a pint of milk and
+    came out with a pineapple and a birthday cake, and it wasn't even anybody's birthday.
+annotations:
+  - id: both
+    phrase: "A bit of both."
+    kind: structure
+    note: "A useful reply to an or question when neither choice is the whole truth."
+  - id: stick-to
+    phrase: "I always stick to that part"
+    kind: vocabulary
+    note: "Stick to a plan or a list means to follow it and not change it."
+  - id: wait-and-see
+    phrase: "I wait and see what looks fresh"
+    kind: vocabulary
+    note: "A fixed phrase for not deciding until you have more information."
+  - id: offer
+    phrase: "on special offer"
+    kind: vocabulary
+    note: "In British English, something on special offer is cheaper than usual for a short time."
+  - id: went-in-for
+    phrase: "I went in for a pint of milk"
+    kind: grammar
+    note: "For + noun says what you went to get. With a verb, use to: I went in to buy some milk."
+  - id: even
+    phrase: "it wasn't even anybody's birthday"
+    kind: grammar
+    note: "Even stresses a surprising fact. With a negative, it comes after not: it wasn't even open."

@@ -1,0 +1,49 @@
+id: part-3-planning-for-every-age-who-goes-to-the-meetings
+question: part-3-planning-for-every-age
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-29, level: editorial }
+intro: >-
+  This answer replies to both parts of the question, supports each with details, and ends with
+  a suggestion.
+paragraphs:
+  - >-
+    In practice, it's probably the people who go to the meetings. They tend to be homeowners
+    and shopkeepers with strong views and time to spare, so a new square gets smart paving
+    and plenty of parking. Small children do quite well too, because a playground is an easy
+    thing to ask for.
+  - >-
+    I'd say teenagers are forgotten most often. They're too old for the swings and too young
+    for the bars, and when they gather on a wall somewhere, people complain about them.
+    Hardly anyone thinks of asking what they'd like. The other group is people who can't
+    walk very far. A beautiful open space isn't much use to them if there's nowhere to sit
+    and no toilet.
+  - >-
+    The strange thing is that most of this wouldn't cost much. A few more benches and some
+    shelter from the rain would suit almost everyone. So perhaps planners should start with
+    the people who'd find a place hardest to use.
+annotations:
+  - id: in-practice
+    phrase: "In practice, it's probably"
+    kind: linking
+    note: "In practice introduces what really happens, not what should happen."
+  - id: time-to-spare
+    phrase: "time to spare"
+    kind: vocabulary
+    note: "Means more free time than you need."
+  - id: too-too
+    phrase: "too old for the swings and too young for the bars"
+    kind: structure
+    note: "Two short phrases with the same pattern make the problem easy to remember."
+  - id: thinks-of
+    phrase: "Hardly anyone thinks of asking"
+    kind: grammar
+    note: "Think of is followed by the -ing form. Hardly anyone means almost nobody."
+  - id: much-use
+    phrase: "isn't much use to them"
+    kind: vocabulary
+    note: "An informal way to say that something doesn't help somebody."
+  - id: suit
+    phrase: "would suit almost everyone"
+    kind: vocabulary
+    note: "Suit someone means to be right or convenient for them."
