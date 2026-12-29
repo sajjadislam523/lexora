@@ -43,11 +43,14 @@ function Instructions({ group }: { group: OpenQuestionGroup }) {
 export function QuestionGroupSection({
   group,
   first,
+  instructions = true,
   children,
 }: {
   group: OpenQuestionGroup;
   /** The number of its first question. */
   first: number;
+  /** What to do. Not needed once the answers are checked. */
+  instructions?: boolean;
   children: React.ReactNode;
 }) {
   const id = `questions-${first}`;
@@ -58,9 +61,11 @@ export function QuestionGroupSection({
           Questions {first}–{first + group.questions.length - 1}
         </h3>
         <p className="type-caption text-muted-foreground">{QUESTION_TYPE_LABEL[group.type]}</p>
-        <div className="type-body text-foreground">
-          <Instructions group={group} />
-        </div>
+        {instructions ? (
+          <div className="type-body text-foreground">
+            <Instructions group={group} />
+          </div>
+        ) : null}
       </div>
       <ol className="space-y-6">{children}</ol>
     </section>

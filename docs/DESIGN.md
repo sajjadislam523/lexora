@@ -858,11 +858,14 @@ What the learner has done and how it's going (P12.4–P12.6): numbers and lists 
 
 ### 10.3l Reading Lab (`/reading`, `/reading/passages/[id]`)
 
-- **Start page (P31.2):** the standard `PageHeader`, then _Passages_ in one `max-w-reading` column: cards as in the Writing libraries (§10.3b), two across from `sm`, then _Recent attempts_, streamed, as in the other labs. Each says the title, one line about the passage, "Transport · Intermediate" and "13 questions · about 20 minutes", with a `DraftBadge` on a draft. No filters while there are few.
+- **Start page (P31.2):** the standard `PageHeader`, then _Passages_ in one `max-w-reading` column: cards as in the Writing libraries (§10.3b), two across from `sm`. Each card says the title, one line about the passage, "Transport · Intermediate" and "13 questions · about 20 minutes", with a `DraftBadge` on a draft. No filters while there are few. _Recent attempts_ follow, streamed, as in the other labs.
 - **Passage page (P31.2):** a back link, the title and its one line, then a card headed "What you’ll do": each question type with its number of questions, then topic, difficulty, length and suggested time. The passage's text isn't here: it opens beside the questions, in an attempt.
 - **Attempt page (P31.3):** a back link, the title and its facts, then two `bg-card` panes: the passage and the questions. From `xl` they are side by side, each `h-pane` with its own scrolling and keyboard focus. Below `xl` one shows at a time under a segmented control (_Passage_ / _Questions_) that sticks under the top bar; the page returns to where each was left.
 - **Questions:** numbered across the groups. Each group says "Questions 1–5", its type and what to do. Choices are native radios in bordered rows: `bg-ink-soft` with an `ink` border when chosen, beside each other for True / False / Not Given. A sentence to complete shows its gap as a line ("blank" to screen readers) above an `Input` without spell check.
 - **Saving:** "4 of 13 answered", then the save status as in Writing (§10.3d, `lexora/autosave-indicator`), in Reading's words.
+- **Checking (P31.4):** _Check answers_ opens an `alertdialog` that names the empty questions and says the answers can't be changed afterwards. _Keep working_ has the focus first.
+- **Result:** the score is the pane's heading (`type-heading`) and takes the focus once. Each question has a bordered verdict with an icon and words: _Correct_ (`success`), _Not correct_ (`danger`), _No answer_ (`border-strong`), then the learner's answer, the right one, the reason and _Show in the passage_.
+- **Evidence:** the exact words in a `mark` with `bg-highlight`, centred and focused, with _Back to question 5_ under the paragraph. On a phone both buttons switch the view.
 - **States:** no passages yet (`EmptyState`); a danger `Callout` with _Try again_ when they can't be read; the Reading Lab's own 404, inside the shell, for an unknown, draft or retired passage.
 
 ### 10.4 Language detail (`/language/[slug]`)

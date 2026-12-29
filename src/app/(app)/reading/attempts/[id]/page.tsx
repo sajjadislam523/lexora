@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ReadingAttemptUnavailable, ReadingAttemptView } from "@/features/reading/attempt-view";
 import { loadAttempt } from "@/features/reading/load-attempts";
 import { requireSession } from "@/server/auth/session";
+import { showDrafts, visibleContentStatuses } from "@/server/content/draft-preview";
 
 type Props = PageProps<"/reading/attempts/[id]">;
 
@@ -23,5 +24,11 @@ export default async function ReadingAttemptPage(props: Props) {
   const { id } = await props.params;
   const found = await loadAttempt(session.user.id, id);
   if (!found) return <ReadingAttemptUnavailable id={id} />;
-  return <ReadingAttemptView {...found} />;
+  return (
+    <ReadingAttemptView
+      {...found}
+      canStartAgain={visibleContentStatuses(showDrafts()).includes(found.passage.status)}
+      now={new Date()}
+    />
+  );
 }

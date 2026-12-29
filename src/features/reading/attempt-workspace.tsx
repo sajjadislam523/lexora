@@ -6,10 +6,27 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type View = "passage" | "questions";
 
-/** Shows the passage, then runs `then` once it is on the page: to bring a sentence into view. */
-type ShowPassage = (then: () => void) => void;
-const ShowPassageContext = createContext<ShowPassage>((then) => then());
-export const useShowPassage = () => useContext(ShowPassageContext);
+/** The words of the passage that show a question's answer, and the question's number. */
+export type Evidence = { number: number; text: string };
+
+type Workspace = {
+  /** What is highlighted in the passage. */
+  evidence: Evidence | null;
+  /** Highlights it, and takes the learner there. */
+  showEvidence: (evidence: Evidence) => void;
+  /** Goes back to the question whose evidence is highlighted. */
+  backToQuestion: () => void;
+};
+const WorkspaceContext = createContext<Workspace>({
+  evidence: null,
+  showEvidence: () => {},
+  backToQuestion: () => {},
+});
+export const useWorkspace = () => useContext(WorkspaceContext);
+
+/** The highlighted words, and the control that highlighted them. */
+export const EVIDENCE_ID = "evidence";
+export const evidenceButtonId = (number: number) => `evidence-button-${number}`;
 
 /** From `xl` both panes are on screen, each as tall as the window allows, with its own scrolling. */
 const PANE =
@@ -19,50 +36,70 @@ const PANE =
  * The passage beside the questions (P31.3). Below `xl` one is shown at a time, with a switch that
  * stays in reach under the top bar. Each keeps its place: the page scrolls back to where that view
  * was left. A view opened for the first time starts at its top.
+ *
+ * After checking (P31.4), a question's evidence is highlighted in the passage: the learner is taken
+ * to it, on a phone too, and back.
  */
 export function AttemptWorkspace({
   passage,
   questions,
+  initialView,
 }: {
   passage: React.ReactNode;
   questions: React.ReactNode;
+  /** The view a phone opens with. Read once. */
+  initialView: View;
 }) {
-  const [view, setView] = useState<View>("passage");
+  const [{ view, evidence, turn }, setState] = useState<{
+    view: View;
+    evidence: Evidence | null;
+    /** Counts the moves, so asking for the same evidence again goes there again. */
+    turn: number;
+  }>({ view: initialView, evidence: null, turn: 0 });
   const frame = useRef<HTMLDivElement>(null);
   const places = useRef<Partial<Record<View, number>>>({});
-  const shown = useRef<View>("passage");
-  const after = useRef<(() => void) | null>(null);
+  /** The ID of what to focus once the view is on the page. Without one, its kept place returns. */
+  const target = useRef<string | null>(null);
+  const moved = useRef(0);
 
-  function show(next: View) {
-    if (next === view) return;
-    places.current[view] = window.scrollY;
-    setView(next);
+  function show(next: View, to: string | null, nextEvidence = evidence) {
+    if (next !== view) places.current[view] = window.scrollY;
+    target.current = to;
+    setState({ view: next, evidence: nextEvidence, turn: turn + 1 });
   }
 
   useLayoutEffect(() => {
-    if (shown.current === view) return;
-    shown.current = view;
-    const then = after.current;
-    after.current = null;
-    if (then) return then();
-    // From xl the two are side by side and nothing moved. The frame's place says so on its own: the
-    // page has hardly any scrolling there.
+    if (moved.current === turn) return;
+    moved.current = turn;
+    const element = target.current ? document.getElementById(target.current) : null;
+    if (element) {
+      element.focus({ preventScroll: true });
+      element.scrollIntoView({ block: "center", behavior: "instant" });
+      return;
+    }
     const top = frame.current!.getBoundingClientRect().top + window.scrollY - topBarHeight();
     window.scrollTo({
       top: places.current[view] ?? Math.min(window.scrollY, top),
       behavior: "instant",
     });
-  }, [view]);
+  }, [turn, view]);
 
-  const showPassage: ShowPassage = (then) => {
-    if (view === "passage") return then();
-    after.current = then;
-    show("passage");
+  const workspace: Workspace = {
+    evidence,
+    showEvidence: (next) => show("passage", EVIDENCE_ID, next),
+    backToQuestion: () => {
+      if (evidence) show("questions", evidenceButtonId(evidence.number));
+    },
   };
 
   return (
-    <ShowPassageContext value={showPassage}>
-      <Tabs ref={frame} value={view} onValueChange={(next) => show(next as View)} className="gap-0">
+    <WorkspaceContext value={workspace}>
+      <Tabs
+        ref={frame}
+        value={view}
+        onValueChange={(next) => next !== view && show(next as View, null)}
+        className="gap-0"
+      >
         <div className="sticky top-12 z-10 -mx-4 bg-background px-4 py-2 sm:-mx-6 sm:px-6 xl:hidden">
           <TabsList aria-label="Passage or questions" className="w-full max-sm:h-11">
             <TabsTrigger value="passage">Passage</TabsTrigger>
@@ -78,7 +115,7 @@ export function AttemptWorkspace({
           </TabsContent>
         </div>
       </Tabs>
-    </ShowPassageContext>
+    </WorkspaceContext>
   );
 }
 

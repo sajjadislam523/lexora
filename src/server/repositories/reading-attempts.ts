@@ -3,6 +3,7 @@ import "server-only";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import type { ReadingAnswers } from "@/reading/answers";
+import { markAnswers, type QuestionResult, resultsOf } from "@/reading/marking";
 import { countQuestions, withoutAnswers } from "@/reading/questions";
 import { visibleContentStatuses } from "@/server/content/draft-preview";
 import { db } from "@/server/db/client";
@@ -33,8 +34,18 @@ export type OpenReadingAttempt = Pick<AttemptRow, "id" | "updatedAt"> & { answer
 
 export type ReadingAttemptWithPassage = {
   attempt: Pick<AttemptRow, "id" | "answers" | "revision" | "startedAt" | "updatedAt">;
-  /** Its questions carry no answers, reasons or evidence. */
+  /** Its questions carry no answers, reasons or evidence, also after checking. */
   passage: ReadingPassage;
+  /** The score and each question's result. Null until the learner has checked the attempt. */
+  result: ReadingResult | null;
+};
+
+export type ReadingResult = {
+  checkedAt: Date;
+  correctCount: number;
+  questionCount: number;
+  /** By question ID. */
+  questions: Record<string, QuestionResult>;
 };
 
 /** `finished`: the attempt was checked, so its answers can't change. */
@@ -42,6 +53,12 @@ export type SaveAnswersResult =
   | { status: "saved"; revision: number; updatedAt: Date }
   | { status: "stale"; revision: number }
   | { status: "finished" }
+  | { status: "not_found" };
+
+export type CheckAttemptResult =
+  | { status: "checked"; correctCount: number; questionCount: number }
+  /** The stored answers are newer than those the learner is looking at. */
+  | { status: "stale"; revision: number }
   | { status: "not_found" };
 
 const owned = (userId: string, attemptId: string) =>
@@ -85,6 +102,9 @@ export async function createReadingAttempt(
  * One of the learner's attempts with its passage, for the attempt's page. The passage's status
  * isn't checked: work on a passage retired since must still open, and one is reached only through
  * an attempt this learner already has.
+ *
+ * The answer key is read here and leaves only in `result`, which is null until the attempt is
+ * checked.
  */
 export async function getReadingAttemptWithPassage(
   userId: string,
@@ -111,13 +131,17 @@ export async function getReadingAttemptWithPassage(
         paragraphs: readingPassages.paragraphs,
       },
       questionGroups: readingPassages.questionGroups,
+      marks: readingAttempts.marks,
+      checkedAt: readingAttempts.checkedAt,
+      correctCount: readingAttempts.correctCount,
+      questionCount: readingAttempts.questionCount,
     })
     .from(readingAttempts)
     .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
     .where(owned(userId, attemptId))
     .limit(1);
   if (!found) return null;
-  const { attempt, passage, questionGroups } = found;
+  const { attempt, passage, questionGroups, marks, checkedAt, correctCount, questionCount } = found;
   return {
     attempt,
     passage: {
@@ -125,6 +149,11 @@ export async function getReadingAttemptWithPassage(
       questionCount: countQuestions(questionGroups),
       groups: withoutAnswers(questionGroups),
     },
+    // `reading_attempts_checked_complete`: a checked attempt always has all four.
+    result:
+      checkedAt && marks && correctCount !== null && questionCount !== null
+        ? { checkedAt, correctCount, questionCount, questions: resultsOf(questionGroups, marks) }
+        : null,
   };
 }
 
@@ -221,4 +250,61 @@ export async function saveReadingAnswers(
     return { status: "saved", revision, updatedAt };
   }
   return { status: "stale", revision };
+}
+
+/**
+ * Marks the saved answers and closes the attempt (P31.4). One conditional update decides, as for a
+ * save: it lands only on the revision that was read and marked, and only once. Checking an attempt
+ * already checked returns its first result, so a retry whose first answer was lost is harmless.
+ */
+export async function checkReadingAttempt(
+  userId: string,
+  attemptId: string,
+  expectedRevision: number,
+): Promise<CheckAttemptResult> {
+  if (!isUuid(attemptId)) return { status: "not_found" };
+  const read = async () => {
+    const [row] = await db
+      .select({
+        answers: readingAttempts.answers,
+        revision: readingAttempts.revision,
+        checkedAt: readingAttempts.checkedAt,
+        correctCount: readingAttempts.correctCount,
+        questionCount: readingAttempts.questionCount,
+        questionGroups: readingPassages.questionGroups,
+      })
+      .from(readingAttempts)
+      .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
+      .where(owned(userId, attemptId))
+      .limit(1);
+    return row;
+  };
+  const settled = (row: Awaited<ReturnType<typeof read>>): CheckAttemptResult => {
+    if (!row) return { status: "not_found" };
+    const { checkedAt, correctCount, questionCount, revision } = row;
+    return checkedAt && correctCount !== null && questionCount !== null
+      ? { status: "checked", correctCount, questionCount }
+      : { status: "stale", revision };
+  };
+
+  const current = await read();
+  if (!current || current.checkedAt || current.revision !== expectedRevision) {
+    return settled(current);
+  }
+  const marks = markAnswers(current.questionGroups, current.answers);
+  const correctCount = marks.filter((mark) => mark.correct).length;
+  const updated = await db
+    .update(readingAttempts)
+    .set({ marks, correctCount, questionCount: marks.length, checkedAt: new Date() })
+    .where(
+      and(
+        owned(userId, attemptId),
+        isNull(readingAttempts.checkedAt),
+        eq(readingAttempts.revision, expectedRevision),
+      ),
+    )
+    .returning({ id: readingAttempts.id });
+  if (updated.length > 0) return { status: "checked", correctCount, questionCount: marks.length };
+  // Another tab saved, checked or deleted the attempt in between.
+  return settled(await read());
 }

@@ -362,7 +362,7 @@ The plan is [docs/specs/phase-31-reading-lab.md](../docs/specs/phase-31-reading-
 - [x] P31.1 The passage format, its checks, the two tables (migration 0016) and the import
 - [x] P31.2 The Reading Lab page and the page of a passage
 - [x] P31.3 The attempt: passage beside questions, and answers that save themselves
-- [ ] P31.4 Checking, the score, the reasons and the evidence
+- [x] P31.4 Checking, the score, the reasons and the evidence
 - [ ] P31.5 History and deleting
 - [x] P31.6 Three draft passages, the blind test and the [review worksheet](../docs/specs/phase-31-content-review.md) (done before P31.2)
 - [ ] P31.7 The owner reviews the passages

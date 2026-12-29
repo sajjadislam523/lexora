@@ -20,6 +20,9 @@ export const startReadingAttemptSchema = z.strictObject({
   passageId: z.string().max(MAX_KEY_CHARS).regex(KEY_PATTERN),
 });
 
+/** Less than PostgreSQL's largest integer, because a save stores `revision + 1`. */
+const revision = z.int().min(0).max(2_147_483_646);
+
 /**
  * The body of PATCH /api/reading/attempts/[id]: every answer the learner has given, by question ID,
  * and the revision they are based on. A blank answer is stored as none. What PostgreSQL can't hold
@@ -36,6 +39,8 @@ export const saveAnswersSchema = z.strictObject({
           .filter(([, answer]) => answer.trim() !== ""),
       ),
     ),
-  /** Less than PostgreSQL's largest integer, because a save stores `revision + 1`. */
-  revision: z.int().min(0).max(2_147_483_646),
+  revision,
 });
+
+/** The body of POST /api/reading/attempts/[id]/check: the save to mark (P31.4). */
+export const checkAttemptSchema = z.strictObject({ revision });
