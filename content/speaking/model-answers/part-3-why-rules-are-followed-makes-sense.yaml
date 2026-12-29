@@ -1,0 +1,54 @@
+id: part-3-why-rules-are-followed-makes-sense
+question: part-3-why-rules-are-followed
+status: draft
+source: lexora-editorial
+review: { author: claude }
+intro: >-
+  This answer discusses understanding, fairness and other people's opinions, and ends with a
+  practical idea.
+paragraphs:
+  - >-
+    I think the main thing is whether the rule makes sense to them. If people understand
+    that a rule about noise or litter is there for a good reason, most of them will respect
+    it, even with nobody around. If it seems pointless, they'll look for a way round it.
+  - >-
+    Fairness comes into it too. People are quite willing to put up with a small
+    inconvenience provided that everybody else does the same. As soon as they see somebody
+    getting away with it, that goodwill disappears.
+  - >-
+    And then there's what the neighbours might think. In a small community, the fear of
+    looking selfish probably does more than any fine. So if I were on a council, I'd spend
+    less on cameras and more on explaining the rule, and I'd ask residents for their
+    opinions before it was introduced. People tend to stick to a rule they've helped to
+    write.
+annotations:
+  - id: good-reason
+    phrase: "there for a good reason"
+    kind: vocabulary
+    note: "Says that something exists because it is useful."
+    sense: reason.why
+  - id: way-round
+    phrase: "a way round it"
+    kind: vocabulary
+    note: "A way to avoid a rule or a problem without dealing with it directly."
+  - id: put-up-with
+    phrase: "put up with a small inconvenience"
+    kind: vocabulary
+    note: "To accept something you don't enjoy without complaining."
+  - id: provided
+    phrase: "provided that everybody else does the same"
+    kind: linking
+    note: "Means only if. It is a little more formal than as long as."
+  - id: getting-away
+    phrase: "somebody getting away with it"
+    kind: vocabulary
+    note: "Get away with something means to do something wrong and not be punished."
+  - id: if-i-were
+    phrase: "if I were on a council"
+    kind: grammar
+    note: "The second conditional says what you would do in an imagined position. Were is the careful form after I."
+  - id: opinions
+    phrase: "ask residents for their opinions"
+    kind: vocabulary
+    note: "Ask someone for their opinion: the person comes first, then for."
+    sense: opinion.view
