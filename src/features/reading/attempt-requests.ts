@@ -1,3 +1,4 @@
+import type { DeleteFailure, DeleteResult } from "@/components/lexora/deletable-attempts";
 import type { StartFailure, StartResult } from "@/components/lexora/start-attempt-button";
 import { type DraftKeeper, forgetDraft, openDraft, type SettledDraft } from "@/lib/draft-keeper";
 import { patchDraft } from "@/lib/patch-draft";
@@ -117,4 +118,37 @@ export async function checkAttempt(
   }
   forgetDraft(id);
   return { ok: true };
+}
+
+const NOT_DELETED: DeleteFailure = { ok: false, error: "Couldn’t delete this attempt. Try again." };
+
+/**
+ * Deletes the learner's attempt (DELETE /api/reading/attempts/[id], P31.5) and says what to tell
+ * them. Never throws. As in Writing, only the server's own answer that the attempt is gone forgets
+ * its answers in this tab: 200, or the 404 that says it was gone already.
+ */
+export async function deleteAttempt(id: string): Promise<DeleteResult> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/reading/attempts/${id}`, {
+      method: "DELETE",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    return NOT_DELETED;
+  }
+  const body = (await response.json().catch(() => null)) as {
+    deleted?: unknown;
+    error?: unknown;
+  } | null;
+  if (
+    (response.status === 200 && body?.deleted === true) ||
+    (response.status === 404 && body?.error === "not_found")
+  ) {
+    forgetDraft(id);
+    return { ok: true };
+  }
+  if (response.status === 401) return SIGNED_OUT;
+  if (response.status === 429) return TOO_FAST;
+  return NOT_DELETED;
 }

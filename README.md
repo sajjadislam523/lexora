@@ -14,6 +14,7 @@ Lexora runs fully without any AI provider.
 - **Language bank and Practice:** save a meaning, and it comes back for review when it's due.
 - **Writing Lab:** Academic Task 1 and Task 2 questions, drafts that save as you type, a timer, a check for linking and repeated words, model answers and self-assessment.
 - **Speaking Lab:** Part 1, 2 and 3 questions, timers, and recordings that stay in your browser.
+- **Reading Lab:** original passages beside their questions, answers that save as you go, and a reason and the proof in the passage for every answer.
 - **Progress:** vocabulary, writing and speaking in one place, from your own records.
 
 ![A Task 2 draft in the Writing Lab, beside the check of its linking words](docs/portfolio/writing.png)

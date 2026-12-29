@@ -61,7 +61,7 @@ export function QuestionVerdict({
         className="mt-3"
       >
         Show in the passage
-        <span className="sr-only">, question {number}</span>
+        <span className="sr-only">for question {number}</span>
       </Button>
     </div>
   );

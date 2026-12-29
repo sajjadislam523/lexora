@@ -36,6 +36,7 @@ const PROTECTED_PAGES = [
   "/speaking/part-3",
   "/speaking/history",
   "/reading",
+  "/reading/history",
   "/progress",
   "/settings",
 ];

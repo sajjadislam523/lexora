@@ -1,5 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { TEST_PASSAGE } from "../test-passages";
+
 /** Every kind of page, for the checks that go through them all (quality and contrast). */
 export const PUBLIC = [
   "/",
@@ -36,6 +38,7 @@ export const PERSONAL = [
   "/speaking/part-3",
   "/speaking/history",
   "/reading",
+  "/reading/history",
   "/progress",
   "/settings",
 ];
@@ -52,7 +55,10 @@ export async function waitForData(page: Page, what: string) {
   ).toHaveCount(0);
 }
 
-/** One saved meaning, one Writing attempt and one Speaking attempt; and their pages' paths. */
+/**
+ * One saved meaning, one Writing and one Speaking attempt, and an open and a checked Reading attempt;
+ * and their pages' paths.
+ */
 export async function practise(page: Page): Promise<string[]> {
   const headers = { origin: new URL(test.info().project.use.baseURL!).origin };
   const saved = await page.request.put("/api/bank/saved/significant.notable", { headers });
@@ -76,7 +82,31 @@ export async function practise(page: Page): Promise<string[]> {
     data: { questionId: id(question), durationSeconds: 0, notes: "Speak more slowly." },
   });
   expect(speaking.status(), await speaking.text()).toBe(201);
+  const reading = async (check: boolean) => {
+    const started = await page.request.post("/api/reading/attempts", {
+      headers,
+      data: { passageId: TEST_PASSAGE.id },
+    });
+    expect(started.status()).toBe(201);
+    const path = `/reading/attempts/${((await started.json()) as { id: string }).id}`;
+    if (!check) return path;
+    const answers = { lamp: "true", door: "a green one" };
+    const saved = await page.request.patch(`/api${path}`, {
+      headers,
+      data: { answers, revision: 0 },
+    });
+    expect(saved.status()).toBe(200);
+    const checked = await page.request.post(`/api${path}/check`, {
+      headers,
+      data: { revision: 1 },
+    });
+    expect(checked.status()).toBe(200);
+    return path;
+  };
   return [
+    `/reading/passages/${TEST_PASSAGE.id}`,
+    await reading(true),
+    await reading(false),
     prompt,
     question,
     `/writing/attempts/${((await writing.json()) as { id: string }).id}`,

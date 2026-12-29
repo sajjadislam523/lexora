@@ -1,4 +1,4 @@
-import { BarChart3, BookMarked, Lightbulb, Mic, PenLine, Search } from "lucide-react";
+import { BarChart3, BookMarked, BookOpenText, Lightbulb, Mic, PenLine, Search } from "lucide-react";
 import Link from "next/link";
 
 import { SaveableResultCard } from "@/components/language/saveable-result-card";
@@ -47,6 +47,16 @@ const LABS = [
       "Practise Part 1, 2 and 3 questions, with preparation and answer timers.",
       "Record yourself and listen back. Recordings stay in your browser.",
       "Rate your answer, make notes and try again later.",
+    ],
+  },
+  {
+    icon: BookOpenText,
+    title: "Reading Lab",
+    href: "/reading",
+    points: [
+      "Read an Academic-style passage beside its questions. Your answers save as you go.",
+      "Check them to see your score, with a reason for every answer.",
+      "Find the words in the passage that prove it.",
     ],
   },
   {
@@ -180,9 +190,10 @@ export default async function LandingPage() {
       >
         <div className="mx-auto max-w-page space-y-10">
           <SectionHeader id="labs-title" title="Then use it in your own answers">
-            Finding a word is the start. With a free account, practise writing and speaking with it.
+            Finding a word is the start. With a free account, practise writing, speaking and reading
+            too.
           </SectionHeader>
-          <ul className="grid gap-4 md:grid-cols-3">
+          <ul className="grid gap-4 md:grid-cols-2">
             {LABS.map((lab) => (
               <li key={lab.href} className="rounded-lg border border-border bg-card p-5 sm:p-6">
                 <span className="flex size-8 items-center justify-center rounded-md bg-muted text-ink">
