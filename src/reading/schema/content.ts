@@ -1,0 +1,225 @@
+/**
+ * The Reading passage format: the shape of each `content/reading/*.yaml` file (see
+ * content/README.md → Reading passages). Zod checks one file at a time, including that every
+ * question's evidence is in the passage. Rules that span files (sources, replacements, titles)
+ * live in the validator, src/server/content/validate.ts.
+ *
+ * Objects are strict, so a misspelt field, or a field of another question type, is an error.
+ */
+import { z } from "zod";
+
+import {
+  checkUnique,
+  counted,
+  isoDate,
+  key,
+  prose,
+  reviewSchema,
+  shortText,
+  text,
+  wholeNumber,
+} from "@/language/schema/content";
+import { CONTENT_STATUSES, TOPICS } from "@/language/schema/vocabulary";
+
+import {
+  ANSWER_MAX_CHARS,
+  ANSWER_WORDS_RANGE,
+  DEFAULT_SUGGESTED_MINUTES,
+  GAP,
+  GROUP_QUESTIONS,
+  OPTION_IDS,
+  PASSAGE_ID_PREFIX,
+  PASSAGE_PARAGRAPHS,
+  PASSAGE_QUESTIONS,
+  PASSAGE_WORDS,
+  QUESTION_GROUPS,
+  READING_DIFFICULTIES,
+  READING_LIMITS,
+  SUGGESTED_MINUTES_RANGE,
+  TRUTH_VALUES,
+} from "./vocabulary";
+
+/** What every question has besides its wording and its answer. */
+const explained = {
+  /** Unique within the passage and permanent: attempts store answers under it. */
+  id: key,
+  /** Why the answer is right, shown only after checking. */
+  reason: prose(READING_LIMITS.reasonWords),
+  /**
+   * The words of the passage that show it, quoted exactly and found there once. For Not Given, the
+   * nearest part of the passage.
+   */
+  evidence: prose(READING_LIMITS.evidenceWords),
+};
+
+const truthGroup = z.strictObject({
+  type: z.literal("true_false_not_given"),
+  questions: counted(
+    z.strictObject({
+      ...explained,
+      statement: prose(READING_LIMITS.questionWords),
+      answer: z.enum(TRUTH_VALUES),
+    }),
+    GROUP_QUESTIONS,
+    "questions",
+  ),
+});
+
+const choiceGroup = z.strictObject({
+  type: z.literal("multiple_choice"),
+  questions: counted(
+    z.strictObject({
+      ...explained,
+      question: prose(READING_LIMITS.questionWords),
+      /** Always four, shown as A to D in this order. */
+      options: z.strictObject({
+        a: prose(READING_LIMITS.optionWords),
+        b: prose(READING_LIMITS.optionWords),
+        c: prose(READING_LIMITS.optionWords),
+        d: prose(READING_LIMITS.optionWords),
+      }),
+      answer: z.enum(OPTION_IDS),
+    }),
+    GROUP_QUESTIONS,
+    "questions",
+  ),
+});
+
+const completionGroup = z.strictObject({
+  type: z.literal("sentence_completion"),
+  /** The longest answer allowed, in words. The page's instruction is written from it. */
+  max_words: wholeNumber(ANSWER_WORDS_RANGE),
+  questions: counted(
+    z.strictObject({
+      ...explained,
+      /** Has exactly one gap, `___`. */
+      sentence: prose(READING_LIMITS.questionWords),
+      /** Every accepted answer. The first is shown as the right one and is in the evidence. */
+      accept: z.array(shortText(ANSWER_MAX_CHARS)).min(1),
+    }),
+    GROUP_QUESTIONS,
+    "questions",
+  ),
+});
+
+export const questionGroupSchema = z.discriminatedUnion("type", [
+  truthGroup,
+  choiceGroup,
+  completionGroup,
+]);
+export type QuestionGroup = z.output<typeof questionGroupSchema>;
+
+/** Where the facts of the passage were checked. For the review only: never imported. */
+const referenceSchema = z.strictObject({
+  title: text,
+  url: z.url({ protocol: /^https$/ }),
+  checked_on: isoDate,
+});
+
+const words = (value: string) => value.split(/\s+/).filter(Boolean).length;
+
+/** Occurrences of `phrase` in the paragraphs, exact case. */
+function timesFound(paragraphs: readonly string[], phrase: string) {
+  return paragraphs.reduce((n, paragraph) => n + paragraph.split(phrase).length - 1, 0);
+}
+
+export const readingPassageSchema = z
+  .strictObject({
+    /** Permanent: `reading-…`, equal to the file name. */
+    id: key,
+    title: shortText(READING_LIMITS.titleChars),
+    /** One line for the list: what the passage is about, without giving an answer away. */
+    summary: prose(READING_LIMITS.summaryWords),
+    topic: z.enum(TOPICS),
+    difficulty: z.enum(READING_DIFFICULTIES),
+    status: z.enum(CONTENT_STATUSES),
+    replaced_by: key.optional(),
+    /** An editorial entry in `sources.yaml`: passages are original. */
+    source: key,
+    review: reviewSchema,
+    suggested_minutes: wholeNumber(SUGGESTED_MINUTES_RANGE).default(DEFAULT_SUGGESTED_MINUTES),
+    references: z.array(referenceSchema).min(1),
+    paragraphs: counted(prose(READING_LIMITS.paragraphWords), PASSAGE_PARAGRAPHS, "paragraphs"),
+    /** Shown in this order and numbered across the groups, from 1. */
+    groups: counted(questionGroupSchema, QUESTION_GROUPS, "question groups"),
+  })
+  .superRefine((passage, ctx) => {
+    const issue = (path: (string | number)[], message: string) =>
+      ctx.addIssue({ code: "custom", path, message });
+
+    if (!passage.id.startsWith(PASSAGE_ID_PREFIX)) {
+      issue(["id"], `must start with "${PASSAGE_ID_PREFIX}"`);
+    }
+    const length = passage.paragraphs.reduce((n, paragraph) => n + words(paragraph), 0);
+    if (length < PASSAGE_WORDS[0] || length > PASSAGE_WORDS[1]) {
+      issue(["paragraphs"], `has ${length} words; a passage has ${PASSAGE_WORDS.join(" to ")}`);
+    }
+    const questions = passage.groups.flatMap((group) => group.questions as { id: string }[]);
+    if (questions.length < PASSAGE_QUESTIONS[0] || questions.length > PASSAGE_QUESTIONS[1]) {
+      issue(
+        ["groups"],
+        `has ${questions.length} questions; a passage has ${PASSAGE_QUESTIONS.join(" to ")}`,
+      );
+    }
+
+    const ids = new Set<string>();
+    for (const [g, group] of passage.groups.entries()) {
+      for (const [q, question] of group.questions.entries()) {
+        const at = (field: string) => ["groups", g, "questions", q, field];
+        if (ids.has(question.id)) issue(at("id"), `duplicate question "${question.id}"`);
+        ids.add(question.id);
+
+        const found = timesFound(passage.paragraphs, question.evidence);
+        if (found !== 1) {
+          issue(
+            at("evidence"),
+            found === 0
+              ? "isn't in the passage: quote it exactly, from one paragraph"
+              : `is in the passage ${found} times: quote more words`,
+          );
+        }
+      }
+
+      if (group.type === "true_false_not_given") {
+        for (const value of TRUTH_VALUES) {
+          if (!group.questions.some((question) => question.answer === value)) {
+            issue(
+              ["groups", g, "questions"],
+              `has no "${value}" answer: each is used at least once`,
+            );
+          }
+        }
+      }
+      if (group.type === "multiple_choice") {
+        for (const [q, question] of group.questions.entries()) {
+          checkUnique(ctx, Object.values(question.options), "option", (i) => [
+            "groups",
+            g,
+            "questions",
+            q,
+            "options",
+            OPTION_IDS[i]!,
+          ]);
+        }
+      }
+      if (group.type === "sentence_completion") {
+        for (const [q, question] of group.questions.entries()) {
+          const at = (...rest: (string | number)[]) => ["groups", g, "questions", q, ...rest];
+          if (question.sentence.split(GAP).length !== 2) {
+            issue(at("sentence"), `needs exactly one gap, written ${GAP}`);
+          }
+          checkUnique(ctx, question.accept, "answer", (i) => at("accept", i));
+          for (const [i, answer] of question.accept.entries()) {
+            if (words(answer) > group.max_words) {
+              issue(at("accept", i), `is longer than ${group.max_words} words`);
+            }
+          }
+          if (!question.evidence.toLowerCase().includes(question.accept[0]!.toLowerCase())) {
+            issue(at("accept", 0), "isn't in the evidence: the first answer is quoted from it");
+          }
+        }
+      }
+    }
+  });
+
+export type ReadingPassageFile = z.output<typeof readingPassageSchema>;

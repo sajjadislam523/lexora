@@ -28,8 +28,9 @@ import type { ValidatedContent } from "./validate";
  * 4: Writing prompts and model answers (P8.10a). 5: Speaking questions (P8.10b).
  * 6: Writing prompts carry `essay_type` (P18.2). 7: examples carry `practice.order` (P19.1).
  * 8: mistakes carry `check` (Phase 21). 9: Speaking model answers (Phase 28).
+ * 10: Reading passages (Phase 31).
  */
-export const IMPORTER_VERSION = 9;
+export const IMPORTER_VERSION = 10;
 
 type Insert<T extends { $inferInsert: unknown }> = T["$inferInsert"];
 
@@ -53,6 +54,7 @@ export type ContentRows = {
   writingModelAnswers: Insert<typeof schema.writingModelAnswers>[];
   speakingQuestions: Insert<typeof schema.speakingQuestions>[];
   speakingModelAnswers: Insert<typeof schema.speakingModelAnswers>[];
+  readingPassages: Insert<typeof schema.readingPassages>[];
 };
 
 export function senseId(item: ItemFile, sense: SenseFile) {
@@ -94,6 +96,7 @@ export function buildRows(content: ValidatedContent): ContentRows {
     writingModelAnswers: [],
     speakingQuestions: [],
     speakingModelAnswers: [],
+    readingPassages: [],
   };
 
   for (const item of content.items) {
@@ -169,6 +172,7 @@ export function buildRows(content: ValidatedContent): ContentRows {
 
   buildWriting(rows, content);
   buildSpeaking(rows, content);
+  buildReading(rows, content);
   return rows;
 }
 
@@ -395,6 +399,26 @@ function buildSpeaking(rows: ContentRows, content: ValidatedContent) {
       intro: answer.intro ?? null,
       annotations: answer.annotations,
       ...provenance(answer),
+    });
+  }
+}
+
+/**
+ * Reading passages, in their validated ID order. The questions are stored whole, answers included;
+ * the references stay in the file, because they are for the review.
+ */
+function buildReading(rows: ContentRows, content: ValidatedContent) {
+  for (const passage of content.readingPassages) {
+    rows.readingPassages.push({
+      id: passage.id,
+      title: passage.title,
+      summary: passage.summary,
+      topic: passage.topic,
+      difficulty: passage.difficulty,
+      paragraphs: passage.paragraphs,
+      questionGroups: passage.groups,
+      suggestedMinutes: passage.suggested_minutes,
+      ...provenance(passage),
     });
   }
 }

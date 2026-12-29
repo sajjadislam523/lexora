@@ -25,6 +25,8 @@ export const limitedAction = pgEnum("limited_action", [
   "writing_analyze",
   // Creating, updating and deleting a speaking attempt (/api/speaking/attempts, P11.7, P11.8).
   "speaking_attempt_write",
+  "reading_attempt_write",
+  "reading_answer_save",
 ]);
 
 export const requestLimits = pgTable(
