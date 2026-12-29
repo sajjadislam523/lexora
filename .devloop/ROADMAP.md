@@ -364,7 +364,7 @@ The plan is [docs/specs/phase-31-reading-lab.md](../docs/specs/phase-31-reading-
 - [ ] P31.3 The attempt: passage beside questions, and answers that save themselves
 - [ ] P31.4 Checking, the score, the reasons and the evidence
 - [ ] P31.5 History and deleting
-- [ ] P31.6 Three draft passages, the blind test and the review worksheet (can go before P31.2)
+- [x] P31.6 Three draft passages, the blind test and the [review worksheet](../docs/specs/phase-31-content-review.md) (done before P31.2)
 - [ ] P31.7 The owner reviews the passages
 - [ ] P31.8 Publish what is approved, and write the release runbook
 - [ ] P31.9 The phase PR into `main`, then the release record
