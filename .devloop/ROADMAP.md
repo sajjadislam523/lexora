@@ -349,7 +349,7 @@ The specification is [docs/specs/phase-29-more-speaking-answers.md](../docs/spec
 The specification is [docs/specs/phase-30-last-speaking-answers.md](../docs/specs/phase-30-last-speaking-answers.md).
 
 - [x] P30.1 The plan, 15 draft answers and the [review worksheet](../docs/specs/phase-30-content-review.md)
-- [ ] P30.2 The owner reviews the 15 answers ([worksheet](../docs/specs/phase-30-content-review.md))
-- [ ] P30.3 Publish what is approved, and write the release runbook
+- [x] P30.2 The owner reviews the 15 answers ([worksheet](../docs/specs/phase-30-content-review.md))
+- [x] P30.3 Publish what is approved (all 15), and write the [release runbook](../docs/specs/phase-30-release-runbook.md)
 - [ ] P30.4 The phase PR into `main` for the owner. Done when: CI passes on the phase PR
 - [ ] P30.5 Record the release and the content import

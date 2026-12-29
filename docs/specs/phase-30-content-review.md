@@ -2,6 +2,8 @@
 
 Written: 29 December 2026 · For: the owner · Content: 15 more Speaking model answers
 
+> **Review record (29 December 2026).** The owner was given a link to this page and asked "Do you approve all 15 answers and their notes?". They answered "I approve all 15", with no changes, in another of their Claude chats, and allowed that answer to be sent here. Claude Code ticked the boxes from those words, and the 15 are published with `reviewer: owner`.
+
 Claude wrote these answers (`author: claude`), and a second Claude pass checked them. Learners see an answer only once it is approved here, published and imported. **Only the owner ticks a box here**, or someone the owner asks to.
 
 Everything you need is on this page, so you can read it on a phone: the question, the answer and the notes learners see.
@@ -18,7 +20,7 @@ Publishing can't be undone: a published answer can be corrected or retired, but 
 
 ## 1. Which app on your phone would you find hardest to live without?
 
-- [ ] Part 1 · Intermediate · 61 words · [`part-1-apps-every-day-shared-calendar`](../../content/speaking/model-answers/part-1-apps-every-day-shared-calendar.yaml)
+- [x] Part 1 · Intermediate · 61 words · [`part-1-apps-every-day-shared-calendar`](../../content/speaking/model-answers/part-1-apps-every-day-shared-calendar.yaml)
 
 **Introduction to the answer**
 
@@ -39,7 +41,7 @@ This answer picks one app, shows how it helps with two everyday examples, and co
 
 ## 2. If you moved to a new street, how would you get to know your neighbours?
 
-- [ ] Part 1 · Intermediate · 70 words · [`part-1-getting-to-know-neighbours-borrow-a-ladder`](../../content/speaking/model-answers/part-1-getting-to-know-neighbours-borrow-a-ladder.yaml)
+- [x] Part 1 · Intermediate · 70 words · [`part-1-getting-to-know-neighbours-borrow-a-ladder`](../../content/speaking/model-answers/part-1-getting-to-know-neighbours-borrow-a-ladder.yaml)
 
 **Introduction to the answer**
 
@@ -59,7 +61,7 @@ This answer describes a plan in small steps, and adds a reason from the speaker'
 
 ## 3. When did you last scroll back through the old photos on your phone, and why?
 
-- [ ] Part 1 · Beginner · 53 words · [`part-1-old-photos-on-your-phone-nephew-learning-to-walk`](../../content/speaking/model-answers/part-1-old-photos-on-your-phone-nephew-learning-to-walk.yaml)
+- [x] Part 1 · Beginner · 53 words · [`part-1-old-photos-on-your-phone-nephew-learning-to-walk`](../../content/speaking/model-answers/part-1-old-photos-on-your-phone-nephew-learning-to-walk.yaml)
 
 **Introduction to the answer**
 
@@ -79,7 +81,7 @@ This answer says when and why, and then tells a very short story.
 
 ## 4. Is anything growing where you live at the moment, on a windowsill, a balcony or in a garden?
 
-- [ ] Part 1 · Intermediate · 65 words · [`part-1-plants-at-home-herbs-on-the-windowsill`](../../content/speaking/model-answers/part-1-plants-at-home-herbs-on-the-windowsill.yaml)
+- [x] Part 1 · Intermediate · 65 words · [`part-1-plants-at-home-herbs-on-the-windowsill`](../../content/speaking/model-answers/part-1-plants-at-home-herbs-on-the-windowsill.yaml)
 
 **Introduction to the answer**
 
@@ -99,7 +101,7 @@ This answer describes what is growing now, mentions a failure, and ends with a p
 
 ## 5. Which public service in your area, such as a library or a post office, do you use most?
 
-- [ ] Part 1 · Intermediate · 66 words · [`part-1-public-services-weekly-library-visit`](../../content/speaking/model-answers/part-1-public-services-weekly-library-visit.yaml)
+- [x] Part 1 · Intermediate · 66 words · [`part-1-public-services-weekly-library-visit`](../../content/speaking/model-answers/part-1-public-services-weekly-library-visit.yaml)
 
 **Introduction to the answer**
 
@@ -119,7 +121,7 @@ This answer names one service, gives several reasons for using it, and mentions 
 
 ## 6. Do you usually decide what to buy before you go shopping, or in the shop?
 
-- [ ] Part 1 · Beginner · 71 words · [`part-1-shopping-lists-pint-of-milk`](../../content/speaking/model-answers/part-1-shopping-lists-pint-of-milk.yaml)
+- [x] Part 1 · Beginner · 71 words · [`part-1-shopping-lists-pint-of-milk`](../../content/speaking/model-answers/part-1-shopping-lists-pint-of-milk.yaml)
 
 **Introduction to the answer**
 
@@ -140,7 +142,7 @@ This answer says that both choices are true, explains when each one applies, and
 
 ## 7. Does the weather often change your plans for the day?
 
-- [ ] Part 1 · Beginner · 64 words · [`part-1-weather-plans-bike-ride-in-the-rain`](../../content/speaking/model-answers/part-1-weather-plans-bike-ride-in-the-rain.yaml)
+- [x] Part 1 · Beginner · 64 words · [`part-1-weather-plans-bike-ride-in-the-rain`](../../content/speaking/model-answers/part-1-weather-plans-bike-ride-in-the-rain.yaml)
 
 **Introduction to the answer**
 
@@ -160,7 +162,7 @@ This answer separates weekdays from weekends, and says what the speaker does whe
 
 ## 8. Describe a job you would like to try for one week, but not as a career.
 
-- [ ] Part 2 · Intermediate · 267 words · [`part-2-job-for-a-week-small-bakery`](../../content/speaking/model-answers/part-2-job-for-a-week-small-bakery.yaml)
+- [x] Part 2 · Intermediate · 267 words · [`part-2-job-for-a-week-small-bakery`](../../content/speaking/model-answers/part-2-job-for-a-week-small-bakery.yaml)
 
 **The card asks for**
 
@@ -198,7 +200,7 @@ This answer imagines a working day in detail, and is honest about why the dream 
 
 ## 9. Describe a place in your area where people go to keep fit.
 
-- [ ] Part 2 · Beginner · 255 words · [`part-2-place-to-keep-fit-sports-centre`](../../content/speaking/model-answers/part-2-place-to-keep-fit-sports-centre.yaml)
+- [x] Part 2 · Beginner · 255 words · [`part-2-place-to-keep-fit-sports-centre`](../../content/speaking/model-answers/part-2-place-to-keep-fit-sports-centre.yaml)
 
 **The card asks for**
 
@@ -233,7 +235,7 @@ This answer moves through the day to describe who uses the place, and uses a per
 
 ## 10. Describe an outdoor space in your area that people of different ages share.
 
-- [ ] Part 2 · Intermediate · 264 words · [`part-2-shared-outdoor-space-square-with-a-fountain`](../../content/speaking/model-answers/part-2-shared-outdoor-space-square-with-a-fountain.yaml)
+- [x] Part 2 · Intermediate · 264 words · [`part-2-shared-outdoor-space-square-with-a-fountain`](../../content/speaking/model-answers/part-2-shared-outdoor-space-square-with-a-fountain.yaml)
 
 **The card asks for**
 
@@ -269,7 +271,7 @@ This answer follows one place from morning to evening, and uses a short story to
 
 ## 11. Describe an everyday task you now do differently because a younger person showed you another way.
 
-- [ ] Part 2 · Intermediate · 272 words · [`part-2-taught-by-someone-younger-duvet-cover-trick`](../../content/speaking/model-answers/part-2-taught-by-someone-younger-duvet-cover-trick.yaml)
+- [x] Part 2 · Intermediate · 272 words · [`part-2-taught-by-someone-younger-duvet-cover-trick`](../../content/speaking/model-answers/part-2-taught-by-someone-younger-duvet-cover-trick.yaml)
 
 **The card asks for**
 
@@ -304,7 +306,7 @@ This answer turns a very ordinary job into a funny story, and gives a balanced o
 
 ## 12. Why do some people feel uncomfortable exercising in front of others, and how does that affect where they choose to keep fit?
 
-- [ ] Part 3 · Intermediate · 140 words · [`part-3-exercising-in-public-everyone-is-looking`](../../content/speaking/model-answers/part-3-exercising-in-public-everyone-is-looking.yaml)
+- [x] Part 3 · Intermediate · 140 words · [`part-3-exercising-in-public-everyone-is-looking`](../../content/speaking/model-answers/part-3-exercising-in-public-everyone-is-looking.yaml)
 
 Follows card 9.
 
@@ -331,7 +333,7 @@ This answer explains the feeling first, then its effect on people's choices, and
 
 ## 13. Which skills do older people find it easiest to learn from younger people, and which would they rather learn from someone their own age?
 
-- [ ] Part 3 · Intermediate · 131 words · [`part-3-learning-across-generations-been-through-it`](../../content/speaking/model-answers/part-3-learning-across-generations-been-through-it.yaml)
+- [x] Part 3 · Intermediate · 131 words · [`part-3-learning-across-generations-been-through-it`](../../content/speaking/model-answers/part-3-learning-across-generations-been-through-it.yaml)
 
 Follows card 11.
 
@@ -358,7 +360,7 @@ This answer deals with both halves of the question in turn, and then adds a poin
 
 ## 14. When a town designs a new public space, whose needs do you think usually come first, and whose are most often forgotten?
 
-- [ ] Part 3 · Advanced · 158 words · [`part-3-planning-for-every-age-who-goes-to-the-meetings`](../../content/speaking/model-answers/part-3-planning-for-every-age-who-goes-to-the-meetings.yaml)
+- [x] Part 3 · Advanced · 158 words · [`part-3-planning-for-every-age-who-goes-to-the-meetings`](../../content/speaking/model-answers/part-3-planning-for-every-age-who-goes-to-the-meetings.yaml)
 
 Follows card 10.
 
@@ -385,7 +387,7 @@ This answer replies to both parts of the question, supports each with details, a
 
 ## 15. Why might an adult who already has a career want to spend a short time trying a completely different kind of work?
 
-- [ ] Part 3 · Intermediate · 158 words · [`part-3-trying-other-work-behind-the-door`](../../content/speaking/model-answers/part-3-trying-other-work-behind-the-door.yaml)
+- [x] Part 3 · Intermediate · 158 words · [`part-3-trying-other-work-behind-the-door`](../../content/speaking/model-answers/part-3-trying-other-work-behind-the-door.yaml)
 
 Follows card 8.
 
