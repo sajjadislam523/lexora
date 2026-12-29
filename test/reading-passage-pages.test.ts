@@ -7,20 +7,37 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import ReadingNotFound from "@/app/(app)/reading/not-found";
 import ReadingPage from "@/app/(app)/reading/page";
 import ReadingPassagePage, { generateMetadata } from "@/app/(app)/reading/passages/[id]/page";
+import ReadingAttemptPage from "@/app/(app)/reading/attempts/[id]/page";
+import { RecentAttempts } from "@/features/reading/recent-attempts";
 import { requireSession } from "@/server/auth/session";
+import {
+  getOpenReadingAttempt,
+  getReadingAttemptWithPassage,
+  listReadingAttempts,
+  type ReadingAttemptSummary,
+} from "@/server/repositories/reading-attempts";
 import {
   getReadingPassage,
   listReadingPassages,
   type ReadingPassage,
 } from "@/server/repositories/reading-passages";
 
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
 vi.mock("@/server/auth/session", () => ({ requireSession: vi.fn() }));
+vi.mock("@/server/repositories/reading-attempts", () => ({
+  getOpenReadingAttempt: vi.fn(),
+  getReadingAttemptWithPassage: vi.fn(),
+  listReadingAttempts: vi.fn(),
+}));
 vi.mock("@/server/repositories/reading-passages", () => ({
   getReadingPassage: vi.fn(),
   listReadingPassages: vi.fn(),
 }));
 
-/** The Reading Lab's page and a passage's page (P31.2). */
+/** The Reading Lab's page, a passage's page (P31.2) and an open attempt's (P31.3). */
 const passage: ReadingPassage = {
   id: "reading-harbour",
   title: "The harbour",
@@ -55,6 +72,11 @@ beforeEach(() => {
     .mockResolvedValue({ user: { id: "learner" } } as never);
   vi.mocked(listReadingPassages).mockReset().mockResolvedValue([passage]);
   vi.mocked(getReadingPassage).mockReset().mockResolvedValue(passage);
+  vi.mocked(getOpenReadingAttempt).mockReset().mockResolvedValue(null);
+  vi.mocked(getReadingAttemptWithPassage).mockReset();
+  vi.mocked(listReadingAttempts)
+    .mockReset()
+    .mockReturnValue(new Promise(() => {}));
 });
 
 describe("the Reading Lab's page", () => {
@@ -66,6 +88,35 @@ describe("the Reading Lab's page", () => {
     }
     expect(html).not.toContain('data-slot="draft-badge"');
     expect(listReadingPassages).toHaveBeenCalledExactlyOnceWith({ includeDrafts: false });
+  });
+
+  it("sends the passages before the learner's own attempts are read", async () => {
+    expect(await lab()).toContain("Loading your recent attempts…");
+    expect(listReadingAttempts).toHaveBeenCalledExactlyOnceWith("learner", { limit: 5 });
+  });
+
+  it("lists attempts by how far they got", () => {
+    const now = new Date("2026-12-29T12:00:00Z");
+    const open: ReadingAttemptSummary = {
+      id: "one",
+      passageId: passage.id,
+      title: "The harbour",
+      correctCount: null,
+      questionCount: 13,
+      answered: 4,
+      checkedAt: null,
+      startedAt: now,
+      updatedAt: new Date("2026-12-26T12:00:00Z"),
+    };
+    const checked = { ...open, id: "two", checkedAt: open.updatedAt, correctCount: 9 };
+    const html = renderToStaticMarkup(RecentAttempts({ attempts: [open, checked], now }));
+    expect(html).toContain("4 of 13 answered · Edited 3 days ago");
+    expect(html).toContain("9 of 13 correct · Checked 3 days ago");
+    expect(html).toContain('href="/reading/attempts/two"');
+    expect(renderToStaticMarkup(RecentAttempts({ attempts: [], now }))).toContain(
+      "No attempts yet",
+    );
+    expect(renderToStaticMarkup(RecentAttempts({ attempts: null, now }))).toContain('role="alert"');
   });
 
   it("labels a draft", async () => {
@@ -102,6 +153,27 @@ describe("a passage's page", () => {
     expect(await generateMetadata(props())).toEqual({ title: "The harbour" });
   });
 
+  it("starts an attempt, or continues the open one", async () => {
+    expect(await page()).toContain("Start an attempt");
+    vi.mocked(getOpenReadingAttempt).mockResolvedValueOnce({
+      id: "open",
+      answered: 2,
+      updatedAt: new Date(),
+    });
+    const html = await page();
+    expect(html).toMatch(/href="\/reading\/attempts\/open"[^>]*>Continue your attempt</);
+    expect(html).toContain("2 of 3 answered · Edited less than a day ago");
+    expect(html).toContain("Start another attempt");
+    expect(getOpenReadingAttempt).toHaveBeenCalledWith("learner", passage.id);
+  });
+
+  it("still opens when the open attempt can't be read", async () => {
+    vi.mocked(getOpenReadingAttempt).mockRejectedValueOnce(new Error("down"));
+    const html = await page();
+    expect(html).toContain("We couldn’t check for an attempt");
+    expect(html).toContain("Start an attempt");
+  });
+
   it("is a 404 for a passage the learner may not see", async () => {
     vi.mocked(getReadingPassage).mockResolvedValue(null);
     await expect(page("reading-none")).rejects.toMatchObject({
@@ -118,9 +190,42 @@ describe("a passage's page", () => {
 
   it("keeps its 404 a 404: no loading file above it", () => {
     const lab = path.join(process.cwd(), "src/app/(app)/reading");
-    for (const folder of ["", "passages", "passages/[id]"]) {
+    for (const folder of ["", "passages", "passages/[id]", "attempts", "attempts/[id]"]) {
       expect(existsSync(path.join(lab, folder, "loading.tsx")), folder).toBe(false);
     }
     expect(renderToStaticMarkup(ReadingNotFound())).toContain('href="/reading"');
+  });
+});
+
+describe("an open attempt's page", () => {
+  const ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
+  const attempt = {
+    id: ID,
+    answers: { a: "false", b: "bright red" },
+    revision: 2,
+    startedAt: new Date(),
+    updatedAt: new Date(),
+  };
+  const open = async () => renderToStaticMarkup(await ReadingAttemptPage(props(ID)));
+
+  it("shows the passage, every question and the saved answers", async () => {
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({ attempt, passage });
+    const html = await open();
+    expect(html).toContain(passage.paragraphs[0]);
+    expect(html).toContain("Questions 1–1");
+    expect(html).toContain("Questions 2–3");
+    expect(html).toMatch(/<input[^>]*name="question-a"[^>]*checked=""[^>]*value="false"/);
+    expect(html).toMatch(/<input[^>]*id="answer-b"[^>]*value="bright red"/);
+    expect(html).toContain("2 of 3 answered");
+    // Until React has taken over the page, a change would be lost.
+    expect(html).toMatch(/<fieldset[^>]*disabled/);
+    expect(getReadingAttemptWithPassage).toHaveBeenCalledWith("learner", ID);
+  });
+
+  it("is a 404 for anyone else's, and says when it can't be read", async () => {
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValueOnce(null);
+    await expect(open()).rejects.toMatchObject({ digest: expect.stringContaining("404") });
+    vi.mocked(getReadingAttemptWithPassage).mockRejectedValueOnce(new Error("down"));
+    expect(await open()).toContain("This attempt isn’t available right now");
   });
 });

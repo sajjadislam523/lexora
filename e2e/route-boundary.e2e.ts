@@ -45,6 +45,7 @@ const PROTECTED_ITEMS = [
   "/speaking/questions/part-1-anything",
   "/speaking/attempts/0f8fad5b-d9cb-469f-a165-70867728950e",
   "/reading/passages/reading-anything",
+  "/reading/attempts/0f8fad5b-d9cb-469f-a165-70867728950e",
 ];
 
 function get(path: string, cookie?: string) {

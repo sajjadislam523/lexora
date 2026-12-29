@@ -1,0 +1,224 @@
+import "server-only";
+
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+
+import type { ReadingAnswers } from "@/reading/answers";
+import { countQuestions, withoutAnswers } from "@/reading/questions";
+import { visibleContentStatuses } from "@/server/content/draft-preview";
+import { db } from "@/server/db/client";
+import { readingAttempts, readingPassages } from "@/server/db/schema";
+import { isUuid } from "@/server/repositories/ids";
+import type { ReadingPassage } from "@/server/repositories/reading-passages";
+
+/**
+ * Reading attempts (docs/specs/phase-31-reading-lab.md). Every function takes the user ID
+ * explicitly; callers pass `session.user.id`, never one from the client. Every query is scoped by
+ * `user_id`, so another learner's attempt, a missing one and a malformed id all read as not found.
+ */
+
+type AttemptRow = typeof readingAttempts.$inferSelect;
+
+/** An attempt as lists show it: how far it got, never the answers themselves. */
+export type ReadingAttemptSummary = Pick<
+  AttemptRow,
+  "id" | "passageId" | "correctCount" | "checkedAt" | "startedAt" | "updatedAt"
+> & {
+  title: string;
+  /** Of the questions as they were when checked, or as they are now for an open attempt. */
+  questionCount: number;
+  answered: number;
+};
+
+export type OpenReadingAttempt = Pick<AttemptRow, "id" | "updatedAt"> & { answered: number };
+
+export type ReadingAttemptWithPassage = {
+  attempt: Pick<AttemptRow, "id" | "answers" | "revision" | "startedAt" | "updatedAt">;
+  /** Its questions carry no answers, reasons or evidence. */
+  passage: ReadingPassage;
+};
+
+/** `finished`: the attempt was checked, so its answers can't change. */
+export type SaveAnswersResult =
+  | { status: "saved"; revision: number; updatedAt: Date }
+  | { status: "stale"; revision: number }
+  | { status: "finished" }
+  | { status: "not_found" };
+
+const owned = (userId: string, attemptId: string) =>
+  and(eq(readingAttempts.id, attemptId), eq(readingAttempts.userId, userId));
+
+/** Blank answers are never stored, so the keys are the answered questions. */
+const answered = sql<number>`(select count(*)::int from jsonb_object_keys(${readingAttempts.answers}))`;
+
+/** Counted in the database, so a list never reads the answer key. */
+const questionsNow = sql<number>`(select sum(jsonb_array_length(g -> 'questions'))::int from jsonb_array_elements(${readingPassages.questionGroups}) as g)`;
+
+/**
+ * Starts an attempt. Only a visible passage can be attempted: published, or a draft in local draft
+ * preview (`includeDrafts`, from `showDrafts()`); never a retired one. Null when it isn't visible or
+ * doesn't exist.
+ */
+export async function createReadingAttempt(
+  userId: string,
+  passageId: string,
+  options: { includeDrafts: boolean },
+): Promise<{ id: string } | null> {
+  const [passage] = await db
+    .select({ id: readingPassages.id })
+    .from(readingPassages)
+    .where(
+      and(
+        eq(readingPassages.id, passageId),
+        inArray(readingPassages.status, [...visibleContentStatuses(options.includeDrafts)]),
+      ),
+    )
+    .limit(1);
+  if (!passage) return null;
+  const [attempt] = await db
+    .insert(readingAttempts)
+    .values({ userId, passageId })
+    .returning({ id: readingAttempts.id });
+  return attempt ?? null;
+}
+
+/**
+ * One of the learner's attempts with its passage, for the attempt's page. The passage's status
+ * isn't checked: work on a passage retired since must still open, and one is reached only through
+ * an attempt this learner already has.
+ */
+export async function getReadingAttemptWithPassage(
+  userId: string,
+  attemptId: string,
+): Promise<ReadingAttemptWithPassage | null> {
+  if (!isUuid(attemptId)) return null;
+  const [found] = await db
+    .select({
+      attempt: {
+        id: readingAttempts.id,
+        answers: readingAttempts.answers,
+        revision: readingAttempts.revision,
+        startedAt: readingAttempts.startedAt,
+        updatedAt: readingAttempts.updatedAt,
+      },
+      passage: {
+        id: readingPassages.id,
+        title: readingPassages.title,
+        summary: readingPassages.summary,
+        topic: readingPassages.topic,
+        difficulty: readingPassages.difficulty,
+        suggestedMinutes: readingPassages.suggestedMinutes,
+        status: readingPassages.status,
+        paragraphs: readingPassages.paragraphs,
+      },
+      questionGroups: readingPassages.questionGroups,
+    })
+    .from(readingAttempts)
+    .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
+    .where(owned(userId, attemptId))
+    .limit(1);
+  if (!found) return null;
+  const { attempt, passage, questionGroups } = found;
+  return {
+    attempt,
+    passage: {
+      ...passage,
+      questionCount: countQuestions(questionGroups),
+      groups: withoutAnswers(questionGroups),
+    },
+  };
+}
+
+/** The learner's latest unchecked attempt on a passage, or null. */
+export async function getOpenReadingAttempt(
+  userId: string,
+  passageId: string,
+): Promise<OpenReadingAttempt | null> {
+  const [attempt] = await db
+    .select({ id: readingAttempts.id, updatedAt: readingAttempts.updatedAt, answered })
+    .from(readingAttempts)
+    .where(
+      and(
+        eq(readingAttempts.userId, userId),
+        eq(readingAttempts.passageId, passageId),
+        isNull(readingAttempts.checkedAt),
+      ),
+    )
+    .orderBy(desc(readingAttempts.updatedAt), desc(readingAttempts.id))
+    .limit(1);
+  return attempt ?? null;
+}
+
+/** The learner's attempts, the most recently changed first. */
+export async function listReadingAttempts(
+  userId: string,
+  options: { limit: number; offset?: number },
+): Promise<ReadingAttemptSummary[]> {
+  return db
+    .select({
+      id: readingAttempts.id,
+      passageId: readingAttempts.passageId,
+      title: readingPassages.title,
+      correctCount: readingAttempts.correctCount,
+      questionCount: sql<number>`coalesce(${readingAttempts.questionCount}, ${questionsNow})::int`,
+      answered,
+      checkedAt: readingAttempts.checkedAt,
+      startedAt: readingAttempts.startedAt,
+      updatedAt: readingAttempts.updatedAt,
+    })
+    .from(readingAttempts)
+    .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
+    .where(eq(readingAttempts.userId, userId))
+    .orderBy(desc(readingAttempts.updatedAt), desc(readingAttempts.id))
+    .limit(options.limit)
+    .offset(options.offset ?? 0);
+}
+
+function sameAnswers(a: ReadingAnswers, b: ReadingAnswers) {
+  const ids = Object.keys(a);
+  return ids.length === Object.keys(b).length && ids.every((id) => a[id] === b[id]);
+}
+
+/**
+ * Saves every answer at once if they are based on the stored revision and the attempt is unchecked,
+ * and bumps the revision. One conditional update decides, as for a Writing draft
+ * (`saveWritingDraft`), so two tabs, a slow older request or an attempt being checked can never end
+ * with older answers over newer. Saving the same answers again on the same revision is a retry
+ * whose first answer was lost: it answers "saved" and writes nothing.
+ */
+export async function saveReadingAnswers(
+  userId: string,
+  attemptId: string,
+  input: { answers: ReadingAnswers; expectedRevision: number },
+): Promise<SaveAnswersResult> {
+  if (!isUuid(attemptId)) return { status: "not_found" };
+  const [saved] = await db
+    .update(readingAttempts)
+    .set({ answers: input.answers, revision: input.expectedRevision + 1 })
+    .where(
+      and(
+        owned(userId, attemptId),
+        isNull(readingAttempts.checkedAt),
+        eq(readingAttempts.revision, input.expectedRevision),
+      ),
+    )
+    .returning({ revision: readingAttempts.revision, updatedAt: readingAttempts.updatedAt });
+  if (saved) return { status: "saved", ...saved };
+
+  const [current] = await db
+    .select({
+      answers: readingAttempts.answers,
+      revision: readingAttempts.revision,
+      checkedAt: readingAttempts.checkedAt,
+      updatedAt: readingAttempts.updatedAt,
+    })
+    .from(readingAttempts)
+    .where(owned(userId, attemptId))
+    .limit(1);
+  if (!current) return { status: "not_found" };
+  if (current.checkedAt) return { status: "finished" };
+  const { revision, updatedAt } = current;
+  if (revision === input.expectedRevision + 1 && sameAnswers(current.answers, input.answers)) {
+    return { status: "saved", revision, updatedAt };
+  }
+  return { status: "stale", revision };
+}

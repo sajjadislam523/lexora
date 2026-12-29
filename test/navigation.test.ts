@@ -41,6 +41,7 @@ describe("the top bar's breadcrumb", () => {
       parent: { href: "/reading", label: "Reading Lab" },
       label: "Passage",
     });
+    expect(resolveBreadcrumb("/reading/attempts/x").label).toBe("Attempt");
   });
 
   it("shows a destination on its own", () => {

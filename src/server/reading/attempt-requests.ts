@@ -1,0 +1,41 @@
+import "server-only";
+
+import { z } from "zod";
+
+import { KEY_PATTERN } from "@/language/schema/content";
+import { ANSWER_MAX_CHARS, PASSAGE_QUESTIONS } from "@/reading/schema/vocabulary";
+
+const MAX_KEY_CHARS = 160;
+const MAX_ANSWERS = PASSAGE_QUESTIONS[1];
+
+/**
+ * Room for an answer to every question, at 6 bytes of JSON for each character (`\u0001`), with its
+ * question's ID and quotes.
+ */
+export const MAX_ANSWERS_BODY_BYTES =
+  MAX_ANSWERS * (6 * ANSWER_MAX_CHARS + MAX_KEY_CHARS + 8) + 1024;
+
+/** The body of POST /api/reading/attempts. Strict, so a user ID or any other field is refused. */
+export const startReadingAttemptSchema = z.strictObject({
+  passageId: z.string().max(MAX_KEY_CHARS).regex(KEY_PATTERN),
+});
+
+/**
+ * The body of PATCH /api/reading/attempts/[id]: every answer the learner has given, by question ID,
+ * and the revision they are based on. A blank answer is stored as none. What PostgreSQL can't hold
+ * is repaired rather than refused, as in a Writing draft (src/server/writing/attempt-requests.ts).
+ */
+export const saveAnswersSchema = z.strictObject({
+  answers: z
+    .record(z.string().max(MAX_KEY_CHARS).regex(KEY_PATTERN), z.string().max(ANSWER_MAX_CHARS))
+    .refine((answers) => Object.keys(answers).length <= MAX_ANSWERS)
+    .transform((answers) =>
+      Object.fromEntries(
+        Object.entries(answers)
+          .map(([id, answer]) => [id, answer.replaceAll("\0", "").toWellFormed()] as const)
+          .filter(([, answer]) => answer.trim() !== ""),
+      ),
+    ),
+  /** Less than PostgreSQL's largest integer, because a save stores `revision + 1`. */
+  revision: z.int().min(0).max(2_147_483_646),
+});

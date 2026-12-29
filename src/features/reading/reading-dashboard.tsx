@@ -1,5 +1,6 @@
 import { BookOpenText } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { Callout } from "@/components/lexora/callout";
 import { DraftBadge } from "@/components/lexora/draft-badge";
@@ -9,9 +10,11 @@ import { getNavEntry } from "@/components/shell/navigation";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import type { ReadingAttemptSummary } from "@/server/repositories/reading-attempts";
 import type { ReadingPassageSummary } from "@/server/repositories/reading-passages";
 
 import { passageFacts, passageHref, passageLength, READING_HREF } from "./passage-presentation";
+import { RecentAttempts, RecentAttemptsSkeleton } from "./recent-attempts";
 
 /** One passage. The whole card is one link to its page. */
 function PassageCard({ passage }: { passage: ReadingPassageSummary }) {
@@ -67,12 +70,30 @@ function Passages({ passages }: { passages: ReadingPassageSummary[] | null }) {
   );
 }
 
-/** The Reading Lab's start page (P31.2): the passages a learner may see. */
+async function StreamedRecentAttempts({
+  attempts,
+  now,
+}: {
+  attempts: Promise<ReadingAttemptSummary[] | null>;
+  now: Date;
+}) {
+  return <RecentAttempts attempts={await attempts} now={now} />;
+}
+
+/**
+ * The Reading Lab's start page (P31.2): the passages a learner may see, then the learner's latest
+ * attempts, streamed in place of a skeleton.
+ */
 export function ReadingDashboard({
   passages,
+  attempts,
+  now,
 }: {
   /** Null when they couldn't be read. */
   passages: ReadingPassageSummary[] | null;
+  /** Newest first. Null when they couldn't be read. A promise, so the passages don't wait for it. */
+  attempts: Promise<ReadingAttemptSummary[] | null>;
+  now: Date;
 }) {
   const { label, description } = getNavEntry("reading");
   return (
@@ -85,6 +106,9 @@ export function ReadingDashboard({
           </h2>
           <Passages passages={passages} />
         </section>
+        <Suspense fallback={<RecentAttemptsSkeleton />}>
+          <StreamedRecentAttempts attempts={attempts} now={now} />
+        </Suspense>
       </div>
     </PageContainer>
   );
