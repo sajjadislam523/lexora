@@ -3,10 +3,9 @@ title: Planting trees in the wrong place
 summary: Why many projects to bring back mangrove forests fail, and what works better than planting.
 topic: environment
 difficulty: advanced
-status: draft
+status: published
 source: lexora-editorial
-review:
-  author: claude
+review: { author: claude, reviewer: owner, on: 2026-12-30, level: editorial }
 suggested_minutes: 20
 references:
   - title: Mangroves (NOAA, Florida Keys National Marine Sanctuary)

@@ -2,7 +2,9 @@
 
 Written: 29 December 2026 · For: the owner · Content: the first three Reading passages, with 13 questions each
 
-Claude wrote these passages and questions (`author: claude`). All three are drafts: learners see one only once it is approved here, published and imported. **Only the owner ticks a box here**, or someone the owner asks to.
+> **Review record (30 December 2026).** The owner was given a link to this page in another of their Claude chats and asked "Do you approve all three?". They answered "Approve all three", with no changes, and allowed that approval to be sent here. Claude Code ticked the boxes from those words, and the three are published with `reviewer: owner`.
+
+Claude wrote these passages and questions (`author: claude`). They were drafts until the owner approved them: learners see a passage only once it is approved here, published and imported. **Only the owner ticks a box here**, or someone the owner asks to.
 
 Everything you need is on this page, so you can read it on a phone. Each passage comes first, then its questions with the right answer, the words that prove it, and the reason learners see after checking.
 
@@ -25,7 +27,7 @@ Publishing can't be undone: a published passage can be corrected or retired, but
 
 ## 1. How the railways changed the clock
 
-- [ ] Transport · Intermediate · 727 words · 13 questions · 20 minutes · [`reading-railway-time`](../../content/reading/reading-railway-time.yaml)
+- [x] Transport · Intermediate · 727 words · 13 questions · 20 minutes · [`reading-railway-time`](../../content/reading/reading-railway-time.yaml)
 
 **In the list:** Why every British town once kept its own time, and how trains brought that to an end.
 
@@ -144,7 +146,7 @@ Publishing can't be undone: a published passage can be corrected or retired, but
 
 ## 2. Why cities stay warm, and how to cool them
 
-- [ ] Cities · Intermediate · 814 words · 13 questions · 20 minutes · [`reading-city-heat`](../../content/reading/reading-city-heat.yaml)
+- [x] Cities · Intermediate · 814 words · 13 questions · 20 minutes · [`reading-city-heat`](../../content/reading/reading-city-heat.yaml)
 
 **In the list:** How streets and buildings hold the day's heat, and what trees, roofs and pale roads can do about it.
 
@@ -267,7 +269,7 @@ Publishing can't be undone: a published passage can be corrected or retired, but
 
 ## 3. Planting trees in the wrong place
 
-- [ ] Environment · Advanced · 848 words · 13 questions · 20 minutes · [`reading-mangroves`](../../content/reading/reading-mangroves.yaml)
+- [x] Environment · Advanced · 848 words · 13 questions · 20 minutes · [`reading-mangroves`](../../content/reading/reading-mangroves.yaml)
 
 **In the list:** Why many projects to bring back mangrove forests fail, and what works better than planting.
 
