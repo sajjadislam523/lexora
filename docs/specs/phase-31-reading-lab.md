@@ -1,6 +1,6 @@
 # Reading Lab: plan
 
-Written: 29 December 2026 · For: the owner · Status: **approved on 29 December 2026. Phase 31 is being built.**
+Written: 29 December 2026 · For: the owner · Status: **approved on 29 December 2026. Phase 31 was released on 30 December 2026 as `v0.31.0`. Phases 32 to 35 each need the owner's own yes.**
 
 The owner asked for this plan on 29 December 2026 ("Plan Reading Lab"). The same day they were shown the six recommendations in section 2, asked whether they accept all six, and answered "Yes, start Phase 31". It covers the whole lab, split into five small phases. Only the first, Phase 31, is planned step by step. Each later phase needs its own yes.
 
