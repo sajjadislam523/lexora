@@ -899,7 +899,7 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 ## Phase 31 — Reading Lab 🚧
 
-**Status:** in progress on `phase/31-reading-lab`. The owner answered "Yes, start Phase 31" on 29 December 2026 ([plan](specs/phase-31-reading-lab.md)). Release: `v0.31.0`, with a migration before the label and a content import after the merge.
+**Status:** in progress on `phase/31-reading-lab`. The owner answered "Yes, start Phase 31" on 29 December 2026 ([plan](specs/phase-31-reading-lab.md)), and approved all three passages on 30 December 2026 ([review worksheet](specs/phase-31-content-review.md)). Release: `v0.31.0` ([runbook](specs/phase-31-release-runbook.md)), with a migration before the label and a content import after the merge.
 
 **Goal:** the learner reads a passage, answers IELTS-style questions, and sees which answers were right and why.
 

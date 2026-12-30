@@ -4,10 +4,9 @@ summary: How streets and buildings hold the day's heat, and what trees, roofs an
   do about it.
 topic: cities
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review:
-  author: claude
+review: { author: claude, reviewer: owner, on: 2026-12-30, level: editorial }
 suggested_minutes: 20
 references:
   - title: Urban heat islands (UCAR Center for Science Education)
