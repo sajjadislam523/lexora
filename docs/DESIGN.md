@@ -427,15 +427,15 @@ All have an accessible label. Placeholders are prompts ("What do you want to say
 
 **Rectangles say what something is. Pills say where you are with it.**
 
-| Component               | Shape              | Use                                                                                                                                                |
-| ----------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lexora/category-badge` | Rectangle, `xs`    | The kind of language. `soft` chip or quiet `dot` variant                                                                                           |
-| `lexora/tag-badge`      | Rectangle, neutral | Register (academic / formal / neutral / informal) and skill (writing / speaking)                                                                   |
-| `lexora/draft-badge`    | Rectangle, warning | Content still `status: draft`, only in local draft preview (Writing, Speaking). File icon and the word "Draft"; screen readers hear it is a draft  |
-| `lexora/status-badge`   | Pill               | New (ink), Learning (warning), Due (charcoal), Known (success); retired, no exercise (muted). The bank shows the stage and says "Due now" in words |
-| `lexora/fit-badge`      | Pill               | The Phase 3 verb-frame fit: Fits (success), Different preposition (warning), Doesn’t fit (neutral)                                                 |
-| `lexora/verdict-badge`  | Pill               | Context-fit verdict: Fits · Likely fits · Depends · Unlikely · Not supported. Icon and label, never a score                                        |
-| `ui/badge`              | Rectangle          | Generic labels (`default`, `secondary`, `ink`, `outline`, `destructive`)                                                                           |
+| Component               | Shape              | Use                                                                                                                                                        |
+| ----------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lexora/category-badge` | Rectangle, `xs`    | The kind of language. `soft` chip or quiet `dot` variant                                                                                                   |
+| `lexora/tag-badge`      | Rectangle, neutral | Register (academic / formal / neutral / informal) and skill (writing / speaking)                                                                           |
+| `lexora/draft-badge`    | Rectangle, warning | Content still `status: draft`, only in local draft preview (Writing, Speaking, Reading). File icon and the word "Draft"; screen readers hear it is a draft |
+| `lexora/status-badge`   | Pill               | New (ink), Learning (warning), Due (charcoal), Known (success); retired, no exercise (muted). The bank shows the stage and says "Due now" in words         |
+| `lexora/fit-badge`      | Pill               | The Phase 3 verb-frame fit: Fits (success), Different preposition (warning), Doesn’t fit (neutral)                                                         |
+| `lexora/verdict-badge`  | Pill               | Context-fit verdict: Fits · Likely fits · Depends · Unlikely · Not supported. Icon and label, never a score                                                |
+| `ui/badge`              | Rectangle          | Generic labels (`default`, `secondary`, `ink`, `outline`, `destructive`)                                                                                   |
 
 All badges are 20px tall with `type-micro` text.
 
@@ -487,7 +487,7 @@ The generic container: white, flat, `rounded-lg`, 20px padding, with an optional
 - **Sidebar** (`shell/app-sidebar`):
   - `bg-sidebar`, `border-r`, persistent from `lg` and sticky at full height.
   - Expanded it is `w-sidebar` (248px). It collapses to a 56px icon rail with the header button or ⌘\ / Ctrl+\, animating width over 180ms.
-  - From top to bottom: the logo mark and name, a SearchTrigger (an icon button when collapsed), primary nav (Home, Language Finder, Language bank, Practice, Writing Lab, Speaking Lab, Progress), then Design system and Settings behind a hairline.
+  - From top to bottom: the logo mark and name, a SearchTrigger (an icon button when collapsed), primary nav (Home, Language Finder, Language bank, Practice, Writing Lab, Speaking Lab, Reading Lab, Progress), then Design system and Settings behind a hairline.
   - Below `lg` the same contents open in a left **sheet** from the top bar's menu button. Choosing a destination closes the sheet.
 - **Top bar** (`shell/top-bar`):
   - 48px, sticky, `border` bottom, canvas at 95% with a light blur.
@@ -856,6 +856,19 @@ What the learner has done and how it's going (P12.4–P12.6): numbers and lists 
 - **New learner:** one highlighter panel, "Nothing to show yet", with three ways to start. No zeros.
 - **Unavailable:** a danger `Callout` with _Try again_.
 
+### 10.3l Reading Lab (`/reading`, `/reading/passages/[id]`)
+
+- **Start page (P31.2):** the standard `PageHeader`, then _Passages_ in one `max-w-reading` column: cards as in the Writing libraries (§10.3b), two across from `sm`. Each card says the title, one line about the passage, "Transport · Intermediate" and "13 questions · about 20 minutes", with a `DraftBadge` on a draft. No filters while there are few. _Recent attempts_ follow, streamed, as in the other labs.
+- **Passage page (P31.2):** a back link, the title and its one line, then a card headed "What you’ll do": each question type with its number of questions, then topic, difficulty, length and suggested time. The passage's text isn't here: it opens beside the questions, in an attempt.
+- **Attempt page (P31.3):** a back link, the title and its facts, then two `bg-card` panes: the passage and the questions. From `xl` they are side by side, each `h-pane` with its own scrolling and keyboard focus. Below `xl` one shows at a time under a segmented control (_Passage_ / _Questions_) that sticks under the top bar; the page returns to where each was left.
+- **Questions:** numbered across the groups. Each group says "Questions 1–5", its type and what to do. Choices are native radios in bordered rows: `bg-ink-soft` with an `ink` border when chosen, beside each other for True / False / Not Given. A sentence to complete shows its gap as a line ("blank" to screen readers) above an `Input` without spell check.
+- **Saving:** "4 of 13 answered", then the save status as in Writing (§10.3d, `lexora/autosave-indicator`), in Reading's words.
+- **Checking (P31.4):** _Check answers_ opens an `alertdialog` that names the empty questions and says the answers can't be changed afterwards. _Keep working_ has the focus first.
+- **Result:** the score is the pane's heading (`type-heading`) and takes the focus once. Each question has a bordered verdict with an icon and words: _Correct_ (`success`), _Not correct_ (`danger`), _No answer_ (`border-strong`), then the learner's answer, the right one, the reason and _Show in the passage_.
+- **Evidence:** the exact words in a `mark` with `bg-highlight`, centred and focused, with _Back to question 5_ under the paragraph. On a phone both buttons switch the view.
+- **History (P31.5):** as in the other labs: rows with a status pill, a delete button that asks first, and `Pagination`.
+- **States:** no passages yet (`EmptyState`); a danger `Callout` with _Try again_ when they can't be read; the Reading Lab's own 404, inside the shell, for an unknown, draft or retired passage.
+
 ### 10.4 Language detail (`/language/[slug]`)
 
 - **Public page**, rendered from the published content in PostgreSQL for everyone; nothing learner-specific is rendered on the server. Only sections with authored content appear.
@@ -931,7 +944,7 @@ The first thing a visitor sees is the product working, not a sign-up form (UX pr
   2. **Showcase:** a real result — the fit guide plus two saveable result cards for "better word for important".
   3. **How it works** (`#how-it-works`, `bg-sidebar`): three numbered cards — describe, see how it's used, save and practise.
   4. **Context tool:** "Choose the word that fits the sentence", the interactive gap sentence.
-  5. **Then use it in your own answers** (`bg-sidebar`, P13.9): three cards in the style of _How it works_, for the Writing Lab, the Speaking Lab and Progress. Each has its name as a link (a visitor signs in first) and three lines that say only what the page does.
+  5. **Then use it in your own answers** (`bg-sidebar`, P13.9): four cards in the style of _How it works_, two across from `md`, for the Writing, Speaking and Reading Labs and Progress. Each has its name as a link (a visitor signs in first) and three lines that say only what the page does.
   6. **Closing call to action:** "Keep the language you find", "A free account saves language to your own bank and brings it back for review when it's due.", then _Create free account_ / _Keep exploring_ (or _Open Lexora_ when signed in).
      Sections are separated by hairlines with `py-14 sm:py-20` rhythm, content at `max-w-page`; the hero sits at `max-w-3xl`.
 - **Save gate:** a `Dialog`, not a page. Ink bookmark icon, `type-heading` "Save this to your Language Bank", one line on what an account adds ("Create a free Lexora account to save language and review it when it's due."), the term being saved in a muted well (`type-term-sm`), a caption promising the return, and _Create free account_ (primary) + _Sign in_ (outline) in the dialog footer — stacked with the primary on top below `sm`, primary on the right from `sm`, and the primary first in keyboard order. Closing it changes nothing.

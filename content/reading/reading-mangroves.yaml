@@ -1,0 +1,214 @@
+id: reading-mangroves
+title: Planting trees in the wrong place
+summary: Why many projects to bring back mangrove forests fail, and what works better than planting.
+topic: environment
+difficulty: advanced
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-30, level: editorial }
+suggested_minutes: 20
+references:
+  - title: Mangroves (NOAA, Florida Keys National Marine Sanctuary)
+    url: https://floridakeys.noaa.gov/plants/mangroves.html
+    checked_on: 2026-12-29
+  - title: Mangroves (Biscayne National Park, United States National Park Service)
+    url: https://www.nps.gov/bisc/learn/nature/mangroves.htm
+    checked_on: 2026-12-29
+  - title: A review of mangrove rehabilitation in the Philippines (Primavera and Esteban, 2008)
+    url: https://link.springer.com/article/10.1007/s11273-008-9101-y
+    checked_on: 2026-12-29
+  - title: Hydrological classification, a practical tool for mangrove restoration
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4805295/
+    checked_on: 2026-12-29
+  - title: To plant or not to plant? (Wetlands International)
+    url: https://www.wetlands.org/blog/to-plant-or-not-to-plant-fund-what-really-works-in-mangrove-restoration/
+    checked_on: 2026-12-29
+  - title: Why planting mangroves in mudflats is a costly mistake (Wetlands International)
+    url: https://www.wetlands.org/blog/why-planting-mangroves-in-mudflats-is-a-costly-mistake/
+    checked_on: 2026-12-29
+  - title: "Mangrove restoration: letting Mother Nature do the work (Smithsonian Ocean)"
+    url: https://ocean.si.edu/ocean-life/plants-algae/mangrove-restoration-letting-mother-nature-do-work
+    checked_on: 2026-12-29
+  - title: On Java's coast, a natural approach to holding back the waters (Yale Environment 360)
+    url: https://e360.yale.edu/features/on-javas-coast-a-natural-approach-to-holding-back-the-waters
+    checked_on: 2026-12-29
+paragraphs:
+  - "Few trees live in such a difficult place as the mangrove. It grows on warm, muddy coasts
+    between high and low tide, in ground that would kill most plants. The mud holds very little
+    oxygen, so some species stand on arching roots above the water, while others send up rows of
+    thin vertical roots that work like snorkels. Salt is dealt with in different ways: certain
+    species keep most of it out at the roots, and others release it through their leaves. Some
+    even give their seeds an early start: these sprout while still attached to the parent tree,
+    then drop into the water and drift until they reach a place where they can take root."
+  - Forests of these trees calm the waves that reach the shore, shelter young fish and store
+    large amounts of carbon in the mud beneath them. They have nevertheless been cleared on many
+    coasts, often to make ponds for farming fish and shrimp. As their value has become better
+    understood, governments, companies and charities have tried to bring them back, and the
+    usual method has been the obvious one. Volunteers walk out at low tide and push seedlings
+    into the mud by the thousand.
+  - The results have often been poor. In the Philippines, which has spent heavily on replanting
+    for decades, a review published in 2008 found that only 10 to 20 per cent of planted
+    mangroves generally survived in the long term. The authors did not blame the volunteers, or
+    storms, or bad luck. Most of the failures, they concluded, came from a mismatch between the
+    species and the site. The trees most often planted belonged to a group called Rhizophora. On
+    exposed coasts they were being placed where they had never grown naturally, while the
+    species that do colonise such places were neglected.
+  - Other planting sites suit no mangrove at all. Why would anyone plant a tree where it cannot
+    live? Part of the answer lies in the land that is available. The best places for new
+    mangroves are usually the places where mangroves used to be, but many of those are now ponds
+    that belong to somebody. An open mudflat nearer the sea is not claimed by a pond owner, and
+    to an untrained eye it looks like empty ground waiting for a forest. Usually it is bare for
+    a reason. It lies too low, and the tide covers it for too long. A seedling can survive a
+    short flood every day, but not long hours under water.
+  - Nor is a mudflat empty. It is a productive habitat in its own right, full of small creatures
+    that live in the mud. If a plantation does succeed there, it may simply replace one valuable
+    habitat with another. The way success is measured does not help. A project that reports the
+    number of seedlings planted will look impressive on the day the planting ends, whatever
+    happens in the following years.
+  - Some specialists have therefore turned the problem around. Instead of asking how to plant
+    mangroves, they ask what is stopping mangroves from growing by themselves. Very often the
+    answer is water. A road, a wall or an old pond bank has cut off the tide, or the ground has
+    been left at the wrong height. If the flow of the tide is repaired, seeds usually arrive
+    without help, and each species settles at the level that suits it.
+  - A project at West Lake, on the coast of Florida, shows both the strength of this approach
+    and the patience it requires. Work began in 1986 on about 500 hectares of damaged land. The
+    ground was reshaped into a gentle slope, so that the tide could move in and out freely, and
+    then the site was left alone. No forest appeared at first. In 1989 there was still little to
+    see except bare ground crossed by small channels. By 1991 seedlings were growing along the
+    shore, and by 1996 all three of Florida's mangrove species had established themselves. The
+    trees had not been planted by anyone.
+  - Repairing the tide is not always enough. On the coast of Demak, in Indonesia, the sea has
+    swallowed fields and ponds, and the mud that mangroves need has been washed away. There,
+    communities have built low fences of poles and brushwood in the shallow water. Waves pass
+    through them but lose much of their force, and the mud they carry sinks and collects behind
+    the barrier. In some places young mangroves have followed. The method has its limits,
+    however. The land itself is sinking, and it is not certain that new mud can build up quickly
+    enough to keep pace.
+  - None of this means that planting is always a mistake. Where no healthy forest is near enough
+    to supply seeds, seedlings may have to be brought in once the water has been put right. But
+    planting is then the last step and not the first. It is a less exciting message than a
+    photograph of a thousand volunteers, and it asks those who pay for restoration to accept
+    several years in which there is almost nothing to photograph.
+groups:
+  - type: true_false_not_given
+    questions:
+      - id: seeds-parent
+        statement: The seeds of some mangroves start to grow before they leave the parent tree.
+        answer: "true"
+        evidence: these sprout while still attached to the parent tree
+        reason:
+          The seeds sprout, which means they start to grow, while they are still attached to the
+          parent tree.
+      - id: review-storms
+        statement: The 2008 review found that storms were the main reason why planted mangroves died.
+        answer: "false"
+        evidence:
+          Most of the failures, they concluded, came from a mismatch between the species and the
+          site.
+        reason:
+          The authors did not blame storms. They concluded that most failures came from a mismatch
+          between species and site.
+      - id: rhizophora-cost
+        statement: Rhizophora seedlings cost less than those of other species.
+        answer: not_given
+        evidence: The trees most often planted belonged to a group called Rhizophora.
+        reason:
+          The passage says these trees were planted most often, but it says nothing about what the
+          seedlings cost.
+      - id: west-lake-soon
+        statement: By 1989, young mangroves had spread across most of the West Lake site.
+        answer: "false"
+        evidence: In 1989 there was still little to see except bare ground crossed by small channels.
+        reason: In 1989 the ground was mostly bare. Seedlings were growing along the shore by 1991.
+      - id: demak-fish
+        statement: Catches of fish have increased behind the barriers at Demak.
+        answer: not_given
+        evidence: In some places young mangroves have followed.
+        reason: The passage says that mud has collected and young mangroves have appeared in some
+          places, but it doesn't mention catches of fish.
+  - type: multiple_choice
+    questions:
+      - id: mudflat-choice
+        question: According to the writer, why are seedlings often planted on open mudflats?
+        options:
+          a: The mud there contains more oxygen.
+          b: Better sites are already in private use.
+          c: The seedlings are protected from the waves.
+          d: Mangroves grew there in the past.
+        answer: b
+        evidence: many of those are now ponds that belong to somebody
+        reason:
+          The best sites are often ponds that belong to somebody, while no pond owner claims the
+          open mudflat.
+      - id: measuring
+        question: What is the writer's criticism of counting the seedlings that are planted?
+        options:
+          a: It leaves out the cost of the work.
+          b: Counting takes time away from planting.
+          c: It encourages projects to use a single species.
+          d: It says nothing about how many survive.
+        answer: d
+        evidence:
+          A project that reports the number of seedlings planted will look impressive on the day
+          the planting ends, whatever happens in the following years.
+        reason: The number planted looks impressive on the day, whatever happens to the seedlings
+          afterwards.
+      - id: specialists
+        question: What is the first aim of the specialists in the sixth paragraph?
+        options:
+          a: To remove what prevents natural growth.
+          b: To choose the strongest species.
+          c: To collect seeds from healthy forests.
+          d: To build walls to hold back the tide.
+        answer: a
+        evidence: they ask what is stopping mangroves from growing by themselves
+        reason: They look for whatever is stopping natural growth, such as a wall that cuts off the
+          tide, and repair the flow of water.
+      - id: conclusion
+        question: What is the writer's main point in the final paragraph?
+        options:
+          a: Planting works best when many people take part.
+          b: Planting is cheap, but its results come slowly.
+          c: Planting can help, but only after other work.
+          d: Photographs help projects to raise money.
+        answer: c
+        evidence: But planting is then the last step and not the first.
+        reason: Planting may be needed where no forest can supply seeds, but only once the water has
+          been put right.
+  - type: sentence_completion
+    max_words: 2
+    questions:
+      - id: snorkels
+        sentence: The thin vertical roots of some mangroves are compared to ___.
+        accept:
+          - snorkels
+        evidence: rows of thin vertical roots that work like snorkels
+        reason:
+          The passage says these roots work like snorkels, because they reach the air above the
+          mud.
+      - id: slope
+        sentence: At West Lake, the land was formed into a ___ to let the tide move freely.
+        accept:
+          - gentle slope
+          - slope
+        evidence:
+          The ground was reshaped into a gentle slope, so that the tide could move in and out
+          freely
+        reason: The ground was reshaped into a gentle slope for this purpose.
+      - id: fences
+        sentence: At Demak, fences made of poles and ___ reduce the force of the waves.
+        accept:
+          - brushwood
+        evidence: communities have built low fences of poles and brushwood in the shallow water
+        reason: The fences are built of poles and brushwood.
+      - id: sinking
+        sentence:
+          It is not certain that the mud at Demak can build up fast enough, because the ___ is
+          sinking.
+        accept:
+          - land
+          - land itself
+        evidence:
+          The land itself is sinking, and it is not certain that new mud can build up quickly
+          enough to keep pace.
+        reason: The land itself is sinking, so new mud has to build up quickly to keep pace.

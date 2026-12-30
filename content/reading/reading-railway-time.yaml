@@ -1,0 +1,207 @@
+id: reading-railway-time
+title: How the railways changed the clock
+summary: Why every British town once kept its own time, and how trains brought that to an end.
+topic: transport
+difficulty: intermediate
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-30, level: editorial }
+suggested_minutes: 20
+references:
+  - title: Railway time (Wikipedia)
+    url: https://en.wikipedia.org/wiki/Railway_time
+    checked_on: 2026-12-29
+  - title: 180 years of railway time (Network Rail)
+    url: https://www.networkrail.co.uk/stories/180-years-of-railway-time/
+    checked_on: 2026-12-29
+  - title: "'Railway Time' clock (Science Museum Group)"
+    url: https://collection.sciencemuseumgroup.org.uk/objects/co224153/railway-time-clock-wall-clock
+    checked_on: 2026-12-29
+  - title: Electrical motor clock (Royal Museums Greenwich)
+    url: https://www.rmg.co.uk/collections/objects/rmgc-object-79636
+    checked_on: 2026-12-29
+  - title: Dorchester time (Dorchester Civic Society)
+    url: https://dorchestercivicsociety.org.uk/dorchester-time/
+    checked_on: 2026-12-29
+  - title: A brief history of standardized time zones in the United States (Library of Congress)
+    url: https://blogs.loc.gov/law/2024/11/whose-time-is-it-anyway-a-brief-history-of-standardized-time-zones-in-the-united-states/
+    checked_on: 2026-12-29
+paragraphs:
+  - Noon is roughly the moment when the sun stands highest in the sky, and for most of history
+    that was enough to set a clock by. Every town kept its own time. Because the sun appears to
+    move from east to west, noon reached the east of a country before it reached the west. In
+    Britain the differences were small. Oxford was about five minutes behind London, Leeds about
+    six and Bristol roughly ten. Norwich, to the east, was a few minutes ahead.
+  - While travel was slow, this caused little trouble. A journey between two cities by
+    horse-drawn coach took many hours, and a passenger who arrived in a town with a different
+    time could simply move the hands of a watch. Nobody needed to know what the time was in two
+    places at once.
+  - The railways gave those few minutes a new importance. A timetable is useful only if everyone
+    reads it by the same clock, and passengers had to know whether a departure time meant the
+    time in their own town or the time in the city where the train had started. Railway staff
+    had a more serious reason to agree. On a busy line, a difference of several minutes could
+    put two trains in the same place. In November 1840 the Great Western Railway, which ran west
+    from London, became the first company to use London time for its trains. This soon became
+    known as railway time.
+  - Keeping the same time at distant stations was a practical problem. Before the electric
+    telegraph was available, companies supplied their stationmasters with printed tables, which
+    showed how to turn local time into London time. The clock on the platform was then set to
+    match. In 1852 a new master clock was installed at the Royal Observatory in Greenwich,
+    London, and its signals were soon being sent every day by telegraph along the main railway
+    lines out of the capital. A station clock could now be corrected without any arithmetic.
+  - The change spread company by company, not all at once. In September 1847 the Railway
+    Clearing House, an organisation that managed payments between the railway companies,
+    recommended that Greenwich time should be adopted at every station as soon as the Post
+    Office allowed it. Some companies had already changed by then. At least one large company
+    did not follow until the next year.
+  - Outside the stations, not every town was ready to give up its own time. In Exeter, the head
+    of the cathedral resisted the new time, because the cathedral clock had always been the
+    city's main timekeeper. As a compromise, the clock was given a second minute hand, which
+    showed railway time and ran fourteen minutes ahead of the first. The clock on the Corn
+    Exchange in Bristol also had two minute hands, and it still has them today. Anyone passing
+    clocks like these could read both times. In the autumn of 1852, both cities finally accepted
+    railway time as their only time.
+  - By 1855, according to one estimate, 98 per cent of public clocks in Britain showed Greenwich
+    time. The law, however, had not caught up. In 1858 a case came before a court in Dorchester,
+    in the south-west of England. The judge took his seat at ten o'clock by the clock in the
+    courtroom, which was set to Greenwich time. The lawyer for one side was not there. He had
+    relied on the town clock, which kept local time, and believed that he was early enough, but
+    the judge decided the matter without him. A higher court later overturned that decision. It
+    ruled that the hour fixed for a hearing meant local time, unless something else was stated.
+    Parliament settled the question only in 1880, when Greenwich time became the legal time
+    throughout Great Britain.
+  - Something similar happened in the United States, where the distances, and therefore the
+    differences, were much greater. On 18 November 1883 the railroads divided the country into
+    four time zones. The decision was made by the companies, not by the government. In many
+    towns the clocks struck noon twice that day, once by the old local time and once by the new
+    standard. A national law did not follow until 1918. In both countries, a system designed to
+    help trains run on time became the time that everybody lived by, and the law was the last to
+    recognise it.
+groups:
+  - type: true_false_not_given
+    questions:
+      - id: norwich-ahead
+        statement: When it was noon in London, clocks in Norwich already showed a time after noon.
+        answer: "true"
+        evidence: Norwich, to the east, was a few minutes ahead.
+        reason: Norwich time was a few minutes ahead of London time, so noon had already passed there.
+      - id: accident-first
+        statement: The Great Western Railway changed to London time after an accident on its line.
+        answer: not_given
+        evidence: In November 1840 the Great Western Railway, which ran west from London, became the
+          first company to use London time for its trains.
+        reason:
+          The passage says that different times could be dangerous, but it doesn't say whether an
+          accident happened on this railway or led to its decision.
+      - id: tables
+        statement: Before the telegraph, stationmasters set their clocks with the help of printed
+          information.
+        answer: "true"
+        evidence:
+          companies supplied their stationmasters with printed tables, which showed how to turn
+          local time into London time
+        reason:
+          The printed tables showed stationmasters how to work out London time, and the station
+          clock was set to match.
+      - id: same-time
+        statement: The large railway companies had all changed to Greenwich time by the end of 1847.
+        answer: "false"
+        evidence: At least one large company did not follow until the next year.
+        reason: The recommendation was made in September 1847, and at least one large company waited
+          until the next year, 1848.
+      - id: exeter-cost
+        statement: The people of Exeter paid for the second minute hand on the cathedral clock.
+        answer: not_given
+        evidence: As a compromise, the clock was given a second minute hand
+        reason: The passage says the clock was given a second minute hand, but not who paid for it.
+  - type: multiple_choice
+    questions:
+      - id: slow-travel
+        question:
+          According to the writer, why did different local times cause little trouble before the
+          railways?
+        options:
+          a: Few towns had a public clock.
+          b: Travellers could easily adjust their watches.
+          c: Coaches kept to the time of the capital.
+          d: Most people never left their own town.
+        answer: b
+        evidence:
+          a passenger who arrived in a town with a different time could simply move the hands of
+          a watch
+        reason:
+          The passage says a passenger could simply move the hands of a watch. It doesn't mention
+          the other three ideas.
+      - id: two-hands
+        question: What was the advantage of clocks with two minute hands?
+        options:
+          a: They were more accurate than older clocks.
+          b: They could be set by telegraph.
+          c: They needed to be corrected less often.
+          d: They showed local time and railway time together.
+        answer: d
+        evidence: Anyone passing clocks like these could read both times.
+        reason:
+          One hand showed local time and the other railway time, so people could read both. The
+          passage doesn't say that the clocks were more accurate or needed less correcting.
+      - id: dorchester
+        question: What did the higher court decide after the case in Dorchester?
+        options:
+          a: The lawyer had been right to follow the town clock.
+          b: Courts had to use Greenwich time.
+          c: The judge had begun the case too late.
+          d: Each town could choose which time its court used.
+        answer: a
+        evidence:
+          It ruled that the hour fixed for a hearing meant local time, unless something else was
+          stated.
+        reason: The lawyer had followed local time, and the higher court decided that local time was
+          what counted unless something else was stated. Greenwich time became the legal time
+          only in 1880.
+      - id: pattern
+        question: What similarity does the writer see between Britain and the United States?
+        options:
+          a: Both governments planned the change with the railways.
+          b: Both countries changed their clocks on a single day.
+          c: The law followed a change that the railways had begun.
+          d: Towns in both countries refused to use the new time.
+        answer: c
+        evidence:
+          a system designed to help trains run on time became the time that everybody lived by,
+          and the law was the last to recognise it
+        reason:
+          "In both countries the railways changed first and the law came last: in 1880 in Britain
+          and in 1918 in the United States."
+  - type: sentence_completion
+    max_words: 2
+    questions:
+      - id: signals
+        sentence: From the early 1850s, time signals from Greenwich reached the railways by ___.
+        accept:
+          - telegraph
+          - the telegraph
+          - electric telegraph
+        evidence: its signals were soon being sent every day by telegraph along the main railway lines
+        reason: The signals from the master clock were sent every day by telegraph.
+      - id: payments
+        sentence: The Railway Clearing House dealt with ___ that passed from one company to another.
+        accept:
+          - payments
+        evidence: an organisation that managed payments between the railway companies
+        reason: The passage describes the Railway Clearing House as an organisation that managed
+          payments between the companies.
+      - id: bristol
+        sentence: In Bristol, a clock with two minute hands can still be seen on the ___.
+        accept:
+          - Corn Exchange
+        evidence:
+          The clock on the Corn Exchange in Bristol also had two minute hands, and it still has
+          them today.
+        reason: The Bristol clock with two minute hands is on the Corn Exchange.
+      - id: zones
+        sentence: The system that American railroads introduced in 1883 was based on four ___.
+        accept:
+          - time zones
+          - zones
+        evidence: the railroads divided the country into four time zones
+        reason: The railroads introduced four time zones on 18 November 1883.

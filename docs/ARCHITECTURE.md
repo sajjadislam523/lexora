@@ -72,7 +72,7 @@ lexora/
     │   │   └── language/[slug]/page.tsx   # Language pages from PostgreSQL (ISR, SEO metadata)
     │   ├── (auth)/               # sign-in, sign-up, forgot/reset password, verify email — own layout, public
     │   ├── (app)/                # Personal learning: requireSession() in layout.tsx; persistent AppShell
-    │   │   ├── home|finder|bank|practice|writing|speaking|progress|settings/page.tsx
+    │   │   ├── home|finder|bank|practice|writing|speaking|reading|progress|settings/page.tsx
     │   │   ├── writing/task-1|task-2/page.tsx   # Prompt libraries
     │   │   ├── writing/prompts/[id]/page.tsx    # One prompt
     │   │   ├── writing/attempts/[id]/page.tsx   # One of the learner's attempts, with its prompt
@@ -81,6 +81,7 @@ lexora/
     │   │   ├── speaking/part-1|part-2|part-3/page.tsx # Question libraries
     │   │   ├── speaking/questions|attempts/[id]/page.tsx # One question, where an answer is recorded; one saved answer
     │   │   ├── speaking/history/page.tsx · loading.tsx   # Every Speaking attempt; the only loading file under speaking/
+    │   │   ├── reading/passages|attempts/[id]/page.tsx # One passage: what it asks for; one attempt
     │   │   ├── <area>/[...unknown]/page.tsx    # Each area's 404, rendered per request for its nonce (§4.7)
     │   │   ├── writing/not-found.tsx · error.tsx # The Writing 404 and error boundary, inside the shell
     │   │   └── error.tsx
@@ -90,6 +91,7 @@ lexora/
     │   ├── api/writing/attempts/route.ts # Writing attempts: POST starts one (authenticated per request)
     │   ├── api/writing/attempts/[id]/route.ts # One attempt: PATCH saves its draft, DELETE deletes it
     │   ├── api/speaking/attempts/route.ts · [id]/route.ts # Speaking attempts: POST saves one, PATCH changes it, DELETE deletes it
+    │   ├── api/reading/attempts/route.ts · [id]/route.ts # Reading attempts: POST starts one, PATCH saves its answers
     │   └── design-system/        # Visual review surface (public, static sample data)
     ├── components/
     │   ├── ui/                   # shadcn primitives + NativeSelect, restyled to tokens
@@ -97,7 +99,7 @@ lexora/
     │   ├── language/             # Shared save flow: SavedLanguageProvider, save gate, saveable cards
     │   ├── site/                 # Public header, footer, logo, analytics
     │   └── shell/                # AppShell, sidebar, user menu, top bar, command palette
-    ├── features/                 # Screen composition: auth, bank, dashboard, discovery, finder, language, practice, progress, settings, speaking, writing
+    ├── features/                 # Screen composition: auth, bank, dashboard, discovery, finder, language, practice, progress, reading, settings, speaking, writing
     ├── language/                 # Shared language engine (§7)
     │   ├── model.ts · engine.ts  #   Domain types and the content repository interface
     │   ├── schema/               #   Authored content format (Zod) and the closed vocabularies shared with the DB enums
@@ -113,6 +115,7 @@ lexora/
     │   ├── timer-store.ts        #   A running timer for components, and the one module here that reads clocks (P11.4)
     │   ├── analysis/             #   Words with their offsets, linking words, repetition (Phase 10) and common mistakes (Phase 21) in a draft
     │   └── schema/               #   Writing prompt and model-answer formats (Zod), their closed vocabularies and limits
+    ├── reading/                  # Reading engine, pure and lint-isolated (Phase 31): passage format, questions without answers, labels
     ├── speaking/                 # Speaking engine, pure and lint-isolated (Phase 8 onward)
     │   ├── recording.ts          #   What a recorder may do next (a state machine), and the 10-minute limit
     │   ├── self-assessment.ts    #   The four criteria, and what the form may save
@@ -168,7 +171,7 @@ Public Discovery Layer      /  ·  /explore  ·  /language/[slug]            (no
 Shared Language Engine      src/language — LanguageRepository + LanguageSearchService
           ▲  reads language through
           │
-Authenticated Personal Learning   /home · /finder · /bank · /practice · /writing · /speaking · /progress · /settings
+Authenticated Personal Learning   /home · /finder · /bank · /practice · /writing · /speaking · /reading · /progress · /settings
 ```
 
 | Route                                    | Access        | Rendering                        | Notes                                                                                                                                                                                                                                                                                           |
@@ -192,6 +195,10 @@ Authenticated Personal Learning   /home · /finder · /bank · /practice · /wri
 | `/speaking/questions/[id]`               | Authenticated | Dynamic                          | One question with published expressions for its topic and part (`src/server/speaking/useful-expressions.ts`, P11.3); 404 for a question the learner may not see                                                                                                                                 |
 | `/speaking/attempts/[id]`                | Authenticated | Dynamic                          | One of the learner's saved answers: its recording where this browser has it, transcript, the useful expressions in it (Phase 26), ratings and notes (P11.8); 404 for anyone else's                                                                                                              |
 | `/speaking/history`                      | Authenticated | Dynamic                          | All the learner's Speaking attempts, each of which can be deleted (P11.8)                                                                                                                                                                                                                       |
+| `/reading`                               | Authenticated | Dynamic                          | Reading Lab: the passages a learner may see (P31.2)                                                                                                                                                                                                                                             |
+| `/reading/passages/[id]`                 | Authenticated | Dynamic                          | What a passage asks for, never its answer key; 404 for a passage the learner may not see (P31.2)                                                                                                                                                                                                |
+| `/reading/attempts/[id]`                 | Authenticated | Dynamic                          | One of the learner's Reading attempts: the passage beside the questions (P31.3); 404 for anyone else's                                                                                                                                                                                          |
+| `/reading/history`                       | Authenticated | Dynamic                          | Every Reading attempt, twenty a page, each with a delete button (P31.5)                                                                                                                                                                                                                         |
 | `/progress`                              | Authenticated | Dynamic                          | The learner's vocabulary, Writing and Speaking in numbers and lists, one small trend, and their recent activity (Phase 12, §9.2)                                                                                                                                                                |
 | `/api/auth/*`                            | Public        | —                                | Better Auth (origin-checked, rate-limited)                                                                                                                                                                                                                                                      |
 | `/api/bank/saved?senses=…`               | Authenticated | —                                | Which of the listed senses (max 60) the learner saved; 401 without a session, 400 malformed                                                                                                                                                                                                     |
@@ -204,6 +211,9 @@ Authenticated Personal Learning   /home · /finder · /bank · /practice · /wri
 | `/api/writing/analyze`                   | Authenticated | —                                | `POST` checks a draft and stores nothing: 200 with the findings; 401, 403, 429, 400 and 503 as above                                                                                                                                                                                            |
 | `/api/speaking/attempts`                 | Authenticated | —                                | `POST` saves a Speaking answer (P11.7a): 201; 404 for a question the learner may not see; 401, 403, 429, 400 and 503 as above                                                                                                                                                                   |
 | `/api/speaking/attempts/[id]`            | Authenticated | —                                | `PATCH` changes the transcript, ratings or notes; `DELETE` deletes the attempt: 200; the same 404 for an attempt that isn't the learner's                                                                                                                                                       |
+| `/api/reading/attempts`                  | Authenticated | —                                | `POST` starts a Reading attempt (P31.3): 201 with its ID; 404 for a passage the learner may not see; 401, 403, 429, 400 and 503 as above                                                                                                                                                        |
+| `/api/reading/attempts/[id]`             | Authenticated | —                                | `PATCH` saves the answers: 200, or 409 `stale_revision` or `attempt_finished`; the same 404 for an attempt that isn't the learner's. Never says whether an answer is right. `DELETE` removes the attempt, checked or not (P31.5): 200, or that 404                                              |
+| `/api/reading/attempts/[id]/check`       | Authenticated | —                                | `POST` marks the saved answers once (P31.4): 200 with the score, also when repeated; 409 `stale_revision` when the stored answers are newer than those named                                                                                                                                    |
 
 **Public pages never read the session on the server.** The `(public)` layout and its pages render the same HTML for everyone, so they can be prerendered and cached and can't leak user data. ESLint enforces it: `src/app/(public)/**` and the public features (`discovery`, `finder`, `language`) can't import `@/server/*`, and public routes read language only through `@/language`. Account-aware UI (header buttons, _Practise this_, the save gate) is resolved in the browser by `SavedLanguageProvider` from Better Auth's `get-session` (token-free).
 
@@ -255,6 +265,8 @@ The attempt repositories (`writing-attempts.ts`, `speaking-attempts.ts`) scope e
 | `writing_assessments`    | Lexora      | One row per assessment of an attempt, four whole-band ratings 1–9; reassessment adds a row; composite FK to the attempt and its owner (cascade)                                                                                           |
 | `speaking_questions`     | Lexora      | Global content from `content/speaking/` (P8.10b): part, cue card JSON, Part 3 → its card (restrict), timings, provenance, draft/published/retired                                                                                         |
 | `speaking_model_answers` | Lexora      | Annotated model answers for Speaking (migration 0015, Phase 28): global content → `speaking_questions` (restrict); annotations as JSON, no band                                                                                           |
+| `reading_passages`       | Lexora      | Global content from `content/reading/` (migration 0016, Phase 31): paragraphs, and the question groups as JSON **with answers, reasons and evidence**, so only the repository reads it; provenance, draft/published/retired               |
+| `reading_attempts`       | Lexora      | A learner's answers to a passage → `users` (cascade), `reading_passages` (restrict): answers by question ID, a save counter, and the marks and score stored once, at checking                                                             |
 | `speaking_attempts`      | Lexora      | An attempt: transcript (≤ 5,000 chars), duration, opaque key to browser-held audio, 4 ratings 1–9, all or none; `users` cascade, question restrict                                                                                        |
 | Language tables          | Lexora      | Global, imported language content with no user columns (§6)                                                                                                                                                                               |
 
@@ -273,7 +285,7 @@ users ─┬─ learner_profiles (1:1)          Phase 2 ✅
        └─ speaking_attempts (1:n)                                               Phase 8 ✅
 ```
 
-Language content (§6) is **global**, not per user, and so are `writing_prompts` and `writing_model_answers` (migration 0009, Phase 8) `speaking_questions` (migration 0010) and `speaking_model_answers` (migration 0015). Phase 4 added `senses.topics` (Step 2). The unmatched-search counts table (Phase 4 specification §8) was deferred with the re-scope and doesn't exist. Phase 5 added three optional practice columns on `examples` (migration 0007: authored accept lists and exclusions; [Phase 5 spec §13](specs/phase-5-retrieval-loop.md)), and Phase 19 one more, `practice_order` (migration 0013). Phase 18 added `writing_prompts.essay_type` (migration 0012).
+Language content (§6) is **global**, not per user, and so are `writing_prompts` and `writing_model_answers` (migration 0009, Phase 8) `speaking_questions` (migration 0010) and `speaking_model_answers` (migration 0015) and `reading_passages` (migration 0016). Phase 4 added `senses.topics` (Step 2). The unmatched-search counts table (Phase 4 specification §8) was deferred with the re-scope and doesn't exist. Phase 5 added three optional practice columns on `examples` (migration 0007: authored accept lists and exclusions; [Phase 5 spec §13](specs/phase-5-retrieval-loop.md)), and Phase 19 one more, `practice_order` (migration 0013). Phase 18 added `writing_prompts.essay_type` (migration 0012).
 
 ### 4.6 Environment
 
@@ -405,6 +417,7 @@ app → features → domain
 
 - `learning/` (the scheduler and review status) is pure TypeScript: no UI, server, app or prototype imports.
 - `writing/` (the Writing content format, the word count, and the draft analysis in `writing/analysis/`) is pure in the same way, except `timer-store.ts`, which reads the clocks for a timer on a page. It may import the language engine's schema helpers (`language/schema`) and its text normaliser (`language/normalise`), so a learner's word and an authored form compare on equal terms.
+- `reading/` (the Reading passage format, its questions without their answers) is pure in the same way. The stored questions hold the answer key, so only `src/server/` reads them, and `withoutAnswers` is what may reach a browser before checking.
 - `speaking/` (the Speaking question format, recording state and self-assessment) is pure in the same way, may import `language/schema`, and may reuse `writing/` logic such as the timer.
 - `language/` (the shared engine) imports no UI, server or app code. `language/index.ts` is server-only; client components import only the client-safe `language/examples` and types.
 - Public routes (`app/(public)`) and public features (`discovery`, `finder`, `language`) never import `server`; public routes never import `demo`.
@@ -755,6 +768,10 @@ The specification is [.devloop/SPEC.md](../.devloop/SPEC.md).
 In the browser, `src/features/speaking/audio-store.ts` is the only code that touches IndexedDB, and never throws: a full disk, a private window and cleared data are answers the pages show (P11.6). `attempt-requests.ts` keeps the recording, then saves the attempt; it removes the recording once the server says the attempt is gone. Discarding a recording removes it here too, in case a failed save had kept it; if that save had in fact worked, its attempt then shows without its recording. A recording whose attempt was never saved, because the tab was closed after a failed save, stays until the browser's data is cleared. Recordings are not separated by account in one browser profile, but only a learner's own attempts hold their random keys.
 
 The editor saves through three client modules (P9.6b, P9.6c). `autosave.ts` is a pure state machine that decides when to save and what each answer means. `save-draft.ts` sends one request and turns the answer into an outcome. `draft-keeper.ts` runs them and keeps each opened draft in the tab's memory until the page is loaded again, outside React. So a link clicked right after typing loses nothing, and Back, which shows the page as it was first read, doesn't bring back an old draft and revision. On the server it keeps nothing, because learners share that memory. Saves go 2 seconds after typing pauses, within 10 seconds while it doesn't, and at once on leaving, one at a time. Until a save is confirmed, the next request repeats the same text and revision. The router is never refreshed while an answer can still be edited: Next turns a failed refresh into a full page load, which would lose unsaved text. Other pages are refreshed once, right after the learner leaves the editor, so they show the new word count. The timer above the field (P9.8a) works the same way: `timer.ts` is pure, and `timer-keeper.ts` keeps each attempt's timer in the tab's memory, so it goes on while the learner is on another page. `timer-store.ts`, which the Speaking timers share, reads both the computer's clock and the page's own, so sleep counts and a clock set back adds nothing. It never touches the draft, so running out saves, submits and clears nothing. The keeper also adds up the attempt's writing time (P9.8b): the larger of the stored `elapsedSeconds` and the tab's when the attempt opens, plus every run since, never lowered by a reset. Every save sends it as `elapsedSeconds`, read when the save goes, and a repeat sends the time it first went with (P9.8c). Time alone never starts a save, also when the learner leaves, so time run after the last text save goes with the next one or with completion (P10.9), and is lost only if the tab is closed or reloaded first.
+
+**Reading answers (P31.3).** The keeper and the request now live in `src/lib/` (`draft-keeper.ts`, `patch-draft.ts`), with the save status in `components/lexora/autosave-indicator.tsx`; both labs hand in their own request and words. A Reading attempt's answers are one text in question order (`src/reading/answers.ts`), saved whole, with the same revision rule: `saveReadingAnswers` is one conditional update. The stored questions hold the answer key; `withoutAnswers` names each field that may leave the server, and a test against PostgreSQL searches what an open attempt returns for the key.
+
+**Reading check (P31.4).** `src/reading/marking.ts` is pure: `markAnswers` gives one mark a question, and `resultsOf` joins the stored marks with the passage's answers, reasons and evidence. `checkReadingAttempt` marks the stored answers, never the request's, in one conditional update on the revision and `checked_at is null`. Only `getReadingAttemptWithPassage` returns results, and only for a checked attempt.
 
 Finishing saves first (P10.9b). `DraftKeeper.whenSaved()` saves at once and answers when nothing is unsaved, or with the problem that stopped the save; `settled` in `autosave.ts` decides which. `complete-attempt.ts` waits for it (15 seconds at most), sends the completion with the timer's writing time only once the text is saved, and forgets the draft and timer in this tab only after the server's 200. Only then does it refresh the router with the editor still on the page: everything is saved and nothing can be typed, so a full page load would lose nothing.
 

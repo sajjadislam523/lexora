@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+
+import { ReadingAttemptUnavailable, ReadingAttemptView } from "@/features/reading/attempt-view";
+import { loadAttempt } from "@/features/reading/load-attempts";
+import { requireSession } from "@/server/auth/session";
+import { showDrafts, visibleContentStatuses } from "@/server/content/draft-preview";
+
+type Props = PageProps<"/reading/attempts/[id]">;
+
+/** Next runs this beside the layout and the page, so it checks the session itself. */
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const session = await requireSession();
+  const { id } = await props.params;
+  const found = await loadAttempt(session.user.id, id);
+  // "Your attempt" tells this tab from the passage's own.
+  return { title: found ? `Your attempt: ${found.passage.title}` : "Reading attempt" };
+}
+
+// No loading.tsx or Suspense above this page: it would turn a 404 into a 200 (ARCHITECTURE.md §11).
+// Its 404 renders reading/not-found.tsx, inside the shell.
+export default async function ReadingAttemptPage(props: Props) {
+  // The learner comes from the session, never from the request.
+  const session = await requireSession();
+  const { id } = await props.params;
+  const found = await loadAttempt(session.user.id, id);
+  if (!found) return <ReadingAttemptUnavailable id={id} />;
+  return (
+    <ReadingAttemptView
+      {...found}
+      canStartAgain={visibleContentStatuses(showDrafts()).includes(found.passage.status)}
+      now={new Date()}
+    />
+  );
+}

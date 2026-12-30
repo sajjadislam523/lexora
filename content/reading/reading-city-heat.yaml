@@ -1,0 +1,207 @@
+id: reading-city-heat
+title: Why cities stay warm, and how to cool them
+summary: How streets and buildings hold the day's heat, and what trees, roofs and pale roads can
+  do about it.
+topic: cities
+difficulty: intermediate
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-30, level: editorial }
+suggested_minutes: 20
+references:
+  - title: Urban heat islands (UCAR Center for Science Education)
+    url: https://scied.ucar.edu/learning-zone/climate-change-impacts/urban-heat-islands
+    checked_on: 2026-12-29
+  - title: What are heat islands? (United States Environmental Protection Agency)
+    url: https://www.epa.gov/heatislands/what-are-heat-islands
+    checked_on: 2026-12-29
+  - title: Using trees and vegetation to reduce heat islands (United States Environmental Protection
+      Agency)
+    url: https://www.epa.gov/heatislands/using-trees-and-vegetation-reduce-heat-islands
+    checked_on: 2026-12-29
+  - title: Cool roofs (United States Department of Energy)
+    url: https://www.energy.gov/energysaver/cool-roofs
+    checked_on: 2026-12-29
+  - title: "The London Heat Island: results from summertime monitoring, quoting Howard's figures
+      (University of Kent)"
+    url: https://kar.kent.ac.uk/52516/
+    checked_on: 2026-12-29
+  - title: "Luke Howard: studying the clouds (Science Museum)"
+    url: https://blog.sciencemuseum.org.uk/luke-howard-studying-the-clouds
+    checked_on: 2026-12-29
+  - title: Urban heat island behaviors in dryland regions (abstract)
+    url: https://ui.adsabs.harvard.edu/abs/2019ERCom...1h1005D
+    checked_on: 2026-12-29
+  - title: Street smarts required in heat mitigation (Arizona State University)
+    url: https://news.asu.edu/20200505-discoveries-street-smarts-required-heat-mitigation
+    checked_on: 2026-12-29
+  - title:
+      "Solar reflective pavements: a policy panacea to heat mitigation? (Middel and others, 2020,
+      abstract)"
+    url: https://doi.org/10.1088/1748-9326/ab87d4
+    checked_on: 2026-12-29
+  - title: Street trees, heat waves and drought (EurekAlert news release)
+    url: https://www.eurekalert.org/news-releases/1151594
+    checked_on: 2026-12-29
+paragraphs:
+  - Luke Howard is remembered today as the man who gave clouds their Latin names. By profession
+    he made chemicals for medicines, and the weather was only his hobby, but he studied it with
+    great care. In the early nineteenth century he took daily readings at his home outside
+    London and compared them with temperatures recorded in the city. The results, which he began
+    to publish in 1818, showed a pattern that nobody had described before. At night, London was
+    on average about two degrees Celsius warmer than the countryside. During the day there was
+    almost no difference. Howard thought that the city's fires and its crowded population were
+    partly responsible.
+  - What Howard had found is now called the urban heat island. The name can be misleading,
+    because it suggests that a city is simply a hot place in a cool landscape. In fact, the
+    effect changes from hour to hour. After sunset, open country loses its heat quickly, while a
+    city gives up its heat slowly. The gap between the two therefore grows during the evening,
+    and is often greatest three to five hours after the sun has gone down. It is clearest when
+    the sky is cloudless and the air is still.
+  - Several causes work together. The first is the material of the city itself. Roads, walls and
+    roofs absorb heat all day and release it for much of the night. The second is shape. In a
+    narrow street between tall buildings, much of the heat that leaves one wall only reaches
+    another, and the buildings block winds that might carry warm air away. The third is what the
+    city has lost. Plants and damp soil cool the air as water evaporates from them, but rain
+    that falls on a paved street runs into a drain. Finally, vehicles, factories and air
+    conditioners add heat of their own. An air conditioner cools a room by moving its heat
+    outside, so it makes the street a little warmer.
+  - By day the picture is less simple. Many cities are still slightly warmer than their
+    surroundings, but a city built in a desert is often cooler in the daytime than the bare land
+    around it, which heats up rapidly under the sun. After dark, that open ground loses its heat
+    just as rapidly, and the city becomes the warmer place once more.
+  - "The best-known remedy is to plant trees. A tree helps in two ways: its leaves shade the
+    ground, and the water that evaporates from them cools the air. A surface in shade can be
+    more than ten degrees Celsius cooler than one in full sun. The second effect, however,
+    depends on a supply of water. In a drought, a tree closes the tiny openings in its leaves to
+    save moisture, and much of the cooling by evaporation is lost. The shade remains, which is
+    why a dry tree is still far better than none. Many street trees face this difficulty even in
+    ordinary summers, because their roots are confined to small pits of soil."
+  - Roofs offer another opportunity. On a sunny summer afternoon, an ordinary dark roof can
+    reach 65 degrees Celsius or more, but a roof with a pale, reflective surface may stay about
+    28 degrees cooler. Less heat enters the building, and less air conditioning is needed. There
+    is a price to pay in winter, when the building also receives less warmth from the sun. In
+    the United States, though, this loss is usually small compared with what is saved in summer.
+  - It might seem to follow that roads should be made pale as well. In Los Angeles, researchers tested streets that had been covered with a reflective coating. The surface was indeed cooler, by up to six degrees Celsius in the afternoon. The air above it, however, was only about half a degree cooler at that time, and after sunset it was hardly cooler at all. More surprisingly, around midday a person standing on the coated road was exposed to more heat than a person standing on ordinary asphalt, because the sunlight that no longer warmed the road was reflected onto the body instead. The researchers did not claim that such coatings were useless. What matters is how a place is used. In a playground, where children run about on the ground itself, a cooler surface may be worth having. Where people walk or wait in the midday sun, shade is likely to help them more.
+  - "The lesson is that 'cooler' needs to be defined before money is spent. A change that lowers
+    the temperature of a surface may do little for the air above it, and may even be unpleasant
+    for the people who use it. No single measure suits every street. Two centuries after Howard
+    compared his readings, the most useful question is still the one he asked: how warm is it
+    here, at this hour, compared with somewhere else?"
+groups:
+  - type: true_false_not_given
+    questions:
+      - id: howard-job
+        statement: Howard earned his living by studying the weather.
+        answer: "false"
+        evidence: By profession he made chemicals for medicines, and the weather was only his hobby
+        reason: He made chemicals for medicines. Studying the weather was his hobby.
+      - id: howard-reaction
+        statement: Other scientists of the time doubted Howard's results.
+        answer: not_given
+        evidence: The results, which he began to publish in 1818, showed a pattern that nobody had
+          described before.
+        reason: The passage says the pattern was new, but not how other scientists reacted to it.
+      - id: still-air
+        statement:
+          The difference between city and countryside is easiest to see on clear nights without
+          wind.
+        answer: "true"
+        evidence: It is clearest when the sky is cloudless and the air is still.
+        reason: A cloudless sky and still air are the same as a clear night without wind.
+      - id: desert
+        statement: During the day, a city in a desert is usually warmer than the land around it.
+        answer: "false"
+        evidence: a city built in a desert is often cooler in the daytime than the bare land around it
+        reason:
+          In the daytime it is often cooler than the land around it. It becomes the warmer place
+          after dark.
+      - id: tree-kind
+        statement: Some kinds of tree cool a street better than others.
+        answer: not_given
+        evidence:
+          "A tree helps in two ways: its leaves shade the ground, and the water that evaporates
+          from them cools the air."
+        reason: The passage explains how trees cool a street, but it never compares one kind of tree
+          with another.
+  - type: multiple_choice
+    questions:
+      - id: name
+        question: Why does the writer say that the name 'urban heat island' can be misleading?
+        options:
+          a: It suggests that only large cities are affected.
+          b: The countryside is often warmer than the city at night.
+          c: Howard did not use the name himself.
+          d: The size of the effect changes during the day and night.
+        answer: d
+        evidence: In fact, the effect changes from hour to hour.
+        reason:
+          The name suggests that a city is simply always hot, but the effect changes from hour to
+          hour.
+      - id: air-conditioning
+        question: What point does the writer make about air conditioners?
+        options:
+          a: They use more energy than vehicles do.
+          b: They solve one problem and add to another.
+          c: They work badly in narrow streets.
+          d: They are the main cause of the heat island.
+        answer: b
+        evidence:
+          An air conditioner cools a room by moving its heat outside, so it makes the street a
+          little warmer.
+        reason:
+          An air conditioner cools a room but moves its heat into the street. The passage lists it
+          as one of several causes, not the main one.
+      - id: drought
+        question: What happens to a street tree in a drought?
+        options:
+          a: It cools the street less but still gives shade.
+          b: It cools the air but gives less shade.
+          c: It takes water from deeper soil.
+          d: It needs a larger pit of soil.
+        answer: a
+        evidence: The shade remains, which is why a dry tree is still far better than none.
+        reason: Much of the cooling by evaporation is lost, but the shade remains.
+      - id: coating
+        question: What did the test in Los Angeles show?
+        options:
+          a: The coating had no effect on the temperature of the road.
+          b: The coating was most useful at night.
+          c: People on the coated road were exposed to more heat at midday.
+          d: Reflective roads should not be used in any city.
+        answer: c
+        evidence: around midday a person standing on the coated road was exposed to more heat than a
+          person standing on ordinary asphalt
+        reason: The surface was up to six degrees cooler, but reflected sunlight reached the person instead. After sunset the air was hardly cooler at all, and the researchers didn't call the coatings useless.
+  - type: sentence_completion
+    max_words: 2
+    questions:
+      - id: walls
+        sentence:
+          In a narrow street, much of the heat given off by one ___ is simply passed to the one
+          opposite.
+        accept:
+          - wall
+          - building
+        evidence: much of the heat that leaves one wall only reaches another
+        reason: The heat passes from one wall to another instead of escaping.
+      - id: drain
+        sentence: In a paved street, rainwater goes into a ___ instead of staying to cool the air.
+        accept:
+          - drain
+        evidence: rain that falls on a paved street runs into a drain
+        reason: The rain runs into a drain, so it can't evaporate and cool the air.
+      - id: soil-pits
+        sentence: The roots of many street trees have only small ___ of soil.
+        accept:
+          - pits
+        evidence: their roots are confined to small pits of soil
+        reason: The roots are confined to small pits of soil, so there is little water for them.
+      - id: winter
+        sentence: A disadvantage of pale roofs is that buildings receive less warmth from the sun in ___.
+        accept:
+          - winter
+        evidence:
+          There is a price to pay in winter, when the building also receives less warmth from
+          the sun.
+        reason: The writer calls this the price to pay in winter.

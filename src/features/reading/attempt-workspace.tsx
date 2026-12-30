@@ -1,0 +1,123 @@
+"use client";
+
+import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
+
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+type View = "passage" | "questions";
+
+/** The words of the passage that show a question's answer, and the question's number. */
+export type Evidence = { number: number; text: string };
+
+type Workspace = {
+  /** What is highlighted in the passage. */
+  evidence: Evidence | null;
+  /** Highlights it, and takes the learner there. */
+  showEvidence: (evidence: Evidence) => void;
+  /** Goes back to the question whose evidence is highlighted. */
+  backToQuestion: () => void;
+};
+const WorkspaceContext = createContext<Workspace>({
+  evidence: null,
+  showEvidence: () => {},
+  backToQuestion: () => {},
+});
+export const useWorkspace = () => useContext(WorkspaceContext);
+
+/** The highlighted words, and the control that highlighted them. */
+export const EVIDENCE_ID = "evidence";
+export const evidenceButtonId = (number: number) => `evidence-button-${number}`;
+
+/** From `xl` both panes are on screen, each as tall as the window allows, with its own scrolling. */
+const PANE =
+  "min-w-0 rounded-lg border border-border bg-card p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring max-xl:data-[state=inactive]:hidden sm:p-6 xl:h-pane xl:overflow-y-auto xl:overscroll-contain";
+
+/**
+ * The passage beside the questions (P31.3). Below `xl` one is shown at a time, with a switch that
+ * stays in reach under the top bar. Each keeps its place: the page scrolls back to where that view
+ * was left. A view opened for the first time starts at its top.
+ *
+ * After checking (P31.4), a question's evidence is highlighted in the passage: the learner is taken
+ * to it, on a phone too, and back.
+ */
+export function AttemptWorkspace({
+  passage,
+  questions,
+  initialView,
+}: {
+  passage: React.ReactNode;
+  questions: React.ReactNode;
+  /** The view a phone opens with. Read once. */
+  initialView: View;
+}) {
+  const [{ view, evidence, turn }, setState] = useState<{
+    view: View;
+    evidence: Evidence | null;
+    /** Counts the moves, so asking for the same evidence again goes there again. */
+    turn: number;
+  }>({ view: initialView, evidence: null, turn: 0 });
+  const frame = useRef<HTMLDivElement>(null);
+  const places = useRef<Partial<Record<View, number>>>({});
+  /** The ID of what to focus once the view is on the page. Without one, its kept place returns. */
+  const target = useRef<string | null>(null);
+  const moved = useRef(0);
+
+  function show(next: View, to: string | null, nextEvidence = evidence) {
+    if (next !== view) places.current[view] = window.scrollY;
+    target.current = to;
+    setState({ view: next, evidence: nextEvidence, turn: turn + 1 });
+  }
+
+  useLayoutEffect(() => {
+    if (moved.current === turn) return;
+    moved.current = turn;
+    const element = target.current ? document.getElementById(target.current) : null;
+    if (element) {
+      element.focus({ preventScroll: true });
+      element.scrollIntoView({ block: "center", behavior: "instant" });
+      return;
+    }
+    const top = frame.current!.getBoundingClientRect().top + window.scrollY - topBarHeight();
+    window.scrollTo({
+      top: places.current[view] ?? Math.min(window.scrollY, top),
+      behavior: "instant",
+    });
+  }, [turn, view]);
+
+  const workspace: Workspace = {
+    evidence,
+    showEvidence: (next) => show("passage", EVIDENCE_ID, next),
+    backToQuestion: () => {
+      if (evidence) show("questions", evidenceButtonId(evidence.number));
+    },
+  };
+
+  return (
+    <WorkspaceContext value={workspace}>
+      <Tabs
+        ref={frame}
+        value={view}
+        onValueChange={(next) => next !== view && show(next as View, null)}
+        className="gap-0"
+      >
+        <div className="sticky top-12 z-10 -mx-4 bg-background px-4 py-2 sm:-mx-6 sm:px-6 xl:hidden">
+          <TabsList aria-label="Passage or questions" className="w-full max-sm:h-11">
+            <TabsTrigger value="passage">Passage</TabsTrigger>
+            <TabsTrigger value="questions">Questions</TabsTrigger>
+          </TabsList>
+        </div>
+        <div className="grid gap-6 xl:grid-cols-2">
+          <TabsContent forceMount value="passage" className={PANE}>
+            {passage}
+          </TabsContent>
+          <TabsContent forceMount value="questions" className={PANE}>
+            {questions}
+          </TabsContent>
+        </div>
+      </Tabs>
+    </WorkspaceContext>
+  );
+}
+
+/** The sticky top bar covers the top of the window. */
+const topBarHeight = () => document.querySelector("header")?.getBoundingClientRect().height ?? 0;

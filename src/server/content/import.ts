@@ -32,7 +32,7 @@ import type { ValidatedContent } from "./validate";
  *    on missing from the content.
  * 3. Upsert sources, items, forms, senses, keyed child rows, then Writing prompts and their model
  *    answers, then Speaking questions (Part 2 cards before the Part 3 questions that follow them)
- *    and their model answers, by their authored IDs. Rows whose values didn't change aren't touched.
+ *    and their model answers, then Reading passages, by their authored IDs. Rows whose values didn't change aren't touched.
  * 4. Delete child rows (examples, collocations, patterns, frames, mistakes, relations, triggers,
  *    entries) that are no longer authored. Items, senses, prompts, model answers and questions are
  *    never deleted, except drafts that were never published (model answers before their prompts;
@@ -182,9 +182,10 @@ async function checkSafety(tx: Transaction, rows: ContentRows) {
 
   const writing = await checkWritingSafety(tx, rows, problems);
   const speaking = await checkSpeakingSafety(tx, rows, problems);
+  const reading = await checkReadingSafety(tx, rows, problems);
 
   if (problems.length > 0) throw new UnsafeImportError(problems);
-  return { items: draftItems, senses: draftSenses, ...writing, ...speaking };
+  return { items: draftItems, senses: draftSenses, ...writing, ...speaking, ...reading };
 }
 
 /**
@@ -316,6 +317,33 @@ async function checkSpeakingSafety(tx: Transaction, rows: ContentRows, problems:
   };
 }
 
+/** The same rules for Reading passages: a draft with learner attempts can't be deleted. */
+async function checkReadingSafety(tx: Transaction, rows: ContentRows, problems: string[]) {
+  const existing = await tx
+    .select({ id: schema.readingPassages.id, status: schema.readingPassages.status })
+    .from(schema.readingPassages);
+  const drafts = missingDrafts(
+    problems,
+    "reading passage",
+    () => "content/reading/",
+    existing,
+    rows.readingPassages,
+  );
+  const attempted = new Set<string>();
+  if (drafts.length > 0) {
+    const counts = await tx
+      .select({ passageId: schema.readingAttempts.passageId, count: sql<number>`count(*)::int` })
+      .from(schema.readingAttempts)
+      .where(inArray(schema.readingAttempts.passageId, drafts))
+      .groupBy(schema.readingAttempts.passageId);
+    for (const { passageId, count } of counts) {
+      attempted.add(passageId);
+      problems.push(attemptedDraft("reading passage", passageId, count));
+    }
+  }
+  return { readingPassages: drafts.filter((id) => !attempted.has(id)) };
+}
+
 /**
  * Drafts that were never published can go: nothing outside the content can refer to them. Speaking
  * drafts are deleted later, in write(), after the question upsert: a Part 3 question that stays may
@@ -337,6 +365,11 @@ async function removeDrafts(tx: Transaction, drafts: Awaited<ReturnType<typeof c
     await tx
       .delete(schema.writingPrompts)
       .where(inArray(schema.writingPrompts.id, drafts.writingPrompts));
+  }
+  if (drafts.readingPassages.length > 0) {
+    await tx
+      .delete(schema.readingPassages)
+      .where(inArray(schema.readingPassages.id, drafts.readingPassages));
   }
   if (drafts.senses.length > 0) {
     await tx.delete(schema.senses).where(inArray(schema.senses.id, drafts.senses));
@@ -432,6 +465,15 @@ async function write(
   await setReplacements(tx, schema.writingModelAnswers, rows.writingModelAnswers);
 
   await writeSpeaking(tx, rows, drafts.speakingQuestions);
+
+  await upsert(
+    tx,
+    schema.readingPassages,
+    rows.readingPassages.map(({ replacedBy: _, ...passage }) => passage),
+    ["id"],
+    { updatedAt: sql`now()` },
+  );
+  await setReplacements(tx, schema.readingPassages, rows.readingPassages);
 
   await deleteStale(tx, schema.contentSources, ["id"], rows.sources);
   await rebuildSearchVectors(tx);
@@ -554,7 +596,8 @@ async function setReplacements(
     | typeof schema.writingPrompts
     | typeof schema.writingModelAnswers
     | typeof schema.speakingQuestions
-    | typeof schema.speakingModelAnswers,
+    | typeof schema.speakingModelAnswers
+    | typeof schema.readingPassages,
   rows: { id: string; replacedBy?: string | null }[],
 ) {
   const replaced = rows.filter((row) => row.replacedBy);
@@ -617,5 +660,6 @@ function countRows(content: ValidatedContent, rows: ContentRows) {
     writingModelAnswers: rows.writingModelAnswers.length,
     speakingQuestions: rows.speakingQuestions.length,
     speakingModelAnswers: rows.speakingModelAnswers.length,
+    readingPassages: rows.readingPassages.length,
   };
 }

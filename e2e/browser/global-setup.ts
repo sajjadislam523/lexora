@@ -11,14 +11,14 @@ import {
   storageStateFor,
   withDatabase,
 } from "../learners";
+import { addTestPassages, removeTestPassages } from "../test-passages";
 import { addTestPrompts, removeTestPrompts } from "../test-prompts";
 import { addTestQuestions, removeTestQuestions } from "../test-questions";
 
 /**
  * One throwaway learner for the browser tests, signed in through a storage state file, and the
- * shared test prompts and question (e2e/test-prompts.ts, test-questions.ts) for the whole run. No
- * browser test removes them,
- * so they are added once here. The teardown Playwright runs afterwards deletes the learner, the
+ * shared test prompts, question and passage (e2e/test-*.ts) for the whole run. No browser test removes
+ * them, so they are added once here. The teardown Playwright runs afterwards deletes the learner, the
  * prompts and the file. The learner signs up from an address of its own, so the HTTP suite's
  * sign-ups just before never count against it (e2e/learners.ts).
  */
@@ -41,6 +41,7 @@ export default async function globalSetup(config: FullConfig) {
   // Left over from a run that was killed: a published one would make `content:import` refuse.
   await withDatabase(removeTestPrompts);
   await withDatabase(removeTestQuestions);
+  await withDatabase(removeTestPassages);
   const learner = await signUp(baseURL, "E2E Browser Learner", { clientAddress: someIp() });
   const statePath = path.resolve(storageState);
   const cleanUp = async () => {
@@ -48,6 +49,7 @@ export default async function globalSetup(config: FullConfig) {
       await deleteLearners(sql, [learner]);
       await removeTestPrompts(sql);
       await removeTestQuestions(sql);
+      await removeTestPassages(sql);
     });
     await rm(statePath, { force: true });
   };
@@ -55,6 +57,7 @@ export default async function globalSetup(config: FullConfig) {
   try {
     await withDatabase(addTestPrompts);
     await withDatabase(addTestQuestions);
+    await withDatabase(addTestPassages);
     await mkdir(path.dirname(statePath), { recursive: true });
     await writeFile(statePath, JSON.stringify(storageStateFor(learner, baseURL)));
   } catch (error) {

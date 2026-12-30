@@ -35,6 +35,8 @@ const PROTECTED_PAGES = [
   "/speaking/part-2",
   "/speaking/part-3",
   "/speaking/history",
+  "/reading",
+  "/reading/history",
   "/progress",
   "/settings",
 ];
@@ -43,6 +45,8 @@ const PROTECTED_PAGES = [
 const PROTECTED_ITEMS = [
   "/speaking/questions/part-1-anything",
   "/speaking/attempts/0f8fad5b-d9cb-469f-a165-70867728950e",
+  "/reading/passages/reading-anything",
+  "/reading/attempts/0f8fad5b-d9cb-469f-a165-70867728950e",
 ];
 
 function get(path: string, cookie?: string) {
