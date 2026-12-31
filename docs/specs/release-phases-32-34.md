@@ -4,6 +4,8 @@ Written: 31 December 2026 · For: the owner, releasing `v0.32.0`, `v0.33.0` and 
 
 The owner chose this shorter way on 31 December 2026: **one migration run, three labels in order, one import.** It replaces the migration and import sections of the runbooks for [Phase 32](phase-32-release-runbook.md), [Phase 33](phase-33-release-runbook.md) and [Phase 34](phase-34-release-runbook.md). Their other sections, what to read before you approve and the smoke tests, still apply.
 
+> **With Phase 35 too.** The full practice is ready as well. To release all four with one migration run and one import, use [release-phases-32-35.md](release-phases-32-35.md) instead of this page.
+
 Every step is owner-run, except where it names Claude Code. Claude Code never adds a label, never merges a release and never connects to production.
 
 - **You can stop after any step.** The site works at each point, and you can go on another day.
