@@ -1,0 +1,224 @@
+id: reading-barcode
+title: How the barcode reached the shops
+summary:
+  Why an idea from 1949 needed forty years, a failure on the railways and some very large shops
+  to succeed.
+topic: technology
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review:
+  author: claude
+suggested_minutes: 20
+references:
+  - title: The history of the bar code (Smithsonian Magazine)
+    url: https://www.smithsonianmag.com/innovation/history-bar-code-180956704/
+    checked_on: 2026-12-31
+  - title: Norman Joseph Woodland (Drexel University)
+    url: https://drexel.edu/news/archive/2012/december/woodland-obit
+    checked_on: 2026-12-31
+  - title: The UPC (IBM)
+    url: https://www.ibm.com/history/upc
+    checked_on: 2026-12-31
+  - title: KarTrak (Wikipedia)
+    url: https://en.wikipedia.org/wiki/KarTrak
+    checked_on: 2026-12-31
+  - title: How the railroad industry invented, then immediately discarded, the barcode (Vice)
+    url: https://vice.com/en/article/qv38wp/how-the-railroad-industry-invented-then-immediately-discarded-the-barcode
+    checked_on: 2026-12-31
+  - title: How we almost ended up with a bull's-eye bar code (The Conversation)
+    url: https://theconversation.com/how-we-almost-ended-up-with-a-bulls-eye-bar-code-219194
+    checked_on: 2026-12-31
+  - title: Supermarket scanner (Smithsonian Institution)
+    url: https://si.edu/object/supermarket-scanner:nmah_892778
+    checked_on: 2026-12-31
+  - title: "Barcode history: technology and controversy (Slate)"
+    url: https://slate.com/technology/2024/05/barcode-history-technology-controversy.html
+    checked_on: 2026-12-31
+  - title: How the barcode changed retailing (VoxEU)
+    url: https://voxeu.org/article/how-barcode-changed-retailing
+    checked_on: 2026-12-31
+  - title: Scanning transforms the store (Supermarket News)
+    url: https://www.supermarketnews.com/grocery-operations/scanning-transforms-the-store
+    checked_on: 2026-12-31
+paragraphs:
+  - For most of the twentieth century, a supermarket knew surprisingly little about its own sales. An employee
+    at the checkout read the price on each item and pressed the keys of a cash register. The work was slow
+    and mistakes were common. At the end of the day, the register showed how much money had come in, but
+    not which goods had gone out. In 1948 a supermarket executive asked the head of an engineering department
+    in Philadelphia whether product information could be collected automatically at the checkout. A graduate
+    student, Bernard Silver, happened to hear the question and repeated it to his friend Joseph Woodland.
+  - Woodland was sitting on a beach in Miami when he found a way forward. He knew Morse code, in which letters
+    are sent as short and long signals, and he began to draw with his fingers in the sand. If the dots and
+    dashes were pulled downwards, he realised, they became thin and thick lines, and a machine might read
+    those lines as easily as a person reads Morse. He and Silver later bent the lines into a set of circles,
+    like a target, so that the pattern could be read from any angle. They asked for a patent in 1949 and
+    received it in 1952.
+  - What they did not have was a practical machine. Their system required a lamp of 500 watts, far stronger
+    than the bulbs people used at home, and a special tube to turn the reflected light into a signal. Even
+    then, the signal was of little use without a computer to look up the product and its price, and the
+    computers of the time were enormous and extremely expensive. No shop could have made use of the idea.
+    Woodland and Silver eventually sold the patent for 15,000 dollars, a small sum for something that would
+    one day be printed on almost everything. Only when lasers and smaller computers appeared did their plan
+    become realistic.
+  - "Before the shops could use the idea, the railways tried something similar. In 1967 the railway companies
+    of North America agreed that goods wagons should carry a panel of coloured stripes, which equipment
+    beside the track could read as a train went past. In time as many as 95 per cent of the wagons had one,
+    although dirt made some of them difficult to read. There was a further problem: no rule obliged the
+    companies to buy the equipment that read the stripes, and many never did. A label that nobody reads
+    is only decoration. By the end of the 1970s the whole scheme had been given up."
+  - In the early 1970s American food companies and shops formed a committee to choose one symbol for the
+    whole industry. Seven designs reached the final stage. The favourite was a round symbol from the electronics
+    company RCA, similar to Woodland's circles. In 1972 it was tested in a shop in Cincinnati, where the
+    results were encouraging. Its weakness lay in the printing. If the ink spread even slightly, the circles
+    were spoiled and the machine could no longer read them. IBM, which had entered the competition late,
+    offered a rectangle of straight bars instead. Because the bars could be printed in the same direction
+    as the paper moved through the press, extra ink made them longer but not wider, and the information
+    was safe. In 1973 the committee chose the bars.
+  - The first product was scanned in June 1974, at a supermarket in Ohio. It was a packet of chewing gum.
+    After that, very little happened. Shops did not want to pay for scanners while so few goods had a code,
+    and manufacturers saw no reason to print a code while so few shops had scanners. There was opposition
+    from customers too. Shops hoped to save money by no longer putting a price on every item, and consumer
+    groups objected that people would be unable to check what they were paying. Some states passed laws
+    to keep the price labels. Two years after the first scan, a business magazine described the supermarket
+    scanner as a failure, and in the late 1970s still only about one per cent of American food shops had
+    one.
+  - The answer came from outside the food industry. During the 1980s the largest chains of general stores,
+    which sold everything from clothes to garden tools, told their suppliers that goods must arrive with
+    a barcode. Few manufacturers could afford to lose such customers. Once the codes were on the packets,
+    a scanner became worth buying, and by 1989 more than half of American food sales passed over one. Most
+    shops had wanted a faster checkout with fewer mistakes, and that was achieved. But the greater change
+    was one that few shoppers noticed. A shop now knew, hour by hour, what it had sold and what was left
+    on its shelves, which was close to what the executive had asked for in 1948.
+groups:
+  - type: matching_headings
+    headings:
+      - An idea ahead of the machines it needed
+      - An invention that made its owners rich
+      - The customers nobody could refuse
+      - A pattern that came from another code
+      - A better design for the printer
+      - How shoppers learned to use the new machines
+      - Labels without enough readers
+      - Two sides waiting for each other
+    questions:
+      - id: heading-beach
+        paragraph: b
+        answer: iv
+        evidence: If the dots and dashes were pulled downwards, he realised, they became thin and thick lines
+        reason: The paragraph explains how Woodland turned Morse code into lines.
+      - id: heading-early
+        paragraph: c
+        answer: i
+        evidence: Only when lasers and smaller computers appeared did their plan become realistic.
+        reason:
+          The idea could not be used because the machines it needed did not exist yet. The patent was
+          sold for a small sum, so it did not make its owners rich.
+      - id: heading-railways
+        paragraph: d
+        answer: vii
+        evidence:
+          no rule obliged the companies to buy the equipment that read the stripes, and many never
+          did
+        reason: Almost all the wagons had labels, but too few companies had the equipment to read them.
+      - id: heading-symbol
+        paragraph: e
+        answer: v
+        evidence: extra ink made them longer but not wider, and the information was safe
+        reason: The bars were chosen because printing did not spoil them as it spoiled the circles.
+      - id: heading-slow
+        paragraph: f
+        answer: viii
+        evidence:
+          Shops did not want to pay for scanners while so few goods had a code, and manufacturers
+          saw no reason to print a code while so few shops had scanners.
+        reason:
+          Shops waited for manufacturers, and manufacturers waited for shops. The customers in this
+          paragraph object to missing prices; they don't learn to use anything.
+      - id: heading-chains
+        paragraph: g
+        answer: iii
+        evidence: Few manufacturers could afford to lose such customers.
+        reason: The largest chains were customers of the manufacturers, and too important to refuse.
+  - type: summary_completion
+    max_words: 1
+    title: Choosing one symbol
+    text:
+      A committee compared seven designs. The favourite was a ___ symbol, which did well when a shop
+      tested it in 1972. The trouble was that the machine could not read it if the ___ spread. IBM offered
+      a rectangle made of straight ___. Extra ink could make these ___, but their width stayed the same.
+    questions:
+      - id: summary-round
+        accept:
+          - round
+        evidence: The favourite was a round symbol from the electronics company RCA
+        reason: RCA's symbol was round, like Woodland's circles.
+      - id: summary-ink
+        accept:
+          - ink
+        evidence: If the ink spread even slightly, the circles were spoiled
+        reason: Ink that spread spoiled the circles, so the machine could not read them.
+      - id: summary-bars
+        accept:
+          - bars
+          - lines
+        evidence: offered a rectangle of straight bars instead
+        reason: IBM offered straight bars in place of circles.
+      - id: summary-longer
+        accept:
+          - longer
+        evidence: extra ink made them longer but not wider
+        reason: The extra ink changed the length of the bars, not their width.
+  - type: multiple_choice
+    questions:
+      - id: choice-register
+        question: What was the problem with the cash registers described in the first paragraph?
+        options:
+          a: They could not show which products had been sold.
+          b: They were too expensive for most supermarkets.
+          c: They could not add up the money taken in a day.
+          d: They could only be used by trained engineers.
+        answer: a
+        evidence: the register showed how much money had come in, but not which goods had gone out
+        reason:
+          The register recorded the money but not the goods. It could show the day's money, so C is
+          wrong.
+      - id: choice-objection
+        question: Why did consumer groups object to the new system?
+        options:
+          a: They expected food to become more expensive.
+          b: They thought the scanners made too many mistakes.
+          c: They wanted customers to be able to see the price of each item.
+          d: They were worried that shop workers would lose their jobs.
+        answer: c
+        evidence: consumer groups objected that people would be unable to check what they were paying
+        reason: Without a price on every item, people could not check what they were paying.
+      - id: choice-change
+        question: According to the last paragraph, what was the most important effect of the barcode?
+        options:
+          a: Customers spent less time at the checkout.
+          b: Shops had up-to-date information about their goods.
+          c: Food shops began to sell clothes and garden tools.
+          d: Shops could stop using so many suppliers.
+        answer: b
+        evidence: A shop now knew, hour by hour, what it had sold and what was left on its shelves
+        reason:
+          The writer calls this the greater change. A faster checkout was achieved too, but the writer
+          ranks it lower.
+expressions:
+  - phrase: common
+    sense: common.usual
+  - phrase: practical
+    sense: practical.realistic
+  - phrase: required
+    sense: require.need
+  - phrase: similar to
+    sense: similar.alike
+  - phrase: weakness
+    sense: weakness.bad-point
+  - phrase: slightly
+    sense: slightly.small
+  - phrase: consumer groups
+    sense: consumer.buyer
+  - phrase: achieved
+    sense: achieve.succeed
