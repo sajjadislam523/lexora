@@ -12,7 +12,7 @@ import type { ModelAnswerView } from "@/writing/model-answer-views";
 import { loadModelAnswers } from "@/features/writing/load-model-answers";
 import { estimateText, ModelAnswers } from "@/components/model-answers/model-answers";
 import { SelfAssessment } from "@/features/writing/self-assessment";
-import { openAttemptTimer, type TimerKeeper } from "@/features/writing/timer-keeper";
+import { openAttemptTimer, type TimerKeeper } from "@/lib/timer-keeper";
 import { WordCountIndicator } from "@/features/writing/word-count-indicator";
 import { RecentAttempts } from "@/features/writing/writing-dashboard";
 import { requireSession } from "@/server/auth/session";
@@ -37,8 +37,8 @@ vi.mock("next/navigation", async (importOriginal) => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
 // Watched, not replaced: the editor opens the attempt's timer with the stored writing time.
-vi.mock("@/features/writing/timer-keeper", async (importOriginal) => {
-  const real = await importOriginal<typeof import("@/features/writing/timer-keeper")>();
+vi.mock("@/lib/timer-keeper", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/timer-keeper")>();
   return { ...real, openAttemptTimer: vi.fn(real.openAttemptTimer) };
 });
 vi.mock("@/features/writing/draft-keeper", async (importOriginal) => {

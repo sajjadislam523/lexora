@@ -33,11 +33,14 @@ import { expectResult } from "./result-heading";
 export function CheckAnswers({
   attemptId,
   keeper,
+  elapsedSeconds,
   empty,
   ready,
 }: {
   attemptId: string;
   keeper: DraftKeeper;
+  /** How long the timer has run. */
+  elapsedSeconds: () => number;
   /** The numbers of the questions without an answer. */
   empty: number[];
   /** False until React has taken over the page. */
@@ -78,7 +81,7 @@ export function CheckAnswers({
     busy.current = true;
     setFailure(null);
     setPending(true);
-    const result = await checkAttempt(attemptId, keeper);
+    const result = await checkAttempt(attemptId, keeper, elapsedSeconds);
     // The learner has gone to another page, where a refresh could interrupt something.
     if (!mounted.current) return;
     if (!result.ok) {

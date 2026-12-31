@@ -365,6 +365,7 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
         title: "The harbour",
         correctCount: 11,
         questionCount: 13,
+        elapsedSeconds: 0,
         checkedAt: at(-12, 60),
       },
       expect.objectContaining({ attemptId: ids.weak, correctCount: 6 }),

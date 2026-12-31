@@ -1,6 +1,6 @@
 import { forgetDraft, type DraftKeeper, type SettledDraft } from "./draft-keeper";
-import { MAX_ELAPSED_SECONDS } from "./save-draft";
-import { forgetAttemptTimer } from "./timer-keeper";
+import { forgetAttemptTimer } from "@/lib/timer-keeper";
+import { MAX_ELAPSED_SECONDS } from "@/writing/timer";
 
 export type CompleteFailure = { ok: false; error: string; signedOut?: boolean };
 export type CompleteResult = { ok: true } | CompleteFailure;

@@ -13,10 +13,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import type { WritingAttemptWithPrompt } from "@/server/repositories/writing-attempts";
 import type { SavedAssessment } from "@/writing/self-assessment";
 import { countWords } from "@/writing/word-count";
+import { timedText } from "@/writing/timer";
 
 import { AnalysisPanel } from "./analysis-panel";
 import { AnswerComparison } from "./answer-comparison";
-import { activityText, attemptHref, taskLabel, writingTimeText } from "./attempt-presentation";
+import { activityText, attemptHref, taskLabel } from "./attempt-presentation";
 import { AttemptStatus } from "./attempt-status";
 import { FinishedAnswerHeading } from "./finished-notice";
 import { PromptBrief } from "./prompt-brief";
@@ -146,7 +147,7 @@ function FinishedAnswer({
         <FinishedAnswerHeading attemptId={attempt.id} />
         {draft ? <WordCountIndicator count={countWords(draft)} minimum={minimumWords} /> : null}
         <p className="type-caption text-muted-foreground">
-          {activityText(attempt, now)} · {writingTimeText(attempt.elapsedSeconds)}
+          {activityText(attempt, now)} · {timedText(attempt.elapsedSeconds)}
         </p>
         <p className="type-caption text-muted-foreground">This attempt can’t be changed.</p>
         {draft ? (

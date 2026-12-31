@@ -1,11 +1,6 @@
 import { patchDraft } from "@/lib/patch-draft";
 import type { SaveOutcome, SaveRequest } from "@/writing/autosave";
-
-/**
- * The largest writing time the server accepts: `saveDraftSchema` in
- * `src/server/writing/attempt-requests.ts`, which is server-only. A test holds them equal.
- */
-export const MAX_ELAPSED_SECONDS = 2_147_483_646;
+import { MAX_ELAPSED_SECONDS } from "@/writing/timer";
 
 /**
  * Sends one save (PATCH /api/writing/attempts/[id]): the text, its revision and the attempt's

@@ -14,6 +14,7 @@ import { attemptHref } from "./attempt-presentation";
 import { AttemptWorkspace } from "./attempt-workspace";
 import { passageFacts, passageHref, passageLength, READING_HREF } from "./passage-presentation";
 import { PassageText } from "./passage-text";
+import { ReadingTimer } from "./reading-timer";
 import { ResultSheet } from "./result-sheet";
 
 /**
@@ -51,6 +52,16 @@ export function ReadingAttemptView({
       </div>
       <AttemptWorkspace
         passage={<PassageText paragraphs={passage.paragraphs} />}
+        timer={
+          result ? null : (
+            <ReadingTimer
+              key={attempt.id}
+              attemptId={attempt.id}
+              suggestedMinutes={passage.suggestedMinutes}
+              initialElapsedSeconds={attempt.elapsedSeconds}
+            />
+          )
+        }
         // A checked attempt opens on its score.
         initialView={result ? "questions" : "passage"}
         questions={
@@ -60,6 +71,7 @@ export function ReadingAttemptView({
               passageId={passage.id}
               groups={passage.groups}
               result={result}
+              elapsedSeconds={attempt.elapsedSeconds}
               expressions={expressions}
               canStartAgain={canStartAgain}
               now={now}
@@ -71,6 +83,8 @@ export function ReadingAttemptView({
               groups={passage.groups}
               initialAnswers={attempt.answers}
               initialRevision={attempt.revision}
+              suggestedMinutes={passage.suggestedMinutes}
+              initialElapsedSeconds={attempt.elapsedSeconds}
             />
           )
         }

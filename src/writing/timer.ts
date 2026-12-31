@@ -14,6 +14,12 @@ import { SUGGESTED_MINUTES_RANGE } from "./schema/vocabulary";
 /** The lengths a learner can choose, the same as a prompt's suggested time. */
 export const TIMER_MINUTES_RANGE = SUGGESTED_MINUTES_RANGE;
 
+/**
+ * The longest time the server stores: PostgreSQL's largest integer less one, as in the schemas of
+ * `src/server/writing/` and `src/server/reading/attempt-requests.ts`, which are server-only.
+ */
+export const MAX_ELAPSED_SECONDS = 2_147_483_646;
+
 export type TimerStatus = "ready" | "running" | "paused";
 
 export type Timer = {
@@ -123,6 +129,24 @@ export function spokenRemaining(ms: number) {
   if (minutes > 0) parts.push(`${minutes} ${minutes === 1 ? "minute" : "minutes"}`);
   if (rest > 0 || minutes === 0) parts.push(`${rest} ${rest === 1 ? "second" : "seconds"}`);
   return parts.join(" ");
+}
+
+const unit = (n: number, one: string) =>
+  `${n.toLocaleString("en-GB")} ${n === 1 ? one : `${one}s`}`;
+
+/**
+ * How long the timer ran on the attempt (P9.8b): "Not timed", "Timed for less than a minute",
+ * "Timed for 38 minutes", "Timed for 1 hour 5 minutes". Whole minutes, rounded down, so it never
+ * claims time that didn't run.
+ */
+export function timedText(seconds: number) {
+  if (!(seconds > 0)) return "Not timed";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes === 0) return "Timed for less than a minute";
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `Timed for ${unit(minutes, "minute")}`;
+  return `Timed for ${unit(hours, "hour")}${rest === 0 ? "" : ` ${unit(rest, "minute")}`}`;
 }
 
 const durationMs = (timer: Timer) => Math.round(timer.minutes * MINUTE_MS);

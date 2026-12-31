@@ -233,6 +233,14 @@ describe("an open attempt's page", () => {
     expect(getReadingAttemptWithPassage).toHaveBeenCalledWith("learner", ID);
   });
 
+  it("offers a timer at the passage's suggested time, and doesn't start it", async () => {
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({ attempt, passage, result: null });
+    const html = await open();
+    expect(html.match(/aria-label="Reading timer"/g)).toHaveLength(1);
+    expect(html).toMatch(new RegExp(`<option value="${passage.suggestedMinutes}" selected="">`));
+    expect(html).toMatch(/>Start<\/span><span class="sr-only"> timer</);
+  });
+
   it("says which questions are empty before checking", () => {
     expect(emptyText([])).toBe("You’ve answered every question.");
     expect(emptyText([3])).toBe("Question 3 is empty.");
@@ -306,6 +314,8 @@ describe("a checked attempt's page", () => {
     const html = await checked();
     expect(html).toMatch(/<h2[^>]*>1 of 3 correct<\/h2>/);
     expect(html).toContain("the score isn’t an IELTS band");
+    expect(html).toContain("Not timed · Checked less than a day ago.");
+    expect(html).not.toContain("Reading timer");
     for (const [state, label] of [
       ["correct", "Correct"],
       ["wrong", "Not correct"],
@@ -376,6 +386,12 @@ describe("the attempt history", () => {
         searchParams: Promise.resolve({ page }),
       }),
     );
+
+  it("shows the time beside the score, when the timer ran", async () => {
+    vi.mocked(countReadingAttempts).mockResolvedValue(1);
+    vi.mocked(listReadingAttempts).mockResolvedValue([{ ...row, elapsedSeconds: 1450 }]);
+    expect(await history()).toContain("9 of 13 correct · Timed for 24 minutes · Checked");
+  });
 
   it("lists the learner's own attempts, each with a named delete button", async () => {
     vi.mocked(countReadingAttempts).mockResolvedValue(21);

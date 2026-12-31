@@ -2,11 +2,11 @@ import { openTimer } from "@/writing/timer";
 import { createTimerStore, type TimerControls } from "@/writing/timer-store";
 
 /**
- * Keeps each attempt's writing timer in this tab (P9.8a), as drafts are kept (P9.6b): it goes on
+ * Keeps each attempt's timer in this tab (P9.8a), in Writing and Reading (P33.4), as drafts are kept (P9.6b): it goes on
  * while the learner is on another page, and a reload or signing out ends it. It never touches the
  * draft, so a timer that runs out saves, submits and clears nothing.
  *
- * It also keeps the attempt's writing time (P9.8b): the time stored when the attempt was opened,
+ * It also keeps the attempt's time (P9.8b): the time stored when the attempt was opened,
  * plus every run of the timer since. A reset ends a run without taking its time off.
  *
  * A deleted attempt's timer is forgotten (P9.9b).

@@ -4,6 +4,7 @@ import type {
   WritingAttemptSummary,
 } from "@/server/repositories/writing-attempts";
 import { CRITERIA, criterionGuide } from "@/writing/criteria";
+import { timedText } from "@/writing/timer";
 
 /**
  * An attempt's address, and the words its row and its delete button (P9.9c) use. Pure: the caller
@@ -46,24 +47,6 @@ export function activityText(
 ) {
   const completedAt = attempt.status === "completed" ? attempt.completedAt : null;
   return `${completedAt ? "Completed" : "Edited"} ${daysAgo(completedAt ?? attempt.updatedAt, now)}`;
-}
-
-const count = (n: number, one: string) =>
-  `${n.toLocaleString("en-GB")} ${n === 1 ? one : `${one}s`}`;
-
-/**
- * How long the timer ran on the attempt (P9.8b): "Not timed", "Timed for less than a minute",
- * "Timed for 38 minutes", "Timed for 1 hour 5 minutes". Whole minutes, rounded down, so it never
- * claims time that didn't run.
- */
-export function writingTimeText(seconds: number) {
-  if (!(seconds > 0)) return "Not timed";
-  const minutes = Math.floor(seconds / 60);
-  if (minutes === 0) return "Timed for less than a minute";
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (hours === 0) return `Timed for ${count(minutes, "minute")}`;
-  return `Timed for ${count(hours, "hour")}${rest === 0 ? "" : ` ${count(rest, "minute")}`}`;
 }
 
 type AttemptDates = Pick<
@@ -110,7 +93,7 @@ export function historyAttemptDetails(
     [
       taskLabel(attempt.taskType),
       wordsText(attempt.wordCount),
-      writingTimeText(attempt.elapsedSeconds),
+      timedText(attempt.elapsedSeconds),
     ].join(" · "),
     `Started ${daysAgo(attempt.startedAt, now)} · ${activityText(attempt, now)}`,
     ...(latest ? [latestEstimateText(latest, attempt.taskType, now)] : []),
