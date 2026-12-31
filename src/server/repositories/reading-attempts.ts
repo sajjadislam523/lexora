@@ -4,10 +4,11 @@ import { and, count, desc, eq, isNull, sql } from "drizzle-orm";
 
 import type { ReadingAnswers } from "@/reading/answers";
 import type { PassageExpression } from "@/reading/schema/content";
+import { TIME_UP_GRACE_SECONDS } from "@/reading/schema/vocabulary";
 import { markAnswers, type QuestionResult, resultsOf } from "@/reading/marking";
 import { countQuestions, isOpinionPiece, withoutAnswers } from "@/reading/questions";
 import { db } from "@/server/db/client";
-import { readingAttempts, readingPassages } from "@/server/db/schema";
+import { readingAttempts, readingPassages, readingSittings } from "@/server/db/schema";
 import { isUuid } from "@/server/repositories/ids";
 import { isVisiblePassage, type ReadingPassage } from "@/server/repositories/reading-passages";
 
@@ -37,6 +38,8 @@ export type ReadingAttemptWithPassage = {
     AttemptRow,
     "id" | "answers" | "revision" | "elapsedSeconds" | "startedAt" | "updatedAt"
   >;
+  /** The sitting it belongs to, or null (Phase 35). */
+  sittingId: string | null;
   /** Its questions carry no answers, reasons or evidence, also after checking. */
   passage: ReadingPassage;
   /** The score and each question's result. Null until the learner has checked the attempt. */
@@ -69,11 +72,24 @@ export type CheckAttemptResult =
 const owned = (userId: string, attemptId: string) =>
   and(eq(readingAttempts.id, attemptId), eq(readingAttempts.userId, userId));
 
+/**
+ * An attempt on a passage practised by itself. One in a sitting (Phase 35) is checked and deleted
+ * only with its sitting (reading-sittings.ts): the answers to one passage mustn't show during a test.
+ */
+const alone = isNull(readingAttempts.sittingId);
+const ownedAlone = (userId: string, attemptId: string) => and(owned(userId, attemptId), alone);
+
 /** Blank answers are never stored, so the keys are the answered questions. */
 export const answered = sql<number>`(select count(*)::int from jsonb_object_keys(${readingAttempts.answers}))`;
 
 /** Counted in the database, so a list never reads the answer key. */
 export const questionsNow = sql<number>`(select sum(jsonb_array_length(g -> 'questions'))::int from jsonb_array_elements(${readingPassages.questionGroups}) as g)`;
+
+/**
+ * Keeps a sitting's answers as they were when its time ended, the first time a later save would
+ * change them. The page saves at that moment, so a few seconds are allowed for the save to arrive.
+ */
+const ANSWERS_IN_TIME = sql`case when ${readingAttempts.answersInTime} is null and exists (select 1 from ${readingSittings} where ${readingSittings.id} = ${readingAttempts.sittingId} and now() > ${readingSittings.endsAt} + make_interval(secs => ${TIME_UP_GRACE_SECONDS})) then ${readingAttempts.answers} else ${readingAttempts.answersInTime} end`;
 
 /**
  * Starts an attempt. Only a visible passage can be attempted: published, or a draft in local draft
@@ -111,7 +127,13 @@ export async function getReadingAttemptWithPassage(
   attemptId: string,
 ): Promise<ReadingAttemptWithPassage | null> {
   if (!isUuid(attemptId)) return null;
-  const [found] = await db
+  const [found] = await selectWithPassage(db).where(owned(userId, attemptId)).limit(1);
+  return found ? toAttemptWithPassage(found) : null;
+}
+
+/** An attempt's row with its passage, **answer key included**: only for `toAttemptWithPassage`. */
+export const selectWithPassage = (from: Pick<typeof db, "select">) =>
+  from
     .select({
       attempt: {
         id: readingAttempts.id,
@@ -121,6 +143,7 @@ export async function getReadingAttemptWithPassage(
         startedAt: readingAttempts.startedAt,
         updatedAt: readingAttempts.updatedAt,
       },
+      sittingId: readingAttempts.sittingId,
       passage: {
         id: readingPassages.id,
         title: readingPassages.title,
@@ -139,14 +162,26 @@ export async function getReadingAttemptWithPassage(
       questionCount: readingAttempts.questionCount,
     })
     .from(readingAttempts)
-    .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
-    .where(owned(userId, attemptId))
-    .limit(1);
-  if (!found) return null;
-  const { attempt, passage, questionGroups, marks, checkedAt, correctCount, questionCount } = found;
+    .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId));
+
+/** Leaves the answer key out until the attempt is checked. */
+export function toAttemptWithPassage(
+  found: Awaited<ReturnType<typeof selectWithPassage>>[number],
+): ReadingAttemptWithPassage {
+  const {
+    attempt,
+    sittingId,
+    passage,
+    questionGroups,
+    marks,
+    checkedAt,
+    correctCount,
+    questionCount,
+  } = found;
   const { expressions } = found;
   return {
     attempt,
+    sittingId,
     passage: {
       ...passage,
       questionCount: countQuestions(questionGroups),
@@ -179,6 +214,7 @@ export async function getOpenReadingAttempt(
       and(
         eq(readingAttempts.userId, userId),
         eq(readingAttempts.passageId, passageId),
+        alone,
         isNull(readingAttempts.checkedAt),
       ),
     )
@@ -187,7 +223,7 @@ export async function getOpenReadingAttempt(
   return attempt ?? null;
 }
 
-/** The learner's attempts, the most recently changed first. */
+/** The learner's attempts on single passages, the most recently changed first. */
 export async function listReadingAttempts(
   userId: string,
   options: { limit: number; offset?: number },
@@ -207,7 +243,7 @@ export async function listReadingAttempts(
     })
     .from(readingAttempts)
     .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
-    .where(eq(readingAttempts.userId, userId))
+    .where(and(eq(readingAttempts.userId, userId), alone))
     .orderBy(desc(readingAttempts.updatedAt), desc(readingAttempts.id))
     .limit(options.limit)
     .offset(options.offset ?? 0);
@@ -218,7 +254,7 @@ export async function countReadingAttempts(userId: string): Promise<number> {
   const [row] = await db
     .select({ total: count() })
     .from(readingAttempts)
-    .where(eq(readingAttempts.userId, userId));
+    .where(and(eq(readingAttempts.userId, userId), alone));
   return row?.total ?? 0;
 }
 
@@ -255,6 +291,7 @@ export async function saveReadingAnswers(
     .update(readingAttempts)
     .set({
       answers: input.answers,
+      answersInTime: ANSWERS_IN_TIME,
       revision: input.expectedRevision + 1,
       ...longerTime(input.elapsedSeconds),
     })
@@ -310,7 +347,7 @@ export async function checkReadingAttempt(
       })
       .from(readingAttempts)
       .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
-      .where(owned(userId, attemptId))
+      .where(ownedAlone(userId, attemptId))
       .limit(1);
     return row;
   };
@@ -339,7 +376,7 @@ export async function checkReadingAttempt(
     })
     .where(
       and(
-        owned(userId, attemptId),
+        ownedAlone(userId, attemptId),
         isNull(readingAttempts.checkedAt),
         eq(readingAttempts.revision, expectedRevision),
       ),
@@ -358,7 +395,7 @@ export async function deleteReadingAttempt(userId: string, attemptId: string): P
   if (!isUuid(attemptId)) return false;
   const deleted = await db
     .delete(readingAttempts)
-    .where(owned(userId, attemptId))
+    .where(ownedAlone(userId, attemptId))
     .returning({ id: readingAttempts.id });
   return deleted.length > 0;
 }

@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { KEY_PATTERN } from "@/language/schema/content";
-import { ANSWER_MAX_CHARS, PASSAGE_QUESTIONS } from "@/reading/schema/vocabulary";
+import { ANSWER_MAX_CHARS, PASSAGE_QUESTIONS, TEST_PASSAGES } from "@/reading/schema/vocabulary";
 
 const MAX_KEY_CHARS = 160;
 const MAX_ANSWERS = PASSAGE_QUESTIONS[1];
@@ -48,3 +48,15 @@ export const saveAnswersSchema = z.strictObject({
 
 /** The body of POST /api/reading/attempts/[id]/check: the save to mark (P31.4), and the final time. */
 export const checkAttemptSchema = z.strictObject({ revision, elapsedSeconds });
+
+/** The body of POST /api/reading/sittings (Phase 35). */
+export const startSittingSchema = z.strictObject({
+  testId: z.string().max(MAX_KEY_CHARS).regex(KEY_PATTERN),
+});
+
+/** The body of POST /api/reading/sittings/[id]/check: the save to mark for each attempt, by its ID. */
+export const handInSittingSchema = z.strictObject({
+  revisions: z
+    .record(z.uuid(), revision)
+    .refine((revisions) => Object.keys(revisions).length === TEST_PASSAGES),
+});

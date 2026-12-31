@@ -46,6 +46,8 @@ export const TEST_QUESTIONS = 40;
 export const TEST_WORDS = [2150, 2750] as const;
 /** How long a sitting lasts. Nothing locks when it is over. */
 export const TEST_MINUTES = 60;
+/** How late a save may arrive and still count as within the time. */
+export const TIME_UP_GRACE_SECONDS = 10;
 /** Where a sentence or a summary to complete has a gap. */
 export const GAP = "___";
 

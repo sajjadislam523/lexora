@@ -92,9 +92,12 @@ type Counted = { type: ReadingQuestionType; questions: readonly unknown[] };
 export const countQuestions = (groups: readonly Counted[]) =>
   groups.reduce((total, group) => total + group.questions.length, 0);
 
-/** The number of each group's first question: questions are numbered across the groups, from 1. */
-export function firstNumbers(groups: readonly Counted[]): number[] {
-  let next = 1;
+/**
+ * The number of each group's first question: questions are numbered across the groups, from 1, or
+ * from the passage's first number in a full practice (Phase 35).
+ */
+export function firstNumbers(groups: readonly Counted[], from = 1): number[] {
+  let next = from;
   return groups.map((group) => {
     const first = next;
     next += group.questions.length;
