@@ -221,7 +221,12 @@ describe("an open attempt's page", () => {
   const open = async () => renderToStaticMarkup(await ReadingAttemptPage(props(ID)));
 
   it("shows the passage, every question and the saved answers", async () => {
-    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({ attempt, passage, result: null });
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
+      attempt,
+      sittingId: null,
+      passage,
+      result: null,
+    });
     const html = await open();
     expect(html).toContain(passage.paragraphs[0]);
     expect(html).toContain("Questions 1–1");
@@ -235,7 +240,12 @@ describe("an open attempt's page", () => {
   });
 
   it("offers a timer at the passage's suggested time, and doesn't start it", async () => {
-    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({ attempt, passage, result: null });
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
+      attempt,
+      sittingId: null,
+      passage,
+      result: null,
+    });
     const html = await open();
     expect(html.match(/aria-label="Reading timer"/g)).toHaveLength(1);
     expect(html).toMatch(new RegExp(`<option value="${passage.suggestedMinutes}" selected="">`));
@@ -260,6 +270,7 @@ describe("an open attempt's page", () => {
   it("asks for the writer's view, and has a summary's gaps in its text", async () => {
     vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
       attempt: { ...attempt, answers: { a: "no", c: "pier" } },
+      sittingId: null,
       passage: newer,
       result: null,
     });
@@ -275,6 +286,7 @@ describe("an open attempt's page", () => {
     const outcome = { correct: false, tooLong: false, reason: "So it says.", evidence: "word" };
     vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
       attempt,
+      sittingId: null,
       passage: newer,
       result: {
         checkedAt: new Date(),
@@ -316,6 +328,7 @@ describe("an open attempt's page", () => {
   it("offers headings and paragraphs to choose from, and shows the letters", async () => {
     vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
       attempt: { ...attempt, answers: { a: "ii", c: "b" } },
+      sittingId: null,
       passage: matching,
       result: null,
     });
@@ -328,7 +341,12 @@ describe("an open attempt's page", () => {
     expect(html.match(/>Read paragraph/g)).toHaveLength(2);
     expect(html).toContain("2 of 3 answered");
     // A passage whose questions name no paragraph has no letters.
-    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({ attempt, passage, result: null });
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
+      attempt,
+      sittingId: null,
+      passage,
+      result: null,
+    });
     expect(await open()).not.toContain('id="paragraph-a"');
   });
 
@@ -336,6 +354,7 @@ describe("an open attempt's page", () => {
     const outcome = { correct: false, tooLong: false, reason: "So it says.", evidence: "It" };
     vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
       attempt,
+      sittingId: null,
       passage: matching,
       result: {
         checkedAt: new Date(),
@@ -417,6 +436,7 @@ describe("a checked attempt's page", () => {
   ) => {
     vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
       attempt,
+      sittingId: null,
       passage: { ...passage, status, paragraphs: ["The keeper relied on it. It rang."] },
       result: { ...result, expressions },
     });
