@@ -405,3 +405,18 @@ The plan is [docs/specs/phase-34-question-types.md](../docs/specs/phase-34-quest
 - [x] P34.5 The owner's review
 - [x] P34.6 Publish what is approved, and the release runbook with its rehearsal
 - [ ] P34.7 After Phase 33's release: the phase PR into `main`, then the release record
+
+## Phase 35: Full Reading Practice
+
+The plan is [docs/specs/phase-35-full-reading-practice.md](../docs/specs/phase-35-full-reading-practice.md). It is built on top of Phase 34, and released after it.
+
+- [x] P35.0 The plan, the owner's decisions and the SPEC.md line
+- [x] P35.0b The shorter release: its rehearsal for Phases 32 to 34, and the runbooks
+- [ ] P35.1 Tests in the content format, and migration 0019
+- [ ] P35.2 Starting, saving and handing in a sitting on the server
+- [ ] P35.3 The sitting's page: the clock, the three passages and questions 1 to 40
+- [ ] P35.4 The result, and sittings in the history, Progress and Home
+- [ ] P35.5 Three draft passages with their links, the blind test and the review worksheet
+- [ ] P35.6 The owner's review
+- [ ] P35.7 Publish what is approved, and the release steps with their rehearsal
+- [ ] P35.8 After Phase 34's release: the phase PR into `main`, then the release record

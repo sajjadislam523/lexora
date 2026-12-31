@@ -2,6 +2,8 @@
 
 Written: 31 December 2026 · For: the owner, releasing `phase/33-reading-progress` to `main` (`v0.33.0`)
 
+> **A shorter way.** Phases 32 to 34 can be released with one migration run and one import: see [release-phases-32-34.md](release-phases-32-34.md), which the owner chose on 31 December 2026. This page describes releasing the phase by itself.
+
 **This runbook is authoritative for the Phase 33 release.** Every step in it is owner-run, except the first. Claude Code never labels the phase PR, never merges it and never connects to production for it. Follow the sections in order.
 
 **Phase 32 comes first.** Finish [its runbook](phase-32-release-runbook.md) (migration 0017, label, import) before anything here.

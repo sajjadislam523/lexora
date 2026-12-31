@@ -2,6 +2,8 @@
 
 Written: 31 December 2026 · For: the owner, releasing `phase/34-question-types` to `main` (`v0.34.0`)
 
+> **A shorter way.** Phases 32 to 34 can be released with one migration run and one import: see [release-phases-32-34.md](release-phases-32-34.md), which the owner chose on 31 December 2026. This page describes releasing the phase by itself.
+
 **This runbook is authoritative for the Phase 34 release.** Every step in it is owner-run, except the first in section 2. Claude Code never labels the phase PR, never merges it and never connects to production for it. Follow the sections in order.
 
 **Phases 32 and 33 come first.** Finish [Phase 32's runbook](phase-32-release-runbook.md) (migration 0017, label, import) and then [Phase 33's](phase-33-release-runbook.md) (migration 0018, label) before anything here.
