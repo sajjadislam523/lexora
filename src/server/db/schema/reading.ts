@@ -98,6 +98,8 @@ export const readingAttempts = pgTable(
     answers: jsonb().$type<Record<string, string>>().notNull().default({}),
     /** Counts the saves: a save based on an older one is refused, as in Writing. */
     revision: integer().notNull().default(0),
+    /** How long the learner's timer ran on the attempt (P33.3); 0 when it never did. It never goes down. */
+    elapsedSeconds: integer().notNull().default(0),
     /** Kept as given: a later correction to a question doesn't change an old score. */
     marks: jsonb().$type<ReadingMark[]>(),
     correctCount: smallint(),
@@ -111,6 +113,7 @@ export const readingAttempts = pgTable(
     index("reading_attempts_user_updated_idx").on(table.userId, table.updatedAt.desc()),
     index("reading_attempts_passage_idx").on(table.passageId),
     check("reading_attempts_revision", sql`${table.revision} >= 0`),
+    check("reading_attempts_elapsed", sql`${table.elapsedSeconds} >= 0`),
     check(
       "reading_attempts_checked_complete",
       sql`num_nulls(${table.checkedAt}, ${table.marks}, ${table.correctCount}, ${table.questionCount}) in (0, 4)`,

@@ -23,6 +23,9 @@ export const startReadingAttemptSchema = z.strictObject({
 /** Less than PostgreSQL's largest integer, because a save stores `revision + 1`. */
 const revision = z.int().min(0).max(2_147_483_646);
 
+/** How long the learner's timer has run (P33.3). Left out when it hasn't: the stored time stays. */
+const elapsedSeconds = z.int().min(0).max(2_147_483_646).optional();
+
 /**
  * The body of PATCH /api/reading/attempts/[id]: every answer the learner has given, by question ID,
  * and the revision they are based on. A blank answer is stored as none. What PostgreSQL can't hold
@@ -40,7 +43,8 @@ export const saveAnswersSchema = z.strictObject({
       ),
     ),
   revision,
+  elapsedSeconds,
 });
 
-/** The body of POST /api/reading/attempts/[id]/check: the save to mark (P31.4). */
-export const checkAttemptSchema = z.strictObject({ revision });
+/** The body of POST /api/reading/attempts/[id]/check: the save to mark (P31.4), and the final time. */
+export const checkAttemptSchema = z.strictObject({ revision, elapsedSeconds });
