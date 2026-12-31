@@ -27,7 +27,15 @@ import {
 } from "@/learning/exercises";
 import { normaliseAnswer } from "@/learning/answers";
 import type { PracticeBlank } from "@/language/schema/vocabulary";
-import { readingPassageSchema, type ReadingPassageFile } from "@/reading/schema/content";
+import {
+  passageWords,
+  readingPassageSchema,
+  readingTestSchema,
+  type ReadingPassageFile,
+  type ReadingTestFile,
+} from "@/reading/schema/content";
+import { countQuestions } from "@/reading/questions";
+import { READING_DIFFICULTIES, TEST_QUESTIONS, TEST_WORDS } from "@/reading/schema/vocabulary";
 import { speakingQuestionSchema, type SpeakingQuestionFile } from "@/speaking/schema/content";
 import {
   speakingModelAnswerSchema,
@@ -76,6 +84,8 @@ export type ValidatedContent = {
   speakingModelAnswers: SpeakingModelAnswerFile[];
   /** Phase 31. */
   readingPassages: ReadingPassageFile[];
+  /** Phase 35. */
+  readingTests: ReadingTestFile[];
 };
 
 export type ValidationResult =
@@ -146,6 +156,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
   const speakingQuestions: { data: SpeakingQuestionFile; map: SourceMap }[] = [];
   const speakingModelAnswers: { data: SpeakingModelAnswerFile; map: SourceMap }[] = [];
   const readingPassages: { data: ReadingPassageFile; map: SourceMap }[] = [];
+  const readingTests: { data: ReadingTestFile; map: SourceMap }[] = [];
 
   // Stage 1: YAML syntax and per-file schema.
   for (const file of files) {
@@ -170,7 +181,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       issues.add(
         map,
         [],
-        "unexpected file: content is sources.yaml, items/, intents/, writing/prompts/, writing/model-answers/, speaking/part-{1,2,3}/, speaking/model-answers/ and reading/",
+        "unexpected file: content is sources.yaml, items/, intents/, writing/prompts/, writing/model-answers/, speaking/part-{1,2,3}/, speaking/model-answers/, reading/ and reading/tests/",
       );
       continue;
     }
@@ -193,7 +204,8 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
         | WritingModelAnswerFile
         | SpeakingQuestionFile
         | SpeakingModelAnswerFile
-        | ReadingPassageFile;
+        | ReadingPassageFile
+        | ReadingTestFile;
       const expected = file.path.slice(folder.length + 1, -".yaml".length);
       if (data.id !== expected) {
         issues.add(map, ["id"], `must match the file name: "${expected}"`);
@@ -208,6 +220,8 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
         speakingModelAnswers.push({ data: data as SpeakingModelAnswerFile, map });
       } else if (folder === "reading") {
         readingPassages.push({ data: data as ReadingPassageFile, map });
+      } else if (folder === "reading/tests") {
+        readingTests.push({ data: data as ReadingTestFile, map });
       } else {
         const question = data as SpeakingQuestionFile;
         const home = SPEAKING_PART_DEFAULTS[question.part].folder;
@@ -243,6 +257,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       speakingQuestions,
       speakingModelAnswers,
       readingPassages,
+      readingTests,
     },
     issues,
   );
@@ -278,6 +293,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       speakingQuestions: speakingQuestions.map((entry) => entry.data).sort(byId),
       speakingModelAnswers: speakingModelAnswers.map((entry) => entry.data).sort(byId),
       readingPassages: readingPassages.map((entry) => entry.data).sort(byId),
+      readingTests: readingTests.map((entry) => entry.data).sort(byId),
     },
   };
 }
@@ -294,6 +310,7 @@ function schemaFor(path: string): z.ZodType | undefined {
   if (/^writing\/model-answers\/[^/]+\.yaml$/.test(path)) return writingModelAnswerSchema;
   if (/^speaking\/model-answers\/[^/]+\.yaml$/.test(path)) return speakingModelAnswerSchema;
   if (/^reading\/[^/]+\.yaml$/.test(path)) return readingPassageSchema;
+  if (/^reading\/tests\/[^/]+\.yaml$/.test(path)) return readingTestSchema;
   if (/^speaking\/part-[123]\/[^/]+\.yaml$/.test(path)) return speakingQuestionSchema;
   return undefined;
 }
@@ -319,6 +336,7 @@ function checkIntegrity(
     speakingQuestions: Entry<SpeakingQuestionFile>[];
     speakingModelAnswers: Entry<SpeakingModelAnswerFile>[];
     readingPassages: Entry<ReadingPassageFile>[];
+    readingTests: Entry<ReadingTestFile>[];
   },
   issues: Issues,
 ) {
@@ -658,6 +676,7 @@ function checkIntegrity(
   checkWritingPrompts(content.writingPrompts, sources, issues);
   checkSpeakingQuestions(content.speakingQuestions, sources, issues);
   checkReadingPassages(content.readingPassages, sensesById, sources, issues);
+  checkReadingTests(content.readingTests, content.readingPassages, issues);
   checkWritingModelAnswers(
     content.writingModelAnswers,
     content.writingPrompts.map((entry) => entry.data),
@@ -1055,6 +1074,60 @@ function checkReadingPassages(
   }
 }
 
+/**
+ * Full practices (content/README.md → Full practice): three known passages, each in one test only,
+ * from the easiest, that together have the real test's length and 40 questions. A published test
+ * has published passages.
+ */
+function checkReadingTests(
+  tests: Entry<ReadingTestFile>[],
+  passages: Entry<ReadingPassageFile>[],
+  issues: Issues,
+) {
+  const byPassageId = new Map(passages.map(({ data }) => [data.id, data]));
+  const owners = new Map<string, string>();
+  for (const { data: test, map } of tests) {
+    const found: ReadingPassageFile[] = [];
+    for (const [i, id] of test.passages.entries()) {
+      const at = ["passages", i];
+      const owner = owners.get(id);
+      if (owner) issues.add(map, at, `"${id}" is already in "${owner}"`);
+      owners.set(id, test.id);
+      const passage = byPassageId.get(id);
+      if (!passage) {
+        issues.add(map, at, `unknown passage "${id}"`);
+        continue;
+      }
+      found.push(passage);
+      if (test.status === "published" && passage.status !== "published") {
+        issues.add(map, at, `"${id}" is not published`);
+      }
+    }
+    if (found.length !== test.passages.length) continue;
+
+    const words = found.reduce((n, passage) => n + passageWords(passage), 0);
+    if (words < TEST_WORDS[0] || words > TEST_WORDS[1]) {
+      issues.add(
+        map,
+        ["passages"],
+        `have ${words} words together; a test has ${TEST_WORDS.join(" to ")}`,
+      );
+    }
+    const questions = found.reduce((n, { groups }) => n + countQuestions(groups), 0);
+    if (questions !== TEST_QUESTIONS) {
+      issues.add(
+        map,
+        ["passages"],
+        `have ${questions} questions together; a test has ${TEST_QUESTIONS}`,
+      );
+    }
+    const levels = found.map(({ difficulty }) => READING_DIFFICULTIES.indexOf(difficulty));
+    if (levels.some((level, i) => i > 0 && level < levels[i - 1]!)) {
+      issues.add(map, ["passages"], "get easier: put them in order, from the easiest");
+    }
+  }
+}
+
 function checkSlugs(items: Entry<ItemFile>[], issues: Issues) {
   const owners = new Map<string, string>();
   for (const { data: item, map } of items) {
@@ -1185,6 +1258,7 @@ function checkPractice(sources: SourceFile[], items: Entry<ItemFile>[], issues: 
         speakingQuestions: [],
         speakingModelAnswers: [],
         readingPassages: [],
+        readingTests: [],
       }),
     );
     for (const [s, sense] of item.senses.entries()) {

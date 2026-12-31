@@ -28,9 +28,9 @@ import type { ValidatedContent } from "./validate";
  * 4: Writing prompts and model answers (P8.10a). 5: Speaking questions (P8.10b).
  * 6: Writing prompts carry `essay_type` (P18.2). 7: examples carry `practice.order` (P19.1).
  * 8: mistakes carry `check` (Phase 21). 9: Speaking model answers (Phase 28).
- * 10: Reading passages (Phase 31).
+ * 10: Reading passages (Phase 31). 11: Reading tests (Phase 35).
  */
-export const IMPORTER_VERSION = 10;
+export const IMPORTER_VERSION = 11;
 
 type Insert<T extends { $inferInsert: unknown }> = T["$inferInsert"];
 
@@ -55,6 +55,7 @@ export type ContentRows = {
   speakingQuestions: Insert<typeof schema.speakingQuestions>[];
   speakingModelAnswers: Insert<typeof schema.speakingModelAnswers>[];
   readingPassages: Insert<typeof schema.readingPassages>[];
+  readingTests: Insert<typeof schema.readingTests>[];
 };
 
 export function senseId(item: ItemFile, sense: SenseFile) {
@@ -97,6 +98,7 @@ export function buildRows(content: ValidatedContent): ContentRows {
     speakingQuestions: [],
     speakingModelAnswers: [],
     readingPassages: [],
+    readingTests: [],
   };
 
   for (const item of content.items) {
@@ -421,6 +423,9 @@ function buildReading(rows: ContentRows, content: ValidatedContent) {
       suggestedMinutes: passage.suggested_minutes,
       ...provenance(passage),
     });
+  }
+  for (const { id, title, status, passages } of content.readingTests) {
+    rows.readingTests.push({ id, title, status, passageIds: passages });
   }
 }
 

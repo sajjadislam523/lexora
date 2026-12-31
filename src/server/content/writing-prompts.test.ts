@@ -423,7 +423,7 @@ describe("writing prompts", () => {
     it("rejects files it doesn't know", () => {
       const files = [...filesWith(), { path: "writing/notes/x.yaml", source: "id: x\n" }];
       expect(messages(files)).toEqual([
-        "writing/notes/x.yaml:1: unexpected file: content is sources.yaml, items/, intents/, writing/prompts/, writing/model-answers/, speaking/part-{1,2,3}/, speaking/model-answers/ and reading/",
+        "writing/notes/x.yaml:1: unexpected file: content is sources.yaml, items/, intents/, writing/prompts/, writing/model-answers/, speaking/part-{1,2,3}/, speaking/model-answers/, reading/ and reading/tests/",
       ]);
     });
   });

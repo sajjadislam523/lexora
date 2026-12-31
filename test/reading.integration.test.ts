@@ -9,6 +9,9 @@ import {
   PUBLISHED_PASSAGE,
   readingFilesWith,
   readingFixtures,
+  TEST_ID,
+  TEST_PASSAGE_IDS,
+  testFilesWith,
   type PassageData,
 } from "./reading-fixture";
 import { createTempDatabase } from "./temp-database";
@@ -123,6 +126,62 @@ describe.skipIf(!hasDatabase)("reading passages and attempts (PostgreSQL)", () =
     await rejects(insert(checked), "reading_attempts_checked_complete");
     await rejects(insert({ ...checked, correctCount: 11 }), "reading_attempts_score");
     await insert({ ...checked, correctCount: 9 });
+  });
+
+  it("imports a full practice, keeps its passages and never deletes one that was sat", async () => {
+    const importTest = (mutate?: Parameters<typeof testFilesWith>[0]) => {
+      const result = validate.validateContent(testFilesWith(mutate));
+      if (!result.ok) throw new Error(result.issues.map(validate.formatIssue).join("\n"));
+      return importer.importContent(temp.db, result.content);
+    };
+    const tests = () => temp.db.select().from(s.readingTests);
+    const asDraft = ({ test }: { test: PassageData }) => void (test.status = "draft");
+    const remove = ({ test }: { test: PassageData }) => void (test.id = "");
+    const reorder = ({ test }: { test: PassageData }) => void test.passages.reverse();
+
+    expect(await importTest(asDraft)).toMatchObject({ counts: { readingTests: 1 } });
+    const [sitting] = await temp.db
+      .insert(s.readingSittings)
+      .values({ userId, testId: TEST_ID, endsAt: new Date(Date.now() + 1000) })
+      .returning();
+    await expect(importTest(remove)).rejects.toThrow(/draft with 1 learner attempt/);
+    await temp.db.delete(s.readingSittings).where(eq(s.readingSittings.id, sitting!.id));
+    await importTest(remove);
+    expect(await tests()).toEqual([]);
+
+    await importTest();
+    expect(await tests()).toMatchObject([
+      { id: TEST_ID, status: "published", passageIds: TEST_PASSAGE_IDS },
+    ]);
+    expect(await importTest()).toMatchObject({ status: "unchanged" });
+    await expect(importTest(remove)).rejects.toThrow(/is published but missing/);
+    await expect(importTest(reorder)).rejects.toThrow(/its passages can't change/);
+  });
+
+  it("allows one open sitting of a test, and deletes its attempts with it", async () => {
+    const sit = (values: object = {}) =>
+      temp.db
+        .insert(s.readingSittings)
+        .values({ userId, testId: TEST_ID, endsAt: new Date(Date.now() + 1000), ...values })
+        .returning();
+    const [open] = await sit();
+    await rejects(sit(), "reading_sittings_open_idx");
+    await rejects(sit({ checkedAt: new Date() }), "reading_sittings_checked_complete");
+    await sit({ checkedAt: new Date(), correctInTime: 28 });
+
+    const attempt = { userId, passageId: TEST_PASSAGE_IDS[0]!, sittingId: open!.id };
+    await temp.db.insert(s.readingAttempts).values(attempt);
+    await rejects(
+      temp.db.insert(s.readingAttempts).values(attempt),
+      "reading_attempts_sitting_idx",
+    );
+    await temp.db.delete(s.readingSittings).where(eq(s.readingSittings.id, open!.id));
+    expect(
+      await temp.db
+        .select()
+        .from(s.readingAttempts)
+        .where(eq(s.readingAttempts.sittingId, open!.id)),
+    ).toEqual([]);
   });
 
   it("deletes a learner's attempts with the account, and protects the passage", async () => {

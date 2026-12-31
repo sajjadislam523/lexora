@@ -32,7 +32,7 @@ import type { ValidatedContent } from "./validate";
  *    on missing from the content.
  * 3. Upsert sources, items, forms, senses, keyed child rows, then Writing prompts and their model
  *    answers, then Speaking questions (Part 2 cards before the Part 3 questions that follow them)
- *    and their model answers, then Reading passages, by their authored IDs. Rows whose values didn't change aren't touched.
+ *    and their model answers, then Reading passages and tests, by their authored IDs. Rows whose values didn't change aren't touched.
  * 4. Delete child rows (examples, collocations, patterns, frames, mistakes, relations, triggers,
  *    entries) that are no longer authored. Items, senses, prompts, model answers and questions are
  *    never deleted, except drafts that were never published (model answers before their prompts;
@@ -317,7 +317,10 @@ async function checkSpeakingSafety(tx: Transaction, rows: ContentRows, problems:
   };
 }
 
-/** The same rules for Reading passages: a draft with learner attempts can't be deleted. */
+/**
+ * The same rules for Reading passages and tests: a draft with learner attempts can't be deleted. The
+ * passages of a published test never change.
+ */
 async function checkReadingSafety(tx: Transaction, rows: ContentRows, problems: string[]) {
   const existing = await tx
     .select({ id: schema.readingPassages.id, status: schema.readingPassages.status })
@@ -341,7 +344,47 @@ async function checkReadingSafety(tx: Transaction, rows: ContentRows, problems: 
       problems.push(attemptedDraft("reading passage", passageId, count));
     }
   }
-  return { readingPassages: drafts.filter((id) => !attempted.has(id)) };
+
+  const tests = await tx
+    .select({
+      id: schema.readingTests.id,
+      status: schema.readingTests.status,
+      passageIds: schema.readingTests.passageIds,
+    })
+    .from(schema.readingTests);
+  const draftTests = missingDrafts(
+    problems,
+    "reading test",
+    () => "content/reading/tests/",
+    tests,
+    rows.readingTests,
+  );
+  // A sitting reads its order and its question numbers from the test.
+  const authored = new Map(rows.readingTests.map((test) => [test.id, test.passageIds]));
+  for (const { id, status, passageIds } of tests) {
+    const next = authored.get(id);
+    if (status !== "draft" && next && next.join() !== passageIds.join()) {
+      problems.push(
+        `reading test "${id}" is ${status}, so its passages can't change: retire it and add another`,
+      );
+    }
+  }
+  const sat = new Set<string>();
+  if (draftTests.length > 0) {
+    const counts = await tx
+      .select({ testId: schema.readingSittings.testId, count: sql<number>`count(*)::int` })
+      .from(schema.readingSittings)
+      .where(inArray(schema.readingSittings.testId, draftTests))
+      .groupBy(schema.readingSittings.testId);
+    for (const { testId, count } of counts) {
+      sat.add(testId);
+      problems.push(attemptedDraft("reading test", testId, count));
+    }
+  }
+  return {
+    readingPassages: drafts.filter((id) => !attempted.has(id)),
+    readingTests: draftTests.filter((id) => !sat.has(id)),
+  };
 }
 
 /**
@@ -365,6 +408,11 @@ async function removeDrafts(tx: Transaction, drafts: Awaited<ReturnType<typeof c
     await tx
       .delete(schema.writingPrompts)
       .where(inArray(schema.writingPrompts.id, drafts.writingPrompts));
+  }
+  if (drafts.readingTests.length > 0) {
+    await tx
+      .delete(schema.readingTests)
+      .where(inArray(schema.readingTests.id, drafts.readingTests));
   }
   if (drafts.readingPassages.length > 0) {
     await tx
@@ -474,6 +522,7 @@ async function write(
     { updatedAt: sql`now()` },
   );
   await setReplacements(tx, schema.readingPassages, rows.readingPassages);
+  await upsert(tx, schema.readingTests, rows.readingTests, ["id"], { updatedAt: sql`now()` });
 
   await deleteStale(tx, schema.contentSources, ["id"], rows.sources);
   await rebuildSearchVectors(tx);
@@ -661,5 +710,6 @@ function countRows(content: ValidatedContent, rows: ContentRows) {
     speakingQuestions: rows.speakingQuestions.length,
     speakingModelAnswers: rows.speakingModelAnswers.length,
     readingPassages: rows.readingPassages.length,
+    readingTests: rows.readingTests.length,
   };
 }

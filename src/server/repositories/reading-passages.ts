@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, not, sql } from "drizzle-orm";
 
 import { KEY_PATTERN } from "@/language/schema/content";
 import {
@@ -11,7 +11,7 @@ import {
 } from "@/reading/questions";
 import { visibleContentStatuses } from "@/server/content/draft-preview";
 import { db } from "@/server/db/client";
-import { readingPassages } from "@/server/db/schema";
+import { readingPassages, readingTests } from "@/server/db/schema";
 
 /**
  * Reading passages as learners may read them (docs/specs/phase-31-reading-lab.md). Passages are
@@ -48,8 +48,15 @@ const summaryColumns = {
   status: readingPassages.status,
 };
 
-const isVisible = (includeDrafts: boolean) =>
-  inArray(readingPassages.status, [...visibleContentStatuses(includeDrafts)]);
+/**
+ * A passage of a full practice is read only in a sitting: shown by itself, it would spoil the test
+ * (Phase 35). Once the test is retired, its passages can be practised like any other.
+ */
+const isInTest = sql`exists (select 1 from ${readingTests} where ${readingTests.status} <> 'retired' and ${readingPassages.id} = any(${readingTests.passageIds}))`;
+
+/** What a learner may open by itself. */
+export const isVisiblePassage = (includeDrafts: boolean) =>
+  and(inArray(readingPassages.status, [...visibleContentStatuses(includeDrafts)]), not(isInTest));
 
 /** Every visible passage, easiest first, then by title. */
 export async function listReadingPassages(options: {
@@ -58,7 +65,7 @@ export async function listReadingPassages(options: {
   const rows = await db
     .select({ ...summaryColumns, questionGroups: readingPassages.questionGroups })
     .from(readingPassages)
-    .where(isVisible(options.includeDrafts))
+    .where(isVisiblePassage(options.includeDrafts))
     .orderBy(asc(readingPassages.difficulty), asc(readingPassages.title), asc(readingPassages.id));
   return rows.map(({ questionGroups, ...passage }) => ({
     ...passage,
@@ -81,7 +88,7 @@ export async function getReadingPassage(
       questionGroups: readingPassages.questionGroups,
     })
     .from(readingPassages)
-    .where(and(eq(readingPassages.id, id), isVisible(options.includeDrafts)));
+    .where(and(eq(readingPassages.id, id), isVisiblePassage(options.includeDrafts)));
   if (!row) return null;
   const { questionGroups, ...passage } = row;
   return {

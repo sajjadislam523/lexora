@@ -38,6 +38,14 @@ export const HEADING_IDS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "i
 export type HeadingId = (typeof HEADING_IDS)[number];
 
 export const PASSAGE_ID_PREFIX = "reading-";
+/** A full practice (Phase 35): three passages, taken as one sitting. */
+export const TEST_ID_PREFIX = "reading-test-";
+export const TEST_PASSAGES = 3;
+export const TEST_QUESTIONS = 40;
+/** Words of the three passages together, as in the real test. */
+export const TEST_WORDS = [2150, 2750] as const;
+/** How long a sitting lasts. Nothing locks when it is over. */
+export const TEST_MINUTES = 60;
 /** Where a sentence or a summary to complete has a gap. */
 export const GAP = "___";
 
