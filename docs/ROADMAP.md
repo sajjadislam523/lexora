@@ -917,7 +917,9 @@ These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the 
 
 ### Reading Lab, after Phase 31 ⬜
 
-Phases 32 to 35 of the [plan](specs/phase-31-reading-lab.md): language from the passage, timer and Progress, more question types, and a full practice. Each needs the owner's own yes.
+Phases 32 to 35 of the [plan](specs/phase-31-reading-lab.md): language from the passage, timer and Progress, more question types, and a full practice. Phases 33 to 35 each need the owner's own yes.
+
+Phase 32 has a [detailed plan](specs/phase-32-passage-language.md), written on 31 December 2026 at the owner's request. The owner accepted it the same day, and it is being built on `phase/32-passage-language` for `v0.32.0`.
 
 ### Writing Lab ⬜
 
