@@ -379,4 +379,16 @@ The plan is [docs/specs/phase-32-passage-language.md](../docs/specs/phase-32-pas
 - [x] P32.3 The list on a checked attempt, with saving
 - [x] P32.4 The owner reviews the links (all 24 approved)
 - [x] P32.5 Remove what is refused (nothing), and write the [release runbook](../docs/specs/phase-32-release-runbook.md)
-- [ ] P32.6 The phase PR into `main`, then the release record
+- [x] P32.6 The phase PR into `main`, then the [release record](../docs/specs/phase-32-release-runbook.md#8-release-record-31-december-2026)
+
+## Phase 33: Reading Time and Progress
+
+The plan is [docs/specs/phase-33-reading-progress.md](../docs/specs/phase-33-reading-progress.md). It is built on top of Phase 32, and released after it.
+
+- [x] P33.0 The plan, the owner's decisions and the SPEC.md lines
+- [x] P33.1 Reading in Progress
+- [x] P33.2 An unfinished passage on Home
+- [x] P33.3 The column (migration 0018), and saving the time
+- [x] P33.4 The timer on the attempt, and the time in the result
+- [x] P33.5 The release runbook and the rehearsal
+- [ ] P33.6 After Phase 32's release: the phase PR into `main`, then the release record

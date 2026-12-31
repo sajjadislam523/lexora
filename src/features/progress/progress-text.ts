@@ -1,6 +1,8 @@
 import { daysAgo } from "@/learning/days-ago";
 import type {
   ActivityEvent,
+  ReadingCounts,
+  ReadingResultEntry,
   RecentPractice,
   SpeakingAssessmentEntry,
   SpeakingPartProgress,
@@ -11,6 +13,7 @@ import type { SpeakingPart } from "@/speaking/schema/vocabulary";
 import { SPEAKING_CRITERIA, SPEAKING_CRITERION_GUIDE } from "@/speaking/self-assessment";
 import { CRITERIA, criterionGuide } from "@/writing/criteria";
 import type { WritingTaskType } from "@/writing/schema/vocabulary";
+import { timedText } from "@/writing/timer";
 
 /** The words Progress uses. Pure: the caller passes the time. */
 
@@ -20,13 +23,15 @@ const partLabel = (part: SpeakingPart) => `Part ${part.slice(-1)}`;
 
 export const writingAttemptHref = (id: string) => `/writing/attempts/${id}`;
 export const speakingAttemptHref = (id: string) => `/speaking/attempts/${id}`;
+export const readingAttemptHref = (id: string) => `/reading/attempts/${id}`;
 
-/** "12 review answers · 2 Writing attempts · 1 Speaking attempt", without zeros. Null for none. */
-export function recentPracticeText({ reviews, writing, speaking }: RecentPractice) {
+/** "12 review answers · 2 Writing attempts · 1 Speaking attempt · 1 Reading attempt", without zeros. Null for none. */
+export function recentPracticeText({ reviews, writing, speaking, reading }: RecentPractice) {
   const parts = [
     reviews && plural(reviews, "review answer"),
     writing && plural(writing, "Writing attempt"),
     speaking && plural(speaking, "Speaking attempt"),
+    reading && plural(reading, "Reading attempt"),
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(" · ") : null;
 }
@@ -38,6 +43,14 @@ export const writingTaskText = ({ taskType, attempts, completed }: WritingTaskPr
 /** "Part 2: 3 attempts, 2 recorded". */
 export const speakingPartText = ({ part, attempts, recorded }: SpeakingPartProgress) =>
   `${partLabel(part)}: ${plural(attempts, "attempt")}, ${recorded} recorded`;
+
+/** "3 attempts, 2 checked". */
+export const readingCountsText = ({ attempts, checked }: ReadingCounts) =>
+  `${plural(attempts, "attempt")}, ${checked} checked`;
+
+/** "9 of 13 correct · Timed for 24 minutes · Checked 3 days ago". Without the timer, no time. */
+export const readingResultText = (entry: ReadingResultEntry, now: Date) =>
+  `${entry.correctCount} of ${entry.questionCount} correct${entry.elapsedSeconds > 0 ? ` · ${timedText(entry.elapsedSeconds)}` : ""} · Checked ${daysAgo(entry.checkedAt, now)}`;
 
 /** "Fluency 6 (was 5)": the earlier rating only when it differs. The number stays with its name. */
 function ratingText(name: string, rating: number, previous: number | undefined) {
@@ -99,6 +112,13 @@ export function activityRow(event: ActivityEvent, now: Date) {
         name: `Answered “${event.question}”`,
         details: `Speaking ${partLabel(event.part)} · ${when}`,
         href: speakingAttemptHref(event.attemptId),
+      };
+    case "reading_started":
+    case "reading_checked":
+      return {
+        name: `${event.kind === "reading_started" ? "Started" : "Checked"} “${event.title}”`,
+        details: `Reading · ${when}`,
+        href: readingAttemptHref(event.attemptId),
       };
     default:
       return {

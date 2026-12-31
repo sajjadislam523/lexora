@@ -2,8 +2,10 @@ import type { DeleteFailure, DeleteResult } from "@/components/lexora/deletable-
 import type { StartFailure, StartResult } from "@/components/lexora/start-attempt-button";
 import { type DraftKeeper, forgetDraft, openDraft, type SettledDraft } from "@/lib/draft-keeper";
 import { patchDraft } from "@/lib/patch-draft";
+import { forgetAttemptTimer } from "@/lib/timer-keeper";
 import { unpackAnswers } from "@/reading/answers";
 import type { SaveOutcome, SaveRequest } from "@/writing/autosave";
+import { MAX_ELAPSED_SECONDS } from "@/writing/timer";
 
 import { attemptHref } from "./attempt-presentation";
 
@@ -32,16 +34,32 @@ export async function startAttempt(passageId: string): Promise<StartResult> {
   return typeof body?.id === "string" ? { ok: true, href: attemptHref(body.id) } : START_FAILED;
 }
 
-/** Sends one save (PATCH /api/reading/attempts/[id]): every answer, and their revision. */
+/**
+ * The time a request carries (P33.4): only when the timer ran, and only one the server accepts, so
+ * a number from a timer can never stop the answers being saved. Without it the stored time stays.
+ */
+const timeOf = (seconds: number) =>
+  Number.isInteger(seconds) && seconds > 0 && seconds <= MAX_ELAPSED_SECONDS
+    ? { elapsedSeconds: seconds }
+    : {};
+
+/** Sends one save (PATCH /api/reading/attempts/[id]): every answer, their revision and the time. */
 export const saveAnswers = (
   id: string,
-  { draft, revision }: Pick<SaveRequest, "draft" | "revision">,
+  { draft, revision, elapsedSeconds }: SaveRequest,
 ): Promise<SaveOutcome> =>
-  patchDraft(`/api/reading/attempts/${id}`, { answers: unpackAnswers(draft), revision });
+  patchDraft(`/api/reading/attempts/${id}`, {
+    answers: unpackAnswers(draft),
+    revision,
+    ...timeOf(elapsedSeconds),
+  });
 
-/** The answers this tab keeps for an attempt, packed as one text. Reading attempts aren't timed. */
-export const openAnswers = (id: string, stored: { draft: string; revision: number }): DraftKeeper =>
-  openDraft(id, stored, saveAnswers, () => 0);
+/** The answers this tab keeps for an attempt, packed as one text. Each save reads the timer. */
+export const openAnswers = (
+  id: string,
+  stored: { draft: string; revision: number },
+  elapsedSeconds: () => number,
+): DraftKeeper => openDraft(id, stored, saveAnswers, elapsedSeconds);
 
 export type CheckFailure = { ok: false; error: string; signedOut?: boolean };
 export type CheckResult = { ok: true } | CheckFailure;
@@ -84,12 +102,13 @@ const UNSAVED: Record<Exclude<SettledDraft, "saved" | "finished">, CheckFailure>
  * Never throws.
  *
  * The answers are saved first, and the request names that save, so what is marked is what the
- * learner sees. An attempt already checked in another tab counts as checked: the page then shows
+ * learner sees. It carries the timer's final time (P33.4). An attempt already checked in another tab counts as checked: the page then shows
  * that result. Only the server's own answer forgets the answers kept in this tab.
  */
 export async function checkAttempt(
   id: string,
   keeper: Pick<DraftKeeper, "whenSaved" | "read">,
+  elapsedSeconds: () => number,
 ): Promise<CheckResult> {
   const saved = await keeper.whenSaved(TIMEOUT_MS);
   if (saved !== "saved" && saved !== "finished") return UNSAVED[saved];
@@ -99,7 +118,10 @@ export async function checkAttempt(
       response = await fetch(`/api/reading/attempts/${id}/check`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ revision: keeper.read().revision }),
+        body: JSON.stringify({
+          revision: keeper.read().revision,
+          ...timeOf(elapsedSeconds()),
+        }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch {
@@ -117,6 +139,7 @@ export async function checkAttempt(
     if (response.status !== 200 || typeof body?.correctCount !== "number") return NOT_CHECKED;
   }
   forgetDraft(id);
+  forgetAttemptTimer(id);
   return { ok: true };
 }
 
@@ -125,7 +148,7 @@ const NOT_DELETED: DeleteFailure = { ok: false, error: "Couldn’t delete this a
 /**
  * Deletes the learner's attempt (DELETE /api/reading/attempts/[id], P31.5) and says what to tell
  * them. Never throws. As in Writing, only the server's own answer that the attempt is gone forgets
- * its answers in this tab: 200, or the 404 that says it was gone already.
+ * its answers and timer in this tab: 200, or the 404 that says it was gone already.
  */
 export async function deleteAttempt(id: string): Promise<DeleteResult> {
   let response: Response;
@@ -146,6 +169,7 @@ export async function deleteAttempt(id: string): Promise<DeleteResult> {
     (response.status === 404 && body?.error === "not_found")
   ) {
     forgetDraft(id);
+    forgetAttemptTimer(id);
     return { ok: true };
   }
   if (response.status === 401) return SIGNED_OUT;

@@ -444,14 +444,14 @@ describe.skipIf(!hasDatabase)("home (PostgreSQL)", () => {
       // Something due: counts, saves and mistakes (3); the plan: the due queue (which carries
       // each sense's exercise flag, so counting reads nothing more), the learning state and the
       // session's practice material (2 + 4); then what names the first mistakes (1). The latest
-      // saves' statuses come from the same flag: no material read for them. Always two more, of
-      // one row each, for the unfinished attempt (P12.7).
-      expect(await counted(erin)).toBe(3 + 6 + 1 + 2);
-      expect(await counted(alice)).toBe(3 + 6 + 1 + 2);
-      expect(await counted(hana)).toBe(3 + 6 + 2);
+      // saves' statuses come from the same flag: no material read for them. Always three more, of
+      // one row each, for the unfinished attempt (P12.7, P33.2).
+      expect(await counted(erin)).toBe(3 + 6 + 1 + 3);
+      expect(await counted(alice)).toBe(3 + 6 + 1 + 3);
+      expect(await counted(hana)).toBe(3 + 6 + 3);
       // Nothing due: the plan reads the due queue, the saved count, the next review and its
       // material instead (1 + 1 + 1 + 4); no mistakes, so nothing more.
-      expect(await counted(bob)).toBe(3 + 7 + 2);
+      expect(await counted(bob)).toBe(3 + 7 + 3);
     });
   });
 });

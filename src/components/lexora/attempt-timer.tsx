@@ -4,22 +4,21 @@ import { useSyncExternalStore } from "react";
 
 import { Countdown } from "@/components/lexora/countdown";
 import { NativeSelect } from "@/components/ui/native-select";
+import type { TimerKeeper } from "@/lib/timer-keeper";
 import { TIMER_MINUTES_RANGE, spokenRemaining } from "@/writing/timer";
 import type { TimerSnapshot } from "@/writing/timer-store";
-
-import type { TimerKeeper } from "./timer-keeper";
 
 const [MIN, MAX] = TIMER_MINUTES_RANGE;
 const STEP = 5;
 
-/** 5 to 90 minutes in steps of 5, and the prompt's own length if it falls between them. */
+/** 5 to 90 minutes in steps of 5, and the suggested length if it falls between them. */
 function lengths(suggested: number) {
   const steps = Array.from({ length: (MAX - MIN) / STEP + 1 }, (_, i) => MIN + i * STEP);
   return steps.includes(suggested) ? steps : [...steps, suggested].sort((a, b) => a - b);
 }
 
 /** What a screen reader hears when the timer changes, once. */
-function announcement(from: TimerSnapshot["phase"], to: TimerSnapshot) {
+function announcement(from: TimerSnapshot["phase"], to: TimerSnapshot, timeUp: string) {
   switch (to.phase) {
     case "running":
       return from === "paused"
@@ -30,31 +29,43 @@ function announcement(from: TimerSnapshot["phase"], to: TimerSnapshot) {
     case "ready":
       return `Timer reset to ${to.minutes} minutes`;
     case "expired":
-      return "Time’s up. Your answer stays here and keeps saving.";
+      return timeUp;
   }
 }
 
 /**
- * A countdown above the learner's answer (P9.8a), at the prompt's suggested time unless the learner
- * picks another length. Running out stops it and says so: the answer stays and goes on saving.
+ * An attempt's countdown (P9.8a), above a Writing answer or a Reading passage (P33.4), at the
+ * suggested time unless the learner picks another length. Running out stops it and says so: the
+ * work stays and goes on saving.
  *
- * The editor opens the attempt's timer (P9.8b), because it also keeps the writing time the saves
- * will send.
+ * The lab opens the attempt's timer (P9.8b), because it also keeps the time the saves will send.
  */
-export function WritingTimer({
+export function AttemptTimer({
+  name,
   keeper,
   suggestedMinutes,
+  timeUp,
+  compact = false,
 }: {
+  /** The group's name: "Writing timer". */
+  name: string;
   keeper: TimerKeeper;
   suggestedMinutes: number;
+  /** What a screen reader hears when the time runs out. */
+  timeUp: string;
+  /** On a phone, icons without their words, to stand beside something else. */
+  compact?: boolean;
 }) {
   return (
     <Countdown
-      name="Writing timer"
+      name={name}
       startNoun="timer"
       controls={keeper}
-      announce={announcement}
-      readyContent={<ReadyLength keeper={keeper} suggestedMinutes={suggestedMinutes} />}
+      announce={(from, to) => announcement(from, to, timeUp)}
+      readyContent={
+        <ReadyLength keeper={keeper} suggestedMinutes={suggestedMinutes} compact={compact} />
+      }
+      compact={compact}
     />
   );
 }
@@ -63,14 +74,19 @@ export function WritingTimer({
 function ReadyLength({
   keeper,
   suggestedMinutes,
+  compact,
 }: {
   keeper: TimerKeeper;
   suggestedMinutes: number;
+  compact: boolean;
 }) {
   const { minutes: length } = useSyncExternalStore(keeper.subscribe, keeper.read, keeper.read);
   return (
     <>
-      <label htmlFor="timer-length" className="type-label text-muted-foreground">
+      <label
+        htmlFor="timer-length"
+        className={`type-label text-muted-foreground ${compact ? "max-sm:sr-only" : ""}`}
+      >
         Timer<span className="sr-only"> length</span>
       </label>
       <NativeSelect

@@ -10,6 +10,7 @@ export const TEST_PASSAGE = {
   id: "e2e-reading-passage",
   title: "E2E passage: the harbour lamp",
   text: `In the harbour ${EVIDENCE[0]}. For company ${EVIDENCE[1]}. The door had ${EVIDENCE[2]}. The town relied on it.`,
+  minutes: 20,
   evidence: EVIDENCE,
   /** A useful expression, shown only after checking: "rely on" is published language. */
   expression: { phrase: "relied on", sense: "rely-on.depend" },
@@ -58,6 +59,6 @@ export async function addTestPassages(sql: ReturnType<typeof postgres>) {
     (id, title, summary, topic, difficulty, paragraphs, question_groups, expressions, suggested_minutes, status,
      source_id, authored_by)
     values (${TEST_PASSAGE.id}, ${TEST_PASSAGE.title}, 'E2E summary.', 'transport', 'intermediate',
-            ${[TEST_PASSAGE.text]}, ${sql.json(GROUPS)}, ${sql.json([TEST_PASSAGE.expression])}, 20, 'published', 'lexora-editorial',
+            ${[TEST_PASSAGE.text]}, ${sql.json(GROUPS)}, ${sql.json([TEST_PASSAGE.expression])}, ${TEST_PASSAGE.minutes}, 'published', 'lexora-editorial',
             'e2e')`;
 }

@@ -9,7 +9,7 @@ const A = "0f8fad5b-d9cb-469f-a165-70867728950e";
 const B = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
 
 let drafts: typeof import("@/features/writing/draft-keeper");
-let timers: typeof import("@/features/writing/timer-keeper");
+let timers: typeof import("@/lib/timer-keeper");
 let helper: typeof import("@/features/writing/delete-attempt");
 let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>;
 /** What the server answers the DELETE. Saves fail, so a typed draft stays unsaved. */
@@ -42,7 +42,7 @@ beforeEach(async () => {
   vi.stubGlobal("fetch", fetchMock);
   vi.resetModules();
   drafts = await import("@/features/writing/draft-keeper");
-  timers = await import("@/features/writing/timer-keeper");
+  timers = await import("@/lib/timer-keeper");
   helper = await import("@/features/writing/delete-attempt");
 });
 afterEach(() => {

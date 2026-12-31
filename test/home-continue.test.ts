@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { DashboardView } from "@/features/dashboard/dashboard-view";
 import type { Home } from "@/server/learning/home";
 
-/** "Continue your draft" on Home (P12.7). Which attempt it is comes from PostgreSQL's tests. */
+/** "Continue where you left off" on Home (P12.7). Which attempt it is comes from PostgreSQL's tests. */
 const now = new Date("2026-12-22T12:00:00Z");
 const unfinished = {
   lab: "writing" as const,
@@ -23,12 +23,14 @@ const learner: Home = {
 };
 const render = (home: Home) => renderToStaticMarkup(createElement(DashboardView, { home, now }));
 
-describe("Continue your draft", () => {
+describe("Continue where you left off", () => {
   it("is one line that opens the attempt, before the bank", () => {
     const html = render(learner);
     expect(html).toMatch(/href="\/writing\/attempts\/w1"[^>]*>Not enough sleep</);
     expect(html).toContain("Writing · Edited 2 days ago");
-    expect(html.indexOf("Continue your draft")).toBeLessThan(html.indexOf("Your language bank"));
+    expect(html.indexOf("Continue where you left off")).toBeLessThan(
+      html.indexOf("Your language bank"),
+    );
   });
 
   it("says what a Speaking attempt still needs, also with an empty bank", () => {
@@ -37,8 +39,19 @@ describe("Continue your draft", () => {
     expect(html).toContain("Speaking · Saved 2 days ago, not rated yet");
   });
 
+  it("says how far a Reading attempt got", () => {
+    const html = render({
+      ...learner,
+      unfinished: { ...unfinished, lab: "reading", answered: 4, questions: 13 },
+    });
+    expect(html).toMatch(/href="\/reading\/attempts\/w1"/);
+    expect(html).toContain("Reading · 4 of 13 answered · Edited 2 days ago");
+  });
+
   it("isn't there without an unfinished attempt", () => {
-    expect(render({ ...learner, unfinished: null })).not.toContain("Continue your draft");
-    expect(render({ kind: "empty", unfinished: null })).not.toContain("Continue your draft");
+    expect(render({ ...learner, unfinished: null })).not.toContain("Continue where you left off");
+    expect(render({ kind: "empty", unfinished: null })).not.toContain(
+      "Continue where you left off",
+    );
   });
 });

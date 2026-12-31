@@ -29,6 +29,7 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
   const senseIds = ["a", "b", "c"].map((key) => `${itemId}.${key}`);
   const prompts = { task_1: `it-p1-${run}`, task_2: `it-p2-${run}` } as const;
   const questions = { part_1: `it-q1-${run}`, part_2: `it-q2-${run}` } as const;
+  const passageId = `it-r1-${run}`;
   const learner = `it-progress-a-${run}`;
   const other = `it-progress-b-${run}`;
   const fresh = `it-progress-c-${run}`;
@@ -108,6 +109,23 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
           : {}),
       })
       .returning({ id: mod.schema.speakingAttempts.id });
+    return row!.id;
+  }
+
+  /** An attempt on the test passage; with `correct`, checked an hour after it was started. */
+  async function read(userId: string, startedAt: Date, correct: number | null = null) {
+    const checkedAt = correct === null ? null : new Date(startedAt.getTime() + 60 * MINUTE);
+    const [row] = await mod.db
+      .insert(mod.schema.readingAttempts)
+      .values({
+        userId,
+        passageId,
+        startedAt,
+        updatedAt: checkedAt ?? startedAt,
+        answers: { a: "private" },
+        ...(checkedAt ? { checkedAt, correctCount: correct, questionCount: 13, marks: [] } : {}),
+      })
+      .returning({ id: mod.schema.readingAttempts.id });
     return row!.id;
   }
 
@@ -193,12 +211,35 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
         ...authored,
       })),
     );
+    await db.insert(schema.readingPassages).values({
+      id: passageId,
+      title: "The harbour",
+      summary: "Summary.",
+      topic: "work",
+      difficulty: "intermediate",
+      paragraphs: ["Text."],
+      questionGroups: [
+        {
+          type: "true_false_not_given",
+          questions: ["a", "b"].map((id) => ({
+            id,
+            statement: "Statement.",
+            answer: "true" as const,
+            evidence: "Text.",
+            reason: "private",
+          })),
+        },
+      ],
+      suggestedMinutes: 20,
+      ...authored,
+    });
   });
 
   afterAll(async () => {
     if (!mod) return;
     const { db, schema } = mod;
     await db.delete(schema.users).where(inArray(schema.users.id, [learner, other, fresh]));
+    await db.delete(schema.readingPassages).where(eq(schema.readingPassages.id, passageId));
     await db
       .delete(schema.speakingQuestions)
       .where(inArray(schema.speakingQuestions.id, Object.values(questions)));
@@ -212,7 +253,7 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
   });
 
   /** What the learner did. The other learner does more, at the same times. */
-  let ids: { report: string; essay: string; later: string; first: string; card: string };
+  let ids: Record<"report" | "essay" | "later" | "first" | "card" | "weak" | "strong", string>;
   beforeAll(async () => {
     const { db, schema } = mod;
     // Two sittings of saves: two an hour apart on day -20, one on day -3.
@@ -243,7 +284,11 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
     await speak(learner, "part_1", at(-3, 1), null);
     const card = await speak(learner, "part_2", at(-1), 6);
     await speak(other, "part_2", at(-2), 8, true);
-    ids = { report, essay, later, first, card };
+    const weak = await read(learner, at(-31), 6);
+    const strong = await read(learner, at(-12), 11);
+    await read(learner, at(-15));
+    await read(other, at(-12), 13);
+    ids = { report, essay, later, first, card, weak, strong };
   });
 
   it("counts recent practice in the last 28 days only", async () => {
@@ -251,11 +296,13 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
       reviews: 4,
       writing: 2,
       speaking: 3,
+      reading: 2,
     });
     expect(await mod.repo.recentPractice(other, NOW)).toEqual({
       reviews: 4,
       writing: 1,
       speaking: 1,
+      reading: 1,
     });
   });
 
@@ -308,6 +355,36 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
     ]);
   });
 
+  it("counts Reading attempts, and lists the checked ones with their scores", async () => {
+    expect(await mod.repo.readingCounts(learner)).toEqual({ attempts: 3, checked: 2 });
+    expect(await mod.repo.readingCounts(fresh)).toEqual({ attempts: 0, checked: 0 });
+    const results = await mod.repo.readingResults(learner, 5);
+    expect(results).toEqual([
+      {
+        attemptId: ids.strong,
+        title: "The harbour",
+        correctCount: 11,
+        questionCount: 13,
+        elapsedSeconds: 0,
+        checkedAt: at(-12, 60),
+      },
+      expect.objectContaining({ attemptId: ids.weak, correctCount: 6 }),
+    ]);
+    expect(await mod.repo.readingResults(learner, 1)).toEqual([results[0]]);
+  });
+
+  it("is there for a learner who has only read", async () => {
+    const attemptId = await read(fresh, at(-1));
+    expect(await mod.progress.loadProgress(fresh, NOW)).toMatchObject({
+      recent: { reading: 1 },
+      reading: { counts: { attempts: 1, checked: 0 }, results: [] },
+      activity: [{ kind: "reading_started", attemptId }],
+    });
+    await mod.db
+      .delete(mod.schema.readingAttempts)
+      .where(eq(mod.schema.readingAttempts.id, attemptId));
+  });
+
   it("lists what the learner did, newest first, with sittings as one event", async () => {
     const events = await mod.repo.recentActivity(learner, 50);
     expect(events.map(({ kind, at: when }) => [kind, when.toISOString()])).toEqual(
@@ -324,13 +401,18 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
         ["writing_started", at(-8)],
         ["writing_finished", at(-9)],
         ["writing_started", at(-10)],
+        ["reading_checked", at(-12, 60)],
+        ["reading_started", at(-12)],
+        ["reading_started", at(-15)],
         ["saved", at(-20, 10)],
+        ["reading_checked", at(-31, 60)],
+        ["reading_started", at(-31)],
         ["writing_started", at(-35)],
         ["reviewed", at(-40)],
       ].map(([kind, when]) => [kind, (when as Date).toISOString()]),
     );
     expect(events[2]).toMatchObject({ answers: 3, correct: 2 });
-    expect(events[12]).toMatchObject({ meanings: 2, latest: `progress-${run}` });
+    expect(events[15]).toMatchObject({ meanings: 2, latest: `progress-${run}` });
     expect(events[9]).toMatchObject({ attemptId: ids.essay, title: "My essay" });
     // A short list is the start of the long one.
     expect(await mod.repo.recentActivity(learner, 4)).toEqual(events.slice(0, 4));
@@ -356,7 +438,7 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
       title: "Question part_1",
       updatedAt: at(-3, 1),
     });
-    // Everything the other learner did is finished or rated.
+    // Everything the other learner did is finished, rated or checked.
     expect(await latest(other)).toBeNull();
     expect(await latest(fresh)).toBeNull();
 
@@ -373,7 +455,23 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
       title: "Mine",
       updatedAt: at(-2),
     });
+    // A Reading attempt is unfinished until it is checked, and gone once it is deleted.
     const { home } = mod;
+    const passage = await read(user, at(-1, 30));
+    expect(await latest(user)).toEqual({
+      lab: "reading",
+      attemptId: passage,
+      title: "The harbour",
+      updatedAt: at(-1, 30),
+      answered: 1,
+      questions: 2,
+    });
+    expect(await home.loadHome(user, NOW)).toMatchObject({ unfinished: { attemptId: passage } });
+    await read(user, at(-1), 13);
+    expect(await latest(user)).toMatchObject({ attemptId: passage });
+    await mod.db
+      .delete(mod.schema.readingAttempts)
+      .where(eq(mod.schema.readingAttempts.id, passage));
     expect(await home.loadHome(user, NOW)).toMatchObject({
       kind: "empty",
       unfinished: { attemptId: draft },
@@ -391,6 +489,7 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
     const attempts = (progress: typeof mine) => [
       ...progress!.writing.assessments.map((entry) => entry.attemptId),
       ...progress!.speaking.assessments.map((entry) => entry.attemptId),
+      ...progress!.reading.results.map((entry) => entry.attemptId),
       ...progress!.activity.flatMap((event) => ("attemptId" in event ? [event.attemptId] : [])),
     ];
     expect(attempts(theirs).filter((id) => attempts(mine).includes(id))).toEqual([]);
@@ -405,7 +504,11 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
         assessments: [{ previous: null }],
       },
     });
-    expect(theirs!.activity).toHaveLength(6);
+    expect(theirs!.reading).toMatchObject({
+      counts: { attempts: 1, checked: 1 },
+      results: [{ correctCount: 13 }],
+    });
+    expect(theirs!.activity).toHaveLength(8);
     expect(JSON.stringify([mine, theirs])).not.toContain("private");
   });
 });

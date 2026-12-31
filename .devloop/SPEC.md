@@ -445,6 +445,8 @@ Acceptance criteria:
 - After checking, every question shows the learner's answer, the right answer, a reason and its evidence in the passage.
 - The result is the number correct, never a band.
 - After checking, the passage's useful expressions are listed with links to their language pages and can be saved to the language bank (Phase 32).
+- The learner can use a timer, which never submits anything, and the time taken shows beside the score (Phase 33).
+- Reading attempts count in Progress, without averages or bands, and Home leads back to an unfinished one (Phase 33).
 - Passages are original text on true subjects, with their facts checked and the sources listed for the owner's review.
 
 ## Not in MVP (later)

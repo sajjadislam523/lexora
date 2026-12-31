@@ -23,7 +23,7 @@ type AttemptRow = typeof readingAttempts.$inferSelect;
 /** An attempt as lists show it: how far it got, never the answers themselves. */
 export type ReadingAttemptSummary = Pick<
   AttemptRow,
-  "id" | "passageId" | "correctCount" | "checkedAt" | "startedAt" | "updatedAt"
+  "id" | "passageId" | "correctCount" | "elapsedSeconds" | "checkedAt" | "startedAt" | "updatedAt"
 > & {
   title: string;
   /** Of the questions as they were when checked, or as they are now for an open attempt. */
@@ -34,7 +34,10 @@ export type ReadingAttemptSummary = Pick<
 export type OpenReadingAttempt = Pick<AttemptRow, "id" | "updatedAt"> & { answered: number };
 
 export type ReadingAttemptWithPassage = {
-  attempt: Pick<AttemptRow, "id" | "answers" | "revision" | "startedAt" | "updatedAt">;
+  attempt: Pick<
+    AttemptRow,
+    "id" | "answers" | "revision" | "elapsedSeconds" | "startedAt" | "updatedAt"
+  >;
   /** Its questions carry no answers, reasons or evidence, also after checking. */
   passage: ReadingPassage;
   /** The score and each question's result. Null until the learner has checked the attempt. */
@@ -68,10 +71,10 @@ const owned = (userId: string, attemptId: string) =>
   and(eq(readingAttempts.id, attemptId), eq(readingAttempts.userId, userId));
 
 /** Blank answers are never stored, so the keys are the answered questions. */
-const answered = sql<number>`(select count(*)::int from jsonb_object_keys(${readingAttempts.answers}))`;
+export const answered = sql<number>`(select count(*)::int from jsonb_object_keys(${readingAttempts.answers}))`;
 
 /** Counted in the database, so a list never reads the answer key. */
-const questionsNow = sql<number>`(select sum(jsonb_array_length(g -> 'questions'))::int from jsonb_array_elements(${readingPassages.questionGroups}) as g)`;
+export const questionsNow = sql<number>`(select sum(jsonb_array_length(g -> 'questions'))::int from jsonb_array_elements(${readingPassages.questionGroups}) as g)`;
 
 /**
  * Starts an attempt. Only a visible passage can be attempted: published, or a draft in local draft
@@ -120,6 +123,7 @@ export async function getReadingAttemptWithPassage(
         id: readingAttempts.id,
         answers: readingAttempts.answers,
         revision: readingAttempts.revision,
+        elapsedSeconds: readingAttempts.elapsedSeconds,
         startedAt: readingAttempts.startedAt,
         updatedAt: readingAttempts.updatedAt,
       },
@@ -201,6 +205,7 @@ export async function listReadingAttempts(
       correctCount: readingAttempts.correctCount,
       questionCount: sql<number>`coalesce(${readingAttempts.questionCount}, ${questionsNow})::int`,
       answered,
+      elapsedSeconds: readingAttempts.elapsedSeconds,
       checkedAt: readingAttempts.checkedAt,
       startedAt: readingAttempts.startedAt,
       updatedAt: readingAttempts.updatedAt,
@@ -222,6 +227,14 @@ export async function countReadingAttempts(userId: string): Promise<number> {
   return row?.total ?? 0;
 }
 
+/** The timer's time, unless the stored one is longer: another tab's, for example. */
+const longerTime = (elapsedSeconds: number | undefined) =>
+  elapsedSeconds === undefined
+    ? {}
+    : {
+        elapsedSeconds: sql`greatest(${readingAttempts.elapsedSeconds}, ${elapsedSeconds}::integer)`,
+      };
+
 function sameAnswers(a: ReadingAnswers, b: ReadingAnswers) {
   const ids = Object.keys(a);
   return ids.length === Object.keys(b).length && ids.every((id) => a[id] === b[id]);
@@ -233,16 +246,23 @@ function sameAnswers(a: ReadingAnswers, b: ReadingAnswers) {
  * (`saveWritingDraft`), so two tabs, a slow older request or an attempt being checked can never end
  * with older answers over newer. Saving the same answers again on the same revision is a retry
  * whose first answer was lost: it answers "saved" and writes nothing.
+ *
+ * `elapsedSeconds` is how long the timer has run (P33.3). It never lowers the stored time, and
+ * without it that stays.
  */
 export async function saveReadingAnswers(
   userId: string,
   attemptId: string,
-  input: { answers: ReadingAnswers; expectedRevision: number },
+  input: { answers: ReadingAnswers; expectedRevision: number; elapsedSeconds?: number },
 ): Promise<SaveAnswersResult> {
   if (!isUuid(attemptId)) return { status: "not_found" };
   const [saved] = await db
     .update(readingAttempts)
-    .set({ answers: input.answers, revision: input.expectedRevision + 1 })
+    .set({
+      answers: input.answers,
+      revision: input.expectedRevision + 1,
+      ...longerTime(input.elapsedSeconds),
+    })
     .where(
       and(
         owned(userId, attemptId),
@@ -280,7 +300,7 @@ export async function saveReadingAnswers(
 export async function checkReadingAttempt(
   userId: string,
   attemptId: string,
-  expectedRevision: number,
+  { revision: expectedRevision, elapsedSeconds }: { revision: number; elapsedSeconds?: number },
 ): Promise<CheckAttemptResult> {
   if (!isUuid(attemptId)) return { status: "not_found" };
   const read = async () => {
@@ -315,7 +335,13 @@ export async function checkReadingAttempt(
   const correctCount = marks.filter((mark) => mark.correct).length;
   const updated = await db
     .update(readingAttempts)
-    .set({ marks, correctCount, questionCount: marks.length, checkedAt: new Date() })
+    .set({
+      marks,
+      correctCount,
+      questionCount: marks.length,
+      checkedAt: new Date(),
+      ...longerTime(elapsedSeconds),
+    })
     .where(
       and(
         owned(userId, attemptId),

@@ -3,6 +3,7 @@ import type {
   OpenReadingAttempt,
   ReadingAttemptSummary,
 } from "@/server/repositories/reading-attempts";
+import { timedText } from "@/writing/timer";
 
 import { questionTotal } from "./passage-presentation";
 
@@ -33,12 +34,12 @@ export function emptyText(numbers: readonly number[]) {
 export const openAttemptText = (attempt: OpenReadingAttempt, total: number, now: Date) =>
   `${answeredText(attempt.answered, total)} · Edited ${daysAgo(attempt.updatedAt, now)}`;
 
-/** "9 of 13 correct · Checked 3 days ago", or how far an unchecked attempt got. */
+/** "9 of 13 correct · Timed for 24 minutes · Checked 3 days ago", or how far an unchecked attempt got. */
 export function attemptDetails(attempt: ReadingAttemptSummary, now: Date) {
-  const { checkedAt, correctCount, questionCount, answered, updatedAt } = attempt;
+  const { checkedAt, correctCount, questionCount, answered, elapsedSeconds, updatedAt } = attempt;
   return [
     checkedAt && correctCount !== null
-      ? `${scoreText(correctCount, questionCount)} · Checked ${daysAgo(checkedAt, now)}`
+      ? `${scoreText(correctCount, questionCount)}${elapsedSeconds > 0 ? ` · ${timedText(elapsedSeconds)}` : ""} · Checked ${daysAgo(checkedAt, now)}`
       : `${answered === 0 ? questionTotal(questionCount) + ", none answered" : answeredText(answered, questionCount)} · Edited ${daysAgo(updatedAt, now)}`,
   ];
 }

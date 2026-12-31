@@ -778,9 +778,10 @@ describe.skipIf(!hasDatabase)("mistake-focused practice (PostgreSQL)", () => {
           shared.items.filter((i) => i.reason.code === "recurring_mistake"),
       ).toHaveLength(2);
       // Home: counts, saves and mistakes (3), the plan without an evidence read of its own (2 + 4),
-      // then what names the mistakes (1): Phase 7.4's count. One evidence read in all.
+      // then what names the mistakes (1): Phase 7.4's count. The unfinished attempts are three more:
+      // Writing, Speaking and Reading (P33.2). One evidence read in all.
       const home = await counted(() => mod.home.loadHome(alice, NOW));
-      expect([home.length, evidenceReads(home)]).toEqual([12, 1]);
+      expect([home.length, evidenceReads(home)]).toEqual([13, 1]);
     });
   });
 

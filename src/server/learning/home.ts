@@ -68,7 +68,7 @@ export type Home =
   | { kind: "empty"; unfinished: UnfinishedAttempt | null }
   | {
       kind: "learner";
-      /** The latest unfinished Writing or Speaking attempt of the last 14 days (P12.7). */
+      /** The latest unfinished attempt in any lab, of the last 14 days (P12.7, P33.2). */
       unfinished: UnfinishedAttempt | null;
       ready: HomeReady;
       /** Saved, then learning, known and due when there are any: the bank's chip counts. */

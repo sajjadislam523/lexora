@@ -11,7 +11,7 @@ const A = "0f8fad5b-d9cb-469f-a165-70867728950e";
 const B = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
 const MINUTE = 60_000;
 
-let timers: typeof import("@/features/writing/timer-keeper");
+let timers: typeof import("@/lib/timer-keeper");
 let drafts: typeof import("@/features/writing/draft-keeper");
 let page: EventTarget & { visibilityState: string };
 let saves: { draft: string; revision: number; elapsedSeconds?: number }[];
@@ -38,7 +38,7 @@ beforeEach(async () => {
     }),
   );
   vi.resetModules();
-  timers = await import("@/features/writing/timer-keeper");
+  timers = await import("@/lib/timer-keeper");
   drafts = await import("@/features/writing/draft-keeper");
 });
 afterEach(() => {

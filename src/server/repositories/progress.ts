@@ -5,6 +5,8 @@ import { and, count, desc, eq, gt, gte, isNotNull, isNull, lte, sql } from "driz
 import { db } from "@/server/db/client";
 import {
   languageItems,
+  readingAttempts,
+  readingPassages,
   reviewLog,
   savedSenses,
   senses,
@@ -14,6 +16,7 @@ import {
   writingAttempts,
   writingPrompts,
 } from "@/server/db/schema";
+import { answered, questionsNow } from "@/server/repositories/reading-attempts";
 import type { SpeakingPart } from "@/speaking/schema/vocabulary";
 import type { SpeakingCriterion } from "@/speaking/self-assessment";
 import type { Criterion } from "@/writing/criteria";
@@ -31,12 +34,17 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** The window of "recent" practice. Whole elapsed days, not calendar ones: no time zones. */
 export const RECENT_DAYS = 28;
 
-export type RecentPractice = { reviews: number; writing: number; speaking: number };
+export type RecentPractice = {
+  reviews: number;
+  writing: number;
+  speaking: number;
+  reading: number;
+};
 
-/** Answers reviewed, and Writing and Speaking attempts begun, in the last `RECENT_DAYS`. */
+/** Answers reviewed, and Writing, Speaking and Reading attempts begun, in the last `RECENT_DAYS`. */
 export async function recentPractice(userId: string, now: Date): Promise<RecentPractice> {
   const since = new Date(now.getTime() - RECENT_DAYS * DAY_MS);
-  const [[reviews], [writing], [speaking]] = await Promise.all([
+  const [[reviews], [writing], [speaking], [reading]] = await Promise.all([
     db
       .select({ n: count() })
       .from(reviewLog)
@@ -49,8 +57,12 @@ export async function recentPractice(userId: string, now: Date): Promise<RecentP
       .select({ n: count() })
       .from(speakingAttempts)
       .where(and(eq(speakingAttempts.userId, userId), gte(speakingAttempts.createdAt, since))),
+    db
+      .select({ n: count() })
+      .from(readingAttempts)
+      .where(and(eq(readingAttempts.userId, userId), gte(readingAttempts.startedAt, since))),
   ]);
-  return { reviews: reviews!.n, writing: writing!.n, speaking: speaking!.n };
+  return { reviews: reviews!.n, writing: writing!.n, speaking: speaking!.n, reading: reading!.n };
 }
 
 /** Review answers in one seven-day period; `weeksAgo` 0 is the seven days up to now. */
@@ -242,6 +254,51 @@ export async function speakingAssessmentHistory(
   );
 }
 
+export type ReadingCounts = { attempts: number; checked: number };
+
+/** The learner's Reading attempts, and how many of them are checked. */
+export async function readingCounts(userId: string): Promise<ReadingCounts> {
+  const [row] = await db
+    .select({ attempts: count(), checked: count(readingAttempts.checkedAt) })
+    .from(readingAttempts)
+    .where(eq(readingAttempts.userId, userId));
+  return row!;
+}
+
+export type ReadingResultEntry = {
+  attemptId: string;
+  title: string;
+  correctCount: number;
+  questionCount: number;
+  /** How long the timer ran; 0 when it never did. */
+  elapsedSeconds: number;
+  checkedAt: Date;
+};
+
+/**
+ * The learner's latest checked Reading attempts, newest first (P33.1). Each stands on its own: a
+ * passage done again after seeing its answers gives a higher score, so none is compared with
+ * another. Never the passage's questions, which hold the answer key.
+ */
+export async function readingResults(userId: string, limit: number): Promise<ReadingResultEntry[]> {
+  return db
+    .select({
+      attemptId: readingAttempts.id,
+      title: readingPassages.title,
+      // The score and `checked_at` are set together (a check constraint), and only checked attempts
+      // are read.
+      correctCount: sql<number>`${readingAttempts.correctCount}`,
+      questionCount: sql<number>`${readingAttempts.questionCount}`,
+      elapsedSeconds: readingAttempts.elapsedSeconds,
+      checkedAt: sql<Date>`${readingAttempts.checkedAt}`.mapWith(readingAttempts.checkedAt),
+    })
+    .from(readingAttempts)
+    .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
+    .where(and(eq(readingAttempts.userId, userId), isNotNull(readingAttempts.checkedAt)))
+    .orderBy(desc(readingAttempts.checkedAt), desc(readingAttempts.id))
+    .limit(limit);
+}
+
 /** Reviews or saves this close together are one event. */
 const SITTING_MINUTES = 30;
 
@@ -262,11 +319,17 @@ export type ActivityEvent =
       attemptId: string;
       part: SpeakingPart;
       question: string;
+    }
+  | {
+      kind: "reading_started" | "reading_checked";
+      at: Date;
+      attemptId: string;
+      title: string;
     };
 
 /**
  * What the learner did, newest first (P12.5): review sittings, saves, and each thing they did with
- * a Writing or Speaking attempt. Reviews and saves are grouped into sittings, so one session isn't
+ * a Writing, Speaking or Reading attempt. Reviews and saves are grouped into sittings, so one session isn't
  * five rows. A removed save or a deleted attempt is gone from here too; review answers stay, as
  * everywhere (`review_log`).
  */
@@ -277,8 +340,10 @@ export async function recentActivity(userId: string, limit: number): Promise<Act
     taskType: writingPrompts.taskType,
     title: sql<string>`coalesce(${writingAttempts.title}, ${writingPrompts.title})`,
   };
-  const [reviews, saves, started, finished, assessed, speaking] = await Promise.all([
-    db.execute<{ at: string | Date; answers: number; correct: number }>(sql`
+  const reading = { attemptId: readingAttempts.id, title: readingPassages.title };
+  const [reviews, saves, started, finished, assessed, speaking, opened, checked] =
+    await Promise.all([
+      db.execute<{ at: string | Date; answers: number; correct: number }>(sql`
       with answers as (
         select ${reviewLog.reviewedAt} as at, ${reviewLog.outcome} as outcome,
                coalesce(${reviewLog.reviewedAt} - lag(${reviewLog.reviewedAt}) over (order by ${reviewLog.reviewedAt}) > ${gap}, true) as begins
@@ -290,7 +355,7 @@ export async function recentActivity(userId: string, limit: number): Promise<Act
              count(*) filter (where outcome = 'correct')::int as correct
       from sittings group by sitting order by 1 desc limit ${limit}
     `),
-    db.execute<{ at: string | Date; meanings: number; latest: string }>(sql`
+      db.execute<{ at: string | Date; meanings: number; latest: string }>(sql`
       with saves as (
         select ${savedSenses.savedAt} as at, ${languageItems.headword} as term, ${savedSenses.senseId} as sense_id,
                coalesce(${savedSenses.savedAt} - lag(${savedSenses.savedAt}) over (order by ${savedSenses.savedAt}) > ${gap}, true) as begins
@@ -305,44 +370,61 @@ export async function recentActivity(userId: string, limit: number): Promise<Act
              (array_agg(term order by at desc, sense_id))[1] as latest
       from sittings group by sitting order by 1 desc limit ${limit}
     `),
-    db
-      .select({ ...writing, at: writingAttempts.startedAt })
-      .from(writingAttempts)
-      .innerJoin(writingPrompts, eq(writingPrompts.id, writingAttempts.promptId))
-      .where(eq(writingAttempts.userId, userId))
-      .orderBy(desc(writingAttempts.startedAt))
-      .limit(limit),
-    db
-      .select({
-        ...writing,
-        at: sql<Date>`${writingAttempts.completedAt}`.mapWith(writingAttempts.completedAt),
-      })
-      .from(writingAttempts)
-      .innerJoin(writingPrompts, eq(writingPrompts.id, writingAttempts.promptId))
-      .where(and(eq(writingAttempts.userId, userId), isNotNull(writingAttempts.completedAt)))
-      .orderBy(desc(writingAttempts.completedAt))
-      .limit(limit),
-    db
-      .select({ ...writing, at: writingAssessments.createdAt })
-      .from(writingAssessments)
-      .innerJoin(writingAttempts, eq(writingAttempts.id, writingAssessments.attemptId))
-      .innerJoin(writingPrompts, eq(writingPrompts.id, writingAttempts.promptId))
-      .where(and(eq(writingAssessments.userId, userId), eq(writingAttempts.userId, userId)))
-      .orderBy(desc(writingAssessments.createdAt))
-      .limit(limit),
-    db
-      .select({
-        attemptId: speakingAttempts.id,
-        part: speakingQuestions.part,
-        question: speakingQuestions.question,
-        at: speakingAttempts.createdAt,
-      })
-      .from(speakingAttempts)
-      .innerJoin(speakingQuestions, eq(speakingQuestions.id, speakingAttempts.questionId))
-      .where(eq(speakingAttempts.userId, userId))
-      .orderBy(desc(speakingAttempts.createdAt))
-      .limit(limit),
-  ]);
+      db
+        .select({ ...writing, at: writingAttempts.startedAt })
+        .from(writingAttempts)
+        .innerJoin(writingPrompts, eq(writingPrompts.id, writingAttempts.promptId))
+        .where(eq(writingAttempts.userId, userId))
+        .orderBy(desc(writingAttempts.startedAt))
+        .limit(limit),
+      db
+        .select({
+          ...writing,
+          at: sql<Date>`${writingAttempts.completedAt}`.mapWith(writingAttempts.completedAt),
+        })
+        .from(writingAttempts)
+        .innerJoin(writingPrompts, eq(writingPrompts.id, writingAttempts.promptId))
+        .where(and(eq(writingAttempts.userId, userId), isNotNull(writingAttempts.completedAt)))
+        .orderBy(desc(writingAttempts.completedAt))
+        .limit(limit),
+      db
+        .select({ ...writing, at: writingAssessments.createdAt })
+        .from(writingAssessments)
+        .innerJoin(writingAttempts, eq(writingAttempts.id, writingAssessments.attemptId))
+        .innerJoin(writingPrompts, eq(writingPrompts.id, writingAttempts.promptId))
+        .where(and(eq(writingAssessments.userId, userId), eq(writingAttempts.userId, userId)))
+        .orderBy(desc(writingAssessments.createdAt))
+        .limit(limit),
+      db
+        .select({
+          attemptId: speakingAttempts.id,
+          part: speakingQuestions.part,
+          question: speakingQuestions.question,
+          at: speakingAttempts.createdAt,
+        })
+        .from(speakingAttempts)
+        .innerJoin(speakingQuestions, eq(speakingQuestions.id, speakingAttempts.questionId))
+        .where(eq(speakingAttempts.userId, userId))
+        .orderBy(desc(speakingAttempts.createdAt))
+        .limit(limit),
+      db
+        .select({ ...reading, at: readingAttempts.startedAt })
+        .from(readingAttempts)
+        .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
+        .where(eq(readingAttempts.userId, userId))
+        .orderBy(desc(readingAttempts.startedAt))
+        .limit(limit),
+      db
+        .select({
+          ...reading,
+          at: sql<Date>`${readingAttempts.checkedAt}`.mapWith(readingAttempts.checkedAt),
+        })
+        .from(readingAttempts)
+        .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
+        .where(and(eq(readingAttempts.userId, userId), isNotNull(readingAttempts.checkedAt)))
+        .orderBy(desc(readingAttempts.checkedAt))
+        .limit(limit),
+    ]);
   const events: ActivityEvent[] = [
     ...reviews.map((row) => ({ ...row, kind: "reviewed" as const, at: new Date(row.at) })),
     ...saves.map((row) => ({ ...row, kind: "saved" as const, at: new Date(row.at) })),
@@ -350,6 +432,8 @@ export async function recentActivity(userId: string, limit: number): Promise<Act
     ...finished.map((row) => ({ ...row, kind: "writing_finished" as const })),
     ...started.map((row) => ({ ...row, kind: "writing_started" as const })),
     ...speaking.map((row) => ({ ...row, kind: "speaking_saved" as const })),
+    ...checked.map((row) => ({ ...row, kind: "reading_checked" as const })),
+    ...opened.map((row) => ({ ...row, kind: "reading_started" as const })),
   ];
   return events.sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, limit);
 }
@@ -358,24 +442,23 @@ export async function recentActivity(userId: string, limit: number): Promise<Act
 export const UNFINISHED_DAYS = 14;
 
 export type UnfinishedAttempt = {
-  lab: "writing" | "speaking";
   attemptId: string;
-  /** The learner's title or the prompt's; or the Speaking question. */
+  /** The learner's title or the prompt's; the Speaking question; or the passage's title. */
   title: string;
   updatedAt: Date;
-};
+} & ({ lab: "writing" | "speaking" } | { lab: "reading"; answered: number; questions: number });
 
 /**
- * The learner's latest unfinished attempt, or null (P12.7): a Writing draft, or a Speaking answer
- * saved without its self-assessment, last changed in the past `UNFINISHED_DAYS`. Two reads of one
- * row, each on its `(user_id, updated_at)` index.
+ * The learner's latest unfinished attempt, or null (P12.7): a Writing draft, a Speaking answer
+ * saved without its self-assessment, or an unchecked Reading attempt (P33.2), last changed in the past `UNFINISHED_DAYS`. Three reads of
+ * one row, each on its `(user_id, updated_at)` index.
  */
 export async function latestUnfinishedAttempt(
   userId: string,
   now: Date,
 ): Promise<UnfinishedAttempt | null> {
   const since = new Date(now.getTime() - UNFINISHED_DAYS * DAY_MS);
-  const [[writing], [speaking]] = await Promise.all([
+  const [[writing], [speaking], [reading]] = await Promise.all([
     db
       .select({
         attemptId: writingAttempts.id,
@@ -410,9 +493,30 @@ export async function latestUnfinishedAttempt(
       )
       .orderBy(desc(speakingAttempts.updatedAt), desc(speakingAttempts.id))
       .limit(1),
+    db
+      .select({
+        attemptId: readingAttempts.id,
+        title: readingPassages.title,
+        updatedAt: readingAttempts.updatedAt,
+        answered,
+        questions: questionsNow,
+      })
+      .from(readingAttempts)
+      .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
+      .where(
+        and(
+          eq(readingAttempts.userId, userId),
+          isNull(readingAttempts.checkedAt),
+          gt(readingAttempts.updatedAt, since),
+        ),
+      )
+      .orderBy(desc(readingAttempts.updatedAt), desc(readingAttempts.id))
+      .limit(1),
   ]);
-  if (writing && !(speaking && speaking.updatedAt > writing.updatedAt)) {
-    return { lab: "writing", ...writing };
-  }
-  return speaking ? { lab: "speaking", ...speaking } : null;
+  const latest: UnfinishedAttempt[] = [
+    ...(writing ? [{ lab: "writing" as const, ...writing }] : []),
+    ...(speaking ? [{ lab: "speaking" as const, ...speaking }] : []),
+    ...(reading ? [{ lab: "reading" as const, ...reading }] : []),
+  ];
+  return latest.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0] ?? null;
 }

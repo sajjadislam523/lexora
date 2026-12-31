@@ -334,6 +334,8 @@
   /* A sticky pane's height: the window less the top bar, 16px above and the page's 48px below, so
      its top stays in view at the end of the page. */
   --spacing-pane: calc(100dvh - 7rem);
+  /* The same under a 56px bar that sticks below the top bar: the Reading attempt's timer. */
+  --spacing-pane-below-bar: calc(100dvh - 10rem);
 
   /* Section rhythm — vertical space between page regions */
   --spacing-section-sm: 3rem; /* 48px: between groups inside a page */

@@ -77,3 +77,13 @@ Use Vercel Instant Rollback to the `v0.31.0` deployment. Leave the column in pla
 ## What was rehearsed
 
 On 31 December 2026, on a scratch database: `v0.31.0` migrated and imported, with one attempt; then this branch's migration and import. One migration was applied, each passage got its eight links, the attempt stayed, and the passages' text and questions were identical before and after. A second import found nothing to do.
+
+## 8. Release record (31 December 2026)
+
+Recorded by Claude Code from GitHub, Vercel and the live site.
+
+- **Migration: not confirmed yet.** It should have run before the label. Claude Code can't see production's database.
+- **Label and merge.** The owner added `owner-approved` to PR #274 (head `7259b56`) at 21:01 UTC. CI ran every check, merged it as `e5f2168` at 21:16 UTC and tagged `v0.32.0`, which points at the merge commit.
+- **Deploy.** Vercel's production deployment of `e5f2168` was ready at 21:17 UTC. Signed out, the landing page, Explore, Sign-in and the page of "rely on" load, and `/reading` asks for a sign-in.
+- **Content import: not confirmed yet.** Until it runs, a checked passage shows no useful expressions. If the owner follows the combined release steps, one import at the end covers this phase too.
+- **Not checked yet:** the smoke test in section 6.

@@ -37,22 +37,30 @@ function readySentence(ready: HomeReady) {
   return `${readyCount(ready)} ${ready.count === 1 && !ready.atLeast ? "is" : "are"} ready to review.`;
 }
 
+/** What is left to do, and when the learner last did some of it. */
+function unfinishedText(attempt: UnfinishedAttempt, now: Date) {
+  const when = daysAgo(attempt.updatedAt, now);
+  switch (attempt.lab) {
+    case "writing":
+      return `Writing · Edited ${when}`;
+    case "speaking":
+      return `Speaking · Saved ${when}, not rated yet`;
+    case "reading":
+      return `Reading · ${attempt.answered} of ${attempt.questions} answered · Edited ${when}`;
+  }
+}
+
 /** The one unfinished attempt worth going back to, as one line (P12.7). Never a list or a button. */
-function ContinueDraft({ attempt, now }: { attempt: UnfinishedAttempt; now: Date }) {
-  const writing = attempt.lab === "writing";
+function ContinueAttempt({ attempt, now }: { attempt: UnfinishedAttempt; now: Date }) {
   return (
     <section aria-labelledby="continue-title">
-      <SectionHeading id="continue-title" title="Continue your draft" />
+      <SectionHeading id="continue-title" title="Continue where you left off" />
       <AttemptList>
         <AttemptRow
           id="unfinished"
           href={`/${attempt.lab}/attempts/${attempt.attemptId}`}
           name={attempt.title}
-          details={[
-            writing
-              ? `Writing · Edited ${daysAgo(attempt.updatedAt, now)}`
-              : `Speaking · Saved ${daysAgo(attempt.updatedAt, now)}, not rated yet`,
-          ]}
+          details={[unfinishedText(attempt, now)]}
         />
       </AttemptList>
     </section>
@@ -202,7 +210,7 @@ export function DashboardView({
         </section>
         {home.unfinished ? (
           <div className="max-w-reading">
-            <ContinueDraft attempt={home.unfinished} now={now} />
+            <ContinueAttempt attempt={home.unfinished} now={now} />
           </div>
         ) : null}
       </PageContainer>
@@ -251,7 +259,7 @@ export function DashboardView({
           )}
         </section>
 
-        {unfinished ? <ContinueDraft attempt={unfinished} now={now} /> : null}
+        {unfinished ? <ContinueAttempt attempt={unfinished} now={now} /> : null}
 
         <section aria-labelledby="bank-title">
           <SectionHeading
