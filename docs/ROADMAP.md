@@ -935,7 +935,7 @@ Phase 33 has a [detailed plan](specs/phase-33-reading-progress.md), written on 3
 
 Phase 34 has a [detailed plan](specs/phase-34-question-types.md), written on 31 December 2026. The owner accepted it the same day, and approved its two passages ([worksheet](specs/phase-34-content-review.md)). It is built on `phase/34-question-types` and waits for the releases of Phases 32 and 33 ([runbook](specs/phase-34-release-runbook.md)).
 
-Phase 35 has a [detailed plan](specs/phase-35-full-reading-practice.md), written on 31 December 2026. It waits for the owner's decisions.
+Phase 35 has a [detailed plan](specs/phase-35-full-reading-practice.md), written on 31 December 2026. The owner accepted it the same day, and it is being built on `phase/35-full-reading-practice`. Its release waits for Phases 32 to 34.
 
 ### Writing Lab ⬜
 

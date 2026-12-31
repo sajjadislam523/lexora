@@ -1,6 +1,6 @@
 # Phase 35 — Full Reading Practice: plan
 
-Written: 31 December 2026 · For: the owner · Release: `v0.35.0` · Status: **waiting for the owner's decisions.** Nothing is built.
+Written: 31 December 2026 · For: the owner · Release: `v0.35.0` · Status: **accepted on 31 December 2026, and being built.** Its release waits for Phases 32 to 34.
 
 The owner asked for this plan on 31 December 2026 ("Plan Phase 35"). This is the last of the five phases in the [Reading Lab plan](phase-31-reading-lab.md#4-the-phases).
 
@@ -12,6 +12,8 @@ The owner asked for this plan on 31 December 2026 ("Plan Phase 35"). This is the
 - **What it needs from you:** the decisions in section 2, your review of three new passages, one migration, the label, and one import.
 
 ## 2. Your decisions
+
+All six recommendations, and the three subjects in section 4, were accepted on 31 December 2026. Publishing the passages, the migrations on the live database, the labels, the imports and the releases each still need the owner's own yes.
 
 | #   | Question                                              | Recommendation                                                                                                                                                                                                                                                                                                                                       |
 | --- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
