@@ -1,16 +1,15 @@
 import "server-only";
 
-import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, isNull, sql } from "drizzle-orm";
 
 import type { ReadingAnswers } from "@/reading/answers";
 import type { PassageExpression } from "@/reading/schema/content";
 import { markAnswers, type QuestionResult, resultsOf } from "@/reading/marking";
 import { countQuestions, isOpinionPiece, withoutAnswers } from "@/reading/questions";
-import { visibleContentStatuses } from "@/server/content/draft-preview";
 import { db } from "@/server/db/client";
 import { readingAttempts, readingPassages } from "@/server/db/schema";
 import { isUuid } from "@/server/repositories/ids";
-import type { ReadingPassage } from "@/server/repositories/reading-passages";
+import { isVisiblePassage, type ReadingPassage } from "@/server/repositories/reading-passages";
 
 /**
  * Reading attempts (docs/specs/phase-31-reading-lab.md). Every function takes the user ID
@@ -78,7 +77,7 @@ export const questionsNow = sql<number>`(select sum(jsonb_array_length(g -> 'que
 
 /**
  * Starts an attempt. Only a visible passage can be attempted: published, or a draft in local draft
- * preview (`includeDrafts`, from `showDrafts()`); never a retired one. Null when it isn't visible or
+ * preview (`includeDrafts`, from `showDrafts()`); never a retired one or one kept for a test. Null when it isn't visible or
  * doesn't exist.
  */
 export async function createReadingAttempt(
@@ -89,12 +88,7 @@ export async function createReadingAttempt(
   const [passage] = await db
     .select({ id: readingPassages.id })
     .from(readingPassages)
-    .where(
-      and(
-        eq(readingPassages.id, passageId),
-        inArray(readingPassages.status, [...visibleContentStatuses(options.includeDrafts)]),
-      ),
-    )
+    .where(and(eq(readingPassages.id, passageId), isVisiblePassage(options.includeDrafts)))
     .limit(1);
   if (!passage) return null;
   const [attempt] = await db

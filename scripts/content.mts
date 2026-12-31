@@ -41,10 +41,11 @@ async function validate(): Promise<ValidatedContent | undefined> {
     speakingQuestions,
     speakingModelAnswers,
     readingPassages,
+    readingTests,
   } = result.content;
   const senses = items.reduce((total, item) => total + item.senses.length, 0);
   console.log(
-    `✓ content is valid: ${items.length} items, ${senses} senses, ${intents.length} intents, ${writingPrompts.length} writing prompts, ${writingModelAnswers.length} model answers, ${speakingQuestions.length} speaking questions, ${speakingModelAnswers.length} speaking model answers, ${readingPassages.length} reading passages, ${sources.length} sources`,
+    `✓ content is valid: ${items.length} items, ${senses} senses, ${intents.length} intents, ${writingPrompts.length} writing prompts, ${writingModelAnswers.length} model answers, ${speakingQuestions.length} speaking questions, ${speakingModelAnswers.length} speaking model answers, ${readingPassages.length} reading passages, ${readingTests.length} reading tests, ${sources.length} sources`,
   );
   return result.content;
 }

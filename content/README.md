@@ -543,6 +543,22 @@ expressions: # optional, 4–10 useful expressions shown after checking (Phase 3
 - **Facts.** Check every fact against at least one reputable source and list it in `references`. Where sources disagree, leave the detail out or say that accounts differ. No invented studies, experts or figures.
 - **Two readers.** Before the owner's review, a second reader answers the questions without the key. A question they answer differently is changed, not argued for.
 
+### Full practice
+
+A full practice (Phase 35) is one file per test in `reading/tests/`: three passages taken as one sitting of 60 minutes.
+
+```yaml
+id: reading-test-one # = file name; permanent
+title: Full practice 1
+status: draft # draft · published · retired
+passages: [reading-first, reading-second, reading-third] # in the order of the test, from the easiest
+```
+
+- **Together** the passages have exactly 40 questions and 2,150–2,750 words. A published test has published passages, and a passage is in one test only.
+- **Its passages are kept for it.** They don't appear in the Reading Lab's list, and can't be practised by themselves, until the test is retired.
+- **A published test's passages never change**, because sittings read their order from it. Retire the test and add another instead.
+- **Reviews and sources** are the passages' own.
+
 ## Provenance
 
 - Every item names a `source` from `sources.yaml`; the source must permit each use (definitions, examples, relations, notes, mistakes).
@@ -592,7 +608,7 @@ Checked automatically, for drafts as well as published content (drafts only skip
 4. It writes inverse relations, rebuilds the full-text search vectors, stores whether Practice can offer each sense (`has_exercise`: published, with at least one exercise its content generates) and records a release (git commit, checksum, counts, including `writingPrompts`, `writingModelAnswers` and `speakingQuestions`) in `content_releases`.
 5. After the commit, it refreshes PostgreSQL's statistics for the content tables (`analyze`), so search is planned for the new row counts straight away instead of after autovacuum.
 
-Reading passages are written last, with their questions and answers as one field; `references` stay in the file. The refusals in step 2 cover them too: a published passage can't go missing or return to draft, and a draft with learner attempts can't be deleted.
+Reading passages are written last, with their questions and answers as one field; `references` stay in the file. The refusals in step 2 cover them too: a published passage can't go missing or return to draft, and a draft with learner attempts can't be deleted. Tests come after them, with the same refusals, and one more: a published test keeps its passages.
 
 The production procedure is in the main [README](../README.md#production-vercel--neon).
 

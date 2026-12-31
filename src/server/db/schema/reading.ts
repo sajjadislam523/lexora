@@ -11,6 +11,7 @@ import {
   smallint,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -81,6 +82,58 @@ export const readingPassages = pgTable(
   ],
 );
 
+/**
+ * A full practice (Phase 35, docs/specs/phase-35-full-reading-practice.md): three passages taken as
+ * one sitting. Global content, like the passages. While it isn't retired, its passages are read
+ * only in a sitting, never by themselves (reading-passages.ts).
+ */
+export const readingTests = pgTable("reading_tests", {
+  id: text().primaryKey(),
+  title: text().notNull(),
+  /** In the order of the test. The importer checks that they exist, and never changes a published test's. */
+  passageIds: text().array().notNull(),
+  status: contentStatus().notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/**
+ * A learner's sitting of a test: three ordinary attempts held together, handed in at once. Its
+ * clock is `ends_at`, set when it starts, so it runs on while the page is closed.
+ */
+export const readingSittings = pgTable(
+  "reading_sittings",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    testId: text()
+      .notNull()
+      .references(() => readingTests.id, { onDelete: "restrict" }),
+    startedAt: createdAt(),
+    endsAt: timestamp({ withTimezone: true }).notNull(),
+    /** Set once, when the learner hands the three passages in. */
+    checkedAt: timestamp({ withTimezone: true }),
+    /** The score of the answers given within the time. The score at the end is the attempts' own. */
+    correctInTime: smallint(),
+  },
+  (table) => [
+    // One open sitting of a test for each learner, so that starting again can't turn back the clock.
+    uniqueIndex("reading_sittings_open_idx")
+      .on(table.userId, table.testId)
+      .where(sql`${table.checkedAt} is null`),
+    index("reading_sittings_user_started_idx").on(table.userId, table.startedAt.desc()),
+    index("reading_sittings_test_idx").on(table.testId),
+    check("reading_sittings_ends", sql`${table.endsAt} > ${table.startedAt}`),
+    check(
+      "reading_sittings_checked_complete",
+      sql`num_nulls(${table.checkedAt}, ${table.correctInTime}) in (0, 2)`,
+    ),
+    check("reading_sittings_score", sql`${table.correctInTime} >= 0`),
+  ],
+);
+
 /** One question's mark, as it was given when the attempt was checked. */
 export type ReadingMark = { question: string; answer: string; correct: boolean };
 
@@ -94,8 +147,12 @@ export const readingAttempts = pgTable(
     passageId: text()
       .notNull()
       .references(() => readingPassages.id, { onDelete: "restrict" }),
+    /** The sitting it belongs to (Phase 35); null for a passage practised by itself. */
+    sittingId: uuid().references(() => readingSittings.id, { onDelete: "cascade" }),
     /** The learner's answers by question ID; a question without one is unanswered. */
     answers: jsonb().$type<Record<string, string>>().notNull().default({}),
+    /** In a sitting: the answers as they were when its time ended, once a later save changed them. */
+    answersInTime: jsonb().$type<Record<string, string>>(),
     /** Counts the saves: a save based on an older one is refused, as in Writing. */
     revision: integer().notNull().default(0),
     /** How long the learner's timer ran on the attempt (P33.3); 0 when it never did. It never goes down. */
@@ -112,6 +169,7 @@ export const readingAttempts = pgTable(
   (table) => [
     index("reading_attempts_user_updated_idx").on(table.userId, table.updatedAt.desc()),
     index("reading_attempts_passage_idx").on(table.passageId),
+    uniqueIndex("reading_attempts_sitting_idx").on(table.sittingId, table.passageId),
     check("reading_attempts_revision", sql`${table.revision} >= 0`),
     check("reading_attempts_elapsed", sql`${table.elapsedSeconds} >= 0`),
     check(

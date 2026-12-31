@@ -188,3 +188,42 @@ export function readingFilesWith(
     })),
   ];
 }
+
+export const TEST_ID = "reading-test-harbours";
+export const TEST_PASSAGE_IDS = ["reading-port", "reading-dock", "reading-quay"];
+
+type TestFiles = { test: PassageData; passages: Record<string, PassageData> };
+
+/** A full practice (Phase 35): the fixture's passage three times, longer, with 13, 13 and 14 questions. */
+export function readingTestFixture(): TestFiles {
+  const passages = Object.fromEntries(
+    TEST_PASSAGE_IDS.map((id, i) => {
+      const data = passage(id, `A test about harbours, part ${i + 1}`);
+      data.paragraphs = data.paragraphs.map((p: string) => `${p} ${"more ".repeat(35).trim()}.`);
+      for (let n = 0; n < (i === 2 ? 4 : 3); n++) {
+        const id = `extra-${n + 1}`;
+        data.groups[0].questions.push(tfng(id, `Statement ${n}.`, "true", "Visitors arrive by"));
+      }
+      return [id, data];
+    }),
+  );
+  const test = {
+    id: TEST_ID,
+    title: "Full practice about harbours",
+    status: "published",
+    passages: [...TEST_PASSAGE_IDS],
+  };
+  return { test, passages };
+}
+
+/** `readingFilesWith`, plus the full practice, after `mutate` breaks one rule. */
+export function testFilesWith(mutate?: (files: TestFiles) => void): ContentFile[] {
+  const files = readingTestFixture();
+  mutate?.(files);
+  return [
+    ...readingFilesWith((all) => void Object.assign(all, files.passages)),
+    ...(files.test.id
+      ? [{ path: `reading/tests/${TEST_ID}.yaml`, source: stringify(files.test) }]
+      : []),
+  ];
+}

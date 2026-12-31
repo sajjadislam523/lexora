@@ -34,6 +34,32 @@ describe.skipIf(!process.env.DATABASE_URL)("Reading passages for learners (Postg
     expect((await listed(true)).sort()).toEqual([rows.ids.published, rows.ids.draft].sort());
   });
 
+  it("keeps a test's passages out of the lab until the test is retired", async () => {
+    const { eq } = await import("drizzle-orm");
+    const attempts = await import("@/server/repositories/reading-attempts");
+    const id = `it-test-${rows.ids.published}`;
+    const passageIds = [rows.ids.published, "other", "another"];
+    await database.db.insert(schema.readingTests).values({
+      id,
+      title: "A test",
+      passageIds,
+      status: "draft",
+    });
+    const visible = { includeDrafts: true };
+    try {
+      expect(await listed(true)).toEqual([rows.ids.draft]);
+      expect(await repository.getReadingPassage(rows.ids.published, visible)).toBeNull();
+      expect(await attempts.createReadingAttempt("nobody", rows.ids.published, visible)).toBeNull();
+      await database.db
+        .update(schema.readingTests)
+        .set({ status: "retired" })
+        .where(eq(schema.readingTests.id, id));
+      expect(await listed(false)).toEqual([rows.ids.published]);
+    } finally {
+      await database.db.delete(schema.readingTests).where(eq(schema.readingTests.id, id));
+    }
+  });
+
   it("lists neither the text nor the questions, only their number", async () => {
     const passages = await repository.listReadingPassages({ includeDrafts: false });
     const passage = passages.find(({ id }) => id === rows.ids.published)!;

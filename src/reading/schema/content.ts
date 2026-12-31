@@ -42,6 +42,8 @@ import {
   READING_LIMITS,
   SPARE_HEADINGS,
   SUGGESTED_MINUTES_RANGE,
+  TEST_ID_PREFIX,
+  TEST_PASSAGES,
   TRUTH_VALUES,
   VIEW_VALUES,
   type ParagraphId,
@@ -203,6 +205,10 @@ export type PassageExpression = z.output<typeof expressionSchema>;
 
 const words = (value: string) => value.split(/\s+/).filter(Boolean).length;
 
+/** The words of a passage's text. */
+export const passageWords = ({ paragraphs }: { paragraphs: readonly string[] }) =>
+  paragraphs.reduce((n, paragraph) => n + words(paragraph), 0);
+
 /** Occurrences of `phrase` in the paragraphs, exact case. */
 function timesFound(paragraphs: readonly string[], phrase: string) {
   return paragraphs.reduce((n, paragraph) => n + paragraph.split(phrase).length - 1, 0);
@@ -234,10 +240,10 @@ export const readingPassageSchema = z
     const issue = (path: (string | number)[], message: string) =>
       ctx.addIssue({ code: "custom", path, message });
 
-    if (!passage.id.startsWith(PASSAGE_ID_PREFIX)) {
-      issue(["id"], `must start with "${PASSAGE_ID_PREFIX}"`);
+    if (!passage.id.startsWith(PASSAGE_ID_PREFIX) || passage.id.startsWith(TEST_ID_PREFIX)) {
+      issue(["id"], `must start with "${PASSAGE_ID_PREFIX}", and not with "${TEST_ID_PREFIX}"`);
     }
-    const length = passage.paragraphs.reduce((n, paragraph) => n + words(paragraph), 0);
+    const length = passageWords(passage);
     if (length < PASSAGE_WORDS[0] || length > PASSAGE_WORDS[1]) {
       issue(["paragraphs"], `has ${length} words; a passage has ${PASSAGE_WORDS.join(" to ")}`);
     }
@@ -381,3 +387,18 @@ export const readingPassageSchema = z
   });
 
 export type ReadingPassageFile = z.output<typeof readingPassageSchema>;
+
+/**
+ * A full practice: `content/reading/tests/*.yaml` (Phase 35). Only a list: its passages carry the
+ * sources and the reviews. What the three make together is checked across files, in the validator.
+ */
+export const readingTestSchema = z.strictObject({
+  /** Permanent: `reading-test-…`, equal to the file name. */
+  id: key.refine((id) => id.startsWith(TEST_ID_PREFIX), `must start with "${TEST_ID_PREFIX}"`),
+  title: shortText(READING_LIMITS.titleChars),
+  status: z.enum(CONTENT_STATUSES),
+  /** In the order of the test, from the easiest. */
+  passages: z.array(key).length(TEST_PASSAGES),
+});
+
+export type ReadingTestFile = z.output<typeof readingTestSchema>;
