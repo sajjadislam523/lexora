@@ -126,6 +126,8 @@ const expressionSchema = z.strictObject({
   sense: senseRef,
 });
 
+export type PassageExpression = z.output<typeof expressionSchema>;
+
 const words = (value: string) => value.split(/\s+/).filter(Boolean).length;
 
 /** Occurrences of `phrase` in the paragraphs, exact case. */

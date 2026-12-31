@@ -14,7 +14,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-import type { QuestionGroup } from "@/reading/schema/content";
+import type { PassageExpression, QuestionGroup } from "@/reading/schema/content";
 import { READING_DIFFICULTIES } from "@/reading/schema/vocabulary";
 
 import { users } from "./auth";
@@ -52,6 +52,11 @@ export const readingPassages = pgTable(
      * leaves them out.
      */
     questionGroups: jsonb().$type<QuestionGroup[]>().notNull(),
+    /**
+     * Useful expressions and the meanings they have in the passage (Phase 32). Like the answers,
+     * never sent to the browser before checking.
+     */
+    expressions: jsonb().$type<PassageExpression[]>().notNull().default([]),
     suggestedMinutes: integer().notNull(),
     status: contentStatus().notNull(),
     replacedBy: text(),
