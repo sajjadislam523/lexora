@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { loadRecentAttempts } from "@/features/reading/load-attempts";
 import { loadPassages } from "@/features/reading/load-passages";
+import { loadTests } from "@/features/reading/load-sittings";
 import { ReadingDashboard } from "@/features/reading/reading-dashboard";
 import { requireSession } from "@/server/auth/session";
 
@@ -14,5 +15,8 @@ export default async function ReadingPage() {
   const session = await requireSession();
   // Awaited inside the dashboard's Suspense boundary.
   const attempts = loadRecentAttempts(session.user.id);
-  return <ReadingDashboard passages={await loadPassages()} attempts={attempts} now={new Date()} />;
+  const [passages, tests] = await Promise.all([loadPassages(), loadTests()]);
+  return (
+    <ReadingDashboard passages={passages} tests={tests} attempts={attempts} now={new Date()} />
+  );
 }

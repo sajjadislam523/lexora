@@ -11,7 +11,7 @@ import { hasLetters } from "@/reading/questions";
 import type { ReadingAttemptWithPassage } from "@/server/repositories/reading-attempts";
 
 import { AnswerSheet } from "./answer-sheet";
-import { attemptHref } from "./attempt-presentation";
+import { attemptHref, sittingHref } from "./attempt-presentation";
 import { AttemptWorkspace } from "./attempt-workspace";
 import { passageFacts, passageHref, passageLength, READING_HREF } from "./passage-presentation";
 import { PassageText } from "./passage-text";
@@ -27,11 +27,14 @@ export function ReadingAttemptView({
   passage,
   result,
   expressions,
+  sitting = null,
   canStartAgain,
   now,
-}: ReadingAttemptWithPassage & {
+}: Omit<ReadingAttemptWithPassage, "sittingId"> & {
   /** A checked attempt's useful expressions (P32.3). Null when they couldn't be read. */
   expressions: PassageLanguage[] | null;
+  /** The full practice it was part of (P35.3): handed in, or the page wouldn't show it. */
+  sitting?: { id: string; position: number; firstNumber: number } | null;
   /** Whether the learner may still attempt the passage: false once it is retired. */
   canStartAgain: boolean;
   now: Date;
@@ -39,11 +42,17 @@ export function ReadingAttemptView({
   return (
     <PageContainer className="space-y-6">
       <div className="space-y-4">
-        <BackLink href={passageHref(passage.id)}>About this passage</BackLink>
+        {sitting ? (
+          <BackLink href={sittingHref(sitting.id)}>Your full practice</BackLink>
+        ) : (
+          <BackLink href={passageHref(passage.id)}>About this passage</BackLink>
+        )}
         <PageHeader
           eyebrow={
             <div className="flex flex-wrap items-center gap-2">
-              <p className="type-overline text-subtle-foreground">Your attempt</p>
+              <p className="type-overline text-subtle-foreground">
+                {sitting ? `Full practice, passage ${sitting.position}` : "Your attempt"}
+              </p>
               {passage.status === "draft" ? <DraftBadge /> : null}
             </div>
           }
@@ -74,7 +83,8 @@ export function ReadingAttemptView({
               passageId={passage.id}
               groups={passage.groups}
               result={result}
-              elapsedSeconds={attempt.elapsedSeconds}
+              elapsedSeconds={sitting ? null : attempt.elapsedSeconds}
+              firstNumber={sitting?.firstNumber}
               expressions={expressions}
               canStartAgain={canStartAgain}
               now={now}

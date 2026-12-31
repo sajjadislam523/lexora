@@ -17,6 +17,10 @@ export const historyHref = (page: number) =>
 
 export const attemptHref = (id: string) => `/reading/attempts/${id}`;
 
+/** A full practice's page, and a sitting's (Phase 35). */
+export const testHref = (id: string) => `/reading/tests/${id}`;
+export const sittingHref = (id: string) => `/reading/sittings/${id}`;
+
 /** "4 of 13 answered". */
 export const answeredText = (answered: number, total: number) => `${answered} of ${total} answered`;
 
@@ -29,6 +33,10 @@ export function emptyText(numbers: readonly number[]) {
   if (numbers.length === 1) return `Question ${numbers[0]} is empty.`;
   return `Questions ${numbers.slice(0, -1).join(", ")} and ${numbers.at(-1)} are empty.`;
 }
+
+/** The same for a full practice, which can have too many to name. */
+export const emptyOfMany = (numbers: readonly number[], total: number) =>
+  numbers.length > 8 ? `${numbers.length} of ${total} questions are empty.` : emptyText(numbers);
 
 /** "4 of 13 answered · Edited 3 days ago", for the attempt a learner can continue. */
 export const openAttemptText = (attempt: OpenReadingAttempt, total: number, now: Date) =>

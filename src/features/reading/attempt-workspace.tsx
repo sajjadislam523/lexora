@@ -59,12 +59,15 @@ export function AttemptWorkspace({
   passage,
   questions,
   timer,
+  parts,
   initialView,
 }: {
   passage: React.ReactNode;
   questions: React.ReactNode;
   /** Null once the attempt is checked. */
   timer: React.ReactNode;
+  /** A full practice's passages and clock (P35.3), on a line of their own on a phone. */
+  parts?: React.ReactNode;
   /** The view a phone opens with. Read once. */
   initialView: View;
 }) {
@@ -104,7 +107,8 @@ export function AttemptWorkspace({
     });
   }, [turn, view, evidence]);
 
-  const pane = `${PANE} ${timer ? "xl:h-pane-below-bar" : "xl:h-pane"}`;
+  const hasBar = Boolean(timer ?? parts);
+  const pane = `${PANE} ${hasBar ? "xl:h-pane-below-bar" : "xl:h-pane"}`;
   /** Beside the timer at 360px, in every phase of it. */
   const trigger = timer ? "max-sm:group-data-[variant=default]/tabs-list:px-1" : undefined;
   const workspace: Workspace = {
@@ -125,8 +129,9 @@ export function AttemptWorkspace({
         className="gap-0"
       >
         <div
-          className={`sticky top-12 z-10 -mx-4 flex flex-wrap items-center gap-x-1 gap-y-1 bg-background px-4 py-2 sm:-mx-6 sm:gap-x-4 sm:px-6 ${timer ? "" : "xl:hidden"}`}
+          className={`sticky top-12 z-10 -mx-4 flex flex-wrap items-center gap-x-1 gap-y-1 bg-background px-4 py-2 sm:-mx-6 sm:gap-x-4 sm:px-6 ${hasBar ? "" : "xl:hidden"}`}
         >
+          {parts ? <div className="w-full">{parts}</div> : null}
           <TabsList
             aria-label="Passage or questions"
             className="w-auto min-w-fit flex-1 max-sm:h-11 xl:hidden"

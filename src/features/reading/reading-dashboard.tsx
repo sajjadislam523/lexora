@@ -12,30 +12,49 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { ReadingAttemptSummary } from "@/server/repositories/reading-attempts";
 import type { ReadingPassageSummary } from "@/server/repositories/reading-passages";
+import type { ReadingTest } from "@/server/repositories/reading-sittings";
 
+import { testHref } from "./attempt-presentation";
 import { passageFacts, passageHref, passageLength, READING_HREF } from "./passage-presentation";
 import { RecentAttempts, RecentAttemptsSkeleton } from "./recent-attempts";
+import { TEST_FACTS } from "./test-view";
 
-/** One passage. The whole card is one link to its page. */
-function PassageCard({ passage }: { passage: ReadingPassageSummary }) {
+/** A card that is one link to its page. */
+function LabCard({
+  href,
+  title,
+  children,
+}: {
+  href: string;
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <Card className="relative h-full transition-[border-color,box-shadow] duration-120 ease-standard hover:border-border-strong hover:shadow-sm has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-ring">
       <CardContent className="space-y-1">
         <h3 className="type-subheading wrap-break-word text-foreground">
           <Link
-            href={passageHref(passage.id)}
+            href={href}
             data-card-link
             className="outline-none after:absolute after:inset-0 after:rounded-lg"
           >
-            {passage.title}
+            {title}
           </Link>
         </h3>
-        <p className="type-body text-foreground">{passage.summary}</p>
-        <p className="type-caption text-muted-foreground">{passageFacts(passage)}</p>
-        <p className="type-caption text-muted-foreground">{passageLength(passage)}</p>
-        {passage.status === "draft" ? <DraftBadge className="mt-2" /> : null}
+        {children}
       </CardContent>
     </Card>
+  );
+}
+
+function PassageCard({ passage }: { passage: ReadingPassageSummary }) {
+  return (
+    <LabCard href={passageHref(passage.id)} title={passage.title}>
+      <p className="type-body text-foreground">{passage.summary}</p>
+      <p className="type-caption text-muted-foreground">{passageFacts(passage)}</p>
+      <p className="type-caption text-muted-foreground">{passageLength(passage)}</p>
+      {passage.status === "draft" ? <DraftBadge className="mt-2" /> : null}
+    </LabCard>
   );
 }
 
@@ -86,11 +105,14 @@ async function StreamedRecentAttempts({
  */
 export function ReadingDashboard({
   passages,
+  tests,
   attempts,
   now,
 }: {
   /** Null when they couldn't be read. */
   passages: ReadingPassageSummary[] | null;
+  /** Full practices (P35.3). Their section shows only when there is one. */
+  tests: ReadingTest[];
   /** Newest first. Null when they couldn't be read. A promise, so the passages don't wait for it. */
   attempts: Promise<ReadingAttemptSummary[] | null>;
   now: Date;
@@ -106,6 +128,26 @@ export function ReadingDashboard({
           </h2>
           <Passages passages={passages} />
         </section>
+        {tests.length > 0 ? (
+          <section aria-labelledby="tests-title">
+            <h2 id="tests-title" className="mb-3 type-heading text-foreground">
+              Full practice
+            </h2>
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {tests.map((test) => (
+                <li key={test.id}>
+                  <LabCard href={testHref(test.id)} title={test.title}>
+                    <p className="type-body text-foreground">
+                      One sitting against the clock, with passages you won’t find above.
+                    </p>
+                    <p className="type-caption text-muted-foreground">{TEST_FACTS}</p>
+                    {test.status === "draft" ? <DraftBadge className="mt-2" /> : null}
+                  </LabCard>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <Suspense fallback={<RecentAttemptsSkeleton />}>
           <StreamedRecentAttempts attempts={attempts} now={now} />
         </Suspense>

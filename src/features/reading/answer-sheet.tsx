@@ -7,6 +7,7 @@ import { AutosaveIndicator, type StoppedTexts } from "@/components/lexora/autosa
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import type { DraftKeeper } from "@/lib/draft-keeper";
 import { openAttemptTimer } from "@/lib/timer-keeper";
 import { countAnswered, packAnswers, type ReadingAnswers, unpackAnswers } from "@/reading/answers";
 import { paragraphName, TRUTH_LABEL, VIEW_LABEL } from "@/reading/labels";
@@ -23,8 +24,8 @@ import {
 } from "@/reading/schema/vocabulary";
 import { saveStatus } from "@/writing/autosave";
 
-import { answeredText, attemptHref } from "./attempt-presentation";
-import { openAnswers } from "./attempt-requests";
+import { answeredText, attemptHref, emptyText } from "./attempt-presentation";
+import { checkAttempt, openAnswers } from "./attempt-requests";
 import { useWorkspace } from "./attempt-workspace";
 import { CheckAnswers } from "./check-answers";
 import { GapText, QuestionGroupSection } from "./question-group";
@@ -54,11 +55,14 @@ const STOPPED: StoppedTexts = {
   },
 };
 
+/** Every question's ID, in order. */
+export const questionIds = (groups: readonly OpenQuestionGroup[]) =>
+  groups.flatMap((group) => group.questions.map((question) => question.id));
+
 /**
- * The questions, and the answers that save themselves (P31.3). A keeper outside React holds the
- * answers, as in the Writing editor, so leaving the page loses nothing. The stored answers are read
- * only when the page opens: a later refresh never changes what the learner gave. Each save and the
- * check carry the time of the attempt's timer (P33.4); time alone never saves.
+ * The questions of a passage practised by itself (P31.3), and their check. The stored answers are
+ * read only when the page opens: a later refresh never changes what the learner gave. Each save and
+ * the check carry the time of the attempt's timer (P33.4); time alone never saves.
  */
 export function AnswerSheet({
   attemptId,
@@ -79,7 +83,7 @@ export function AnswerSheet({
   /** The time stored when the page was read, in seconds. */
   initialElapsedSeconds: number;
 }) {
-  const ids = groups.flatMap((group) => group.questions.map((question) => question.id));
+  const ids = questionIds(groups);
   // The same timer as the one shown (reading-timer.tsx): this tab keeps one for each attempt.
   const [timer] = useState(() =>
     openAttemptTimer(attemptId, suggestedMinutes, initialElapsedSeconds),
@@ -91,6 +95,59 @@ export function AnswerSheet({
       timer.elapsedSeconds,
     ),
   );
+  return (
+    <AnswerFields
+      keeper={keeper}
+      groups={groups}
+      paragraphCount={paragraphCount}
+      savedHref={attemptHref(attemptId)}
+    >
+      {({ empty, ready }) => (
+        <CheckAnswers
+          resultId={attemptId}
+          onCheck={() => checkAttempt(attemptId, keeper, timer.elapsedSeconds)}
+          label="Check answers"
+          title="Check your answers?"
+          ready={ready}
+        >
+          {emptyText(empty)} You can’t change your answers afterwards, but you can start the passage
+          again.
+        </CheckAnswers>
+      )}
+    </AnswerFields>
+  );
+}
+
+/**
+ * A passage's questions, and the answers that save themselves (P31.3). A keeper outside React holds
+ * the answers, as in the Writing editor, so leaving the page loses nothing, and neither does going to
+ * another passage of a full practice (P35.3).
+ */
+export function AnswerFields({
+  keeper,
+  groups,
+  paragraphCount,
+  firstNumber = 1,
+  savedHref,
+  children,
+}: {
+  keeper: DraftKeeper;
+  groups: OpenQuestionGroup[];
+  /** How many paragraphs a question may choose from. */
+  paragraphCount: number;
+  /** The number of the passage's first question. */
+  firstNumber?: number;
+  /** Where the saved answers open. */
+  savedHref: string;
+  /** What follows the answers' own state: how to have them checked. */
+  children: (state: {
+    /** The numbers of the questions without an answer. */
+    empty: number[];
+    /** False until React has taken over the page. */
+    ready: boolean;
+  }) => React.ReactNode;
+}) {
+  const ids = questionIds(groups);
   const autosave = useSyncExternalStore(keeper.subscribe, keeper.read, keeper.read);
   const { refresh } = useRouter();
   useEffect(() => keeper.visit(refresh), [keeper, refresh]);
@@ -105,8 +162,8 @@ export function AnswerSheet({
   const answers = unpackAnswers(autosave.text);
   const answer = (id: string, value: string) =>
     keeper.type(packAnswers(ids, { ...unpackAnswers(keeper.read().text), [id]: value }));
-  const firsts = firstNumbers(groups);
-  const empty = ids.flatMap((id, i) => (Object.hasOwn(answers, id) ? [] : [i + 1]));
+  const firsts = firstNumbers(groups, firstNumber);
+  const empty = ids.flatMap((id, i) => (Object.hasOwn(answers, id) ? [] : [firstNumber + i]));
 
   return (
     <section aria-labelledby="questions-title" className="space-y-8">
@@ -141,18 +198,12 @@ export function AnswerSheet({
           recovered={autosave.recovered}
           newText="Saves as you answer"
           stoppedTexts={STOPPED}
-          savedHref={attemptHref(attemptId)}
+          savedHref={savedHref}
           labHref="/reading"
           field={heading}
           onRetry={keeper.retry}
         />
-        <CheckAnswers
-          attemptId={attemptId}
-          keeper={keeper}
-          elapsedSeconds={timer.elapsedSeconds}
-          empty={empty}
-          ready={hydrated}
-        />
+        {children({ empty, ready: hydrated })}
       </div>
     </section>
   );

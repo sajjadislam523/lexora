@@ -107,7 +107,22 @@ const NEWER_GROUPS = [
   },
 ];
 
+/**
+ * A full practice (Phase 35) of three short passages, with 14 questions. The first two have the
+ * same question IDs, which real passages may have too.
+ */
+export const TEST_SITTING = {
+  id: "e2e-reading-test",
+  title: "E2E full practice",
+  passages: [1, 2, 3].map((n) => ({
+    id: `e2e-reading-part-${n}`,
+    title: `E2E part ${n}`,
+  })),
+};
+
 export async function removeTestPassages(sql: ReturnType<typeof postgres>) {
+  await sql`delete from reading_sittings where test_id like 'e2e-%'`;
+  await sql`delete from reading_tests where id like 'e2e-%'`;
   await sql`delete from reading_attempts where passage_id like 'e2e-%'`;
   await sql`delete from reading_passages where id like 'e2e-%'`;
 }
@@ -125,4 +140,15 @@ export async function addTestPassages(sql: ReturnType<typeof postgres>) {
      authored_by)
     values (${NEWER_PASSAGE.id}, ${NEWER_PASSAGE.title}, 'E2E summary.', 'transport', 'advanced',
             ${NEWER_PASSAGE.paragraphs}, ${sql.json(NEWER_GROUPS)}, 20, 'published', 'lexora-editorial', 'e2e')`;
+  for (const [i, { id, title }] of TEST_SITTING.passages.entries()) {
+    const last = i === 2;
+    await sql`insert into reading_passages
+      (id, title, summary, topic, difficulty, paragraphs, question_groups, suggested_minutes, status, source_id,
+       authored_by)
+      values (${id}, ${title}, 'E2E summary.', 'transport', 'intermediate',
+              ${last ? NEWER_PASSAGE.paragraphs : [TEST_PASSAGE.text]}, ${sql.json(last ? NEWER_GROUPS : GROUPS)}, 20,
+              'published', 'lexora-editorial', 'e2e')`;
+  }
+  await sql`insert into reading_tests (id, title, passage_ids, status)
+    values (${TEST_SITTING.id}, ${TEST_SITTING.title}, ${TEST_SITTING.passages.map(({ id }) => id)}, 'published')`;
 }
