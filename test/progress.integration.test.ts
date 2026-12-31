@@ -362,8 +362,10 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
     expect(results).toEqual([
       {
         attemptId: ids.strong,
+        sitting: false,
         title: "The harbour",
         correctCount: 11,
+        correctInTime: null,
         questionCount: 13,
         elapsedSeconds: 0,
         checkedAt: at(-12, 60),
@@ -461,6 +463,7 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
     expect(await latest(user)).toEqual({
       lab: "reading",
       attemptId: passage,
+      sitting: false,
       title: "The harbour",
       updatedAt: at(-1, 30),
       answered: 1,

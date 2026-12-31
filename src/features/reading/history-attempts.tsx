@@ -6,10 +6,10 @@ import type { ReadingAttemptSummary } from "@/server/repositories/reading-attemp
 
 import {
   attemptDetails,
-  attemptHref,
   deleteAttemptLabel,
   deleteAttemptWarning,
   HISTORY_HREF,
+  workHref,
 } from "./attempt-presentation";
 import { deleteAttempt } from "./attempt-requests";
 import { AttemptStatus, NoAttempts } from "./recent-attempts";
@@ -31,17 +31,17 @@ export function HistoryAttempts({
       renderRow={(attempt, action) => (
         <AttemptRow
           id={attempt.id}
-          href={attemptHref(attempt.id)}
+          href={workHref(attempt)}
           name={attempt.title}
           details={attemptDetails(attempt, now)}
           status={<AttemptStatus attempt={attempt} />}
           action={action}
         />
       )}
-      hrefOf={attemptHref}
+      hrefOf={workHref}
       deleteLabel={(attempt) => deleteAttemptLabel(attempt, now)}
       deleteWarning={(attempt) => deleteAttemptWarning(attempt, now)}
-      onDelete={({ id }) => deleteAttempt(id)}
+      onDelete={deleteAttempt}
       empty={morePages ? <PageEmptied historyHref={HISTORY_HREF} /> : <NoAttempts />}
       historyHref={HISTORY_HREF}
     />

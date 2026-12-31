@@ -79,6 +79,13 @@ test("takes three passages in one sitting and hands them in together", async ({ 
   await expect(page.getByRole("button", { name: /again/ })).toHaveCount(0);
   await page.getByRole("link", { name: "Your full practice" }).click();
   await expect(page.getByRole("heading", { name: "3 of 14 correct" })).toBeVisible();
+
+  // One row, not three, and deleted as one.
+  await page.goto("/reading/history");
+  await expect(page.getByText(/^3 of 14 correct · Checked/)).toBeVisible();
+  await page.getByRole("button", { name: /^Delete “E2E full practice”/ }).click();
+  await dialog.getByRole("button", { name: "Delete attempt" }).click();
+  await expect(page.getByText("No attempts yet")).toBeVisible();
 });
 
 test("locks nothing when the time is up", async ({ page }) => {

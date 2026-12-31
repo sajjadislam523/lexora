@@ -9,6 +9,7 @@ import type {
   WritingAssessmentEntry,
   WritingTaskProgress,
 } from "@/server/repositories/progress";
+import { inTimeText } from "@/reading/sitting";
 import type { SpeakingPart } from "@/speaking/schema/vocabulary";
 import { SPEAKING_CRITERIA, SPEAKING_CRITERION_GUIDE } from "@/speaking/self-assessment";
 import { CRITERIA, criterionGuide } from "@/writing/criteria";
@@ -23,7 +24,14 @@ const partLabel = (part: SpeakingPart) => `Part ${part.slice(-1)}`;
 
 export const writingAttemptHref = (id: string) => `/writing/attempts/${id}`;
 export const speakingAttemptHref = (id: string) => `/speaking/attempts/${id}`;
-export const readingAttemptHref = (id: string) => `/reading/attempts/${id}`;
+/** A Reading attempt, or a sitting of a full practice. */
+export const readingAttemptHref = ({
+  attemptId,
+  sitting,
+}: {
+  attemptId: string;
+  sitting: boolean;
+}) => `/reading/${sitting ? "sittings" : "attempts"}/${attemptId}`;
 
 /** "12 review answers · 2 Writing attempts · 1 Speaking attempt · 1 Reading attempt", without zeros. Null for none. */
 export function recentPracticeText({ reviews, writing, speaking, reading }: RecentPractice) {
@@ -48,9 +56,10 @@ export const speakingPartText = ({ part, attempts, recorded }: SpeakingPartProgr
 export const readingCountsText = ({ attempts, checked }: ReadingCounts) =>
   `${plural(attempts, "attempt")}, ${checked} checked`;
 
-/** "9 of 13 correct · Timed for 24 minutes · Checked 3 days ago". Without the timer, no time. */
+/** "9 of 13 correct · Timed for 24 minutes · Checked 3 days ago". Without the timer, no time. A full practice handed in
+ * late: "28 of 40 correct, 24 within the time · Checked 3 days ago". */
 export const readingResultText = (entry: ReadingResultEntry, now: Date) =>
-  `${entry.correctCount} of ${entry.questionCount} correct${entry.elapsedSeconds > 0 ? ` · ${timedText(entry.elapsedSeconds)}` : ""} · Checked ${daysAgo(entry.checkedAt, now)}`;
+  `${entry.correctCount} of ${entry.questionCount} correct${inTimeText(entry)}${entry.elapsedSeconds > 0 ? ` · ${timedText(entry.elapsedSeconds)}` : ""} · Checked ${daysAgo(entry.checkedAt, now)}`;
 
 /** "Fluency 6 (was 5)": the earlier rating only when it differs. The number stays with its name. */
 function ratingText(name: string, rating: number, previous: number | undefined) {
@@ -118,7 +127,7 @@ export function activityRow(event: ActivityEvent, now: Date) {
       return {
         name: `${event.kind === "reading_started" ? "Started" : "Checked"} “${event.title}”`,
         details: `Reading · ${when}`,
-        href: readingAttemptHref(event.attemptId),
+        href: readingAttemptHref(event),
       };
     default:
       return {

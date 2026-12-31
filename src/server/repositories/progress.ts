@@ -6,7 +6,6 @@ import { db } from "@/server/db/client";
 import {
   languageItems,
   readingAttempts,
-  readingPassages,
   reviewLog,
   savedSenses,
   senses,
@@ -16,7 +15,7 @@ import {
   writingAttempts,
   writingPrompts,
 } from "@/server/db/schema";
-import { answered, questionsNow } from "@/server/repositories/reading-attempts";
+import { readingWork } from "@/server/repositories/reading-attempts";
 import type { SpeakingPart } from "@/speaking/schema/vocabulary";
 import type { SpeakingCriterion } from "@/speaking/self-assessment";
 import type { Criterion } from "@/writing/criteria";
@@ -44,6 +43,7 @@ export type RecentPractice = {
 /** Answers reviewed, and Writing, Speaking and Reading attempts begun, in the last `RECENT_DAYS`. */
 export async function recentPractice(userId: string, now: Date): Promise<RecentPractice> {
   const since = new Date(now.getTime() - RECENT_DAYS * DAY_MS);
+  const readingBegun = readingWork(userId);
   const [[reviews], [writing], [speaking], [reading]] = await Promise.all([
     db
       .select({ n: count() })
@@ -59,8 +59,8 @@ export async function recentPractice(userId: string, now: Date): Promise<RecentP
       .where(and(eq(speakingAttempts.userId, userId), gte(speakingAttempts.createdAt, since))),
     db
       .select({ n: count() })
-      .from(readingAttempts)
-      .where(and(eq(readingAttempts.userId, userId), gte(readingAttempts.startedAt, since))),
+      .from(readingBegun)
+      .where(gte(readingBegun.startedAt, sql.param(since, readingAttempts.startedAt))),
   ]);
   return { reviews: reviews!.n, writing: writing!.n, speaking: speaking!.n, reading: reading!.n };
 }
@@ -256,19 +256,21 @@ export async function speakingAssessmentHistory(
 
 export type ReadingCounts = { attempts: number; checked: number };
 
-/** The learner's Reading attempts, and how many of them are checked. */
+/** The learner's Reading attempts, a sitting as one, and how many of them are checked. */
 export async function readingCounts(userId: string): Promise<ReadingCounts> {
-  const [row] = await db
-    .select({ attempts: count(), checked: count(readingAttempts.checkedAt) })
-    .from(readingAttempts)
-    .where(eq(readingAttempts.userId, userId));
+  const work = readingWork(userId);
+  const [row] = await db.select({ attempts: count(), checked: count(work.checkedAt) }).from(work);
   return row!;
 }
 
 export type ReadingResultEntry = {
   attemptId: string;
+  /** The ID is a sitting's: a full practice (Phase 35). */
+  sitting: boolean;
   title: string;
   correctCount: number;
+  /** A sitting's score when its time ended; null for another attempt. */
+  correctInTime: number | null;
   questionCount: number;
   /** How long the timer ran; 0 when it never did. */
   elapsedSeconds: number;
@@ -281,21 +283,23 @@ export type ReadingResultEntry = {
  * another. Never the passage's questions, which hold the answer key.
  */
 export async function readingResults(userId: string, limit: number): Promise<ReadingResultEntry[]> {
+  const work = readingWork(userId);
   return db
     .select({
-      attemptId: readingAttempts.id,
-      title: readingPassages.title,
+      attemptId: work.id,
+      sitting: work.sitting,
+      title: work.title,
       // The score and `checked_at` are set together (a check constraint), and only checked attempts
       // are read.
-      correctCount: sql<number>`${readingAttempts.correctCount}`,
-      questionCount: sql<number>`${readingAttempts.questionCount}`,
-      elapsedSeconds: readingAttempts.elapsedSeconds,
-      checkedAt: sql<Date>`${readingAttempts.checkedAt}`.mapWith(readingAttempts.checkedAt),
+      correctCount: sql<number>`${work.correctCount}`,
+      correctInTime: work.correctInTime,
+      questionCount: work.questionCount,
+      elapsedSeconds: work.elapsedSeconds,
+      checkedAt: sql<Date>`${work.checkedAt}`.mapWith(readingAttempts.checkedAt),
     })
-    .from(readingAttempts)
-    .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
-    .where(and(eq(readingAttempts.userId, userId), isNotNull(readingAttempts.checkedAt)))
-    .orderBy(desc(readingAttempts.checkedAt), desc(readingAttempts.id))
+    .from(work)
+    .where(isNotNull(work.checkedAt))
+    .orderBy(desc(work.checkedAt), desc(work.id))
     .limit(limit);
 }
 
@@ -324,6 +328,7 @@ export type ActivityEvent =
       kind: "reading_started" | "reading_checked";
       at: Date;
       attemptId: string;
+      sitting: boolean;
       title: string;
     };
 
@@ -340,7 +345,8 @@ export async function recentActivity(userId: string, limit: number): Promise<Act
     taskType: writingPrompts.taskType,
     title: sql<string>`coalesce(${writingAttempts.title}, ${writingPrompts.title})`,
   };
-  const reading = { attemptId: readingAttempts.id, title: readingPassages.title };
+  const work = readingWork(userId);
+  const reading = { attemptId: work.id, sitting: work.sitting, title: work.title };
   const [reviews, saves, started, finished, assessed, speaking, opened, checked] =
     await Promise.all([
       db.execute<{ at: string | Date; answers: number; correct: number }>(sql`
@@ -408,21 +414,18 @@ export async function recentActivity(userId: string, limit: number): Promise<Act
         .orderBy(desc(speakingAttempts.createdAt))
         .limit(limit),
       db
-        .select({ ...reading, at: readingAttempts.startedAt })
-        .from(readingAttempts)
-        .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
-        .where(eq(readingAttempts.userId, userId))
-        .orderBy(desc(readingAttempts.startedAt))
+        .select({ ...reading, at: work.startedAt })
+        .from(work)
+        .orderBy(desc(work.startedAt))
         .limit(limit),
       db
         .select({
           ...reading,
-          at: sql<Date>`${readingAttempts.checkedAt}`.mapWith(readingAttempts.checkedAt),
+          at: sql<Date>`${work.checkedAt}`.mapWith(readingAttempts.checkedAt),
         })
-        .from(readingAttempts)
-        .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
-        .where(and(eq(readingAttempts.userId, userId), isNotNull(readingAttempts.checkedAt)))
-        .orderBy(desc(readingAttempts.checkedAt))
+        .from(work)
+        .where(isNotNull(work.checkedAt))
+        .orderBy(desc(work.checkedAt))
         .limit(limit),
     ]);
   const events: ActivityEvent[] = [
@@ -446,11 +449,14 @@ export type UnfinishedAttempt = {
   /** The learner's title or the prompt's; the Speaking question; or the passage's title. */
   title: string;
   updatedAt: Date;
-} & ({ lab: "writing" | "speaking" } | { lab: "reading"; answered: number; questions: number });
+} & (
+  | { lab: "writing" | "speaking" }
+  | { lab: "reading"; sitting: boolean; answered: number; questions: number }
+);
 
 /**
  * The learner's latest unfinished attempt, or null (P12.7): a Writing draft, a Speaking answer
- * saved without its self-assessment, or an unchecked Reading attempt (P33.2), last changed in the past `UNFINISHED_DAYS`. Three reads of
+ * saved without its self-assessment, or an unchecked Reading attempt or sitting (P33.2, P35.4), last changed in the past `UNFINISHED_DAYS`. Three reads of
  * one row, each on its `(user_id, updated_at)` index.
  */
 export async function latestUnfinishedAttempt(
@@ -458,6 +464,7 @@ export async function latestUnfinishedAttempt(
   now: Date,
 ): Promise<UnfinishedAttempt | null> {
   const since = new Date(now.getTime() - UNFINISHED_DAYS * DAY_MS);
+  const work = readingWork(userId);
   const [[writing], [speaking], [reading]] = await Promise.all([
     db
       .select({
@@ -495,22 +502,21 @@ export async function latestUnfinishedAttempt(
       .limit(1),
     db
       .select({
-        attemptId: readingAttempts.id,
-        title: readingPassages.title,
-        updatedAt: readingAttempts.updatedAt,
-        answered,
-        questions: questionsNow,
+        attemptId: work.id,
+        sitting: work.sitting,
+        title: work.title,
+        updatedAt: work.updatedAt,
+        answered: work.answered,
+        questions: work.questionCount,
       })
-      .from(readingAttempts)
-      .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
+      .from(work)
       .where(
         and(
-          eq(readingAttempts.userId, userId),
-          isNull(readingAttempts.checkedAt),
-          gt(readingAttempts.updatedAt, since),
+          isNull(work.checkedAt),
+          gt(work.updatedAt, sql.param(since, readingAttempts.updatedAt)),
         ),
       )
-      .orderBy(desc(readingAttempts.updatedAt), desc(readingAttempts.id))
+      .orderBy(desc(work.updatedAt), desc(work.id))
       .limit(1),
   ]);
   const latest: UnfinishedAttempt[] = [

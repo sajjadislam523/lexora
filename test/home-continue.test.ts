@@ -42,10 +42,14 @@ describe("Continue where you left off", () => {
   it("says how far a Reading attempt got", () => {
     const html = render({
       ...learner,
-      unfinished: { ...unfinished, lab: "reading", answered: 4, questions: 13 },
+      unfinished: { ...unfinished, lab: "reading", sitting: false, answered: 4, questions: 13 },
     });
     expect(html).toMatch(/href="\/reading\/attempts\/w1"/);
     expect(html).toContain("Reading · 4 of 13 answered · Edited 2 days ago");
+    const sitting = { ...unfinished, lab: "reading" as const, sitting: true, answered: 9 };
+    expect(render({ ...learner, unfinished: { ...sitting, questions: 40 } })).toMatch(
+      /href="\/reading\/sittings\/w1"/,
+    );
   });
 
   it("isn't there without an unfinished attempt", () => {

@@ -49,7 +49,7 @@ export function DeletableAttempts<T extends { id: string }>({
   attempts: readonly T[];
   /** The row, with the delete button as its action. */
   renderRow: (attempt: T, action: React.ReactNode) => React.ReactNode;
-  hrefOf: (id: string) => string;
+  hrefOf: (attempt: T) => string;
   /** The delete button's name, telling attempts with one name apart. */
   deleteLabel: (attempt: T) => string;
   /** What the confirmation says goes. */
@@ -133,9 +133,8 @@ export function DeletableAttempts<T extends { id: string }>({
     // Only now: while the dialog is open, the rest of the page is hidden from screen readers, so a
     // status line changed then may never be read.
     setAnnouncement("Attempt deleted.");
-    const row = landed.next
-      ? list.current?.querySelector<HTMLElement>(`a[href="${hrefOf(landed.next)}"]`)
-      : null;
+    const next = attempts.find(({ id }) => id === landed.next);
+    const row = next ? list.current?.querySelector<HTMLElement>(`a[href="${hrefOf(next)}"]`) : null;
     // The next row, else the first link left: a row, or the empty state's first prompts link.
     (row ?? list.current?.querySelector<HTMLElement>("a"))?.focus();
   }
