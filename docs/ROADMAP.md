@@ -931,6 +931,8 @@ These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the 
 
 Phases 33 to 35 of the [plan](specs/phase-31-reading-lab.md): timer and Progress, more question types, and a full practice. Each needs the owner's own yes.
 
+Phase 33 has a [detailed plan](specs/phase-33-reading-progress.md), written on 31 December 2026. It waits for the owner's decisions.
+
 ### Writing Lab ⬜
 
 **Goal:** audit the learner's own writing with rules, not AI.
