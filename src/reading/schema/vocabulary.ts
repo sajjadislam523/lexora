@@ -30,6 +30,7 @@ export const PASSAGE_WORDS = [600, 1000] as const;
 export const PASSAGE_PARAGRAPHS = [4, 9] as const;
 export const PASSAGE_QUESTIONS = [10, 14] as const;
 export const QUESTION_GROUPS = [2, 4] as const;
+export const PASSAGE_EXPRESSIONS = [4, 10] as const;
 export const GROUP_QUESTIONS = [2, 8] as const;
 export const SUGGESTED_MINUTES_RANGE = [10, 30] as const;
 export const DEFAULT_SUGGESTED_MINUTES = 20;
@@ -45,6 +46,7 @@ export const READING_LIMITS = {
   optionWords: 25,
   reasonWords: 60,
   evidenceWords: 60,
+  expressionChars: 60,
 } as const;
 
 /** The longest answer an attempt stores for one question, in characters. */

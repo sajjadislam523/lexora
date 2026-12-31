@@ -41,13 +41,13 @@ Attempts checked before this release show the list too, because it belongs to th
 
 ## 4. The candidates
 
-These are drafts, not approved content. Each meaning was compared with its sentence. The review worksheet will show every sentence and meaning in full.
+These are drafts, not approved content. The [review worksheet](phase-32-content-review.md) shows every sentence and meaning in full. A second Claude reader compared all 24 on 31 December 2026: _suggest_ and _depend on_ didn't quite fit their sentences in the city passage, so _slightly_ and _likely_ took their places.
 
-| Passage                                    | Expressions                                                                            |
-| ------------------------------------------ | -------------------------------------------------------------------------------------- |
-| How the railways changed the clock         | roughly, recommend, adopt, allow, rely on, believe, similar, therefore                 |
-| Why cities stay warm, and how to cool them | urban, suggest (show), rapidly, depend on (vary), supply, compared with, claim, remedy |
-| Planting trees in the wrong place          | deal with, nevertheless, obvious, habitat, valuable, approach, strength, require       |
+| Passage                                    | Expressions                                                                      |
+| ------------------------------------------ | -------------------------------------------------------------------------------- |
+| How the railways changed the clock         | roughly, recommend, adopt, allow, rely on, believe, similar, therefore           |
+| Why cities stay warm, and how to cool them | urban, slightly, rapidly, remedy, supply, compared with, claim, likely           |
+| Planting trees in the wrong place          | deal with, nevertheless, obvious, habitat, valuable, approach, strength, require |
 
 Some that looked right were left out because the meaning differs. "A practical problem" isn't _practical_, "likely to work", and mangroves that "established themselves" aren't _establish_, "to start an organisation".
 
