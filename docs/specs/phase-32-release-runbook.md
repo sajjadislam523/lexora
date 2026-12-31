@@ -12,7 +12,7 @@ Written: 31 December 2026 · For: the owner, releasing `phase/32-passage-languag
 
 ## 1. Read before you approve
 
-- [ ] **The 24 links** ([worksheet](phase-32-content-review.md)). They can be changed or removed later through a content PR and an import.
+- [ ] **The 24 links.** You approved all of them ([worksheet](phase-32-content-review.md)). They can be changed or removed later through a content PR and an import.
 - [ ] **What learners will see.** After checking a passage, "Useful expressions from this passage" below the questions: each expression with its meaning, its sentence, a link to its language page, "Show in the passage" and a save button. Attempts checked before this release show it too.
 - [ ] **What it doesn't do.** Nothing shows before checking. A saved expression goes to the bank with its meaning, not with the passage's sentence.
 
