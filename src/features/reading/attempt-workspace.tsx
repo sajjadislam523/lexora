@@ -100,7 +100,7 @@ export function AttemptWorkspace({
 
   const pane = `${PANE} ${timer ? "xl:h-pane-below-bar" : "xl:h-pane"}`;
   /** Beside the timer at 360px, in every phase of it. */
-  const trigger = timer ? "max-sm:group-data-[variant=default]/tabs-list:px-1.5" : undefined;
+  const trigger = timer ? "max-sm:group-data-[variant=default]/tabs-list:px-1" : undefined;
   const workspace: Workspace = {
     evidence,
     showEvidence: (next) => show("passage", EVIDENCE_ID, next),
@@ -122,7 +122,7 @@ export function AttemptWorkspace({
         >
           <TabsList
             aria-label="Passage or questions"
-            className="w-auto min-w-40 flex-1 max-sm:h-11 xl:hidden"
+            className="w-auto min-w-fit flex-1 max-sm:h-11 xl:hidden"
           >
             <TabsTrigger value="passage" className={trigger}>
               Passage
