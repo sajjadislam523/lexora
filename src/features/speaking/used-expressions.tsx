@@ -3,7 +3,7 @@ import { Callout } from "@/components/lexora/callout";
 import { HighlightedText } from "@/components/lexora/highlighted-text";
 import type { ExpressionsUsed } from "@/server/speaking/used-expressions";
 
-import { ExpressionLink } from "./expression-link";
+import { ExpressionLink } from "@/components/language/expression-link";
 
 /**
  * The question's useful expressions that are in the saved transcript (Phase 26). `null` means they

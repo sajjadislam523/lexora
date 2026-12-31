@@ -4,6 +4,7 @@ import { ReadingAttemptUnavailable, ReadingAttemptView } from "@/features/readin
 import { loadAttempt } from "@/features/reading/load-attempts";
 import { requireSession } from "@/server/auth/session";
 import { showDrafts, visibleContentStatuses } from "@/server/content/draft-preview";
+import { readPassageLanguage } from "@/server/reading/passage-language";
 
 type Props = PageProps<"/reading/attempts/[id]">;
 
@@ -24,9 +25,15 @@ export default async function ReadingAttemptPage(props: Props) {
   const { id } = await props.params;
   const found = await loadAttempt(session.user.id, id);
   if (!found) return <ReadingAttemptUnavailable id={id} />;
+  // Only a checked attempt has any: before checking, the list never leaves the database.
+  const expressions = await readPassageLanguage(
+    found.passage.paragraphs,
+    found.result?.expressions ?? [],
+  );
   return (
     <ReadingAttemptView
       {...found}
+      expressions={expressions}
       canStartAgain={visibleContentStatuses(showDrafts()).includes(found.passage.status)}
       now={new Date()}
     />

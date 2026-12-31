@@ -6,27 +6,34 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type View = "passage" | "questions";
 
-/** The words of the passage that show a question's answer, and the question's number. */
-export type Evidence = { number: number; text: string };
+/** Words of the passage: a question's evidence, or a useful expression (Phase 32). */
+export type Evidence = {
+  text: string;
+  /** Said before the highlighted words: "Question 2". */
+  label: string;
+  /** What they belong to, for the way back: "question 2". */
+  name: string;
+  /** The control that highlighted them, where the way back leads. */
+  buttonId: string;
+};
 
 type Workspace = {
   /** What is highlighted in the passage. */
   evidence: Evidence | null;
   /** Highlights it, and takes the learner there. */
   showEvidence: (evidence: Evidence) => void;
-  /** Goes back to the question whose evidence is highlighted. */
-  backToQuestion: () => void;
+  /** Goes back to the control that highlighted it. */
+  goBack: () => void;
 };
 const WorkspaceContext = createContext<Workspace>({
   evidence: null,
   showEvidence: () => {},
-  backToQuestion: () => {},
+  goBack: () => {},
 });
 export const useWorkspace = () => useContext(WorkspaceContext);
 
-/** The highlighted words, and the control that highlighted them. */
+/** The highlighted words. */
 export const EVIDENCE_ID = "evidence";
-export const evidenceButtonId = (number: number) => `evidence-button-${number}`;
 
 /** From `xl` both panes are on screen, each as tall as the window allows, with its own scrolling. */
 const PANE =
@@ -37,8 +44,8 @@ const PANE =
  * stays in reach under the top bar. Each keeps its place: the page scrolls back to where that view
  * was left. A view opened for the first time starts at its top.
  *
- * After checking (P31.4), a question's evidence is highlighted in the passage: the learner is taken
- * to it, on a phone too, and back.
+ * After checking (P31.4), a question's evidence, or a useful expression, is highlighted in the
+ * passage: the learner is taken to it, on a phone too, and back.
  */
 export function AttemptWorkspace({
   passage,
@@ -87,8 +94,8 @@ export function AttemptWorkspace({
   const workspace: Workspace = {
     evidence,
     showEvidence: (next) => show("passage", EVIDENCE_ID, next),
-    backToQuestion: () => {
-      if (evidence) show("questions", evidenceButtonId(evidence.number));
+    goBack: () => {
+      if (evidence) show("questions", evidence.buttonId);
     },
   };
 

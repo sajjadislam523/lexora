@@ -4,6 +4,7 @@ import { eq, inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  EXPRESSIONS,
   KEY_FIELDS,
   KEY_ONLY,
   passageRows,
@@ -263,6 +264,7 @@ describe.skipIf(!hasDatabase)("Reading attempts over the API", () => {
       museum: { answer: "", correct: false },
     });
     expect(found!.result!.questions.spring!.reason).toBe(KEY_ONLY[0]);
+    expect(found!.result!.expressions).toEqual(EXPRESSIONS);
 
     // A retry, or a second tab, gets the first result and changes nothing.
     const again = await check(id, 1);

@@ -9,8 +9,10 @@ const EVIDENCE = ["E2E the lamp was lit at dusk", "E2E the keeper kept a dog", "
 export const TEST_PASSAGE = {
   id: "e2e-reading-passage",
   title: "E2E passage: the harbour lamp",
-  text: `In the harbour ${EVIDENCE[0]}. For company ${EVIDENCE[1]}. The door had ${EVIDENCE[2]}.`,
+  text: `In the harbour ${EVIDENCE[0]}. For company ${EVIDENCE[1]}. The door had ${EVIDENCE[2]}. The town relied on it.`,
   evidence: EVIDENCE,
+  /** A useful expression, shown only after checking: "rely on" is published language. */
+  expression: { phrase: "relied on", sense: "rely-on.depend" },
   /** Each reason is in the answer key only. */
   reasons: ["E2E reason one.", "E2E reason two.", "E2E reason three."],
   /** One question of each type, answered right. */
@@ -53,9 +55,9 @@ export async function removeTestPassages(sql: ReturnType<typeof postgres>) {
 /** Adds the published passage. Remove it with `removeTestPassages`. */
 export async function addTestPassages(sql: ReturnType<typeof postgres>) {
   await sql`insert into reading_passages
-    (id, title, summary, topic, difficulty, paragraphs, question_groups, suggested_minutes, status,
+    (id, title, summary, topic, difficulty, paragraphs, question_groups, expressions, suggested_minutes, status,
      source_id, authored_by)
     values (${TEST_PASSAGE.id}, ${TEST_PASSAGE.title}, 'E2E summary.', 'transport', 'intermediate',
-            ${[TEST_PASSAGE.text]}, ${sql.json(GROUPS)}, 20, 'published', 'lexora-editorial',
+            ${[TEST_PASSAGE.text]}, ${sql.json(GROUPS)}, ${sql.json([TEST_PASSAGE.expression])}, 20, 'published', 'lexora-editorial',
             'e2e')`;
 }

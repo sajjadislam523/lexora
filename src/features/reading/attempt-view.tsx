@@ -6,6 +6,7 @@ import { DraftBadge } from "@/components/lexora/draft-badge";
 import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
+import type { PassageLanguage } from "@/reading/passage-language";
 import type { ReadingAttemptWithPassage } from "@/server/repositories/reading-attempts";
 
 import { AnswerSheet } from "./answer-sheet";
@@ -23,9 +24,12 @@ export function ReadingAttemptView({
   attempt,
   passage,
   result,
+  expressions,
   canStartAgain,
   now,
 }: ReadingAttemptWithPassage & {
+  /** A checked attempt's useful expressions (P32.3). Null when they couldn't be read. */
+  expressions: PassageLanguage[] | null;
   /** Whether the learner may still attempt the passage: false once it is retired. */
   canStartAgain: boolean;
   now: Date;
@@ -56,6 +60,7 @@ export function ReadingAttemptView({
               passageId={passage.id}
               groups={passage.groups}
               result={result}
+              expressions={expressions}
               canStartAgain={canStartAgain}
               now={now}
             />
