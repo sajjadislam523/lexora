@@ -374,9 +374,9 @@ The plan is [docs/specs/phase-31-reading-lab.md](../docs/specs/phase-31-reading-
 The plan is [docs/specs/phase-32-passage-language.md](../docs/specs/phase-32-passage-language.md).
 
 - [x] P32.0 The plan, the owner's decisions and the SPEC.md line
-- [ ] P32.1 The format, its checks, the column (migration 0017) and the import
-- [ ] P32.2 The 24 draft links and the review worksheet
-- [ ] P32.3 The list on a checked attempt, with saving
+- [x] P32.1 The format, its checks, the column (migration 0017) and the import
+- [x] P32.2 The 24 draft links and the [review worksheet](../docs/specs/phase-32-content-review.md)
+- [x] P32.3 The list on a checked attempt, with saving
 - [ ] P32.4 The owner reviews the links
 - [ ] P32.5 Remove what is refused, and write the release runbook
 - [ ] P32.6 The phase PR into `main`, then the release record

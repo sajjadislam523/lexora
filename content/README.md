@@ -513,10 +513,13 @@ groups: # 2–4 groups, 10–14 questions together; numbered from 1 across the g
         accept: [colour, color] # every accepted answer; the first is in the evidence
         evidence: …
         reason: …
+expressions: # optional, 4–10 useful expressions shown after checking (Phase 32)
+  - { phrase: relied on, sense: rely-on.depend } # exact words, found there once; a published sense
 ```
 
 - **A question ID never changes**, and an ID isn't reused for a different question: attempts store answers under it.
 - **Answers stay on the server.** `groups` holds the answers, reasons and evidence, so pages read passages through the repository, which leaves them out until the learner has checked.
+- **Expressions.** Each `phrase` has a form of the item it links to. Compare the item's definition with the whole sentence: "the sun has gone down" isn't `go-down`, "become less".
 - **Marking.** Typed answers ignore case, extra spaces and a final full stop. Spelling matters, so list both spellings where British and American English differ. An answer over `max_words` is wrong.
 - **Facts.** Check every fact against at least one reputable source and list it in `references`. Where sources disagree, leave the detail out or say that accounts differ. No invented studies, experts or figures.
 - **Two readers.** Before the owner's review, a second reader answers the questions without the key. A question they answer differently is changed, not argued for.
@@ -602,4 +605,5 @@ The production procedure is in the main [README](../README.md#production-vercel-
 - [ ] No invented study, expert, quotation or figure
 - [ ] Each question has one defensible answer, found in the passage alone; the evidence proves it
 - [ ] For Not Given, the passage neither confirms nor contradicts the statement
+- [ ] Each expression has the linked meaning in its sentence, and a second reader compared them
 - [ ] A second reader answered every question without the key, and any disagreement was settled by changing the question

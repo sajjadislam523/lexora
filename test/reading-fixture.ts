@@ -96,6 +96,17 @@ export function readingFixtures(): Record<string, PassageData> {
   };
 }
 
+/** Four expressions the language fixture has, added to the first paragraph; `first` changes one. */
+export function linked(passage: PassageData, first: object = {}, more = "") {
+  passage.paragraphs[0] += ` It was important and crucial. However, they analyse how wide it was.${more}`;
+  return [
+    { phrase: "important", sense: "important.main", ...first },
+    { phrase: "crucial", sense: "crucial.essential" },
+    { phrase: "However", sense: "however.contrast" },
+    { phrase: "analyse", sense: "analyse.examine" },
+  ];
+}
+
 /** The language fixture plus both passages, after `mutate` breaks one rule. */
 export function readingFilesWith(
   mutate?: (passages: Record<string, PassageData>) => void,

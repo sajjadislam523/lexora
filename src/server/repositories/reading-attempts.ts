@@ -3,6 +3,7 @@ import "server-only";
 import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import type { ReadingAnswers } from "@/reading/answers";
+import type { PassageExpression } from "@/reading/schema/content";
 import { markAnswers, type QuestionResult, resultsOf } from "@/reading/marking";
 import { countQuestions, withoutAnswers } from "@/reading/questions";
 import { visibleContentStatuses } from "@/server/content/draft-preview";
@@ -46,6 +47,8 @@ export type ReadingResult = {
   questionCount: number;
   /** By question ID. */
   questions: Record<string, QuestionResult>;
+  /** The passage's useful expressions, as it has them now. */
+  expressions: PassageExpression[];
 };
 
 /** `finished`: the attempt was checked, so its answers can't change. */
@@ -103,7 +106,7 @@ export async function createReadingAttempt(
  * isn't checked: work on a passage retired since must still open, and one is reached only through
  * an attempt this learner already has.
  *
- * The answer key is read here and leaves only in `result`, which is null until the attempt is
+ * The answer key and the useful expressions are read here and leave only in `result`, which is null until the attempt is
  * checked.
  */
 export async function getReadingAttemptWithPassage(
@@ -131,6 +134,7 @@ export async function getReadingAttemptWithPassage(
         paragraphs: readingPassages.paragraphs,
       },
       questionGroups: readingPassages.questionGroups,
+      expressions: readingPassages.expressions,
       marks: readingAttempts.marks,
       checkedAt: readingAttempts.checkedAt,
       correctCount: readingAttempts.correctCount,
@@ -142,6 +146,7 @@ export async function getReadingAttemptWithPassage(
     .limit(1);
   if (!found) return null;
   const { attempt, passage, questionGroups, marks, checkedAt, correctCount, questionCount } = found;
+  const { expressions } = found;
   return {
     attempt,
     passage: {
@@ -152,7 +157,13 @@ export async function getReadingAttemptWithPassage(
     // `reading_attempts_checked_complete`: a checked attempt always has all four.
     result:
       checkedAt && marks && correctCount !== null && questionCount !== null
-        ? { checkedAt, correctCount, questionCount, questions: resultsOf(questionGroups, marks) }
+        ? {
+            checkedAt,
+            correctCount,
+            questionCount,
+            questions: resultsOf(questionGroups, marks),
+            expressions,
+          }
         : null,
   };
 }

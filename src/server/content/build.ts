@@ -417,6 +417,7 @@ function buildReading(rows: ContentRows, content: ValidatedContent) {
       difficulty: passage.difficulty,
       paragraphs: passage.paragraphs,
       questionGroups: passage.groups,
+      expressions: passage.expressions ?? [],
       suggestedMinutes: passage.suggested_minutes,
       ...provenance(passage),
     });

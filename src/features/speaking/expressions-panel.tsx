@@ -7,7 +7,7 @@ import { FUNCTION_LABEL, TOPIC_LABEL } from "@/language/filter-labels";
 import type { Topic } from "@/language/schema/vocabulary";
 import type { UsefulExpression, UsefulExpressions } from "@/server/speaking/useful-expressions";
 
-import { ExpressionLink } from "./expression-link";
+import { ExpressionLink } from "@/components/language/expression-link";
 
 function Expression({ expression }: { expression: UsefulExpression }) {
   const { term, senseLabel, meaning, href, senseId } = expression;

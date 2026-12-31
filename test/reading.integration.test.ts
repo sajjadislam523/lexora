@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DRAFT_PASSAGE,
+  linked,
   PUBLISHED_PASSAGE,
   readingFilesWith,
   readingFixtures,
@@ -79,6 +80,21 @@ describe.skipIf(!hasDatabase)("reading passages and attempts (PostgreSQL)", () =
     expect(await run()).toMatchObject({ status: "unchanged" });
     await run(undefined, true);
     expect(await passages()).toEqual(rows);
+  });
+
+  it("adds expressions to a published passage, and takes them away (P32.1)", async () => {
+    const before = (await passages())[0]!;
+    expect(before.expressions).toEqual([]);
+    let expected: unknown;
+    await run((all) => {
+      const passage = all[PUBLISHED_PASSAGE]!;
+      expected = passage.expressions = linked(passage);
+    });
+    const after = (await passages())[0]!;
+    expect(after.expressions).toEqual(expected);
+    expect(after.questionGroups).toEqual(before.questionGroups);
+    await run();
+    expect((await passages())[0]!.expressions).toEqual([]);
   });
 
   it("refuses to drop or unpublish a published passage", async () => {

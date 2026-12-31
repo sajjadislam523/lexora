@@ -15,6 +15,7 @@ import {
   key,
   prose,
   reviewSchema,
+  senseRef,
   shortText,
   text,
   wholeNumber,
@@ -28,6 +29,7 @@ import {
   GAP,
   GROUP_QUESTIONS,
   OPTION_IDS,
+  PASSAGE_EXPRESSIONS,
   PASSAGE_ID_PREFIX,
   PASSAGE_PARAGRAPHS,
   PASSAGE_QUESTIONS,
@@ -116,6 +118,16 @@ const referenceSchema = z.strictObject({
   checked_on: isoDate,
 });
 
+/** A useful expression of the passage, and the published meaning it has there (Phase 32). */
+const expressionSchema = z.strictObject({
+  /** The words of the passage, quoted exactly and found there once. */
+  phrase: shortText(READING_LIMITS.expressionChars),
+  /** `item.sense`, checked against the language content by the validator. */
+  sense: senseRef,
+});
+
+export type PassageExpression = z.output<typeof expressionSchema>;
+
 const words = (value: string) => value.split(/\s+/).filter(Boolean).length;
 
 /** Occurrences of `phrase` in the paragraphs, exact case. */
@@ -142,6 +154,8 @@ export const readingPassageSchema = z
     paragraphs: counted(prose(READING_LIMITS.paragraphWords), PASSAGE_PARAGRAPHS, "paragraphs"),
     /** Shown in this order and numbered across the groups, from 1. */
     groups: counted(questionGroupSchema, QUESTION_GROUPS, "question groups"),
+    /** Never sent to the browser before checking: a marked phrase could point to an answer. */
+    expressions: counted(expressionSchema, PASSAGE_EXPRESSIONS, "expressions").optional(),
   })
   .superRefine((passage, ctx) => {
     const issue = (path: (string | number)[], message: string) =>
@@ -160,6 +174,25 @@ export const readingPassageSchema = z
         ["groups"],
         `has ${questions.length} questions; a passage has ${PASSAGE_QUESTIONS.join(" to ")}`,
       );
+    }
+
+    const expressions = passage.expressions ?? [];
+    checkUnique(
+      ctx,
+      expressions.map(({ sense }) => sense),
+      "sense",
+      (i) => ["expressions", i, "sense"],
+    );
+    for (const [i, { phrase }] of expressions.entries()) {
+      const found = timesFound(passage.paragraphs, phrase);
+      if (found !== 1) {
+        issue(
+          ["expressions", i, "phrase"],
+          found === 0
+            ? "isn't in the passage: quote it exactly, from one paragraph"
+            : `is in the passage ${found} times: quote more words`,
+        );
+      }
     }
 
     const ids = new Set<string>();

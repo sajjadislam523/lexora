@@ -18,9 +18,17 @@ export const RIGHT_ANSWERS: Record<string, string> = Object.fromEntries(
 );
 export const QUESTION_COUNT = Object.keys(RIGHT_ANSWERS).length;
 
-/** Text that only the answer key holds: the reason, a second accepted answer, and its field names. */
-export const KEY_ONLY = [file.groups[0].questions[0].reason, "gray stone"] as string[];
-export const KEY_FIELDS = ["reason", "evidence", "accept"];
+/** Shown only after checking, like the answer key. */
+export const EXPRESSIONS = [{ phrase: "grey stone", sense: "it-only-sense.after-checking" }];
+
+/** Text that only the answer key holds: the reason, a second accepted answer, a linked meaning, and their
+ * field names. */
+export const KEY_ONLY = [
+  file.groups[0].questions[0].reason,
+  "gray stone",
+  EXPRESSIONS[0]!.sense,
+] as string[];
+export const KEY_FIELDS = ["reason", "evidence", "accept", "expressions"];
 
 export function passageRows() {
   const run = randomUUID().slice(0, 8);
@@ -49,6 +57,7 @@ export function passageRows() {
           difficulty: file.difficulty,
           paragraphs: file.paragraphs,
           questionGroups: file.groups,
+          expressions: EXPRESSIONS,
           suggestedMinutes: 20,
           status,
           sourceId,

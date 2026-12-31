@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -9,8 +10,10 @@ import ReadingPage from "@/app/(app)/reading/page";
 import ReadingPassagePage, { generateMetadata } from "@/app/(app)/reading/passages/[id]/page";
 import ReadingHistoryPage from "@/app/(app)/reading/history/page";
 import ReadingAttemptPage from "@/app/(app)/reading/attempts/[id]/page";
+import { SavedLanguageProvider } from "@/components/language/saved-language";
 import { emptyText } from "@/features/reading/attempt-presentation";
 import { RecentAttempts } from "@/features/reading/recent-attempts";
+import { languageContent } from "@/language";
 import { requireSession } from "@/server/auth/session";
 import {
   countReadingAttempts,
@@ -37,6 +40,7 @@ vi.mock("@/server/repositories/reading-attempts", () => ({
   getReadingAttemptWithPassage: vi.fn(),
   listReadingAttempts: vi.fn(),
 }));
+vi.mock("@/language", () => ({ languageContent: { getSenseSummaries: vi.fn() } }));
 vi.mock("@/server/repositories/reading-passages", () => ({
   getReadingPassage: vi.fn(),
   listReadingPassages: vi.fn(),
@@ -246,6 +250,7 @@ describe("a checked attempt's page", () => {
     checkedAt: new Date(),
     correctCount: 1,
     questionCount: 3,
+    expressions: [],
     questions: {
       a: {
         answer: "true",
@@ -280,13 +285,18 @@ describe("a checked attempt's page", () => {
     startedAt: new Date(),
     updatedAt: new Date(),
   };
-  const checked = async (status: ReadingPassage["status"] = "published") => {
+  const checked = async (
+    status: ReadingPassage["status"] = "published",
+    expressions: ReadingResult["expressions"] = [],
+  ) => {
     vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
       attempt,
-      passage: { ...passage, status },
-      result,
+      passage: { ...passage, status, paragraphs: ["The keeper relied on it. It rang."] },
+      result: { ...result, expressions },
     });
-    return renderToStaticMarkup(await ReadingAttemptPage(props(attempt.id)));
+    return renderToStaticMarkup(
+      createElement(SavedLanguageProvider, null, await ReadingAttemptPage(props(attempt.id))),
+    );
   };
 
   it("shows the score, and each question's answer, reason and way to its evidence", async () => {
@@ -307,6 +317,34 @@ describe("a checked attempt's page", () => {
     // Nothing left to answer or check.
     expect(html).not.toContain("<input");
     expect(html).not.toContain("Check answers");
+  });
+
+  it("lists the passage's expressions with their meaning, sentence and save button", async () => {
+    vi.mocked(languageContent.getSenseSummaries).mockResolvedValueOnce([
+      {
+        senseId: "rely-on.depend",
+        slug: "rely-on",
+        headword: "rely on",
+        definition: "To need someone.",
+      } as never,
+    ]);
+    const html = await checked("published", [{ phrase: "relied on", sense: "rely-on.depend" }]);
+    expect(html).toMatch(/<h2[^>]*id="passage-expressions"/);
+    expect(html).toContain('href="#passage-expressions"');
+    expect(html).toMatch(/<a href="\/language\/rely-on"[^>]*target="_blank"/);
+    expect(html).toContain("To need someone.");
+    expect(html).toMatch(/The keeper <mark[^>]*>relied on<\/mark> it\.<\/span>/);
+    expect(html).toContain("Save “rely on” to your language bank");
+    expect(html).toContain("for “rely on”");
+  });
+
+  it("shows no list for a passage without expressions, and a note when they can't be read", async () => {
+    expect(await checked()).not.toContain("passage-expressions");
+    vi.mocked(languageContent.getSenseSummaries).mockRejectedValueOnce(new Error("down"));
+    const html = await checked("published", [{ phrase: "relied on", sense: "rely-on.depend" }]);
+    expect(html).toContain("The expressions aren’t available right now");
+    expect(html).toContain("1 of 3 correct");
+    expect(html).not.toContain('href="#passage-expressions"');
   });
 
   it("offers the passage again only while the learner may attempt it", async () => {
