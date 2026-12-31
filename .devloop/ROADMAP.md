@@ -417,6 +417,6 @@ The plan is [docs/specs/phase-35-full-reading-practice.md](../docs/specs/phase-3
 - [x] P35.3 The sitting's page: the clock, the three passages and questions 1 to 40
 - [x] P35.4 The result, and sittings in the history, Progress and Home
 - [x] P35.5 Three draft passages with their links, the blind test and the review worksheet
-- [ ] P35.6 The owner's review
+- [x] P35.6 The owner's review
 - [ ] P35.7 Publish what is approved, and the release steps with their rehearsal
 - [ ] P35.8 After Phase 34's release: the phase PR into `main`, then the release record

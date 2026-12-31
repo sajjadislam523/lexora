@@ -2,7 +2,9 @@
 
 Written: 31 December 2026 · For: the owner · Content: one full Reading practice, with three new passages, 40 questions and 8 useful expressions for each passage
 
-Claude wrote these passages and questions (`author: claude`). All three are drafts, and so is the practice: learners see it only once you approve it here, and it is published and imported. **Only the owner ticks a box here**, or someone the owner asks to.
+> **Review record (31 December 2026).** The owner approved all three passages with no changes: each passage, its questions and answers, and its 8 useful expressions. They also said that showing the view of the third, labelled "An opinion piece", is fine. The approval came in a message they allowed to be sent here from another of their Claude chats. Claude Code ticked the six boxes from it. The passages are marked as published with `reviewer: owner`, and so is the practice. They reach learners with the release of Phase 35.
+
+Claude wrote these passages and questions (`author: claude`). They were drafts until the owner approved them: learners see the practice only once it is approved here, published and imported. **Only the owner ticks a box here**, or someone the owner asks to.
 
 Everything you need is on this page, so you can read it on a phone. Each passage comes first, then its questions with the right answer, the words that prove it, and the reason learners see after handing in. The useful expressions come last.
 
@@ -39,8 +41,8 @@ Publishing can't be undone: a published passage can be corrected or retired, but
 
 ## 1. The box that moved the ports
 
-- [ ] The passage and its questions are ready · Transport · Intermediate · 816 words · 13 questions · 20 minutes · [`reading-container`](../../content/reading/reading-container.yaml)
-- [ ] Its eight expressions are right
+- [x] The passage and its questions are ready · Transport · Intermediate · 816 words · 13 questions · 20 minutes · [`reading-container`](../../content/reading/reading-container.yaml)
+- [x] Its eight expressions are right
 
 **In the list:** How a plain metal box made shipping cheap and took the harbour out of the city.
 
@@ -174,8 +176,8 @@ Publishing can't be undone: a published passage can be corrected or retired, but
 
 ## 2. Why we do not all sleep at the same time
 
-- [ ] The passage and its questions are ready · Health · Intermediate · 915 words · 13 questions · 20 minutes · [`reading-sleep-times`](../../content/reading/reading-sleep-times.yaml)
-- [ ] Its eight expressions are right
+- [x] The passage and its questions are ready · Health · Intermediate · 915 words · 13 questions · 20 minutes · [`reading-sleep-times`](../../content/reading/reading-sleep-times.yaml)
+- [x] Its eight expressions are right
 
 **In the list:** Age, genes and electric light all help to decide who wakes early and who stays up late.
 
@@ -314,8 +316,8 @@ Publishing can't be undone: a published passage can be corrected or retired, but
 
 ## 3. Who should own the past?
 
-- [ ] The passage and its questions are ready · Society · Advanced · An opinion piece · 938 words · 14 questions · 20 minutes · [`reading-museum-objects`](../../content/reading/reading-museum-objects.yaml)
-- [ ] Its eight expressions are right
+- [x] The passage and its questions are ready · Society · Advanced · An opinion piece · 938 words · 14 questions · 20 minutes · [`reading-museum-objects`](../../content/reading/reading-museum-objects.yaml)
+- [x] Its eight expressions are right
 
 **In the list:** One writer argues that returning museum objects is less about where they are than about who decides.
 
