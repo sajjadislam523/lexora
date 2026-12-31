@@ -390,5 +390,5 @@ The plan is [docs/specs/phase-33-reading-progress.md](../docs/specs/phase-33-rea
 - [x] P33.2 An unfinished passage on Home
 - [x] P33.3 The column (migration 0018), and saving the time
 - [x] P33.4 The timer on the attempt, and the time in the result
-- [ ] P33.5 The release runbook and the rehearsal
+- [x] P33.5 The release runbook and the rehearsal
 - [ ] P33.6 After Phase 32's release: the phase PR into `main`, then the release record
