@@ -12,9 +12,11 @@ export const passageHref = (id: string) => `/reading/passages/${id}`;
 export const questionTotal = (count: number) =>
   `${count} ${count === 1 ? "question" : "questions"}`;
 
-/** "Environment · Intermediate". */
-export const passageFacts = (passage: Pick<ReadingPassageSummary, "topic" | "difficulty">) =>
-  `${TOPIC_LABEL[passage.topic]} · ${DIFFICULTY_LABEL[passage.difficulty]}`;
+/** "Environment · Intermediate", and "· An opinion piece" when it argues a view. */
+export const passageFacts = (
+  passage: Pick<ReadingPassageSummary, "topic" | "difficulty" | "opinion">,
+) =>
+  `${TOPIC_LABEL[passage.topic]} · ${DIFFICULTY_LABEL[passage.difficulty]}${passage.opinion ? " · An opinion piece" : ""}`;
 
 /** "13 questions · about 20 minutes". */
 export const passageLength = (

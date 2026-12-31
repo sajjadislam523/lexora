@@ -48,6 +48,65 @@ const GROUPS = [
   },
 ];
 
+/** One question or more of each type from Phase 34, in paragraphs with letters. */
+export const NEWER_PASSAGE = {
+  id: "e2e-reading-newer",
+  title: "E2E passage: the harbour argued",
+  paragraphs: [
+    "E2E boats came every morning. They carried grey stone and left before noon.",
+    "E2E storms closed the road twice. Nobody should build so close to the sea again.",
+    "E2E today the pier is a museum, and visitors arrive by train from the city.",
+  ],
+  reason: "E2E newer reason.",
+};
+
+const newer = (evidence: string) => ({ reason: NEWER_PASSAGE.reason, evidence });
+const NEWER_GROUPS = [
+  {
+    type: "matching_headings",
+    headings: [
+      "The weather and its consequences for everyone who lived near the water",
+      "A daily trade",
+      "A war",
+      "A new use",
+      "The price of fish",
+    ],
+    questions: [
+      { ...newer("E2E boats came every morning."), id: "head-a", paragraph: "a", answer: "ii" },
+      { ...newer("E2E storms closed the road twice."), id: "head-b", paragraph: "b", answer: "i" },
+      { ...newer("the pier is a museum"), id: "head-c", paragraph: "c", answer: "iv" },
+    ],
+  },
+  {
+    type: "matching_information",
+    questions: [
+      { ...newer("grey stone"), id: "info", statement: "what the boats carried", answer: "a" },
+    ],
+  },
+  {
+    type: "yes_no_not_given",
+    questions: [
+      {
+        ...newer("Nobody should build so close to the sea again."),
+        id: "view",
+        statement: "It is wise to build beside the sea.",
+        answer: "no",
+      },
+    ],
+  },
+  {
+    type: "summary_completion",
+    max_words: 2,
+    title: "E2E the harbour then and now",
+    text: "Boats brought ___ in the morning. Storms closed the ___ twice, and today visitors come by ___.",
+    questions: [
+      { ...newer("They carried grey stone"), id: "sum-stone", accept: ["grey stone"] },
+      { ...newer("E2E storms closed the road"), id: "sum-road", accept: ["road"] },
+      { ...newer("arrive by train"), id: "sum-train", accept: ["train"] },
+    ],
+  },
+];
+
 export async function removeTestPassages(sql: ReturnType<typeof postgres>) {
   await sql`delete from reading_attempts where passage_id like 'e2e-%'`;
   await sql`delete from reading_passages where id like 'e2e-%'`;
@@ -61,4 +120,9 @@ export async function addTestPassages(sql: ReturnType<typeof postgres>) {
     values (${TEST_PASSAGE.id}, ${TEST_PASSAGE.title}, 'E2E summary.', 'transport', 'intermediate',
             ${[TEST_PASSAGE.text]}, ${sql.json(GROUPS)}, ${sql.json([TEST_PASSAGE.expression])}, ${TEST_PASSAGE.minutes}, 'published', 'lexora-editorial',
             'e2e')`;
+  await sql`insert into reading_passages
+    (id, title, summary, topic, difficulty, paragraphs, question_groups, suggested_minutes, status, source_id,
+     authored_by)
+    values (${NEWER_PASSAGE.id}, ${NEWER_PASSAGE.title}, 'E2E summary.', 'transport', 'advanced',
+            ${NEWER_PASSAGE.paragraphs}, ${sql.json(NEWER_GROUPS)}, 20, 'published', 'lexora-editorial', 'e2e')`;
 }

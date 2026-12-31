@@ -1,5 +1,10 @@
 import type { QuestionGroup } from "./schema/content";
-import type { OptionId, ReadingQuestionType } from "./schema/vocabulary";
+import {
+  GAP,
+  type OptionId,
+  type ParagraphId,
+  type ReadingQuestionType,
+} from "./schema/vocabulary";
 
 /**
  * A passage's questions as a learner sees them **before** checking: no answers, reasons or
@@ -16,7 +21,24 @@ export type OpenQuestionGroup =
       /** The longest answer allowed, in words. */
       maxWords: number;
       questions: { id: string; sentence: string }[];
-    };
+    }
+  | { type: "yes_no_not_given"; questions: { id: string; statement: string }[] }
+  | {
+      type: "summary_completion";
+      /** The longest answer allowed, in words. */
+      maxWords: number;
+      title: string;
+      /** Has a gap for each question, in order. */
+      text: string;
+      questions: { id: string }[];
+    }
+  | {
+      type: "matching_headings";
+      /** Numbered by HEADING_IDS, in this order. */
+      headings: string[];
+      questions: { id: string; paragraph: ParagraphId }[];
+    }
+  | { type: "matching_information"; questions: { id: string; statement: string }[] };
 
 /**
  * Leaves the answer key out. Each field is named, so a field added to the format later stays out
@@ -26,6 +48,8 @@ export function withoutAnswers(groups: readonly QuestionGroup[]): OpenQuestionGr
   return groups.map((group): OpenQuestionGroup => {
     switch (group.type) {
       case "true_false_not_given":
+      case "yes_no_not_given":
+      case "matching_information":
         return {
           type: group.type,
           questions: group.questions.map(({ id, statement }) => ({ id, statement })),
@@ -45,6 +69,20 @@ export function withoutAnswers(groups: readonly QuestionGroup[]): OpenQuestionGr
           maxWords: group.max_words,
           questions: group.questions.map(({ id, sentence }) => ({ id, sentence })),
         };
+      case "summary_completion":
+        return {
+          type: group.type,
+          maxWords: group.max_words,
+          title: group.title,
+          text: group.text,
+          questions: group.questions.map(({ id }) => ({ id })),
+        };
+      case "matching_headings":
+        return {
+          type: group.type,
+          headings: group.headings,
+          questions: group.questions.map(({ id, paragraph }) => ({ id, paragraph })),
+        };
     }
   });
 }
@@ -61,5 +99,36 @@ export function firstNumbers(groups: readonly Counted[]): number[] {
     const first = next;
     next += group.questions.length;
     return first;
+  });
+}
+
+/**
+ * Whether the passage argues its writer's view (Phase 34): the only kind with Yes / No / Not Given
+ * questions, so nothing else has to say it.
+ */
+export const isOpinionPiece = (groups: readonly Counted[]) =>
+  groups.some((group) => group.type === "yes_no_not_given");
+
+/** Whether the passage shows its paragraphs' letters: only when a question names one (P34.3). */
+export const hasLetters = (groups: readonly Counted[]) =>
+  groups.some(({ type }) => type === "matching_headings" || type === "matching_information");
+
+/**
+ * The sentence of a summary that has the gap, with only that gap in it: the others show the number
+ * of their question. It names the gap's field, and stands beside its result.
+ */
+export function gapSentence(text: string, index: number, firstNumber: number): string {
+  let gap = 0;
+  const sentences = text.split(/(?<=[.!?])\s+/).map((sentence) => {
+    const from = gap;
+    gap += sentence.split(GAP).length - 1;
+    return { sentence, from, to: gap };
+  });
+  const found = sentences.find(({ from, to }) => index >= from && index < to);
+  if (!found) return GAP;
+  let next = found.from;
+  return found.sentence.replaceAll(GAP, () => {
+    const at = next++;
+    return at === index ? GAP : `(${firstNumber + at})`;
   });
 }

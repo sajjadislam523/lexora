@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/lexora/page-header";
 import { PageContainer } from "@/components/shell/page-container";
 import { Button } from "@/components/ui/button";
 import type { PassageLanguage } from "@/reading/passage-language";
+import { hasLetters } from "@/reading/questions";
 import type { ReadingAttemptWithPassage } from "@/server/repositories/reading-attempts";
 
 import { AnswerSheet } from "./answer-sheet";
@@ -51,7 +52,9 @@ export function ReadingAttemptView({
         />
       </div>
       <AttemptWorkspace
-        passage={<PassageText paragraphs={passage.paragraphs} />}
+        passage={
+          <PassageText paragraphs={passage.paragraphs} lettered={hasLetters(passage.groups)} />
+        }
         timer={
           result ? null : (
             <ReadingTimer
@@ -81,6 +84,7 @@ export function ReadingAttemptView({
               key={attempt.id}
               attemptId={attempt.id}
               groups={passage.groups}
+              paragraphCount={passage.paragraphs.length}
               initialAnswers={attempt.answers}
               initialRevision={attempt.revision}
               suggestedMinutes={passage.suggestedMinutes}

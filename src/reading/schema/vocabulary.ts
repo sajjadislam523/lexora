@@ -12,17 +12,33 @@ export const READING_QUESTION_TYPES = [
   "true_false_not_given",
   "multiple_choice",
   "sentence_completion",
+  "yes_no_not_given",
+  "summary_completion",
+  "matching_headings",
+  "matching_information",
 ] as const;
 export type ReadingQuestionType = (typeof READING_QUESTION_TYPES)[number];
 
 export const TRUTH_VALUES = ["true", "false", "not_given"] as const;
 export type TruthValue = (typeof TRUTH_VALUES)[number];
 
+/** Whether a statement agrees with the writer's view (P34.1). Only an argued passage has one. */
+export const VIEW_VALUES = ["yes", "no", "not_given"] as const;
+export type ViewValue = (typeof VIEW_VALUES)[number];
+
 export const OPTION_IDS = ["a", "b", "c", "d"] as const;
 export type OptionId = (typeof OPTION_IDS)[number];
 
+/** The paragraphs' letters, shown when a question asks about one (P34.3): as many as a passage may have. */
+export const PARAGRAPH_IDS = ["a", "b", "c", "d", "e", "f", "g", "h", "i"] as const;
+export type ParagraphId = (typeof PARAGRAPH_IDS)[number];
+
+/** The headings' numbers, as many as a list may have. Never the paragraphs' letters. */
+export const HEADING_IDS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"] as const;
+export type HeadingId = (typeof HEADING_IDS)[number];
+
 export const PASSAGE_ID_PREFIX = "reading-";
-/** Where a sentence to complete has its gap. */
+/** Where a sentence or a summary to complete has a gap. */
 export const GAP = "___";
 
 /** Inclusive `[min, max]` bounds. */
@@ -32,6 +48,9 @@ export const PASSAGE_QUESTIONS = [10, 14] as const;
 export const QUESTION_GROUPS = [2, 4] as const;
 export const PASSAGE_EXPRESSIONS = [4, 10] as const;
 export const GROUP_QUESTIONS = [2, 8] as const;
+export const HEADINGS = [4, 10] as const;
+/** Headings that fit no paragraph, at least: with none, the last answer would be given away. */
+export const SPARE_HEADINGS = 2;
 export const SUGGESTED_MINUTES_RANGE = [10, 30] as const;
 export const DEFAULT_SUGGESTED_MINUTES = 20;
 /** The longest answer a gap may ask for, in words. */
@@ -43,7 +62,9 @@ export const READING_LIMITS = {
   summaryWords: 30,
   paragraphWords: 220,
   questionWords: 40,
+  summaryTextWords: 150,
   optionWords: 25,
+  headingWords: 15,
   reasonWords: 60,
   evidenceWords: 60,
   expressionChars: 60,

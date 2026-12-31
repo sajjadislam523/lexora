@@ -392,3 +392,16 @@ The plan is [docs/specs/phase-33-reading-progress.md](../docs/specs/phase-33-rea
 - [x] P33.4 The timer on the attempt, and the time in the result
 - [x] P33.5 The release runbook and the rehearsal
 - [ ] P33.6 After Phase 32's release: the phase PR into `main`, then the release record
+
+## Phase 34: More Question Types
+
+The plan is [docs/specs/phase-34-question-types.md](../docs/specs/phase-34-question-types.md). It is built on top of Phase 33, and released after it.
+
+- [x] P34.0 The plan, the owner's decisions and the SPEC.md line
+- [x] P34.1 The four types in the content format, its checks and the marking
+- [x] P34.2 Yes / No / Not Given and summary completion on the pages
+- [x] P34.3 The two matching types, the paragraph letters and the way to a paragraph
+- [ ] P34.4 Two draft passages with their links, the blind test and the review worksheet
+- [ ] P34.5 The owner's review
+- [ ] P34.6 Publish what is approved, and the release runbook with its rehearsal
+- [ ] P34.7 After Phase 33's release: the phase PR into `main`, then the release record

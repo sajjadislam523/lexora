@@ -26,7 +26,7 @@ export const isTooLong = (answer: string, maxWords: number) => wordsOf(answer).l
 
 function isRight(group: QuestionGroup, index: number, answer: string) {
   if (answer.trim() === "") return false;
-  if (group.type === "sentence_completion") {
+  if (group.type === "sentence_completion" || group.type === "summary_completion") {
     const given = normalise(answer);
     return group.questions[index]!.accept.some((accepted) => normalise(accepted) === given);
   }
@@ -74,10 +74,7 @@ export function resultsOf(
         const result: QuestionResult = {
           answer: mark.answer,
           correct: mark.correct,
-          tooLong:
-            group.type === "sentence_completion" &&
-            !mark.correct &&
-            isTooLong(mark.answer, group.max_words),
+          tooLong: "max_words" in group && !mark.correct && isTooLong(mark.answer, group.max_words),
           right: "accept" in question ? question.accept : [question.answer],
           reason: question.reason,
           evidence: question.evidence,

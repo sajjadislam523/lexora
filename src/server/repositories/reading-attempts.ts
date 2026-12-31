@@ -5,7 +5,7 @@ import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { ReadingAnswers } from "@/reading/answers";
 import type { PassageExpression } from "@/reading/schema/content";
 import { markAnswers, type QuestionResult, resultsOf } from "@/reading/marking";
-import { countQuestions, withoutAnswers } from "@/reading/questions";
+import { countQuestions, isOpinionPiece, withoutAnswers } from "@/reading/questions";
 import { visibleContentStatuses } from "@/server/content/draft-preview";
 import { db } from "@/server/db/client";
 import { readingAttempts, readingPassages } from "@/server/db/schema";
@@ -156,6 +156,7 @@ export async function getReadingAttemptWithPassage(
     passage: {
       ...passage,
       questionCount: countQuestions(questionGroups),
+      opinion: isOpinionPiece(questionGroups),
       groups: withoutAnswers(questionGroups),
     },
     // `reading_attempts_checked_complete`: a checked attempt always has all four.

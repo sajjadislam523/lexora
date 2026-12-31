@@ -1,4 +1,4 @@
-import { TEST_PASSAGE } from "../test-passages";
+import { NEWER_PASSAGE, TEST_PASSAGE } from "../test-passages";
 
 import { expect, test } from "./fresh-learner";
 
@@ -141,4 +141,65 @@ test("ends the page below the panes on a desktop, with the timer in view", async
   expect(below).toBeLessThanOrEqual(64);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(page.getByRole("group", { name: "Reading timer" })).toBeInViewport();
+});
+
+test("answers the types of Phase 34 at 320px, and finds a paragraph and the way back", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`/reading/passages/${NEWER_PASSAGE.id}`);
+  await expect(page.getByText(/An opinion piece/)).toBeVisible();
+  await page.getByRole("button", { name: "Start an attempt" }).click();
+  await page.waitForURL("**/reading/attempts/*");
+  const questions = page.getByRole("tab", { name: "Questions" });
+  await questions.click();
+  await expect(page.getByText("List of headings")).toBeVisible();
+
+  // To the paragraph a question names, by keyboard, and back to the same question.
+  const read = page.getByRole("button", { name: "Read paragraph B" });
+  await read.focus();
+  await page.keyboard.press("Enter");
+  const paragraph = page.locator("#paragraph-b");
+  await expect(paragraph).toBeFocused();
+  await expect(paragraph).toContainText(NEWER_PASSAGE.paragraphs[1]!);
+  await expect(paragraph).toBeInViewport();
+  const bar = (await page.getByRole("tablist").locator("xpath=..").boundingBox())!;
+  expect((await paragraph.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+  await page.getByRole("button", { name: "Back to question 2" }).click();
+  await expect(read).toBeFocused();
+
+  await page.getByRole("combobox", { name: /Paragraph A$/ }).selectOption("ii");
+  await page.getByRole("combobox", { name: /Paragraph B$/ }).selectOption("i");
+  await page.getByRole("combobox", { name: /Paragraph C$/ }).selectOption("v");
+  await page.getByRole("combobox", { name: /what the boats carried/ }).selectOption("a");
+  await page.getByRole("radio", { name: "No", exact: true }).check();
+  await page.getByRole("textbox", { name: /^Question 6: Boats brought blank/ }).fill("Grey stone");
+  await page.getByRole("textbox", { name: /^Question 7: Storms closed the blank/ }).fill("road");
+  await expect(page.getByText("7 of 8 answered")).toBeVisible();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  const sideways = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+  expect(await sideways()).toBe(0);
+
+  await page.reload();
+  await questions.click();
+  await expect(page.getByRole("combobox", { name: /Paragraph B$/ })).toHaveValue("i");
+  await expect(page.getByRole("textbox", { name: /^Question 7/ })).toHaveValue("road");
+  // An answer can be taken back.
+  await page.getByRole("combobox", { name: /what the boats carried/ }).selectOption("");
+  await expect(page.getByText("6 of 8 answered")).toBeVisible();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  expect(await page.content()).not.toContain(NEWER_PASSAGE.reason);
+
+  await page.getByRole("button", { name: "Check answers" }).click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("Questions 4 and 8 are empty.");
+  await dialog.getByRole("button", { name: "Check answers" }).click();
+  await expect(page.getByRole("heading", { name: "5 of 8 correct" })).toBeFocused();
+  await expect(page.getByText("iv: A new use").last()).toBeVisible();
+  expect(await sideways()).toBe(0);
+  await page.getByRole("button", { name: "Show in the passage for question 2" }).click();
+  await expect(page.locator("mark:focus")).toContainText("storms closed the road");
 });

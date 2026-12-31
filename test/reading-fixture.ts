@@ -82,6 +82,73 @@ function gap(id: string, sentence: string, accept: string[], evidence: string) {
   return { id, sentence, accept, evidence, reason };
 }
 
+/** The types of Phase 34 for a fixture's text, in place of its groups: 10 questions. */
+export function newerGroups(): PassageData[] {
+  return [
+    {
+      type: "yes_no_not_given",
+      questions: [
+        tfng("view-spring", "Spring was a good time.", "yes", "The harbour opened in spring."),
+        tfng("view-children", "Children belonged there.", "no", "Children were not allowed"),
+        tfng("view-cost", "It cost too much.", "not_given", "Nobody recorded the cost."),
+        tfng("view-road", "Storms were harmless.", "no", "Storms closed the road twice."),
+        tfng("view-train", "Trains are useful.", "yes", "Visitors arrive by train."),
+      ],
+    },
+    {
+      type: "summary_completion",
+      max_words: 2,
+      title: "The harbour's story",
+      text: "Boats first carried ___. The lamp, a bright ___, was near a ___. Visitors use the ___ and like the ___ today.",
+      questions: [
+        summaryGap("sum-stone", ["grey stone", "gray stone"], "carried grey stone"),
+        summaryGap("sum-lamp", ["colour", "color"], "painted a bright colour"),
+        summaryGap("sum-road", ["road"], "Storms closed the road twice."),
+        summaryGap("sum-train", ["train"], "Visitors arrive by train."),
+        summaryGap("sum-museum", ["museum"], "is a museum"),
+      ],
+    },
+  ];
+}
+
+/** The matching types of P34.3 for a fixture's text, in place of its groups: 10 questions. */
+export function matchingGroups(): PassageData[] {
+  const heading = (id: string, paragraph: string, answer: string, evidence: string) => ({
+    id,
+    paragraph,
+    answer,
+    evidence,
+    reason,
+  });
+  return [
+    {
+      type: "matching_headings",
+      headings: ["Rules and money", "A busy opening", "Bad weather", "A new use", "War", "Fish"],
+      questions: [
+        heading("head-a", "a", "ii", "The harbour opened in spring."),
+        heading("head-b", "b", "i", "Nobody recorded the cost."),
+        heading("head-c", "c", "iii", "Storms closed the road twice."),
+        heading("head-d", "d", "iv", "Today the pier is a museum."),
+      ],
+    },
+    {
+      type: "matching_information",
+      questions: [
+        tfng("info-colour", "a colour that was chosen", "c", "painted a bright colour"),
+        tfng("info-boats", "what the boats carried", "a", "carried grey stone"),
+        tfng("info-rule", "a rule for children", "b", "Children were not allowed"),
+        tfng("info-train", "how people travel there", "d", "Visitors arrive by train."),
+        tfng("info-cost", "something nobody knows", "b", "Nobody recorded the cost."),
+        tfng("info-season", "a season of the year", "a", "The harbour opened in spring."),
+      ],
+    },
+  ];
+}
+
+function summaryGap(id: string, accept: string[], evidence: string) {
+  return { id, accept, evidence, reason };
+}
+
 export const PUBLISHED_PASSAGE = "reading-harbour";
 export const DRAFT_PASSAGE = "reading-lighthouse";
 

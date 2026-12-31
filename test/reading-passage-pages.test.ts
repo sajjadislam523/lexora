@@ -56,6 +56,7 @@ const passage: ReadingPassage = {
   suggestedMinutes: 20,
   status: "published",
   questionCount: 3,
+  opinion: false,
   paragraphs: [Array(740).fill("word").join(" ")],
   groups: [
     { type: "true_false_not_given", questions: [{ id: "a", statement: "It opened in spring." }] },
@@ -239,6 +240,120 @@ describe("an open attempt's page", () => {
     expect(html.match(/aria-label="Reading timer"/g)).toHaveLength(1);
     expect(html).toMatch(new RegExp(`<option value="${passage.suggestedMinutes}" selected="">`));
     expect(html).toMatch(/>Start<\/span><span class="sr-only"> timer</);
+  });
+
+  const newer: ReadingPassage = {
+    ...passage,
+    opinion: true,
+    groups: [
+      { type: "yes_no_not_given", questions: [{ id: "a", statement: "Harbours matter." }] },
+      {
+        type: "summary_completion",
+        maxWords: 2,
+        title: "The harbour lamp",
+        text: "The lamp was ___ and stood on a ___.",
+        questions: [{ id: "b" }, { id: "c" }],
+      },
+    ],
+  };
+
+  it("asks for the writer's view, and has a summary's gaps in its text", async () => {
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
+      attempt: { ...attempt, answers: { a: "no", c: "pier" } },
+      passage: newer,
+      result: null,
+    });
+    const html = await open();
+    expect(html).toContain("An opinion piece");
+    expect(html).toMatch(/<input[^>]*name="question-a"[^>]*checked=""[^>]*value="no"/);
+    expect(html).toContain('aria-label="Question 2: The lamp was blank and stood on a (3)."');
+    expect(html).toMatch(/<input[^>]*id="answer-c"[^>]*value="pier"/);
+    expect(html).toContain("2 of 3 answered");
+  });
+
+  it("shows how each of them went", async () => {
+    const outcome = { correct: false, tooLong: false, reason: "So it says.", evidence: "word" };
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
+      attempt,
+      passage: newer,
+      result: {
+        checkedAt: new Date(),
+        correctCount: 0,
+        questionCount: 3,
+        expressions: [],
+        questions: {
+          a: { ...outcome, answer: "no", right: ["not_given"] },
+          b: { ...outcome, answer: "a very bright red", tooLong: true, right: ["red"] },
+          c: { ...outcome, answer: "", right: ["pier"] },
+        },
+      },
+    });
+    const html = await open();
+    expect(html).toMatch(/Your answer:<\/span> No</);
+    expect(html).toContain("Not Given</strong>");
+    expect(html).toContain("longer than 2 words");
+    expect(html).toMatch(/The lamp was (?:<!-- -->)?<span aria-hidden/);
+    expect(html).toContain("stood on a (3).");
+    expect(html).not.toContain("<input");
+  });
+
+  const matching: ReadingPassage = {
+    ...passage,
+    paragraphs: ["The harbour opened.", "It rained."],
+    groups: [
+      {
+        type: "matching_headings",
+        headings: ["Weather", "An opening", "War", "Fish"],
+        questions: [
+          { id: "a", paragraph: "a" },
+          { id: "b", paragraph: "b" },
+        ],
+      },
+      { type: "matching_information", questions: [{ id: "c", statement: "how wet it was" }] },
+    ],
+  };
+
+  it("offers headings and paragraphs to choose from, and shows the letters", async () => {
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
+      attempt: { ...attempt, answers: { a: "ii", c: "b" } },
+      passage: matching,
+      result: null,
+    });
+    const html = await open();
+    expect(html).toContain("List of headings");
+    expect(html).toContain('<option value="ii" selected="">ii: An opening</option>');
+    expect(html).toContain('<option value="b" selected="">Paragraph B</option>');
+    expect(html).not.toContain(">Paragraph C</option>");
+    expect(html).toMatch(/id="paragraph-a"[^>]*>.*?A<\/span>The harbour opened\./);
+    expect(html.match(/>Read paragraph/g)).toHaveLength(2);
+    expect(html).toContain("2 of 3 answered");
+    // A passage whose questions name no paragraph has no letters.
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({ attempt, passage, result: null });
+    expect(await open()).not.toContain('id="paragraph-a"');
+  });
+
+  it("names the heading and the paragraph in the result", async () => {
+    const outcome = { correct: false, tooLong: false, reason: "So it says.", evidence: "It" };
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
+      attempt,
+      passage: matching,
+      result: {
+        checkedAt: new Date(),
+        correctCount: 0,
+        questionCount: 3,
+        expressions: [],
+        questions: {
+          a: { ...outcome, answer: "iii", right: ["ii"] },
+          b: { ...outcome, answer: "", right: ["i"] },
+          c: { ...outcome, answer: "a", right: ["b"] },
+        },
+      },
+    });
+    const html = await open();
+    expect(html).toMatch(/Your answer:<\/span> iii: War</);
+    expect(html).toContain("ii: An opening</strong>");
+    expect(html).toMatch(/Your answer:<\/span> Paragraph A</);
+    expect(html).toContain("Paragraph B</strong>");
   });
 
   it("says which questions are empty before checking", () => {

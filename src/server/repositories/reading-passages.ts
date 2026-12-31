@@ -3,7 +3,12 @@ import "server-only";
 import { and, asc, eq, inArray } from "drizzle-orm";
 
 import { KEY_PATTERN } from "@/language/schema/content";
-import { countQuestions, type OpenQuestionGroup, withoutAnswers } from "@/reading/questions";
+import {
+  countQuestions,
+  isOpinionPiece,
+  type OpenQuestionGroup,
+  withoutAnswers,
+} from "@/reading/questions";
 import { visibleContentStatuses } from "@/server/content/draft-preview";
 import { db } from "@/server/db/client";
 import { readingPassages } from "@/server/db/schema";
@@ -23,7 +28,11 @@ type PassageRow = typeof readingPassages.$inferSelect;
 export type ReadingPassageSummary = Pick<
   PassageRow,
   "id" | "title" | "summary" | "topic" | "difficulty" | "suggestedMinutes" | "status"
-> & { questionCount: number };
+> & {
+  questionCount: number;
+  /** It argues its writer's view (Phase 34), which its pages say. */
+  opinion: boolean;
+};
 
 /** A passage with its text and its questions, without the answers. */
 export type ReadingPassage = ReadingPassageSummary &
@@ -54,6 +63,7 @@ export async function listReadingPassages(options: {
   return rows.map(({ questionGroups, ...passage }) => ({
     ...passage,
     questionCount: countQuestions(questionGroups),
+    opinion: isOpinionPiece(questionGroups),
   }));
 }
 
@@ -77,6 +87,7 @@ export async function getReadingPassage(
   return {
     ...passage,
     questionCount: countQuestions(questionGroups),
+    opinion: isOpinionPiece(questionGroups),
     groups: withoutAnswers(questionGroups),
   };
 }

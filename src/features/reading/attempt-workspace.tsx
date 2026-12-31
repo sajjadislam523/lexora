@@ -2,13 +2,14 @@
 
 import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 
+import type { ParagraphId } from "@/reading/schema/vocabulary";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type View = "passage" | "questions";
 
-/** Words of the passage: a question's evidence, or a useful expression (Phase 32). */
-export type Evidence = {
-  text: string;
+/** A place in the passage: a question's evidence or a useful expression (Phase 32), highlighted; or
+ * a whole paragraph to read (P34.3), before checking too. */
+export type Evidence = ({ text: string } | { paragraph: ParagraphId }) & {
   /** Said before the highlighted words: "Question 2". */
   label: string;
   /** What they belong to, for the way back: "question 2". */
@@ -34,6 +35,8 @@ export const useWorkspace = () => useContext(WorkspaceContext);
 
 /** The highlighted words. */
 export const EVIDENCE_ID = "evidence";
+/** A paragraph with a letter. */
+export const paragraphId = (letter: ParagraphId) => `paragraph-${letter}`;
 
 /** From `xl` both panes are on screen, each as tall as the window allows, with its own scrolling. It is
  * positioned, or the text only a screen reader hears would make the page itself longer. */
@@ -49,7 +52,8 @@ const PANE =
  * where it stays in view too. On the narrowest phones it takes a second line.
  *
  * After checking (P31.4), a question's evidence, or a useful expression, is highlighted in the
- * passage: the learner is taken to it, on a phone too, and back.
+ * passage: the learner is taken to it, on a phone too, and back. A question about a paragraph leads
+ * to it in the same way (P34.3), before checking too.
  */
 export function AttemptWorkspace({
   passage,
@@ -88,7 +92,9 @@ export function AttemptWorkspace({
     const element = target.current ? document.getElementById(target.current) : null;
     if (element) {
       element.focus({ preventScroll: true });
-      element.scrollIntoView({ block: "center", behavior: "instant" });
+      // A paragraph can be taller than the window, so it is read from its top.
+      const block = evidence && view === "passage" && "paragraph" in evidence ? "start" : "center";
+      element.scrollIntoView({ block, behavior: "instant" });
       return;
     }
     const top = frame.current!.getBoundingClientRect().top + window.scrollY - topBarHeight();
@@ -96,14 +102,15 @@ export function AttemptWorkspace({
       top: places.current[view] ?? Math.min(window.scrollY, top),
       behavior: "instant",
     });
-  }, [turn, view]);
+  }, [turn, view, evidence]);
 
   const pane = `${PANE} ${timer ? "xl:h-pane-below-bar" : "xl:h-pane"}`;
   /** Beside the timer at 360px, in every phase of it. */
   const trigger = timer ? "max-sm:group-data-[variant=default]/tabs-list:px-1" : undefined;
   const workspace: Workspace = {
     evidence,
-    showEvidence: (next) => show("passage", EVIDENCE_ID, next),
+    showEvidence: (next) =>
+      show("passage", "paragraph" in next ? paragraphId(next.paragraph) : EVIDENCE_ID, next),
     goBack: () => {
       if (evidence) show("questions", evidence.buttonId);
     },

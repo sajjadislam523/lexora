@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   linked,
+  matchingGroups,
+  newerGroups,
   PUBLISHED_PASSAGE as ID,
   readingFilesWith,
   type PassageData,
@@ -27,6 +29,75 @@ describe("reading passages", () => {
       ["reading-harbour", 20],
       ["reading-lighthouse", 20],
     ]);
+  });
+
+  it("accepts the types of Phase 34", () => {
+    expect(issuesAfter((p) => void (p.groups = newerGroups()))).toEqual([]);
+    expect(issuesAfter((p) => void (p.groups = matchingGroups()))).toEqual([]);
+  });
+
+  it.each<[string, (groups: PassageData[]) => void, RegExp]>([
+    [
+      "a heading that isn't in the list",
+      ([h]) => void (h!.questions[0].answer = "ix"),
+      /no heading "ix"/,
+    ],
+    ["a heading used twice", ([h]) => void (h!.questions[0].answer = "i"), /duplicate answer "i"/],
+    ["two equal headings", ([h]) => void (h!.headings[5] = "War"), /duplicate heading/],
+    ["one heading to spare", ([h]) => void h!.headings.pop(), /at least 2 more headings/],
+    [
+      "a paragraph asked about twice",
+      ([h]) => void (h!.questions[1].paragraph = "a"),
+      /duplicate paragraph "a"/,
+    ],
+    [
+      "a paragraph that isn't there",
+      ([, i]) => void (i!.questions[0].answer = "e"),
+      /no paragraph "e"/,
+    ],
+    [
+      "proof from another paragraph",
+      ([, i]) => void (i!.questions[0].answer = "d"),
+      /isn't in paragraph "d"/,
+    ],
+  ])("refuses %s", (_, mutate, message) => {
+    const issues = issuesAfter((p) => {
+      p.groups = matchingGroups();
+      mutate(p.groups);
+    });
+    expect(issues.join("\n")).toMatch(message);
+  });
+
+  it.each<[string, (groups: PassageData[]) => void, RegExp]>([
+    [
+      "a view group that never uses No",
+      ([views]) =>
+        views!.questions.forEach((q: PassageData) => q.answer === "no" && (q.answer = "yes")),
+      /has no "no" answer/,
+    ],
+    ["a view that is True", ([views]) => void (views!.questions[0].answer = "true"), /answer/],
+    [
+      "a summary with a gap too few",
+      ([, summary]) => void (summary!.text = summary!.text.replace("___", "stone")),
+      /has 4 gaps, written ___, for 5 questions/,
+    ],
+    [
+      "a summary's answer over the word limit",
+      ([, summary]) => void summary!.questions[0].accept.push("some grey stone"),
+      /is longer than 2 words/,
+    ],
+    [
+      "a summary's first answer that isn't in the evidence",
+      ([, summary]) => void summary!.questions[0].accept.reverse(),
+      /isn't in the evidence/,
+    ],
+    ["a summary without a title", ([, summary]) => void delete summary!.title, /title/],
+  ])("refuses %s", (_, mutate, message) => {
+    const issues = issuesAfter((p) => {
+      p.groups = newerGroups();
+      mutate(p.groups);
+    });
+    expect(issues.join("\n")).toMatch(message);
   });
 
   it.each<[string, Parameters<typeof issuesAfter>[0], RegExp]>([

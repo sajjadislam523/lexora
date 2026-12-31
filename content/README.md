@@ -513,11 +513,30 @@ groups: # 2–4 groups, 10–14 questions together; numbered from 1 across the g
         accept: [colour, color] # every accepted answer; the first is in the evidence
         evidence: …
         reason: …
+  - type: yes_no_not_given # about the writer's view: the pages then say "An opinion piece"; each answer used
+    questions:
+      - { id: first-view, statement: …, answer: no, evidence: …, reason: … } # yes · no · not_given
+  - type: summary_completion
+    max_words: 1
+    title: What the summary is about
+    text: A paragraph with a ___ for each question, in their order, and another ___ . # at most 150 words
+    questions:
+      - { id: first-summary-gap, accept: [answer], evidence: …, reason: … } # as in sentence_completion
+      - { id: second-summary-gap, accept: [answer], evidence: …, reason: … }
+  - type: matching_headings
+    headings: [One, Two, Three, Four] # numbered i, ii, iii …; at least two more than the questions
+    questions: # one for each paragraph asked about; a heading is right for one paragraph at most
+      - { id: first-heading, paragraph: a, answer: iii, evidence: …, reason: … } # evidence: its main idea
+      - { id: second-heading, paragraph: b, answer: i, evidence: …, reason: … }
+  - type: matching_information
+    questions: # the answer is the paragraph's letter, a to i; the evidence is in it
+      - { id: first-place, statement: a reason for …, answer: d, evidence: …, reason: … }
 expressions: # optional, 4–10 useful expressions shown after checking (Phase 32)
   - { phrase: relied on, sense: rely-on.depend } # exact words, found there once; a published sense
 ```
 
 - **A question ID never changes**, and an ID isn't reused for a different question: attempts store answers under it.
+- **Order matters once published.** Answers store the number of a heading, the letter of a paragraph or of an option, so don't reorder those lists.
 - **Answers stay on the server.** `groups` holds the answers, reasons and evidence, so pages read passages through the repository, which leaves them out until the learner has checked.
 - **Expressions.** Each `phrase` has a form of the item it links to. Compare the item's definition with the whole sentence: "the sun has gone down" isn't `go-down`, "become less".
 - **Marking.** Typed answers ignore case, extra spaces and a final full stop. Spelling matters, so list both spellings where British and American English differ. An answer over `max_words` is wrong.
@@ -605,5 +624,7 @@ The production procedure is in the main [README](../README.md#production-vercel-
 - [ ] No invented study, expert, quotation or figure
 - [ ] Each question has one defensible answer, found in the passage alone; the evidence proves it
 - [ ] For Not Given, the passage neither confirms nor contradicts the statement
+- [ ] Each heading fits one paragraph only; the second reader named the closest other one and why it fails
+- [ ] An opinion piece has true facts, a harmless subject and one consistent view
 - [ ] Each expression has the linked meaning in its sentence, and a second reader compared them
 - [ ] A second reader answered every question without the key, and any disagreement was settled by changing the question

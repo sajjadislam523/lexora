@@ -48,6 +48,7 @@ describe.skipIf(!process.env.DATABASE_URL)("Reading passages for learners (Postg
         "summary",
         "title",
         "topic",
+        "opinion",
       ].sort(),
     );
   });

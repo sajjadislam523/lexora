@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { isTooLong, markAnswers, resultsOf } from "./marking";
+import { gapSentence, withoutAnswers } from "./questions";
 import type { QuestionGroup } from "./schema/content";
 
 const shared = { reason: "Because.", evidence: "The proof." };
@@ -88,6 +89,86 @@ describe("marking", () => {
   it("counts the words of an answer", () => {
     expect(isTooLong("the grey stone", 2)).toBe(true);
     expect(isTooLong("  grey   stone ", 2)).toBe(false);
+  });
+});
+
+describe("the types of Phase 34", () => {
+  const newer: QuestionGroup[] = [
+    {
+      type: "yes_no_not_given",
+      questions: [{ ...shared, id: "view", statement: "It helps.", answer: "no" }],
+    },
+    {
+      type: "summary_completion",
+      max_words: 2,
+      title: "The town",
+      text: "A ___ town by the ___.",
+      questions: [
+        { ...shared, id: "first", accept: ["grey", "gray"] },
+        { ...shared, id: "second", accept: ["sea"] },
+      ],
+    },
+  ];
+
+  it("are marked like the types they resemble", () => {
+    const answers = { view: "no", first: " GRAY. ", second: "the deep sea" };
+    const results = resultsOf(newer, markAnswers(newer, answers));
+    expect(results).toMatchObject({
+      view: { correct: true, tooLong: false, right: ["no"] },
+      first: { correct: true, right: ["grey", "gray"] },
+      second: { correct: false, tooLong: true, right: ["sea"] },
+    });
+    expect(markAnswers(newer, { view: "false" })[0]).toMatchObject({ correct: false });
+  });
+
+  it("reach the page without their answers", () => {
+    const open = JSON.stringify(withoutAnswers(newer));
+    for (const key of ["answer", "accept", "reason", "evidence", "gray", "Because"]) {
+      expect(open).not.toContain(key);
+    }
+    expect(open).toContain("A ___ town by the ___.");
+  });
+});
+
+it("marks headings and paragraphs, and keeps their key off the page", () => {
+  const matching: QuestionGroup[] = [
+    {
+      type: "matching_headings",
+      headings: ["Money", "War", "Fish", "Rain"],
+      questions: [
+        { ...shared, id: "one", paragraph: "a", answer: "ii" },
+        { ...shared, id: "two", paragraph: "b", answer: "i" },
+      ],
+    },
+    {
+      type: "matching_information",
+      questions: [{ ...shared, id: "three", statement: "a price", answer: "i" }],
+    },
+  ];
+  const marks = markAnswers(matching, { one: "ii", two: "iii", three: "i" });
+  expect(marks.map(({ correct }) => correct)).toEqual([true, false, true]);
+  expect(withoutAnswers(matching)).toEqual([
+    {
+      type: "matching_headings",
+      headings: ["Money", "War", "Fish", "Rain"],
+      questions: [
+        { id: "one", paragraph: "a" },
+        { id: "two", paragraph: "b" },
+      ],
+    },
+    { type: "matching_information", questions: [{ id: "three", statement: "a price" }] },
+  ]);
+});
+
+describe("a gap's own sentence", () => {
+  const text = "Coins came first. The ___ was made of ___, not gold! Then paper ___ followed.";
+
+  it("shows the other gaps by their question's number", () => {
+    expect([0, 1, 2].map((i) => gapSentence(text, i, 7))).toEqual([
+      "The ___ was made of (8), not gold!",
+      "The (7) was made of ___, not gold!",
+      "Then paper ___ followed.",
+    ]);
   });
 });
 
