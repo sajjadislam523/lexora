@@ -1,6 +1,6 @@
 # Phase 34 — More Question Types: plan
 
-Written: 31 December 2026 · For: the owner · Release: `v0.34.0` · Status: **accepted on 31 December 2026, and being built.** Its release waits for Phases 32 and 33.
+Written: 31 December 2026 · For: the owner · Release: `v0.34.0` · Status: **built; its release waits for Phases 32 and 33** ([runbook](phase-34-release-runbook.md)).
 
 The owner asked for this plan on 31 December 2026 ("Plan Phase 34"). This is the fourth of the five phases in the [Reading Lab plan](phase-31-reading-lab.md#4-the-phases).
 
@@ -45,10 +45,10 @@ One mark for each question, as before. The two matching types and Yes / No / Not
 
 Both follow the rules of Phase 31: original text of 700 to 900 words on a true subject, facts checked by web search, and sources listed for you. Each also gets eight links to language pages, as in Phase 32.
 
-| Passage                                             | Kind          | Questions                                                         |
-| --------------------------------------------------- | ------------- | ----------------------------------------------------------------- |
-| How the barcode came to every shop (technology)     | Explains      | 6 matching headings, 4 summary gaps, 3 multiple choice            |
-| Should schools still teach handwriting? (education) | Argues a view | 5 Yes / No / Not Given, 4 matching information, 4 multiple choice |
+| Passage                                          | Kind          | Questions                                                         |
+| ------------------------------------------------ | ------------- | ----------------------------------------------------------------- |
+| How the barcode reached the shops (technology)   | Explains      | 6 matching headings, 4 summary gaps, 3 multiple choice            |
+| Is handwriting still worth teaching? (education) | Argues a view | 5 Yes / No / Not Given, 4 matching information, 4 multiple choice |
 
 The facts are checked in P34.4. If a subject turns out to have weak sources, I say so before changing it.
 

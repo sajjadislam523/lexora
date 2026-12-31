@@ -2,7 +2,9 @@
 
 Written: 31 December 2026 · For: the owner · Content: two new Reading passages with 13 questions and 8 useful expressions each
 
-Claude wrote these passages and questions (`author: claude`). Both are drafts: learners see one only once it is approved here, published and imported. **Only the owner ticks a box here**, or someone the owner asks to.
+> **Review record (31 December 2026).** The owner approved both passages with no changes: each passage, its 13 questions and its 8 useful expressions, with the second shown as "An opinion piece". The approval came in a message they allowed to be sent here from another of their Claude chats. Claude Code ticked the four boxes from it, and both are marked as published with `reviewer: owner`. They reach learners with the release of Phase 34.
+
+Claude wrote these passages and questions (`author: claude`). They were drafts until the owner approved them: learners see one only once it is approved here, published and imported. **Only the owner ticks a box here**, or someone the owner asks to.
 
 Everything you need is on this page, so you can read it on a phone. Each passage comes first, then its questions with the right answer, the words that prove it, and the reason learners see after checking. The useful expressions come last.
 
@@ -28,8 +30,8 @@ Publishing can't be undone: a published passage can be corrected or retired, but
 
 ## 1. How the barcode reached the shops
 
-- [ ] The passage and its questions are ready · Technology · Intermediate · 818 words · 13 questions · 20 minutes · [`reading-barcode`](../../content/reading/reading-barcode.yaml)
-- [ ] Its eight expressions are right
+- [x] The passage and its questions are ready · Technology · Intermediate · 818 words · 13 questions · 20 minutes · [`reading-barcode`](../../content/reading/reading-barcode.yaml)
+- [x] Its eight expressions are right
 
 **In the list:** Why an idea from 1949 needed forty years, a failure on the railways and some very large shops to succeed.
 
@@ -169,8 +171,8 @@ Publishing can't be undone: a published passage can be corrected or retired, but
 
 ## 2. Is handwriting still worth teaching?
 
-- [ ] The passage and its questions are ready · Education · Advanced · An opinion piece · 799 words · 13 questions · 20 minutes · [`reading-handwriting`](../../content/reading/reading-handwriting.yaml)
-- [ ] Its eight expressions are right
+- [x] The passage and its questions are ready · Education · Advanced · An opinion piece · 799 words · 13 questions · 20 minutes · [`reading-handwriting`](../../content/reading/reading-handwriting.yaml)
+- [x] Its eight expressions are right
 
 **In the list:** One writer argues that schools should keep handwriting lessons, but not for the usual reasons.
 

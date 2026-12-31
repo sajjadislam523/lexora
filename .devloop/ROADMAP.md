@@ -402,6 +402,6 @@ The plan is [docs/specs/phase-34-question-types.md](../docs/specs/phase-34-quest
 - [x] P34.2 Yes / No / Not Given and summary completion on the pages
 - [x] P34.3 The two matching types, the paragraph letters and the way to a paragraph
 - [x] P34.4 Two draft passages with their links, the blind test and the review worksheet
-- [ ] P34.5 The owner's review
-- [ ] P34.6 Publish what is approved, and the release runbook with its rehearsal
+- [x] P34.5 The owner's review
+- [x] P34.6 Publish what is approved, and the release runbook with its rehearsal
 - [ ] P34.7 After Phase 33's release: the phase PR into `main`, then the release record
