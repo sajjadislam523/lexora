@@ -933,6 +933,8 @@ Phases 33 to 35 of the [plan](specs/phase-31-reading-lab.md): timer and Progress
 
 Phase 33 has a [detailed plan](specs/phase-33-reading-progress.md), written on 31 December 2026. The owner accepted it the same day, and it is built on `phase/33-reading-progress`. Its release waits for Phase 32's ([runbook](specs/phase-33-release-runbook.md)).
 
+Phase 34 has a [detailed plan](specs/phase-34-question-types.md), written on 31 December 2026. It waits for the owner's decisions, and nothing is built.
+
 ### Writing Lab ⬜
 
 **Goal:** audit the learner's own writing with rules, not AI.
