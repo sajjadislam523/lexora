@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { ReadingAttemptUnavailable, ReadingAttemptView } from "@/features/reading/attempt-view";
+import { sittingHref } from "@/features/reading/attempt-presentation";
 import { loadAttempt } from "@/features/reading/load-attempts";
+import { loadSitting } from "@/features/reading/load-sittings";
+import { firstOfEach } from "@/reading/sitting";
 import { requireSession } from "@/server/auth/session";
 import { showDrafts, visibleContentStatuses } from "@/server/content/draft-preview";
 import { readPassageLanguage } from "@/server/reading/passage-language";
@@ -25,6 +29,12 @@ export default async function ReadingAttemptPage(props: Props) {
   const { id } = await props.params;
   const found = await loadAttempt(session.user.id, id);
   if (!found) return <ReadingAttemptUnavailable id={id} />;
+  const { sittingId, ...rest } = found;
+  // Part of a full practice: worked on only in the sitting, and shown here once that is handed in.
+  if (sittingId && !found.result) redirect(sittingHref(sittingId));
+  const sitting = sittingId ? await loadSitting(session.user.id, sittingId) : null;
+  if (sittingId && !sitting) return <ReadingAttemptUnavailable id={id} />;
+  const index = sitting?.parts.findIndex(({ attempt }) => attempt.id === found.attempt.id) ?? 0;
   // Only a checked attempt has any: before checking, the list never leaves the database.
   const expressions = await readPassageLanguage(
     found.passage.paragraphs,
@@ -32,9 +42,18 @@ export default async function ReadingAttemptPage(props: Props) {
   );
   return (
     <ReadingAttemptView
-      {...found}
+      {...rest}
+      sitting={
+        sitting && {
+          id: sitting.id,
+          position: index + 1,
+          firstNumber: firstOfEach(sitting.parts.map(({ passage }) => passage))[index]!,
+        }
+      }
       expressions={expressions}
-      canStartAgain={visibleContentStatuses(showDrafts()).includes(found.passage.status)}
+      canStartAgain={
+        !sitting && visibleContentStatuses(showDrafts()).includes(found.passage.status)
+      }
       now={new Date()}
     />
   );

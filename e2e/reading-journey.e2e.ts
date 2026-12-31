@@ -2,7 +2,7 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
 import { main } from "./streamed-html";
-import { addTestPassages, removeTestPassages, TEST_PASSAGE } from "./test-passages";
+import { addTestPassages, removeTestPassages, TEST_PASSAGE, TEST_SITTING } from "./test-passages";
 
 /**
  * One Reading attempt over HTTP against a production build (P31.5): the learner finds the passage,
@@ -28,7 +28,7 @@ const send = (
   body?: unknown,
   { cookie = learner.cookie, origin = ORIGIN } = {},
 ) =>
-  fetch(`${BASE_URL}/api/reading/attempts${path}`, {
+  fetch(`${BASE_URL}/api/reading/${path.startsWith("sittings") ? path : `attempts${path}`}`, {
     method,
     headers: { "content-type": "application/json", origin, cookie },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -107,5 +107,60 @@ describe("a Reading attempt from start to finish", () => {
     expect((await send("DELETE", `/${id}`)).status).toBe(200);
     expect((await get(`/reading/attempts/${id}`)).status).toBe(404);
     expect(await page("/reading/history")).toContain("No attempts yet");
+  });
+});
+
+describe("a full practice", () => {
+  let id = "";
+  let attempts: string[] = [];
+
+  it("offers the test, and never its passages by themselves", async () => {
+    const lab = await page("/reading");
+    expect(lab).toContain(`href="/reading/tests/${TEST_SITTING.id}"`);
+    for (const passage of TEST_SITTING.passages) {
+      expect(lab).not.toContain(passage.id);
+      expect((await get(`/reading/passages/${passage.id}`)).status).toBe(404);
+      expect((await send("POST", "", { passageId: passage.id })).status).toBe(404);
+    }
+    noKey(await page(`/reading/tests/${TEST_SITTING.id}`));
+    expect((await get("/reading/tests/reading-test-none")).status).toBe(404);
+  });
+
+  it("shows no word of the answer key while it is open, on any page", async () => {
+    const response = await send("POST", "sittings", { testId: TEST_SITTING.id });
+    expect(response.status).toBe(201);
+    id = ((await response.json()) as { id: string }).id;
+    noKey(await page(`/reading/sittings/${id}`));
+    attempts = (
+      await sql`select id from reading_attempts where sitting_id = ${id} order by passage_id`
+    ).map((row) => row.id as string);
+    // One of its attempts leads back to the sitting.
+    const alone = await get(`/reading/attempts/${attempts[0]}`);
+    expect(alone.status).toBe(307);
+    expect(alone.headers.get("location")).toContain(`/reading/sittings/${id}`);
+    expect((await send("POST", `/${attempts[0]}/check`, { revision: 0 })).status).toBe(404);
+  });
+
+  it("is nobody else's", async () => {
+    expect((await get(`/reading/sittings/${id}`, other.cookie)).status).toBe(404);
+    expect((await get(`/reading/attempts/${attempts[0]}`, other.cookie)).status).toBe(404);
+  });
+
+  it("shows the score within the time and at the end", async () => {
+    const [first, ...rest] = attempts;
+    const { lamp, pet, door } = TEST_PASSAGE.right;
+    await send("PATCH", `/${first}`, { answers: { lamp, pet: "a" }, revision: 0 });
+    await sql`update reading_sittings
+      set started_at = now() - interval '70 minutes', ends_at = now() - interval '10 minutes' where id = ${id}`;
+    await send("PATCH", `/${first}`, { answers: { lamp, pet, door }, revision: 1 });
+    expect(await page(`/reading/sittings/${id}`)).toContain("Time’s up");
+    const revisions = { [first!]: 2, [rest[0]!]: 0, [rest[1]!]: 0 };
+    const checked = await send("POST", `sittings/${id}/check`, { revisions });
+    expect(await checked.json()).toEqual({ correctCount: 3, questionCount: 14 });
+    const html = main(await page(`/reading/sittings/${id}`));
+    expect(html).toContain("3 of 14 correct");
+    expect(html).toContain("Within the 60 minutes, you had 1 of 14 correct.");
+    const one = await page(`/reading/attempts/${first}`);
+    for (const reason of TEST_PASSAGE.reasons) expect(one).toContain(reason);
   });
 });

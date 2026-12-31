@@ -53,6 +53,7 @@ export function ResultSheet({
   groups,
   result,
   elapsedSeconds,
+  firstNumber,
   expressions,
   canStartAgain,
   now,
@@ -61,15 +62,17 @@ export function ResultSheet({
   passageId: string;
   groups: OpenQuestionGroup[];
   result: ReadingResult;
-  /** How long the timer ran (P33.4); 0 when it never did. */
-  elapsedSeconds: number;
+  /** How long the timer ran (P33.4); 0 when it never did. Null in a full practice, which has its own clock. */
+  elapsedSeconds: number | null;
+  /** The number of the first question, in a full practice. */
+  firstNumber?: number;
   /** The passage's useful expressions. Null when they couldn't be read. */
   expressions: PassageLanguage[] | null;
   /** False when the passage was retired since. */
   canStartAgain: boolean;
   now: Date;
 }) {
-  const firsts = firstNumbers(groups);
+  const firsts = firstNumbers(groups, firstNumber);
   return (
     <section aria-labelledby="questions-title" className="space-y-8">
       <div className="space-y-3">
@@ -77,8 +80,8 @@ export function ResultSheet({
           {scoreText(result.correctCount, result.questionCount)}
         </ResultHeading>
         <p className="type-caption text-muted-foreground">
-          {timedText(elapsedSeconds)} · Checked {daysAgo(result.checkedAt, now)}. This attempt can’t
-          be changed.
+          {elapsedSeconds === null ? null : `${timedText(elapsedSeconds)} · `}Checked{" "}
+          {daysAgo(result.checkedAt, now)}. This attempt can’t be changed.
         </p>
         <p className="type-body text-foreground">
           One mark for each right answer. In a typed answer, spelling counts, but capital letters,

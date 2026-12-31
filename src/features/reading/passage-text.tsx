@@ -12,9 +12,14 @@ import { EVIDENCE_ID, paragraphId, useWorkspace } from "./attempt-workspace";
  * under the one a question asked the learner to read.
  */
 export function PassageText({
+  title = "Passage",
+  note,
   paragraphs,
   lettered,
 }: {
+  /** In a full practice: "Passage 2: …". */
+  title?: string;
+  note?: string;
   paragraphs: readonly string[];
   lettered: boolean;
 }) {
@@ -22,8 +27,9 @@ export function PassageText({
   return (
     <section aria-labelledby="passage-title" className="space-y-4">
       <h2 id="passage-title" className="type-subheading text-foreground">
-        Passage
+        {title}
       </h2>
+      {note ? <p className="type-caption text-muted-foreground">{note}</p> : null}
       {paragraphs.map((paragraph, i) => {
         const letter = PARAGRAPH_IDS[i]!;
         const text = evidence && "text" in evidence ? evidence.text : null;

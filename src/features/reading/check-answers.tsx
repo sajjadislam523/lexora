@@ -15,10 +15,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { DraftKeeper } from "@/lib/draft-keeper";
 
-import { emptyText } from "./attempt-presentation";
-import { checkAttempt, type CheckFailure } from "./attempt-requests";
+import type { CheckFailure, CheckResult } from "./attempt-requests";
 import { expectResult } from "./result-heading";
 
 /**
@@ -28,21 +26,25 @@ import { expectResult } from "./result-heading";
  *
  * On success the page is read again, and the result replaces the questions and this dialog with
  * them. Until then the dialog says "Checking…". The result announces itself and takes the focus
- * (result-heading.tsx).
+ * (result-heading.tsx). A full practice hands its three passages in with it (P35.3).
  */
 export function CheckAnswers({
-  attemptId,
-  keeper,
-  elapsedSeconds,
-  empty,
+  resultId,
+  onCheck,
+  label,
+  title,
+  children,
   ready,
 }: {
-  attemptId: string;
-  keeper: DraftKeeper;
-  /** How long the timer has run. */
-  elapsedSeconds: () => number;
-  /** The numbers of the questions without an answer. */
-  empty: number[];
+  /** What the result belongs to: the attempt or the sitting. */
+  resultId: string;
+  /** Saves the answers and has them marked. Never throws. */
+  onCheck: () => Promise<CheckResult>;
+  /** The button that opens the dialog, and the one in it that goes ahead. */
+  label: string;
+  title: string;
+  /** What is empty, and what happens afterwards. */
+  children: React.ReactNode;
   /** False until React has taken over the page. */
   ready: boolean;
 }) {
@@ -81,7 +83,7 @@ export function CheckAnswers({
     busy.current = true;
     setFailure(null);
     setPending(true);
-    const result = await checkAttempt(attemptId, keeper, elapsedSeconds);
+    const result = await onCheck();
     // The learner has gone to another page, where a refresh could interrupt something.
     if (!mounted.current) return;
     if (!result.ok) {
@@ -90,7 +92,7 @@ export function CheckAnswers({
       setFailure(result);
       return;
     }
-    expectResult(attemptId);
+    expectResult(resultId);
     router.refresh();
   }
 
@@ -103,7 +105,7 @@ export function CheckAnswers({
         aria-haspopup="dialog"
         onClick={() => onOpenChange(true)}
       >
-        Check answers
+        {label}
       </Button>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
@@ -112,10 +114,9 @@ export function CheckAnswers({
           onInteractOutside={(event) => event.preventDefault()}
         >
           <DialogHeader>
-            <DialogTitle className="type-heading text-foreground">Check your answers?</DialogTitle>
+            <DialogTitle className="type-heading text-foreground">{title}</DialogTitle>
             <DialogDescription className="type-body text-muted-foreground">
-              {emptyText(empty)} You can’t change your answers afterwards, but you can start the
-              passage again.
+              {children}
             </DialogDescription>
           </DialogHeader>
           {failure ? (
@@ -155,7 +156,7 @@ export function CheckAnswers({
                   Checking…
                 </>
               ) : (
-                "Check answers"
+                label
               )}
             </Button>
           </DialogFooter>

@@ -7,19 +7,30 @@ import { unpackAnswers } from "@/reading/answers";
 import type { SaveOutcome, SaveRequest } from "@/writing/autosave";
 import { MAX_ELAPSED_SECONDS } from "@/writing/timer";
 
-import { attemptHref } from "./attempt-presentation";
+import { attemptHref, sittingHref } from "./attempt-presentation";
 
 const failed = (error: string): StartFailure => ({ ok: false, error });
 const START_FAILED = failed("Couldn’t start your attempt. Try again.");
 
 /** Starts an attempt on the passage and says where it opens, or what to tell the learner. */
-export async function startAttempt(passageId: string): Promise<StartResult> {
+export const startAttempt = (passageId: string) =>
+  start("/api/reading/attempts", { passageId }, attemptHref);
+
+/** Starts a full practice, or opens the learner's open sitting of it (P35.3). */
+export const startSitting = (testId: string) =>
+  start("/api/reading/sittings", { testId }, sittingHref);
+
+async function start(
+  url: string,
+  input: object,
+  hrefOf: (id: string) => string,
+): Promise<StartResult> {
   let response: Response;
   try {
-    response = await fetch("/api/reading/attempts", {
+    response = await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ passageId }),
+      body: JSON.stringify(input),
     });
   } catch {
     return START_FAILED;
@@ -28,10 +39,23 @@ export async function startAttempt(passageId: string): Promise<StartResult> {
     return { ...failed("Your session ended. Sign in to continue."), signedOut: true };
   }
   if (response.status === 429) return failed("You’re going a little fast. Try again in a moment.");
-  if (response.status === 404) return failed("This passage isn’t available any more.");
+  if (response.status === 404) return failed("This isn’t available any more.");
   if (!response.ok) return START_FAILED;
   const body = (await response.json().catch(() => null)) as { id?: unknown } | null;
-  return typeof body?.id === "string" ? { ok: true, href: attemptHref(body.id) } : START_FAILED;
+  return typeof body?.id === "string" ? { ok: true, href: hrefOf(body.id) } : START_FAILED;
+}
+
+/** The time a sitting has left, by the server's clock, or null when it can't be told now. */
+export async function sittingRemainingMs(id: string): Promise<number | null> {
+  try {
+    const response = await fetch(`/api/reading/sittings/${id}`, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    const body = (await response.json()) as { remainingMs?: unknown } | null;
+    return response.ok && typeof body?.remainingMs === "number" ? body.remainingMs : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -113,36 +137,65 @@ export async function checkAttempt(
   const saved = await keeper.whenSaved(TIMEOUT_MS);
   if (saved !== "saved" && saved !== "finished") return UNSAVED[saved];
   if (saved === "saved") {
-    let response: Response;
-    try {
-      response = await fetch(`/api/reading/attempts/${id}/check`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          revision: keeper.read().revision,
-          ...timeOf(elapsedSeconds()),
-        }),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-    } catch {
-      return NOT_CHECKED;
-    }
-    const body = (await response.json().catch(() => null)) as {
-      correctCount?: unknown;
-      error?: unknown;
-    } | null;
-    if (response.status === 401) return SIGNED_OUT;
-    if (response.status === 429) return TOO_FAST;
-    if (response.status === 404 && body?.error === "not_found") return NOT_FOUND;
-    if (response.status === 409 && body?.error === "stale_revision") return CHANGED;
-    // Without our field it isn't our answer: a Wi-Fi sign-in page, for example.
-    if (response.status !== 200 || typeof body?.correctCount !== "number") return NOT_CHECKED;
+    const failure = await postCheck(`/api/reading/attempts/${id}/check`, () => ({
+      revision: keeper.read().revision,
+      ...timeOf(elapsedSeconds()),
+    }));
+    if (failure) return failure;
   }
   forgetDraft(id);
   forgetAttemptTimer(id);
   return { ok: true };
 }
 
+/**
+ * Hands a full practice in (POST /api/reading/sittings/[id]/check, P35.3), as `checkAttempt` does one
+ * attempt: each passage's answers are saved first, and the request names those saves.
+ */
+export async function handInSitting(
+  id: string,
+  parts: readonly { attemptId: string; keeper: Pick<DraftKeeper, "whenSaved" | "read"> }[],
+): Promise<CheckResult> {
+  const saved = await Promise.all(parts.map(({ keeper }) => keeper.whenSaved(TIMEOUT_MS)));
+  for (const one of saved) if (one !== "saved" && one !== "finished") return UNSAVED[one];
+  // "finished": handed in already in another tab. The page then shows that result.
+  if (!saved.includes("finished")) {
+    const failure = await postCheck(`/api/reading/sittings/${id}/check`, () => ({
+      revisions: Object.fromEntries(
+        parts.map(({ attemptId, keeper }) => [attemptId, keeper.read().revision]),
+      ),
+    }));
+    if (failure) return failure;
+  }
+  for (const { attemptId } of parts) forgetDraft(attemptId);
+  return { ok: true };
+}
+
+/** Sends a check. Null when the server says that it is done. */
+async function postCheck(url: string, body: () => object): Promise<CheckFailure | null> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body()),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    return NOT_CHECKED;
+  }
+  const answer = (await response.json().catch(() => null)) as {
+    correctCount?: unknown;
+    error?: unknown;
+  } | null;
+  if (response.status === 401) return SIGNED_OUT;
+  if (response.status === 429) return TOO_FAST;
+  if (response.status === 404 && answer?.error === "not_found") return NOT_FOUND;
+  if (response.status === 409 && answer?.error === "stale_revision") return CHANGED;
+  // Without our field it isn't our answer: a Wi-Fi sign-in page, for example.
+  if (response.status !== 200 || typeof answer?.correctCount !== "number") return NOT_CHECKED;
+  return null;
+}
 const NOT_DELETED: DeleteFailure = { ok: false, error: "Couldn’t delete this attempt. Try again." };
 
 /**
