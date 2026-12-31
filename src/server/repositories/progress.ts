@@ -16,6 +16,7 @@ import {
   writingAttempts,
   writingPrompts,
 } from "@/server/db/schema";
+import { answered, questionsNow } from "@/server/repositories/reading-attempts";
 import type { SpeakingPart } from "@/speaking/schema/vocabulary";
 import type { SpeakingCriterion } from "@/speaking/self-assessment";
 import type { Criterion } from "@/writing/criteria";
@@ -438,24 +439,23 @@ export async function recentActivity(userId: string, limit: number): Promise<Act
 export const UNFINISHED_DAYS = 14;
 
 export type UnfinishedAttempt = {
-  lab: "writing" | "speaking";
   attemptId: string;
-  /** The learner's title or the prompt's; or the Speaking question. */
+  /** The learner's title or the prompt's; the Speaking question; or the passage's title. */
   title: string;
   updatedAt: Date;
-};
+} & ({ lab: "writing" | "speaking" } | { lab: "reading"; answered: number; questions: number });
 
 /**
- * The learner's latest unfinished attempt, or null (P12.7): a Writing draft, or a Speaking answer
- * saved without its self-assessment, last changed in the past `UNFINISHED_DAYS`. Two reads of one
- * row, each on its `(user_id, updated_at)` index.
+ * The learner's latest unfinished attempt, or null (P12.7): a Writing draft, a Speaking answer
+ * saved without its self-assessment, or an unchecked Reading attempt (P33.2), last changed in the past `UNFINISHED_DAYS`. Three reads of
+ * one row, each on its `(user_id, updated_at)` index.
  */
 export async function latestUnfinishedAttempt(
   userId: string,
   now: Date,
 ): Promise<UnfinishedAttempt | null> {
   const since = new Date(now.getTime() - UNFINISHED_DAYS * DAY_MS);
-  const [[writing], [speaking]] = await Promise.all([
+  const [[writing], [speaking], [reading]] = await Promise.all([
     db
       .select({
         attemptId: writingAttempts.id,
@@ -490,9 +490,30 @@ export async function latestUnfinishedAttempt(
       )
       .orderBy(desc(speakingAttempts.updatedAt), desc(speakingAttempts.id))
       .limit(1),
+    db
+      .select({
+        attemptId: readingAttempts.id,
+        title: readingPassages.title,
+        updatedAt: readingAttempts.updatedAt,
+        answered,
+        questions: questionsNow,
+      })
+      .from(readingAttempts)
+      .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
+      .where(
+        and(
+          eq(readingAttempts.userId, userId),
+          isNull(readingAttempts.checkedAt),
+          gt(readingAttempts.updatedAt, since),
+        ),
+      )
+      .orderBy(desc(readingAttempts.updatedAt), desc(readingAttempts.id))
+      .limit(1),
   ]);
-  if (writing && !(speaking && speaking.updatedAt > writing.updatedAt)) {
-    return { lab: "writing", ...writing };
-  }
-  return speaking ? { lab: "speaking", ...speaking } : null;
+  const latest: UnfinishedAttempt[] = [
+    ...(writing ? [{ lab: "writing" as const, ...writing }] : []),
+    ...(speaking ? [{ lab: "speaking" as const, ...speaking }] : []),
+    ...(reading ? [{ lab: "reading" as const, ...reading }] : []),
+  ];
+  return latest.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0] ?? null;
 }

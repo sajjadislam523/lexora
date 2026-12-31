@@ -387,7 +387,7 @@ The plan is [docs/specs/phase-33-reading-progress.md](../docs/specs/phase-33-rea
 
 - [x] P33.0 The plan, the owner's decisions and the SPEC.md lines
 - [x] P33.1 Reading in Progress
-- [ ] P33.2 An unfinished passage on Home
+- [x] P33.2 An unfinished passage on Home
 - [ ] P33.3 The column (migration 0018), and saving the time
 - [ ] P33.4 The timer on the attempt, and the time in the result
 - [ ] P33.5 The release runbook and the rehearsal

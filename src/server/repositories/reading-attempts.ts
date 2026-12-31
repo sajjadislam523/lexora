@@ -68,10 +68,10 @@ const owned = (userId: string, attemptId: string) =>
   and(eq(readingAttempts.id, attemptId), eq(readingAttempts.userId, userId));
 
 /** Blank answers are never stored, so the keys are the answered questions. */
-const answered = sql<number>`(select count(*)::int from jsonb_object_keys(${readingAttempts.answers}))`;
+export const answered = sql<number>`(select count(*)::int from jsonb_object_keys(${readingAttempts.answers}))`;
 
 /** Counted in the database, so a list never reads the answer key. */
-const questionsNow = sql<number>`(select sum(jsonb_array_length(g -> 'questions'))::int from jsonb_array_elements(${readingPassages.questionGroups}) as g)`;
+export const questionsNow = sql<number>`(select sum(jsonb_array_length(g -> 'questions'))::int from jsonb_array_elements(${readingPassages.questionGroups}) as g)`;
 
 /**
  * Starts an attempt. Only a visible passage can be attempted: published, or a draft in local draft
