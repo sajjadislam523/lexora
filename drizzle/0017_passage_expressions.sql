@@ -1,0 +1,1 @@
+ALTER TABLE "reading_passages" ADD COLUMN "expressions" jsonb DEFAULT '[]'::jsonb NOT NULL;

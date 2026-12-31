@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  linked,
   PUBLISHED_PASSAGE as ID,
   readingFilesWith,
   type PassageData,
@@ -11,17 +12,6 @@ import { formatIssue, validateContent } from "./validate";
 function issuesAfter(mutate: (passage: PassageData, all: Record<string, PassageData>) => void) {
   const result = validateContent(readingFilesWith((all) => mutate(all[ID]!, all)));
   return result.ok ? [] : result.issues.map(formatIssue);
-}
-
-/** Four expressions the language fixture has, added to the first paragraph; `first` changes one. */
-function linked(passage: PassageData, first: object = {}, more = "") {
-  passage.paragraphs[0] += ` It was important and crucial. However, they analyse how wide it was.${more}`;
-  return [
-    { phrase: "important", sense: "important.main", ...first },
-    { phrase: "crucial", sense: "crucial.essential" },
-    { phrase: "However", sense: "however.contrast" },
-    { phrase: "analyse", sense: "analyse.examine" },
-  ];
 }
 
 describe("reading passages", () => {
