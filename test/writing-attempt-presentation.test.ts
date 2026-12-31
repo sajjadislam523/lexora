@@ -12,9 +12,9 @@ import {
   recentAttemptDetails,
   taskLabel,
   wordsText,
-  writingTimeText,
 } from "@/features/writing/attempt-presentation";
 import { DAY_MS } from "@/learning/scheduler";
+import { timedText } from "@/writing/timer";
 
 const NOW = new Date("2026-12-15T12:00:00Z");
 const ago = (ms: number) => new Date(NOW.getTime() - ms);
@@ -84,7 +84,7 @@ describe("how long the timer ran", () => {
     [7_200, "Timed for 2 hours"],
     [2_147_483_646, "Timed for 596,523 hours 14 minutes"],
   ])("reads %i seconds as “%s”, in whole minutes rounded down", (seconds, text) => {
-    expect(writingTimeText(seconds)).toBe(text);
+    expect(timedText(seconds)).toBe(text);
   });
 });
 

@@ -13,6 +13,7 @@ import type { SpeakingPart } from "@/speaking/schema/vocabulary";
 import { SPEAKING_CRITERIA, SPEAKING_CRITERION_GUIDE } from "@/speaking/self-assessment";
 import { CRITERIA, criterionGuide } from "@/writing/criteria";
 import type { WritingTaskType } from "@/writing/schema/vocabulary";
+import { timedText } from "@/writing/timer";
 
 /** The words Progress uses. Pure: the caller passes the time. */
 
@@ -47,9 +48,9 @@ export const speakingPartText = ({ part, attempts, recorded }: SpeakingPartProgr
 export const readingCountsText = ({ attempts, checked }: ReadingCounts) =>
   `${plural(attempts, "attempt")}, ${checked} checked`;
 
-/** "9 of 13 correct · Checked 3 days ago". */
+/** "9 of 13 correct · Timed for 24 minutes · Checked 3 days ago". Without the timer, no time. */
 export const readingResultText = (entry: ReadingResultEntry, now: Date) =>
-  `${entry.correctCount} of ${entry.questionCount} correct · Checked ${daysAgo(entry.checkedAt, now)}`;
+  `${entry.correctCount} of ${entry.questionCount} correct${entry.elapsedSeconds > 0 ? ` · ${timedText(entry.elapsedSeconds)}` : ""} · Checked ${daysAgo(entry.checkedAt, now)}`;
 
 /** "Fluency 6 (was 5)": the earlier rating only when it differs. The number stays with its name. */
 function ratingText(name: string, rating: number, previous: number | undefined) {

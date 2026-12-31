@@ -3,7 +3,9 @@ import { daysAgo } from "@/learning/days-ago";
 import { CRITERIA, criterionGuide } from "@/writing/criteria";
 import type { WritingTaskType } from "@/writing/schema/vocabulary";
 
-import { attemptHref, writingTimeText } from "./attempt-presentation";
+import { timedText } from "@/writing/timer";
+
+import { attemptHref } from "./attempt-presentation";
 import type { AnswerComparison as Comparison } from "./load-comparison";
 
 /**
@@ -46,7 +48,7 @@ export function AnswerComparison({
             href: answer.current ? null : hrefOf(answer.id),
             when: `Completed ${daysAgo(answer.completedAt, now)}`,
             cells: [
-              { text: writingTimeText(answer.elapsedSeconds).replace(/^Timed for /, "") },
+              { text: timedText(answer.elapsedSeconds).replace(/^Timed for /, "") },
               { figure: answer.wordCount, missing: "" },
               ...CRITERIA.map((criterion) => ({
                 figure: answer.ratings?.[criterion] ?? null,

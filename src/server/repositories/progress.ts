@@ -270,6 +270,8 @@ export type ReadingResultEntry = {
   title: string;
   correctCount: number;
   questionCount: number;
+  /** How long the timer ran; 0 when it never did. */
+  elapsedSeconds: number;
   checkedAt: Date;
 };
 
@@ -287,6 +289,7 @@ export async function readingResults(userId: string, limit: number): Promise<Rea
       // are read.
       correctCount: sql<number>`${readingAttempts.correctCount}`,
       questionCount: sql<number>`${readingAttempts.questionCount}`,
+      elapsedSeconds: readingAttempts.elapsedSeconds,
       checkedAt: sql<Date>`${readingAttempts.checkedAt}`.mapWith(readingAttempts.checkedAt),
     })
     .from(readingAttempts)

@@ -83,6 +83,7 @@ const FULL: Progress = {
         title: "The harbour",
         correctCount: 9,
         questionCount: 13,
+        elapsedSeconds: 1450,
         checkedAt: ago(2),
       },
     ],
@@ -119,7 +120,7 @@ describe("the Progress page", () => {
     expect(html).toMatch(/href="\/speaking\/attempts\/s1"/);
     expect(html).toContain("3 attempts, 1 checked");
     expect(html).toMatch(/href="\/reading\/attempts\/r1"[^>]*>The harbour</);
-    expect(html).toContain("9 of 13 correct · Checked 2 days ago");
+    expect(html).toContain("9 of 13 correct · Timed for 24 minutes · Checked 2 days ago");
     expect(html.match(/not official scores/g)).toHaveLength(2);
     expect(html).toContain("Saved 3 meanings");
     expect(html).not.toMatch(/\d%[^";]|streak|band score/i);

@@ -35,14 +35,18 @@ export const useWorkspace = () => useContext(WorkspaceContext);
 /** The highlighted words. */
 export const EVIDENCE_ID = "evidence";
 
-/** From `xl` both panes are on screen, each as tall as the window allows, with its own scrolling. */
+/** From `xl` both panes are on screen, each as tall as the window allows, with its own scrolling. It is
+ * positioned, or the text only a screen reader hears would make the page itself longer. */
 const PANE =
-  "min-w-0 rounded-lg border border-border bg-card p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring max-xl:data-[state=inactive]:hidden sm:p-6 xl:h-pane xl:overflow-y-auto xl:overscroll-contain";
+  "relative min-w-0 rounded-lg border border-border bg-card p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring max-xl:data-[state=inactive]:hidden sm:p-6 xl:overflow-y-auto xl:overscroll-contain";
 
 /**
  * The passage beside the questions (P31.3). Below `xl` one is shown at a time, with a switch that
  * stays in reach under the top bar. Each keeps its place: the page scrolls back to where that view
  * was left. A view opened for the first time starts at its top.
+ *
+ * An unchecked attempt's timer (P33.4) stands beside the switch, and above both panes from `xl`,
+ * where it stays in view too. On the narrowest phones it takes a second line.
  *
  * After checking (P31.4), a question's evidence, or a useful expression, is highlighted in the
  * passage: the learner is taken to it, on a phone too, and back.
@@ -50,10 +54,13 @@ const PANE =
 export function AttemptWorkspace({
   passage,
   questions,
+  timer,
   initialView,
 }: {
   passage: React.ReactNode;
   questions: React.ReactNode;
+  /** Null once the attempt is checked. */
+  timer: React.ReactNode;
   /** The view a phone opens with. Read once. */
   initialView: View;
 }) {
@@ -91,6 +98,9 @@ export function AttemptWorkspace({
     });
   }, [turn, view]);
 
+  const pane = `${PANE} ${timer ? "xl:h-pane-below-bar" : "xl:h-pane"}`;
+  /** Beside the timer at 360px, in every phase of it. */
+  const trigger = timer ? "max-sm:group-data-[variant=default]/tabs-list:px-1.5" : undefined;
   const workspace: Workspace = {
     evidence,
     showEvidence: (next) => show("passage", EVIDENCE_ID, next),
@@ -107,17 +117,27 @@ export function AttemptWorkspace({
         onValueChange={(next) => next !== view && show(next as View, null)}
         className="gap-0"
       >
-        <div className="sticky top-12 z-10 -mx-4 bg-background px-4 py-2 sm:-mx-6 sm:px-6 xl:hidden">
-          <TabsList aria-label="Passage or questions" className="w-full max-sm:h-11">
-            <TabsTrigger value="passage">Passage</TabsTrigger>
-            <TabsTrigger value="questions">Questions</TabsTrigger>
+        <div
+          className={`sticky top-12 z-10 -mx-4 flex flex-wrap items-center gap-x-1 gap-y-1 bg-background px-4 py-2 sm:-mx-6 sm:gap-x-4 sm:px-6 ${timer ? "" : "xl:hidden"}`}
+        >
+          <TabsList
+            aria-label="Passage or questions"
+            className="w-auto min-w-40 flex-1 max-sm:h-11 xl:hidden"
+          >
+            <TabsTrigger value="passage" className={trigger}>
+              Passage
+            </TabsTrigger>
+            <TabsTrigger value="questions" className={trigger}>
+              Questions
+            </TabsTrigger>
           </TabsList>
+          {timer}
         </div>
         <div className="grid gap-6 xl:grid-cols-2">
-          <TabsContent forceMount value="passage" className={PANE}>
+          <TabsContent forceMount value="passage" className={pane}>
             {passage}
           </TabsContent>
-          <TabsContent forceMount value="questions" className={PANE}>
+          <TabsContent forceMount value="questions" className={pane}>
             {questions}
           </TabsContent>
         </div>

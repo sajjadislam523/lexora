@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { AutosaveIndicator, type StoppedTexts } from "@/components/lexora/autosave-indicator";
 import { Input } from "@/components/ui/input";
+import { openAttemptTimer } from "@/lib/timer-keeper";
 import { countAnswered, packAnswers, type ReadingAnswers, unpackAnswers } from "@/reading/answers";
 import { TRUTH_LABEL } from "@/reading/labels";
 import { firstNumbers, type OpenQuestionGroup } from "@/reading/questions";
@@ -44,25 +45,36 @@ const STOPPED: StoppedTexts = {
 /**
  * The questions, and the answers that save themselves (P31.3). A keeper outside React holds the
  * answers, as in the Writing editor, so leaving the page loses nothing. The stored answers are read
- * only when the page opens: a later refresh never changes what the learner gave.
+ * only when the page opens: a later refresh never changes what the learner gave. Each save and the
+ * check carry the time of the attempt's timer (P33.4); time alone never saves.
  */
 export function AnswerSheet({
   attemptId,
   groups,
   initialAnswers,
   initialRevision,
+  suggestedMinutes,
+  initialElapsedSeconds,
 }: {
   attemptId: string;
   groups: OpenQuestionGroup[];
   initialAnswers: ReadingAnswers;
   initialRevision: number;
+  suggestedMinutes: number;
+  /** The time stored when the page was read, in seconds. */
+  initialElapsedSeconds: number;
 }) {
   const ids = groups.flatMap((group) => group.questions.map((question) => question.id));
+  // The same timer as the one shown (reading-timer.tsx): this tab keeps one for each attempt.
+  const [timer] = useState(() =>
+    openAttemptTimer(attemptId, suggestedMinutes, initialElapsedSeconds),
+  );
   const [keeper] = useState(() =>
-    openAnswers(attemptId, {
-      draft: packAnswers(ids, initialAnswers),
-      revision: initialRevision,
-    }),
+    openAnswers(
+      attemptId,
+      { draft: packAnswers(ids, initialAnswers), revision: initialRevision },
+      timer.elapsedSeconds,
+    ),
   );
   const autosave = useSyncExternalStore(keeper.subscribe, keeper.read, keeper.read);
   const { refresh } = useRouter();
@@ -153,7 +165,13 @@ export function AnswerSheet({
           field={heading}
           onRetry={keeper.retry}
         />
-        <CheckAnswers attemptId={attemptId} keeper={keeper} empty={empty} ready={hydrated} />
+        <CheckAnswers
+          attemptId={attemptId}
+          keeper={keeper}
+          elapsedSeconds={timer.elapsedSeconds}
+          empty={empty}
+          ready={hydrated}
+        />
       </div>
     </section>
   );

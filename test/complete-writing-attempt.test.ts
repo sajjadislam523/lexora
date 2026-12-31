@@ -9,7 +9,7 @@ import type { SettledDraft } from "@/features/writing/draft-keeper";
 const forgetDraft = vi.hoisted(() => vi.fn());
 const forgetAttemptTimer = vi.hoisted(() => vi.fn());
 vi.mock("@/features/writing/draft-keeper", () => ({ forgetDraft }));
-vi.mock("@/features/writing/timer-keeper", () => ({ forgetAttemptTimer }));
+vi.mock("@/lib/timer-keeper", () => ({ forgetAttemptTimer }));
 
 const { completeAttempt } = await import("@/features/writing/complete-attempt");
 

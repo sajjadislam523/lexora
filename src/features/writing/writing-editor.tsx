@@ -4,6 +4,7 @@ import { SpellCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { AttemptTimer } from "@/components/lexora/attempt-timer";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { saveStatus } from "@/writing/autosave";
@@ -14,9 +15,8 @@ import { WritingAutosaveIndicator } from "./autosave-indicator";
 import { openDraft } from "./draft-keeper";
 import { FinishAttempt } from "./finish-attempt";
 import { setSpellingHelp, useSpellingHelp } from "./spelling-help";
-import { openAttemptTimer } from "./timer-keeper";
+import { openAttemptTimer } from "@/lib/timer-keeper";
 import { WordCountIndicator } from "./word-count-indicator";
-import { WritingTimer } from "./writing-timer";
 
 const LIMIT = WRITING_ATTEMPT_LIMITS.draftChars;
 /** How long typing must pause before a screen reader hears that the minimum was crossed. */
@@ -90,7 +90,12 @@ export function WritingEditor({
       aria-labelledby="answer-title"
       className="flex min-w-0 flex-col gap-3 xl:sticky xl:top-16 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:h-pane xl:min-h-min xl:self-start"
     >
-      <WritingTimer keeper={timer} suggestedMinutes={suggestedMinutes} />
+      <AttemptTimer
+        name="Writing timer"
+        keeper={timer}
+        suggestedMinutes={suggestedMinutes}
+        timeUp="Time’s up. Your answer stays here and keeps saving."
+      />
       {/* On a phone the count has its own line from the start, so the field stays still when the
           text gets longer. Only at 320px can it need a second line. */}
       <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-4">

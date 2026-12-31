@@ -5,6 +5,7 @@ import type { PassageLanguage } from "@/reading/passage-language";
 import { firstNumbers, type OpenQuestionGroup } from "@/reading/questions";
 import { OPTION_IDS, type OptionId, type TruthValue } from "@/reading/schema/vocabulary";
 import type { ReadingResult } from "@/server/repositories/reading-attempts";
+import { timedText } from "@/writing/timer";
 
 import { scoreText } from "./attempt-presentation";
 import { PassageExpressions, PassageExpressionsLink } from "./passage-expressions";
@@ -36,6 +37,7 @@ export function ResultSheet({
   passageId,
   groups,
   result,
+  elapsedSeconds,
   expressions,
   canStartAgain,
   now,
@@ -44,6 +46,8 @@ export function ResultSheet({
   passageId: string;
   groups: OpenQuestionGroup[];
   result: ReadingResult;
+  /** How long the timer ran (P33.4); 0 when it never did. */
+  elapsedSeconds: number;
   /** The passage's useful expressions. Null when they couldn't be read. */
   expressions: PassageLanguage[] | null;
   /** False when the passage was retired since. */
@@ -58,7 +62,8 @@ export function ResultSheet({
           {scoreText(result.correctCount, result.questionCount)}
         </ResultHeading>
         <p className="type-caption text-muted-foreground">
-          Checked {daysAgo(result.checkedAt, now)}. This attempt can’t be changed.
+          {timedText(elapsedSeconds)} · Checked {daysAgo(result.checkedAt, now)}. This attempt can’t
+          be changed.
         </p>
         <p className="type-body text-foreground">
           One mark for each right answer. In the sentences, spelling counts, but capital letters,
