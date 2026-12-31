@@ -379,7 +379,7 @@ The plan is [docs/specs/phase-32-passage-language.md](../docs/specs/phase-32-pas
 - [x] P32.3 The list on a checked attempt, with saving
 - [x] P32.4 The owner reviews the links (all 24 approved)
 - [x] P32.5 Remove what is refused (nothing), and write the [release runbook](../docs/specs/phase-32-release-runbook.md)
-- [ ] P32.6 The phase PR into `main`, then the release record
+- [x] P32.6 The phase PR into `main`, then the [release record](../docs/specs/phase-32-release-runbook.md#8-release-record-31-december-2026)
 
 ## Phase 33: Reading Time and Progress
 
