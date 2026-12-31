@@ -1,0 +1,218 @@
+id: reading-handwriting
+title: Is handwriting still worth teaching?
+summary: One writer argues that schools should keep handwriting lessons, but not for the usual reasons.
+topic: education
+difficulty: advanced
+status: published
+source: lexora-editorial
+review: { author: claude, reviewer: owner, on: 2026-12-31, level: editorial }
+suggested_minutes: 20
+references:
+  - title:
+      The effects of handwriting experience on functional brain development in pre-literate children
+      (James and Engelhardt, 2012)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4274624/
+    checked_on: 2026-12-31
+  - title: A comprehensive meta-analysis of handwriting instruction (Santangelo and Graham, 2016)
+    url: https://doi.org/10.1007/s10648-015-9335-1
+    checked_on: 2026-12-31
+  - title:
+      How much mightier is the pen than the keyboard for note-taking? (Morehead, Dunlosky and Rawson,
+      2019)
+    url: https://doi.org/10.1007/s10648-019-09468-2
+    checked_on: 2026-12-31
+  - title: Taking lecture notes on a laptop might not be bad after all (British Psychological Society)
+    url: https://bps.org.uk/research-digest/taking-lecture-notes-laptop-might-not-be-bad-after-all
+    checked_on: 2026-12-31
+  - title: How much does handwriting matter? (The Conversation)
+    url: https://theconversation.com/how-much-does-handwriting-matter-36108
+    checked_on: 2026-12-31
+  - title: "Signing off: Finnish schools phase out handwriting classes"
+    url: https://www.inkl.com/news/signing-off-finnish-schools-phase-out-handwriting-classes
+    checked_on: 2026-12-31
+  - title: Kids these days can type, but can't write cursive. Is that bad? (NPR)
+    url: https://www.npr.org/sections/ed/2014/03/25/294212825/kids-these-days-can-type-but-cant-write-cursive-is-that-bad
+    checked_on: 2026-12-31
+  - title: Cursive systematic review (Iowa Reading Research Center)
+    url: https://irrc.education.uiowa.edu/node/2316
+    checked_on: 2026-12-31
+paragraphs:
+  - Many people now get through a whole working week without picking up a pen, and it is easy to see why
+    some of them ask what handwriting lessons are for. The usual replies are weak. We are told that handwriting
+    is beautiful, that it is part of our culture, or that our grandparents managed it. The same could be
+    said of riding a horse. If handwriting is to keep its place in a crowded school day, it has to earn
+    that place by what it does for children now. I believe that it does, although the case for it is narrower
+    than its supporters like to admit.
+  - "The most striking evidence concerns children who cannot yet read. In a study published in the United
+    States in 2012, five-year-olds practised letters in one of three ways: they printed them by hand, typed
+    them or traced over them. Afterwards, the researchers used a scanner to watch the children's brains
+    while they looked at letters. The areas that adults use for reading became active in the children who
+    had printed the letters, but not in the others. One likely explanation is that a child's own letters
+    are never the same twice. By producing several clumsy versions of an 'a', the child finds out which
+    features matter and which do not. A key gives the same perfect letter every time, and a child who traces
+    only follows a shape that is already there. The study was a small one, and a brain scan is not a reading
+    test, but it points in a sensible direction."
+  - The benefits do not end once children can read. Two American researchers brought together the results
+    of many earlier studies and found that pupils who were taught handwriting did not simply produce neater
+    pages. They wrote faster, they wrote more, and what they wrote was better. The reason is probably attention.
+    A child who has to stop and think about the shape of a 'g' has less attention left for the sentence
+    it belongs to. It is worth adding that exercises which trained only the movements of the hand, without
+    any writing, did not make pupils' writing easier to read. Children learn to write by writing.
+  - So far, so good. But enthusiasm for the pen has run ahead of the facts. In 2014 an experiment suggested
+    that students who took notes by hand understood a lecture better than those who used a laptop, and the
+    news travelled round the world. It is still repeated in staff rooms today. Far fewer people heard that
+    other researchers later ran the experiment again and did not find a clear advantage for either method.
+    They concluded that it was too early to say which was better. Those of us who want to keep handwriting
+    should stop using this argument. A good case is not made stronger by a doubtful one.
+  - "Nor does everything that is called handwriting deserve the same protection. In 2016 schools in Finland
+    were no longer required to teach joined-up writing, and could give the time to typing instead. Newspapers
+    in other countries announced that the Finns were abolishing handwriting. They were doing nothing of
+    the kind: children there still learn to print their letters by hand, and a school that wishes to teach
+    the joined-up style may do so. This seems to me exactly right. There is no firm evidence that joined-up
+    letters are better for a child than separate ones, and hours spent on elegant loops are hours taken
+    from something else."
+  - None of this is an argument against the keyboard. Typing is a skill as well, and it is strange that
+    so many schools expect children to pick it up by themselves. For some pupils it is more than a convenience.
+    A child whose hand hurts after two lines may have a great deal to say, and it would be cruel to judge
+    that child's ideas by the state of the page. Such pupils should be given a keyboard early, and without
+    any suggestion that they have failed. The pen and the keyboard are often presented as rivals, but a
+    school does not have to choose between them. It has to decide which comes first.
+  - "My own answer is simple. In the first years of school, let children print letters by hand for a few
+    minutes every day, until they can do it without thinking. Short, regular practice will probably do more
+    than one long lesson a week. When that point is reached, stop giving marks for beauty, and begin to
+    teach typing properly. Most schools could do this without great expense. What it asks for above all
+    is a change of attitude: from those who would throw the pencil away, and equally from those who think
+    that every child should write like a nineteenth-century clerk."
+groups:
+  - type: yes_no_not_given
+    questions:
+      - id: view-tradition
+        statement: Tradition is a good enough reason to keep handwriting lessons.
+        answer: "no"
+        evidence: it has to earn that place by what it does for children now
+        reason:
+          The writer calls the usual replies, such as culture and grandparents, weak. Lessons must be
+          useful to children now.
+      - id: view-notes
+        statement: People who defend handwriting should not use the 2014 experiment on lecture notes as evidence.
+        answer: "yes"
+        evidence: Those of us who want to keep handwriting should stop using this argument.
+        reason:
+          Later research did not find a clear advantage, so the writer wants supporters to drop this
+          argument.
+      - id: view-finland
+        statement: Finland made a mistake when it changed its rules on joined-up writing.
+        answer: "no"
+        evidence: This seems to me exactly right.
+        reason: The writer agrees with the Finnish decision.
+      - id: view-speed
+        statement: Children learn to type more quickly than they learn to write by hand.
+        answer: not_given
+        evidence:
+          Typing is a skill as well, and it is strange that so many schools expect children to pick
+          it up by themselves.
+        reason:
+          The writer calls typing a skill that should be taught, but never compares how quickly children
+          learn the two.
+      - id: view-pain
+        statement: Pupils who find writing by hand painful should be allowed to type from an early stage.
+        answer: "yes"
+        evidence:
+          Such pupils should be given a keyboard early, and without any suggestion that they have
+          failed.
+        reason: Such pupils are the ones whose hands hurt, and the writer wants them to have a keyboard early.
+  - type: matching_information
+    questions:
+      - id: find-clumsy
+        statement: a possible explanation of why badly formed letters can help a learner
+        answer: b
+        evidence:
+          By producing several clumsy versions of an 'a', the child finds out which features matter
+          and which do not.
+        reason: Making different versions shows the child which parts of a letter matter.
+      - id: find-exercise
+        statement: a type of hand exercise that failed to make pupils' writing clearer
+        answer: c
+        evidence:
+          exercises which trained only the movements of the hand, without any writing, did not make
+          pupils' writing easier to read
+        reason: Training the hand alone did not make the writing easier to read.
+      - id: find-reports
+        statement: an example of news reports that gave a false picture of a decision
+        answer: e
+        evidence: Newspapers in other countries announced that the Finns were abolishing handwriting.
+        reason:
+          The next sentence says they were doing nothing of the kind. The news in paragraph D was about
+          an experiment, not a decision.
+      - id: find-often
+        statement: a recommendation about how often children should practise
+        answer: g
+        evidence: let children print letters by hand for a few minutes every day
+        reason: The writer recommends a few minutes every day rather than one long lesson a week.
+  - type: multiple_choice
+    questions:
+      - id: choice-horse
+        question: Why does the writer mention riding a horse?
+        options:
+          a: to give an example of a skill that is harder than handwriting
+          b: to show that being old does not make a skill worth teaching
+          c: to suggest that schools should offer more physical activities
+          d: to explain how quickly people forget a skill they do not use
+        answer: b
+        evidence: The same could be said of riding a horse.
+        reason: Riding a horse is also traditional, but nobody would teach it in every school for that reason.
+      - id: choice-study
+        question: What does the writer say about the 2012 study of five-year-olds?
+        options:
+          a: It proved that children who print letters learn to read sooner.
+          b: It showed that tracing letters is as useful as printing them.
+          c: It was carefully done, but its results are hard to explain.
+          d: It is useful, but it has limits.
+        answer: d
+        evidence:
+          The study was a small one, and a brain scan is not a reading test, but it points in a sensible
+          direction.
+        reason:
+          The writer names two limits and still finds the result sensible. The study looked at brains,
+          not at how soon children read.
+      - id: choice-attention
+        question: According to the writer, why does handwriting practice probably improve what pupils write?
+        options:
+          a: They can think about their sentences instead of the shapes of letters.
+          b: They become more careful because their pages look neater.
+          c: They spend more time on writing than on other subjects.
+          d: They read their own work more often.
+        answer: a
+        evidence:
+          A child who has to stop and think about the shape of a 'g' has less attention left for the
+          sentence it belongs to.
+        reason: When letters need no thought, more attention is left for the sentence.
+      - id: choice-overall
+        question: Which sentence best describes the writer's view of the whole question?
+        options:
+          a: Schools should wait for better research before they change their lessons.
+          b: Handwriting and typing should be started at the same time.
+          c: Children should first learn to print letters easily, and then learn to type.
+          d: Joined-up writing should be the final aim of handwriting lessons.
+        answer: c
+        evidence: When that point is reached, stop giving marks for beauty, and begin to teach typing properly.
+        reason:
+          The point is when children can print letters without thinking. Typing comes after it. Only
+          pupils whose hands hurt should type earlier.
+expressions:
+  - phrase: although
+    sense: although.concession
+  - phrase: likely explanation
+    sense: likely.probable
+  - phrase: benefits
+    sense: benefit.noun
+  - phrase: suggested that
+    sense: suggest.indicate
+  - phrase: advantage
+    sense: advantage.good-point
+  - phrase: using this argument
+    sense: argument.reason
+  - phrase: skill
+    sense: skill.ability
+  - phrase: change of attitude
+    sense: attitude.feeling
