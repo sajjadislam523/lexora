@@ -109,9 +109,11 @@ describe("the Reading Lab's page", () => {
     const now = new Date("2026-12-29T12:00:00Z");
     const open: ReadingAttemptSummary = {
       id: "one",
-      passageId: passage.id,
+      sitting: false,
+      attemptIds: ["one"],
       title: "The harbour",
       correctCount: null,
+      correctInTime: null,
       questionCount: 13,
       answered: 4,
       elapsedSeconds: 0,
@@ -504,9 +506,11 @@ describe("a checked attempt's page", () => {
 describe("the attempt history", () => {
   const row: ReadingAttemptSummary = {
     id: "one",
-    passageId: passage.id,
+    sitting: false,
+    attemptIds: ["one"],
     title: "The harbour",
     correctCount: 9,
+    correctInTime: null,
     questionCount: 13,
     answered: 12,
     elapsedSeconds: 0,
@@ -539,6 +543,17 @@ describe("the attempt history", () => {
       'aria-label="Delete “The harbour”, started less than a day ago, 9 of 13 correct"',
     );
     expect(html).toContain('href="/reading/history"');
+  });
+
+  it("lists a full practice as one row, with its score within the time when that differs", async () => {
+    vi.mocked(countReadingAttempts).mockResolvedValue(1);
+    const sitting = { ...row, sitting: true, correctCount: 28, questionCount: 40 };
+    vi.mocked(listReadingAttempts).mockResolvedValueOnce([{ ...sitting, correctInTime: 24 }]);
+    const late = await history();
+    expect(late).toContain('href="/reading/sittings/one"');
+    expect(late).toContain("28 of 40 correct, 24 within the time · Checked");
+    vi.mocked(listReadingAttempts).mockResolvedValueOnce([{ ...sitting, correctInTime: 28 }]);
+    expect(await history()).toContain("28 of 40 correct · Checked");
   });
 
   it("says when there are none, and when they can't be read", async () => {

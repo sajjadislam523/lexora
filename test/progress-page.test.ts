@@ -80,6 +80,8 @@ const FULL: Progress = {
     results: [
       {
         attemptId: "r1",
+        sitting: false,
+        correctInTime: null,
         title: "The harbour",
         correctCount: 9,
         questionCount: 13,
@@ -213,7 +215,7 @@ describe("Progress's words", () => {
       details: "Writing Task 1 · 1 day ago",
       href: "/writing/attempts/w",
     });
-    const read = { at: ago(1), attemptId: "r", title: "The harbour" };
+    const read = { at: ago(1), attemptId: "r", sitting: false, title: "The harbour" };
     expect(activityRow({ ...read, kind: "reading_checked" }, now)).toEqual({
       name: "Checked “The harbour”",
       details: "Reading · 1 day ago",
@@ -221,6 +223,9 @@ describe("Progress's words", () => {
     });
     expect(activityRow({ ...read, kind: "reading_started" }, now).name).toBe(
       "Started “The harbour”",
+    );
+    expect(activityRow({ ...read, sitting: true, kind: "reading_checked" }, now).href).toBe(
+      "/reading/sittings/r",
     );
   });
 });

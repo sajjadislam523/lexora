@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 
 import type { ReadingAnswers } from "@/reading/answers";
 import type { PassageExpression } from "@/reading/schema/content";
@@ -8,7 +8,12 @@ import { TIME_UP_GRACE_SECONDS } from "@/reading/schema/vocabulary";
 import { markAnswers, type QuestionResult, resultsOf } from "@/reading/marking";
 import { countQuestions, isOpinionPiece, withoutAnswers } from "@/reading/questions";
 import { db } from "@/server/db/client";
-import { readingAttempts, readingPassages, readingSittings } from "@/server/db/schema";
+import {
+  readingAttempts,
+  readingPassages,
+  readingSittings,
+  readingTests,
+} from "@/server/db/schema";
 import { isUuid } from "@/server/repositories/ids";
 import { isVisiblePassage, type ReadingPassage } from "@/server/repositories/reading-passages";
 
@@ -20,12 +25,20 @@ import { isVisiblePassage, type ReadingPassage } from "@/server/repositories/rea
 
 type AttemptRow = typeof readingAttempts.$inferSelect;
 
-/** An attempt as lists show it: how far it got, never the answers themselves. */
+/**
+ * An attempt as lists show it: how far it got, never the answers themselves. A sitting of a full
+ * practice (Phase 35) is one of these, not three: its ID and title are the sitting's.
+ */
 export type ReadingAttemptSummary = Pick<
   AttemptRow,
-  "id" | "passageId" | "correctCount" | "elapsedSeconds" | "checkedAt" | "startedAt" | "updatedAt"
+  "id" | "correctCount" | "elapsedSeconds" | "checkedAt" | "startedAt" | "updatedAt"
 > & {
   title: string;
+  sitting: boolean;
+  /** The attempts it stands for: itself, or the sitting's three. */
+  attemptIds: string[];
+  /** A sitting's score when its time ended. Null for another attempt, and before handing in. */
+  correctInTime: number | null;
   /** Of the questions as they were when checked, or as they are now for an open attempt. */
   questionCount: number;
   answered: number;
@@ -80,10 +93,10 @@ const alone = isNull(readingAttempts.sittingId);
 const ownedAlone = (userId: string, attemptId: string) => and(owned(userId, attemptId), alone);
 
 /** Blank answers are never stored, so the keys are the answered questions. */
-export const answered = sql<number>`(select count(*)::int from jsonb_object_keys(${readingAttempts.answers}))`;
+const answered = sql<number>`(select count(*)::int from jsonb_object_keys(${readingAttempts.answers}))`;
 
 /** Counted in the database, so a list never reads the answer key. */
-export const questionsNow = sql<number>`(select sum(jsonb_array_length(g -> 'questions'))::int from jsonb_array_elements(${readingPassages.questionGroups}) as g)`;
+const questionsNow = sql<number>`(select sum(jsonb_array_length(g -> 'questions'))::int from jsonb_array_elements(${readingPassages.questionGroups}) as g)`;
 
 /**
  * Keeps a sitting's answers as they were when its time ended, the first time a later save would
@@ -223,39 +236,65 @@ export async function getOpenReadingAttempt(
   return attempt ?? null;
 }
 
-/** The learner's attempts on single passages, the most recently changed first. */
+/**
+ * The learner's Reading attempts for every list and count of them (P35.4), with a sitting's three as
+ * one. Order, filter and limit it where it is used.
+ */
+export const readingWork = (userId: string) =>
+  db
+    .select({
+      id: sql<string>`coalesce(${readingAttempts.sittingId}, ${readingAttempts.id})`.as("work_id"),
+      sitting: sql<boolean>`${readingAttempts.sittingId} is not null`.as("work_sitting"),
+      attemptIds: sql<string[]>`array_agg(${readingAttempts.id}::text)`.as("work_attempts"),
+      title: sql<string>`min(coalesce(${readingTests.title}, ${readingPassages.title}))`.as(
+        "work_title",
+      ),
+      // A sitting's attempts are checked all at once, so the sum is null until then.
+      correctCount: sql<number | null>`sum(${readingAttempts.correctCount})::int`.as(
+        "work_correct",
+      ),
+      correctInTime: sql<number | null>`min(${readingSittings.correctInTime})`.as("work_in_time"),
+      questionCount:
+        sql<number>`sum(coalesce(${readingAttempts.questionCount}, ${questionsNow}))::int`.as(
+          "work_questions",
+        ),
+      answered: sql<number>`sum(${answered})::int`.as("work_answered"),
+      elapsedSeconds: sql<number>`sum(${readingAttempts.elapsedSeconds})::int`.as("work_elapsed"),
+      checkedAt: sql<Date | null>`max(${readingAttempts.checkedAt})`
+        .mapWith(readingAttempts.checkedAt)
+        .as("work_checked_at"),
+      startedAt: sql<Date>`min(${readingAttempts.startedAt})`
+        .mapWith(readingAttempts.startedAt)
+        .as("work_started_at"),
+      updatedAt: sql<Date>`max(${readingAttempts.updatedAt})`
+        .mapWith(readingAttempts.updatedAt)
+        .as("work_updated_at"),
+    })
+    .from(readingAttempts)
+    .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
+    .leftJoin(readingSittings, eq(readingSittings.id, readingAttempts.sittingId))
+    .leftJoin(readingTests, eq(readingTests.id, readingSittings.testId))
+    .where(eq(readingAttempts.userId, userId))
+    .groupBy(sql`1`, sql`2`)
+    .as("reading_work");
+
+/** The learner's Reading attempts and sittings, the most recently changed first. */
 export async function listReadingAttempts(
   userId: string,
   options: { limit: number; offset?: number },
 ): Promise<ReadingAttemptSummary[]> {
+  const work = readingWork(userId);
   return db
-    .select({
-      id: readingAttempts.id,
-      passageId: readingAttempts.passageId,
-      title: readingPassages.title,
-      correctCount: readingAttempts.correctCount,
-      questionCount: sql<number>`coalesce(${readingAttempts.questionCount}, ${questionsNow})::int`,
-      answered,
-      elapsedSeconds: readingAttempts.elapsedSeconds,
-      checkedAt: readingAttempts.checkedAt,
-      startedAt: readingAttempts.startedAt,
-      updatedAt: readingAttempts.updatedAt,
-    })
-    .from(readingAttempts)
-    .innerJoin(readingPassages, eq(readingPassages.id, readingAttempts.passageId))
-    .where(and(eq(readingAttempts.userId, userId), alone))
-    .orderBy(desc(readingAttempts.updatedAt), desc(readingAttempts.id))
+    .select()
+    .from(work)
+    .orderBy(desc(work.updatedAt), desc(work.id))
     .limit(options.limit)
     .offset(options.offset ?? 0);
 }
 
-/** How many attempts `listReadingAttempts` lists for the learner, for the history's pages. */
+/** How many rows `listReadingAttempts` has for the learner, for the history's pages. */
 export async function countReadingAttempts(userId: string): Promise<number> {
-  const [row] = await db
-    .select({ total: count() })
-    .from(readingAttempts)
-    .where(and(eq(readingAttempts.userId, userId), alone));
-  return row?.total ?? 0;
+  return db.$count(readingWork(userId));
 }
 
 /** The timer's time, unless the stored one is longer: another tab's, for example. */

@@ -58,7 +58,7 @@ function ContinueAttempt({ attempt, now }: { attempt: UnfinishedAttempt; now: Da
       <AttemptList>
         <AttemptRow
           id="unfinished"
-          href={`/${attempt.lab}/attempts/${attempt.attemptId}`}
+          href={`/${attempt.lab}/${attempt.lab === "reading" && attempt.sitting ? "sittings" : "attempts"}/${attempt.attemptId}`}
           name={attempt.title}
           details={[unfinishedText(attempt, now)]}
         />

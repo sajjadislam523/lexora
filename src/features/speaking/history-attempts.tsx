@@ -37,7 +37,7 @@ export function HistoryAttempts({
           action={action}
         />
       )}
-      hrefOf={attemptHref}
+      hrefOf={({ id }) => attemptHref(id)}
       deleteLabel={(attempt) => deleteAttemptLabel(attempt, now)}
       deleteWarning={(attempt) => deleteAttemptWarning(attempt, now)}
       onDelete={deleteAttempt}

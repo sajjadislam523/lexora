@@ -13,12 +13,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ReadingAttemptSummary } from "@/server/repositories/reading-attempts";
 
-import {
-  attemptDetails,
-  attemptHref,
-  attemptStatusLabel,
-  HISTORY_HREF,
-} from "./attempt-presentation";
+import { attemptDetails, attemptStatusLabel, HISTORY_HREF, workHref } from "./attempt-presentation";
 import { READING_HREF } from "./passage-presentation";
 
 /** Where the attempt stands, as a pill (DESIGN.md §9.6): text and a dot, never colour alone. */
@@ -91,7 +86,7 @@ export function RecentAttempts({
             <AttemptRow
               key={attempt.id}
               id={attempt.id}
-              href={attemptHref(attempt.id)}
+              href={workHref(attempt)}
               name={attempt.title}
               details={attemptDetails(attempt, now)}
               status={<AttemptStatus attempt={attempt} />}

@@ -41,3 +41,18 @@ export function scoreByType(
       : [];
   });
 }
+
+/**
+ * What a list adds to a sitting's score: ", 24 within the time", or nothing when that is the same
+ * score, or there is no sitting.
+ */
+export const inTimeText = ({
+  correctCount,
+  correctInTime,
+}: {
+  correctCount: number | null;
+  correctInTime: number | null;
+}) =>
+  correctInTime === null || correctInTime === correctCount
+    ? ""
+    : `, ${correctInTime} within the time`;

@@ -4,6 +4,7 @@ import { type DraftKeeper, forgetDraft, openDraft, type SettledDraft } from "@/l
 import { patchDraft } from "@/lib/patch-draft";
 import { forgetAttemptTimer } from "@/lib/timer-keeper";
 import { unpackAnswers } from "@/reading/answers";
+import type { ReadingAttemptSummary } from "@/server/repositories/reading-attempts";
 import type { SaveOutcome, SaveRequest } from "@/writing/autosave";
 import { MAX_ELAPSED_SECONDS } from "@/writing/timer";
 
@@ -203,10 +204,14 @@ const NOT_DELETED: DeleteFailure = { ok: false, error: "Couldn’t delete this a
  * them. Never throws. As in Writing, only the server's own answer that the attempt is gone forgets
  * its answers and timer in this tab: 200, or the 404 that says it was gone already.
  */
-export async function deleteAttempt(id: string): Promise<DeleteResult> {
+export async function deleteAttempt({
+  id,
+  sitting,
+  attemptIds,
+}: Pick<ReadingAttemptSummary, "id" | "sitting" | "attemptIds">): Promise<DeleteResult> {
   let response: Response;
   try {
-    response = await fetch(`/api/reading/attempts/${id}`, {
+    response = await fetch(`/api/reading/${sitting ? "sittings" : "attempts"}/${id}`, {
       method: "DELETE",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
@@ -221,8 +226,10 @@ export async function deleteAttempt(id: string): Promise<DeleteResult> {
     (response.status === 200 && body?.deleted === true) ||
     (response.status === 404 && body?.error === "not_found")
   ) {
-    forgetDraft(id);
-    forgetAttemptTimer(id);
+    for (const attemptId of attemptIds) {
+      forgetDraft(attemptId);
+      forgetAttemptTimer(attemptId);
+    }
     return { ok: true };
   }
   if (response.status === 401) return SIGNED_OUT;

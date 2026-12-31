@@ -25,6 +25,7 @@ describe.skipIf(!hasDatabase)("Reading sittings over the API", () => {
     attemptCheck: typeof import("@/app/api/reading/attempts/[id]/check/route");
     attempts: typeof import("@/server/repositories/reading-attempts");
     sittings: typeof import("@/server/repositories/reading-sittings");
+    progress: typeof import("@/server/repositories/progress");
     auth: typeof import("@/server/auth/auth").auth;
     db: typeof import("@/server/db/client").db;
     s: typeof import("@/server/db/schema");
@@ -47,6 +48,7 @@ describe.skipIf(!hasDatabase)("Reading sittings over the API", () => {
       attemptCheck: await import("@/app/api/reading/attempts/[id]/check/route"),
       attempts: await import("@/server/repositories/reading-attempts"),
       sittings: await import("@/server/repositories/reading-sittings"),
+      progress: await import("@/server/repositories/progress"),
       auth: (await import("@/server/auth/auth")).auth,
       db: (await import("@/server/db/client")).db,
       s: await import("@/server/db/schema"),
@@ -98,6 +100,7 @@ describe.skipIf(!hasDatabase)("Reading sittings over the API", () => {
     const { db, s } = mod;
     const learners = [alice.id, bob.id];
     await db.delete(s.readingSittings).where(inArray(s.readingSittings.userId, learners));
+    await db.delete(s.readingAttempts).where(inArray(s.readingAttempts.userId, learners));
     await db.delete(s.requestLimits).where(inArray(s.requestLimits.userId, learners));
   });
 
@@ -179,14 +182,12 @@ describe.skipIf(!hasDatabase)("Reading sittings over the API", () => {
     }
   });
 
-  it("refuses to check, delete or list one of its attempts alone", async () => {
+  it("refuses to check, delete or continue one of its attempts alone", async () => {
     const sitting = await sit();
     const { id } = sitting.parts[0]!.attempt;
     const checked = await mod.attemptCheck.POST(request("POST", { revision: 0 }), context(id));
     expect(checked.status).toBe(404);
     expect((await mod.attempt.DELETE(request("DELETE"), context(id))).status).toBe(404);
-    expect(await mod.attempts.listReadingAttempts(alice.id, { limit: 10 })).toEqual([]);
-    expect(await mod.attempts.countReadingAttempts(alice.id)).toBe(0);
     expect(await mod.attempts.getOpenReadingAttempt(alice.id, passageIds[0]!)).toBeNull();
     expect((await read(sitting.id)).parts[0]!.result).toBeNull();
   });
@@ -232,6 +233,70 @@ describe.skipIf(!hasDatabase)("Reading sittings over the API", () => {
     const result = await handIn(sitting.id, revisionsOf(await read(sitting.id)));
     expect(await result.json()).toEqual({ correctCount: 11, questionCount: 40 });
     expect((await read(sitting.id)).correctInTime).toBe(3);
+  });
+
+  it("is one attempt, not three, in every list and count", async () => {
+    const { attempts, progress } = mod;
+    const now = () => new Date(Date.now() + 1000);
+    const sitting = await sit();
+    const ids = sitting.parts.map(({ attempt }) => attempt.id);
+    const [alone] = await mod.db
+      .insert(mod.s.readingAttempts)
+      .values({ userId: alice.id, passageId: passageIds[0]!, answers: { spring: "true" } })
+      .returning({ id: mod.s.readingAttempts.id });
+    await save(ids[0]!, { spring: "true", children: "true" }, 0);
+    await save(ids[2]!, { spring: "true" }, 0);
+
+    const list = await attempts.listReadingAttempts(alice.id, { limit: 10 });
+    expect(list.map(({ id }) => id).sort()).toEqual([alone!.id, sitting.id].sort());
+    expect(list[0]).toMatchObject({
+      id: sitting.id,
+      sitting: true,
+      title: "A test",
+      answered: 3,
+      questionCount: 40,
+      correctCount: null,
+      correctInTime: null,
+      checkedAt: null,
+      startedAt: sitting.startedAt,
+    });
+    expect([...list[0]!.attemptIds].sort()).toEqual([...ids].sort());
+    expect(list[1]).toMatchObject({ sitting: false, attemptIds: [alone!.id], answered: 1 });
+    expect(await attempts.countReadingAttempts(alice.id)).toBe(2);
+    expect(await attempts.listReadingAttempts(alice.id, { limit: 1, offset: 1 })).toHaveLength(1);
+    expect(await attempts.countReadingAttempts(bob.id)).toBe(0);
+
+    expect((await progress.recentPractice(alice.id, now())).reading).toBe(2);
+    expect(await progress.readingCounts(alice.id)).toEqual({ attempts: 2, checked: 0 });
+    expect(await progress.latestUnfinishedAttempt(alice.id, now())).toMatchObject({
+      lab: "reading",
+      attemptId: sitting.id,
+      sitting: true,
+      title: "A test",
+      answered: 3,
+      questions: 40,
+    });
+
+    await endedAgo(sitting.id, TIME_UP_GRACE_SECONDS + 5);
+    await save(ids[0]!, RIGHT_ANSWERS, 1);
+    await handIn(sitting.id, revisionsOf(await read(sitting.id)));
+    expect(await progress.readingCounts(alice.id)).toEqual({ attempts: 2, checked: 1 });
+    const results = await progress.readingResults(alice.id, 5);
+    expect(results).toMatchObject([
+      { attemptId: sitting.id, sitting: true, correctCount: 11, correctInTime: 2 },
+    ]);
+    expect(results[0]!.checkedAt).toBeInstanceOf(Date);
+    const events = await progress.recentActivity(alice.id, 10);
+    expect(events.map(({ kind }) => kind).sort()).toEqual([
+      "reading_checked",
+      "reading_started",
+      "reading_started",
+    ]);
+    expect(events.find(({ kind }) => kind === "reading_checked")).toMatchObject({
+      attemptId: sitting.id,
+      sitting: true,
+    });
+    expect((await progress.latestUnfinishedAttempt(alice.id, now()))!.attemptId).toBe(alone!.id);
   });
 
   it("tells the time left, and never less than none", async () => {

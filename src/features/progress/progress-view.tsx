@@ -125,7 +125,7 @@ function ReadingProgress({ reading, now }: { reading: Progress["reading"]; now: 
               <AttemptRow
                 key={entry.attemptId}
                 id={`reading-${entry.attemptId}`}
-                href={readingAttemptHref(entry.attemptId)}
+                href={readingAttemptHref(entry)}
                 name={entry.title}
                 details={[readingResultText(entry, now)]}
               />

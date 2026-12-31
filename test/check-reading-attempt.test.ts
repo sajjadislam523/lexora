@@ -106,8 +106,14 @@ describe("deleting an attempt", () => {
     [404, { error: "not_found" }],
   ])("is done when the server says it is gone: %i", async (status, body) => {
     answer(status, body);
-    expect(await deleteAttempt(ID)).toEqual({ ok: true });
+    expect(await deleteAttempt({ id: ID, sitting: false, attemptIds: [ID] })).toEqual({ ok: true });
     expect(vi.mocked(fetch).mock.calls[0]![1]!.method).toBe("DELETE");
+  });
+
+  it("deletes a full practice as a whole", async () => {
+    answer(200, { deleted: true });
+    expect(await deleteAttempt({ id: "s", sitting: true, attemptIds: [ID] })).toEqual({ ok: true });
+    expect(vi.mocked(fetch).mock.calls[0]![0]).toBe("/api/reading/sittings/s");
   });
 
   it.each([
@@ -118,7 +124,7 @@ describe("deleting an attempt", () => {
     [503, {}, "Couldn’t delete"],
   ])("says what went wrong otherwise: %i %j", async (status, body, words) => {
     answer(status, body);
-    expect(await deleteAttempt(ID)).toMatchObject({
+    expect(await deleteAttempt({ id: ID, sitting: false, attemptIds: [ID] })).toMatchObject({
       ok: false,
       error: expect.stringContaining(words),
     });
