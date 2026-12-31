@@ -1,6 +1,6 @@
 # Phase 32 — Language from the Passage: plan
 
-Written: 31 December 2026 · For: the owner · Release: `v0.32.0` · Status: **accepted on 31 December 2026. Phase 32 is being built.**
+Written: 31 December 2026 · For: the owner · Release: `v0.32.0` · Status: **accepted on 31 December 2026. Phase 32 is built, and the owner approved the 24 links the same day. It waits for the release ([runbook](phase-32-release-runbook.md)).**
 
 The owner asked for it on 31 December 2026 ("Yes, plan Phase 32") and accepted all five recommendations the same day ("Yes, start Phase 32"). It is the second of the five phases in the [Reading Lab plan](phase-31-reading-lab.md#4-the-phases).
 
@@ -43,7 +43,7 @@ Attempts checked before this release show the list too, because it belongs to th
 
 ## 4. The candidates
 
-These are drafts, not approved content. The [review worksheet](phase-32-content-review.md) shows every sentence and meaning in full. A second Claude reader compared all 24 on 31 December 2026: _suggest_ and _depend on_ didn't quite fit their sentences in the city passage, so _slightly_ and _likely_ took their places.
+The owner approved all 24 on 31 December 2026. The [review worksheet](phase-32-content-review.md) shows every sentence and meaning in full. A second Claude reader compared all 24 on 31 December 2026: _suggest_ and _depend on_ didn't quite fit their sentences in the city passage, so _slightly_ and _likely_ took their places.
 
 | Passage                                    | Expressions                                                                      |
 | ------------------------------------------ | -------------------------------------------------------------------------------- |

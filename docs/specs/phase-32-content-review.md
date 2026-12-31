@@ -2,7 +2,9 @@
 
 Written: 31 December 2026 · For: the owner · Content: eight useful expressions for each of the three Reading passages
 
-After checking a passage, a learner would see these expressions with the meaning and the sentence shown here. The meanings and the passages are published already. **Only the links between them are new**, chosen by Claude. They stay on the Phase 32 branch until the owner approves them. **Only the owner ticks a box here**, or someone the owner asks to.
+After checking a passage, a learner would see these expressions with the meaning and the sentence shown here. The meanings and the passages are published already. **Only the links between them are new**, chosen by Claude. They reach learners with the release of Phase 32. **Only the owner ticks a box here**, or someone the owner asks to.
+
+> **Review record (31 December 2026).** The owner approved all 24 links as they stand on this page, named one by one in a message they allowed to be sent here from another of their Claude chats. Claude Code ticked the boxes from it.
 
 ## How to review
 
@@ -14,7 +16,7 @@ After checking a passage, a learner would see these expressions with the meaning
 
 ## 1. How the railways changed the clock
 
-- [ ] All eight are right · [`reading-railway-time`](../../content/reading/reading-railway-time.yaml)
+- [x] All eight are right · [`reading-railway-time`](../../content/reading/reading-railway-time.yaml)
 
 **1. roughly** (adverb, B2)
 
@@ -66,7 +68,7 @@ After checking a passage, a learner would see these expressions with the meaning
 
 ## 2. Why cities stay warm, and how to cool them
 
-- [ ] All eight are right · [`reading-city-heat`](../../content/reading/reading-city-heat.yaml)
+- [x] All eight are right · [`reading-city-heat`](../../content/reading/reading-city-heat.yaml)
 
 **9. urban** (adjective, B2)
 
@@ -118,7 +120,7 @@ After checking a passage, a learner would see these expressions with the meaning
 
 ## 3. Planting trees in the wrong place
 
-- [ ] All eight are right · [`reading-mangroves`](../../content/reading/reading-mangroves.yaml)
+- [x] All eight are right · [`reading-mangroves`](../../content/reading/reading-mangroves.yaml)
 
 **17. deal with** (verb phrase, B1)
 
