@@ -9,6 +9,8 @@ import {
   type HomeMistake,
 } from "@/server/learning/home";
 import {
+  readingCounts,
+  readingResults,
   recentActivity,
   recentPractice,
   reviewWeeks,
@@ -17,6 +19,8 @@ import {
   writingAssessmentHistory,
   writingByTask,
   type ActivityEvent,
+  type ReadingCounts,
+  type ReadingResultEntry,
   type RecentPractice,
   type SpeakingAssessmentEntry,
   type SpeakingPartProgress,
@@ -28,6 +32,7 @@ import { bankCounts, recurringMistakes } from "@/server/repositories/review-card
 /** How much of each list the page shows. */
 const ACTIVITY = 12;
 const ASSESSMENTS = 5;
+const RESULTS = 5;
 
 export type Progress = {
   recent: RecentPractice;
@@ -38,6 +43,7 @@ export type Progress = {
   trend: TrendPoint[] | null;
   writing: { tasks: WritingTaskProgress[]; assessments: WritingAssessmentEntry[] };
   speaking: { parts: SpeakingPartProgress[]; assessments: SpeakingAssessmentEntry[] };
+  reading: { counts: ReadingCounts; results: ReadingResultEntry[] };
   activity: ActivityEvent[];
 };
 
@@ -47,7 +53,7 @@ export type Progress = {
  * same functions Home uses, so the pages can't disagree.
  */
 export async function loadProgress(userId: string, now: Date): Promise<Progress | null> {
-  const [counts, mistakes, weeks, recent, tasks, written, parts, spoken, activity] =
+  const [counts, mistakes, weeks, recent, tasks, written, parts, spoken, read, results, activity] =
     await Promise.all([
       bankCounts(userId, now),
       recurringMistakes(db, userId, null, now).then(loadMistakes),
@@ -57,6 +63,8 @@ export async function loadProgress(userId: string, now: Date): Promise<Progress 
       writingAssessmentHistory(userId, ASSESSMENTS),
       speakingByPart(userId),
       speakingAssessmentHistory(userId, ASSESSMENTS),
+      readingCounts(userId),
+      readingResults(userId, RESULTS),
       recentActivity(userId, ACTIVITY),
     ]);
   // Everything a learner can do here leaves an event.
@@ -68,6 +76,7 @@ export async function loadProgress(userId: string, now: Date): Promise<Progress 
     trend: recallTrend(weeks),
     writing: { tasks, assessments: written },
     speaking: { parts, assessments: spoken },
+    reading: { counts: read, results },
     activity,
   };
 }

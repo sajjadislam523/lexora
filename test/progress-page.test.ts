@@ -20,12 +20,13 @@ vi.mock("@/server/learning/progress", () => ({ loadProgress: vi.fn() }));
 const DAY = 24 * 60 * 60 * 1000;
 const ago = (days: number) => new Date(Date.now() - days * DAY - 1000);
 const NONE: Progress = {
-  recent: { reviews: 0, writing: 0, speaking: 0 },
+  recent: { reviews: 0, writing: 0, speaking: 0, reading: 0 },
   bank: null,
   mistakes: [],
   trend: null,
   writing: { tasks: [], assessments: [] },
   speaking: { parts: [], assessments: [] },
+  reading: { counts: { attempts: 0, checked: 0 }, results: [] },
   activity: [{ kind: "reviewed", at: ago(40), answers: 1, correct: 0 }],
 };
 const writingRatings = (band: number) => ({
@@ -44,7 +45,7 @@ const assessment = {
   createdAt: ago(3),
 };
 const FULL: Progress = {
-  recent: { reviews: 12, writing: 1, speaking: 2 },
+  recent: { reviews: 12, writing: 1, speaking: 2, reading: 3 },
   bank: [{ filter: "all", count: 4, label: "saved", href: "/bank" }],
   mistakes: [],
   trend: [
@@ -74,6 +75,18 @@ const FULL: Progress = {
       },
     ],
   },
+  reading: {
+    counts: { attempts: 3, checked: 1 },
+    results: [
+      {
+        attemptId: "r1",
+        title: "The harbour",
+        correctCount: 9,
+        questionCount: 13,
+        checkedAt: ago(2),
+      },
+    ],
+  },
   activity: [{ kind: "saved", at: ago(2), meanings: 3, latest: "however" }],
 };
 const render = async (progress: Progress | null) => {
@@ -96,12 +109,17 @@ describe("the Progress page", () => {
   it("shows vocabulary, Writing and Speaking, with the learner's own estimates", async () => {
     const html = await render(FULL);
     expect(loadProgress).toHaveBeenCalledWith("learner", expect.any(Date));
-    expect(html).toContain("12 review answers · 1 Writing attempt · 2 Speaking attempts");
+    expect(html).toContain(
+      "12 review answers · 1 Writing attempt · 2 Speaking attempts · 3 Reading attempts",
+    );
     expect(html).toContain("Task 2: 2 attempts, 1 finished");
     expect(html).toContain("Coherence and Cohesion\u00a06 (was\u00a05)");
     expect(html).toContain("Part 1: 1 attempt, 0 recorded");
     expect(html).toMatch(/href="\/writing\/attempts\/w1"/);
     expect(html).toMatch(/href="\/speaking\/attempts\/s1"/);
+    expect(html).toContain("3 attempts, 1 checked");
+    expect(html).toMatch(/href="\/reading\/attempts\/r1"[^>]*>The harbour</);
+    expect(html).toContain("9 of 13 correct · Checked 2 days ago");
     expect(html.match(/not official scores/g)).toHaveLength(2);
     expect(html).toContain("Saved 3 meanings");
     expect(html).not.toMatch(/\d%[^";]|streak|band score/i);
@@ -118,7 +136,7 @@ describe("the Progress page", () => {
   it("points to each part a learner hasn't tried", async () => {
     const html = await render(NONE);
     expect(html).toContain("No practice in this time.");
-    for (const href of ["/finder", "/writing", "/speaking"]) {
+    for (const href of ["/finder", "/writing", "/speaking", "/reading"]) {
       expect(html).toContain(`href="${href}"`);
     }
   });
@@ -126,7 +144,18 @@ describe("the Progress page", () => {
   it("shows a new learner how to start", async () => {
     const html = await render(null);
     expect(html).toContain("Nothing to show yet");
+    expect(html).toContain('href="/reading"');
     expect(html).not.toContain("Recent activity");
+  });
+
+  it("says when no passage is checked yet", async () => {
+    const html = await render({
+      ...NONE,
+      reading: { counts: { attempts: 1, checked: 0 }, results: [] },
+    });
+    expect(html).toContain("1 attempt, 0 checked");
+    expect(html).toContain("You haven’t checked an attempt yet.");
+    expect(html).not.toContain("Your latest results");
   });
 
   it("says when it can't be read, without the reason", async () => {
@@ -150,7 +179,7 @@ describe("Progress's words", () => {
 
   it("leaves out zeros", () => {
     expect(recentPracticeText(NONE.recent)).toBeNull();
-    expect(recentPracticeText({ reviews: 1, writing: 0, speaking: 1 })).toBe(
+    expect(recentPracticeText({ reviews: 1, writing: 0, speaking: 1, reading: 0 })).toBe(
       "1 review answer · 1 Speaking attempt",
     );
     expect(writingTaskText({ taskType: "task_1", attempts: 1, completed: 0 })).toBe(
@@ -183,5 +212,14 @@ describe("Progress's words", () => {
       details: "Writing Task 1 · 1 day ago",
       href: "/writing/attempts/w",
     });
+    const read = { at: ago(1), attemptId: "r", title: "The harbour" };
+    expect(activityRow({ ...read, kind: "reading_checked" }, now)).toEqual({
+      name: "Checked “The harbour”",
+      details: "Reading · 1 day ago",
+      href: "/reading/attempts/r",
+    });
+    expect(activityRow({ ...read, kind: "reading_started" }, now).name).toBe(
+      "Started “The harbour”",
+    );
   });
 });

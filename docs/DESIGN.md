@@ -847,13 +847,14 @@ One question, as the learner practises it (P11.3).
 
 What the learner has done and how it's going (P12.4–P12.6): numbers and lists from their own records. What each number means is in ARCHITECTURE §9.2.
 
-- **Layout:** one column at `max-w-reading`, no tiles. Sections, each an `h2` with an optional `text-ink` link at the right: _Last 28 days_, _Vocabulary_, _Writing_, _Speaking_, _Recent activity_.
-- **Last 28 days:** one line without zeros, "18 review answers · 2 Writing attempts · 1 Speaking attempt", or "No practice in this time. Your earlier work is below." Never days in a row.
+- **Layout:** one column at `max-w-reading`, no tiles. Sections, each an `h2` with an optional `text-ink` link at the right: _Last 28 days_, _Vocabulary_, _Writing_, _Speaking_, _Reading_, _Recent activity_.
+- **Last 28 days:** one line without zeros, "18 review answers · 2 Writing attempts · 1 Speaking attempt · 1 Reading attempt", or "No practice in this time. Your earlier work is below." Never days in a row.
 - **Vocabulary:** Home's bank line (`BankLine`), the trend, and Home's recurring mistakes (`MistakeList`).
 - **Trend (`lexora/recall-trend`):** the page's only chart: right answers in reviews, week by week. A bordered figure with a caption that gives the first and last week in words, a 96px SVG line in `stroke-ink` with a dot for each week between two `border` lines ("All right", "None right"), and _Show the data as a table_. The drawing is hidden from screen readers. Hidden below three weeks of five answers. Counts, never percentages.
 - **Writing and Speaking:** a line for each task or part tried ("Task 2: 2 attempts, 1 finished"; "Part 1: 3 attempts, 2 recorded"), then _Your latest estimates_: up to five rows (`AttemptRow`) opening their attempts, each rating beside the one before it when it changed ("Fluency 6 (was 5)"), under "Your own ratings from 1 to 9, not official scores." No average and no combined score. Before the first attempt, one line links to the lab.
-- **Recent activity:** the twelve latest events as `AttemptRow`s, each opening its attempt, Practice or the bank: "Answered 5 review questions", "Saved 3 meanings", "Started “…”", "Finished “…”", "Assessed “…”", "Answered “…”".
-- **New learner:** one highlighter panel, "Nothing to show yet", with three ways to start. No zeros.
+- **Reading (P33.1):** "3 attempts, 2 checked", then _Your latest results_: up to five rows, "9 of 13 correct · Checked 3 days ago", under "Right answers, not an IELTS band." No average, percentage or trend, and no "was": a passage done again after seeing its answers gives a higher score.
+- **Recent activity:** the twelve latest events as `AttemptRow`s, each opening its attempt, Practice or the bank: "Answered 5 review questions", "Saved 3 meanings", "Started “…”", "Finished “…”", "Assessed “…”", "Answered “…”", "Checked “…”".
+- **New learner:** one highlighter panel, "Nothing to show yet", with four ways to start. No zeros.
 - **Unavailable:** a danger `Callout` with _Try again_.
 
 ### 10.3l Reading Lab (`/reading`, `/reading/passages/[id]`)

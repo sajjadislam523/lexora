@@ -14,6 +14,9 @@ import { RECENT_DAYS } from "@/server/repositories/progress";
 
 import {
   activityRow,
+  readingAttemptHref,
+  readingCountsText,
+  readingResultText,
   recentPracticeText,
   speakingAttemptHref,
   speakingEstimate,
@@ -97,6 +100,47 @@ function LabProgress({
   );
 }
 
+/** The Reading attempts in one line, then the latest scores, each on its own (P33.1). */
+function ReadingProgress({ reading, now }: { reading: Progress["reading"]; now: Date }) {
+  const { counts, results } = reading;
+  if (counts.attempts === 0) {
+    return (
+      <p className="type-body text-muted-foreground">
+        You haven’t started a passage.{" "}
+        <Link href="/reading" className={textLink}>
+          Open the Reading Lab
+        </Link>
+      </p>
+    );
+  }
+  return (
+    <>
+      <p className="type-body text-foreground">{readingCountsText(counts)}</p>
+      {results.length > 0 ? (
+        <div className="space-y-2">
+          <h3 className="type-label text-foreground">Your latest results</h3>
+          <p className="type-caption text-muted-foreground">Right answers, not an IELTS band.</p>
+          <AttemptList>
+            {results.map((entry) => (
+              <AttemptRow
+                key={entry.attemptId}
+                id={`reading-${entry.attemptId}`}
+                href={readingAttemptHref(entry.attemptId)}
+                name={entry.title}
+                details={[readingResultText(entry, now)]}
+              />
+            ))}
+          </AttemptList>
+        </div>
+      ) : (
+        <p className="type-caption text-muted-foreground">
+          You haven’t checked an attempt yet. You can on the attempt’s page.
+        </p>
+      )}
+    </>
+  );
+}
+
 const textLink = "rounded-sm text-ink underline-offset-4 hover:underline";
 
 function FirstUse() {
@@ -115,6 +159,11 @@ function FirstUse() {
       href: "/speaking",
       label: "Answer a Speaking question",
       text: "Record yourself, listen back and rate your answer.",
+    },
+    {
+      href: "/reading",
+      label: "Read a passage",
+      text: "Answer its questions, then see which are right and why.",
     },
   ];
   return (
@@ -140,7 +189,7 @@ function FirstUse() {
 }
 
 function Overview({ progress, now }: { progress: Progress; now: Date }) {
-  const { bank, mistakes, trend, writing, speaking, activity } = progress;
+  const { bank, mistakes, trend, writing, speaking, reading, activity } = progress;
   const recent = recentPracticeText(progress.recent);
   return (
     <>
@@ -230,6 +279,18 @@ function Overview({ progress, now }: { progress: Progress; now: Date }) {
           }))}
           compared="on the rated answer before it"
         />
+      </Section>
+
+      <Section
+        id="reading-title"
+        title="Reading"
+        link={
+          reading.counts.attempts > 0
+            ? { href: "/reading/history", label: "All Reading attempts" }
+            : undefined
+        }
+      >
+        <ReadingProgress reading={reading} now={now} />
       </Section>
 
       <Section id="activity-title" title="Recent activity">
