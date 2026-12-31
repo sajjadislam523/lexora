@@ -39,6 +39,7 @@ import {
   READING_LIMITS,
   SUGGESTED_MINUTES_RANGE,
   TRUTH_VALUES,
+  VIEW_VALUES,
 } from "./vocabulary";
 
 /** What every question has besides its wording and its answer. */
@@ -104,10 +105,45 @@ const completionGroup = z.strictObject({
   ),
 });
 
+/** Like the truth group, but about the writer's view, so it makes the passage an opinion piece. */
+const viewGroup = z.strictObject({
+  type: z.literal("yes_no_not_given"),
+  questions: counted(
+    z.strictObject({
+      ...explained,
+      statement: prose(READING_LIMITS.questionWords),
+      answer: z.enum(VIEW_VALUES),
+    }),
+    GROUP_QUESTIONS,
+    "questions",
+  ),
+});
+
+const summaryGroup = z.strictObject({
+  type: z.literal("summary_completion"),
+  /** The longest answer allowed, in words, for every gap. */
+  max_words: wholeNumber(ANSWER_WORDS_RANGE),
+  /** The summary's own heading: what part of the passage it covers. */
+  title: shortText(READING_LIMITS.titleChars),
+  /** One paragraph with a gap, `___`, for each question, in the questions' order. */
+  text: prose(READING_LIMITS.summaryTextWords),
+  questions: counted(
+    z.strictObject({
+      ...explained,
+      /** Every accepted answer. The first is shown as the right one and is in the evidence. */
+      accept: z.array(shortText(ANSWER_MAX_CHARS)).min(1),
+    }),
+    GROUP_QUESTIONS,
+    "questions",
+  ),
+});
+
 export const questionGroupSchema = z.discriminatedUnion("type", [
   truthGroup,
   choiceGroup,
   completionGroup,
+  viewGroup,
+  summaryGroup,
 ]);
 export type QuestionGroup = z.output<typeof questionGroupSchema>;
 
@@ -213,9 +249,10 @@ export const readingPassageSchema = z
         }
       }
 
-      if (group.type === "true_false_not_given") {
-        for (const value of TRUTH_VALUES) {
-          if (!group.questions.some((question) => question.answer === value)) {
+      if (group.type === "true_false_not_given" || group.type === "yes_no_not_given") {
+        const given = new Set<string>(group.questions.map((question) => question.answer));
+        for (const value of group.type === "yes_no_not_given" ? VIEW_VALUES : TRUTH_VALUES) {
+          if (!given.has(value)) {
             issue(
               ["groups", g, "questions"],
               `has no "${value}" answer: each is used at least once`,
@@ -235,10 +272,22 @@ export const readingPassageSchema = z
           ]);
         }
       }
-      if (group.type === "sentence_completion") {
+      if (group.type === "summary_completion") {
+        const gaps = group.text.split(GAP).length - 1;
+        if (gaps !== group.questions.length) {
+          issue(
+            ["groups", g, "text"],
+            `has ${gaps} gaps, written ${GAP}, for ${group.questions.length} questions`,
+          );
+        }
+      }
+      if (group.type === "sentence_completion" || group.type === "summary_completion") {
         for (const [q, question] of group.questions.entries()) {
           const at = (...rest: (string | number)[]) => ["groups", g, "questions", q, ...rest];
-          if (question.sentence.split(GAP).length !== 2) {
+          if (
+            group.type === "sentence_completion" &&
+            group.questions[q]!.sentence.split(GAP).length !== 2
+          ) {
             issue(at("sentence"), `needs exactly one gap, written ${GAP}`);
           }
           checkUnique(ctx, question.accept, "answer", (i) => at("accept", i));

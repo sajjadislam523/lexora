@@ -12,17 +12,23 @@ export const READING_QUESTION_TYPES = [
   "true_false_not_given",
   "multiple_choice",
   "sentence_completion",
+  "yes_no_not_given",
+  "summary_completion",
 ] as const;
 export type ReadingQuestionType = (typeof READING_QUESTION_TYPES)[number];
 
 export const TRUTH_VALUES = ["true", "false", "not_given"] as const;
 export type TruthValue = (typeof TRUTH_VALUES)[number];
 
+/** Whether a statement agrees with the writer's view (P34.1). Only an argued passage has one. */
+export const VIEW_VALUES = ["yes", "no", "not_given"] as const;
+export type ViewValue = (typeof VIEW_VALUES)[number];
+
 export const OPTION_IDS = ["a", "b", "c", "d"] as const;
 export type OptionId = (typeof OPTION_IDS)[number];
 
 export const PASSAGE_ID_PREFIX = "reading-";
-/** Where a sentence to complete has its gap. */
+/** Where a sentence or a summary to complete has a gap. */
 export const GAP = "___";
 
 /** Inclusive `[min, max]` bounds. */
@@ -43,6 +49,7 @@ export const READING_LIMITS = {
   summaryWords: 30,
   paragraphWords: 220,
   questionWords: 40,
+  summaryTextWords: 150,
   optionWords: 25,
   reasonWords: 60,
   evidenceWords: 60,

@@ -82,6 +82,39 @@ function gap(id: string, sentence: string, accept: string[], evidence: string) {
   return { id, sentence, accept, evidence, reason };
 }
 
+/** The types of Phase 34 for a fixture's text, in place of its groups: 10 questions. */
+export function newerGroups(): PassageData[] {
+  return [
+    {
+      type: "yes_no_not_given",
+      questions: [
+        tfng("view-spring", "Spring was a good time.", "yes", "The harbour opened in spring."),
+        tfng("view-children", "Children belonged there.", "no", "Children were not allowed"),
+        tfng("view-cost", "It cost too much.", "not_given", "Nobody recorded the cost."),
+        tfng("view-road", "Storms were harmless.", "no", "Storms closed the road twice."),
+        tfng("view-train", "Trains are useful.", "yes", "Visitors arrive by train."),
+      ],
+    },
+    {
+      type: "summary_completion",
+      max_words: 2,
+      title: "The harbour's story",
+      text: "Boats first carried ___. The lamp, a bright ___, was near a ___. Visitors use the ___ and like the ___ today.",
+      questions: [
+        summaryGap("sum-stone", ["grey stone", "gray stone"], "carried grey stone"),
+        summaryGap("sum-lamp", ["colour", "color"], "painted a bright colour"),
+        summaryGap("sum-road", ["road"], "Storms closed the road twice."),
+        summaryGap("sum-train", ["train"], "Visitors arrive by train."),
+        summaryGap("sum-museum", ["museum"], "is a museum"),
+      ],
+    },
+  ];
+}
+
+function summaryGap(id: string, accept: string[], evidence: string) {
+  return { id, accept, evidence, reason };
+}
+
 export const PUBLISHED_PASSAGE = "reading-harbour";
 export const DRAFT_PASSAGE = "reading-lighthouse";
 

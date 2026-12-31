@@ -1,15 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { AutosaveIndicator, type StoppedTexts } from "@/components/lexora/autosave-indicator";
 import { Input } from "@/components/ui/input";
 import { openAttemptTimer } from "@/lib/timer-keeper";
 import { countAnswered, packAnswers, type ReadingAnswers, unpackAnswers } from "@/reading/answers";
-import { TRUTH_LABEL } from "@/reading/labels";
-import { firstNumbers, type OpenQuestionGroup } from "@/reading/questions";
-import { ANSWER_MAX_CHARS, OPTION_IDS, TRUTH_VALUES } from "@/reading/schema/vocabulary";
+import { TRUTH_LABEL, VIEW_LABEL } from "@/reading/labels";
+import { firstNumbers, gapSentence, type OpenQuestionGroup } from "@/reading/questions";
+import {
+  ANSWER_MAX_CHARS,
+  GAP,
+  OPTION_IDS,
+  TRUTH_VALUES,
+  VIEW_VALUES,
+} from "@/reading/schema/vocabulary";
 import { saveStatus } from "@/writing/autosave";
 
 import { answeredText, attemptHref } from "./attempt-presentation";
@@ -105,49 +111,14 @@ export function AnswerSheet({
       </h2>
       {groups.map((group, g) => (
         <QuestionGroupSection key={g} group={group} first={firsts[g]!}>
-          {group.type === "true_false_not_given"
-            ? group.questions.map((question, q) => (
-                <ChoiceQuestion
-                  key={question.id}
-                  id={question.id}
-                  number={firsts[g]! + q}
-                  text={question.statement}
-                  options={TRUTH_VALUES.map((value) => ({ value, label: TRUTH_LABEL[value] }))}
-                  row
-                  chosen={answers[question.id]}
-                  disabled={!hydrated}
-                  onChoose={(value) => answer(question.id, value)}
-                />
-              ))
-            : group.type === "multiple_choice"
-              ? group.questions.map((question, q) => (
-                  <ChoiceQuestion
-                    key={question.id}
-                    id={question.id}
-                    number={firsts[g]! + q}
-                    text={question.question}
-                    options={OPTION_IDS.map((value) => ({
-                      value,
-                      letter: value.toUpperCase(),
-                      label: question.options[value],
-                    }))}
-                    chosen={answers[question.id]}
-                    disabled={!hydrated}
-                    onChoose={(value) => answer(question.id, value)}
-                  />
-                ))
-              : group.questions.map((question, q) => (
-                  <GapQuestion
-                    key={question.id}
-                    id={question.id}
-                    number={firsts[g]! + q}
-                    sentence={question.sentence}
-                    value={answers[question.id] ?? ""}
-                    readOnly={!hydrated}
-                    onType={(value) => answer(question.id, value)}
-                    onLeave={keeper.flush}
-                  />
-                ))}
+          <GroupQuestions
+            group={group}
+            first={firsts[g]!}
+            answers={answers}
+            ready={hydrated}
+            onAnswer={answer}
+            onLeave={keeper.flush}
+          />
         </QuestionGroupSection>
       ))}
       <div className="space-y-3 border-t border-border-subtle pt-4">
@@ -176,6 +147,80 @@ export function AnswerSheet({
     </section>
   );
 }
+
+/** A group's questions, with the control its type needs. */
+function GroupQuestions({
+  group,
+  first,
+  answers,
+  ready,
+  onAnswer,
+  onLeave,
+}: {
+  group: OpenQuestionGroup;
+  /** The number of its first question. */
+  first: number;
+  answers: ReadingAnswers;
+  ready: boolean;
+  onAnswer: (id: string, value: string) => void;
+  /** Saves what was typed when the learner leaves a field. */
+  onLeave: () => void;
+}) {
+  const shared = (id: string, index: number) => ({ id, number: first + index });
+  const choice = (id: string, index: number) => ({
+    ...shared(id, index),
+    chosen: answers[id],
+    disabled: !ready,
+    onChoose: (value: string) => onAnswer(id, value),
+  });
+  const typed = (id: string, index: number) => ({
+    ...shared(id, index),
+    value: answers[id] ?? "",
+    readOnly: !ready,
+    onType: (value: string) => onAnswer(id, value),
+    onLeave,
+  });
+
+  switch (group.type) {
+    case "true_false_not_given":
+      return group.questions.map(({ id, statement }, q) => (
+        <ChoiceQuestion key={id} {...choice(id, q)} text={statement} options={TRUTH_OPTIONS} row />
+      ));
+    case "yes_no_not_given":
+      return group.questions.map(({ id, statement }, q) => (
+        <ChoiceQuestion key={id} {...choice(id, q)} text={statement} options={VIEW_OPTIONS} row />
+      ));
+    case "multiple_choice":
+      return group.questions.map(({ id, question, options }, q) => (
+        <ChoiceQuestion
+          key={id}
+          {...choice(id, q)}
+          text={question}
+          options={OPTION_IDS.map((value) => ({
+            value,
+            letter: value.toUpperCase(),
+            label: options[value],
+          }))}
+        />
+      ));
+    case "sentence_completion":
+      return group.questions.map(({ id, sentence }, q) => (
+        <GapQuestion key={id} {...typed(id, q)} sentence={sentence} />
+      ));
+    case "summary_completion":
+      return (
+        <SummaryQuestions
+          title={group.title}
+          text={group.text}
+          first={first}
+          gaps={group.questions.map(({ id }, q) => typed(id, q))}
+        />
+      );
+  }
+}
+
+const TRUTH_OPTIONS = TRUTH_VALUES.map((value) => ({ value, label: TRUTH_LABEL[value] }));
+const VIEW_OPTIONS = VIEW_VALUES.map((value) => ({ value, label: VIEW_LABEL[value] }));
 
 const QUESTION = "type-body text-foreground";
 const NUMBER = "mr-2 type-label tabular-nums";
@@ -232,45 +277,89 @@ function ChoiceQuestion({
   );
 }
 
-/** One sentence to complete. The sentence is the field's name, with "blank" where the gap is. */
-function GapQuestion({
-  id,
-  number,
-  sentence,
-  value,
-  readOnly,
-  onType,
-  onLeave,
-}: {
+type TypedAnswer = {
   id: string;
   number: number;
-  sentence: string;
   value: string;
   readOnly: boolean;
   onType: (value: string) => void;
   onLeave: () => void;
-}) {
-  const field = `answer-${id}`;
+};
+
+/** Where a gap's words are typed. */
+function GapInput({
+  answer: { id, value, readOnly, onType, onLeave },
+  ...props
+}: { answer: TypedAnswer } & Pick<React.ComponentProps<"input">, "className" | "aria-label">) {
+  return (
+    <Input
+      id={`answer-${id}`}
+      value={value}
+      onChange={(event) => onType(event.target.value)}
+      onBlur={onLeave}
+      readOnly={readOnly}
+      maxLength={ANSWER_MAX_CHARS}
+      // The answer is the learner's own spelling, which counts.
+      spellCheck={false}
+      autoCorrect="off"
+      autoCapitalize="none"
+      autoComplete="off"
+      {...props}
+    />
+  );
+}
+
+/** One sentence to complete. The sentence is the field's name, with "blank" where the gap is. */
+function GapQuestion({ sentence, ...answer }: TypedAnswer & { sentence: string }) {
   return (
     <li className="space-y-2">
-      <label htmlFor={field} className={`block ${QUESTION}`}>
-        <span className={NUMBER}>{number}</span>
+      <label htmlFor={`answer-${answer.id}`} className={`block ${QUESTION}`}>
+        <span className={NUMBER}>{answer.number}</span>
         <GapText sentence={sentence} />
       </label>
-      <Input
-        id={field}
-        value={value}
-        onChange={(event) => onType(event.target.value)}
-        onBlur={onLeave}
-        readOnly={readOnly}
-        maxLength={ANSWER_MAX_CHARS}
-        // The answer is the learner's own spelling, which counts.
-        spellCheck={false}
-        autoCorrect="off"
-        autoCapitalize="none"
-        autoComplete="off"
-        className="sm:max-w-xs"
-      />
+      <GapInput answer={answer} className="sm:max-w-xs" />
     </li>
+  );
+}
+
+/**
+ * A summary with its gaps in the text (P34.2), each with its question's number. A screen reader
+ * hears the number and the gap's own sentence as the field's name.
+ */
+function SummaryQuestions({
+  title,
+  text,
+  first,
+  gaps,
+}: {
+  title: string;
+  text: string;
+  first: number;
+  gaps: TypedAnswer[];
+}) {
+  return (
+    <div className="space-y-2 rounded-md border border-border p-4">
+      <h4 className="type-label text-foreground">{title}</h4>
+      {/* Room between the lines for the fields in them. */}
+      <p className={`${QUESTION} leading-12`}>
+        {text.split(GAP).map((words, i) => (
+          <Fragment key={i}>
+            {i > 0 ? (
+              <span className="inline-flex items-center gap-1.5 align-middle whitespace-nowrap">
+                <span aria-hidden className="type-label tabular-nums">
+                  {gaps[i - 1]!.number}
+                </span>
+                <GapInput
+                  answer={gaps[i - 1]!}
+                  aria-label={`Question ${gaps[i - 1]!.number}: ${gapSentence(text, i - 1, first).replace(GAP, "blank")}`}
+                  className="w-40"
+                />
+              </span>
+            ) : null}
+            {words}
+          </Fragment>
+        ))}
+      </p>
+    </div>
   );
 }
