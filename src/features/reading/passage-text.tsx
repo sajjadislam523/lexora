@@ -6,10 +6,11 @@ import { EVIDENCE_ID, useWorkspace } from "./attempt-workspace";
 
 /**
  * The passage as the learner reads it. After checking, it highlights the words that show the
- * answer to the question the learner asked about (P31.4), with the way back under that paragraph.
+ * answer to the question the learner asked about (P31.4), or a useful expression (P32.3), with the
+ * way back under that paragraph.
  */
 export function PassageText({ paragraphs }: { paragraphs: readonly string[] }) {
-  const { evidence, backToQuestion } = useWorkspace();
+  const { evidence, goBack } = useWorkspace();
   return (
     <section aria-labelledby="passage-title" className="space-y-4">
       <h2 id="passage-title" className="type-subheading text-foreground">
@@ -34,13 +35,13 @@ export function PassageText({ paragraphs }: { paragraphs: readonly string[] }) {
                 tabIndex={-1}
                 className="rounded-xs bg-highlight px-0.5 text-highlight-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="sr-only">Question {evidence.number}: </span>
+                <span className="sr-only">{evidence.label}: </span>
                 {evidence.text}
               </mark>
               {paragraph.slice(at + evidence.text.length)}
             </p>
-            <Button type="button" variant="outline" size="sm" onClick={backToQuestion}>
-              Back to question {evidence.number}
+            <Button type="button" variant="outline" size="sm" onClick={goBack}>
+              Back to {evidence.name}
             </Button>
           </div>
         );

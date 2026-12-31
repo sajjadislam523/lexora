@@ -35,6 +35,8 @@ const send = (
   });
 const noKey = (html: string) => {
   for (const reason of TEST_PASSAGE.reasons) expect(html).not.toContain(reason);
+  expect(html).not.toContain(TEST_PASSAGE.expression.sense);
+  expect(html).not.toContain("Useful expressions");
 };
 
 beforeAll(async () => {
@@ -95,6 +97,8 @@ describe("a Reading attempt from start to finish", () => {
     const html = await page(`/reading/attempts/${id}`);
     expect(html).toContain("2 of 3 correct");
     for (const reason of TEST_PASSAGE.reasons) expect(html).toContain(reason);
+    expect(html).toContain("Useful expressions from this passage");
+    expect(html).toContain('href="/language/rely-on"');
     expect((await send("PATCH", `/${id}`, { answers: {}, revision: 1 })).status).toBe(409);
     expect(main(await page("/reading/history"))).toContain("2 of 3 correct");
   });

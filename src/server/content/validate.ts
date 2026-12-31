@@ -657,7 +657,7 @@ function checkIntegrity(
   checkIntents(content.intents, sensesById, issues);
   checkWritingPrompts(content.writingPrompts, sources, issues);
   checkSpeakingQuestions(content.speakingQuestions, sources, issues);
-  checkReadingPassages(content.readingPassages, sources, issues);
+  checkReadingPassages(content.readingPassages, sensesById, sources, issues);
   checkWritingModelAnswers(
     content.writingModelAnswers,
     content.writingPrompts.map((entry) => entry.data),
@@ -771,16 +771,25 @@ function checkAnnotationSenses(
   for (const [i, annotation] of answer.annotations.entries()) {
     if (annotation.sense === undefined) continue;
     const path = ["annotations", i, "sense"];
-    const target = sensesById.get(annotation.sense);
-    if (!target) issues.add(map, path, `unknown sense "${annotation.sense}"`);
-    else if (
-      answer.status !== "retired" &&
-      (target.item.status === "retired" || target.sense.retired)
-    ) {
-      issues.add(map, path, `"${annotation.sense}" is retired`);
-    } else if (answer.status === "published" && target.item.status !== "published") {
-      issues.add(map, path, `"${annotation.sense}" is not published`);
-    }
+    checkSenseLink(annotation.sense, path, answer.status, map, sensesById, issues);
+  }
+}
+
+/** A linked sense exists, and is reachable when the content that links it is. */
+function checkSenseLink(
+  sense: string,
+  path: Path,
+  status: ItemFile["status"],
+  map: SourceMap,
+  sensesById: Map<string, { item: ItemFile; sense: SenseFile }>,
+  issues: Issues,
+) {
+  const target = sensesById.get(sense);
+  if (!target) issues.add(map, path, `unknown sense "${sense}"`);
+  else if (status !== "retired" && (target.item.status === "retired" || target.sense.retired)) {
+    issues.add(map, path, `"${sense}" is retired`);
+  } else if (status === "published" && target.item.status !== "published") {
+    issues.add(map, path, `"${sense}" is not published`);
   }
 }
 
@@ -996,6 +1005,7 @@ function checkSpeakingQuestions(
  */
 function checkReadingPassages(
   passages: Entry<ReadingPassageFile>[],
+  sensesById: Map<string, { item: ItemFile; sense: SenseFile }>,
   sources: Map<string, SourceFile>,
   issues: Issues,
 ) {
@@ -1014,6 +1024,15 @@ function checkReadingPassages(
 
     if (passage.status === "published" && (!passage.review.reviewer || !passage.review.on)) {
       issues.add(map, ["review"], "published passages need a reviewer and a review date");
+    }
+
+    for (const [i, { phrase, sense }] of (passage.expressions ?? []).entries()) {
+      checkSenseLink(sense, ["expressions", i, "sense"], passage.status, map, sensesById, issues);
+      const item = sensesById.get(sense)?.item;
+      const words = normaliseTerm(phrase);
+      if (item && !item.forms.some(({ form }) => containsPhrase(words, normaliseTerm(form)))) {
+        issues.add(map, ["expressions", i, "phrase"], `has no form of "${item.headword}"`);
+      }
     }
 
     if (passage.replaced_by !== undefined) {

@@ -1,11 +1,13 @@
 import { daysAgo } from "@/learning/days-ago";
 import { TRUTH_LABEL } from "@/reading/labels";
 import type { QuestionResult } from "@/reading/marking";
+import type { PassageLanguage } from "@/reading/passage-language";
 import { firstNumbers, type OpenQuestionGroup } from "@/reading/questions";
 import { OPTION_IDS, type OptionId, type TruthValue } from "@/reading/schema/vocabulary";
 import type { ReadingResult } from "@/server/repositories/reading-attempts";
 
 import { scoreText } from "./attempt-presentation";
+import { PassageExpressions, PassageExpressionsLink } from "./passage-expressions";
 import { passageHref } from "./passage-presentation";
 import { GapText, QuestionGroupSection } from "./question-group";
 import { QuestionVerdict } from "./question-verdict";
@@ -27,12 +29,14 @@ function choiceText(group: OpenQuestionGroup, index: number, value: string) {
 const limitText = (maxWords: number) =>
   `Your answer is longer than ${maxWords === 1 ? "one word" : `${maxWords} words`}, so it’s marked wrong.`;
 
-/** The checked attempt (P31.4): the score, and for each question its answer, reason and evidence. */
+/** The checked attempt (P31.4): the score, and for each question its answer, reason and evidence;
+ * then the passage's useful expressions (P32.3). */
 export function ResultSheet({
   attemptId,
   passageId,
   groups,
   result,
+  expressions,
   canStartAgain,
   now,
 }: {
@@ -40,6 +44,8 @@ export function ResultSheet({
   passageId: string;
   groups: OpenQuestionGroup[];
   result: ReadingResult;
+  /** The passage's useful expressions. Null when they couldn't be read. */
+  expressions: PassageLanguage[] | null;
   /** False when the passage was retired since. */
   canStartAgain: boolean;
   now: Date;
@@ -66,6 +72,11 @@ export function ResultSheet({
             label="Start this passage again"
             variant="outline"
           />
+        ) : null}
+        {expressions?.length ? (
+          <p>
+            <PassageExpressionsLink />
+          </p>
         ) : null}
       </div>
       {groups.map((group, g) => (
@@ -113,6 +124,7 @@ export function ResultSheet({
           })}
         </QuestionGroupSection>
       ))}
+      <PassageExpressions expressions={expressions} />
     </section>
   );
 }

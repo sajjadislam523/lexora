@@ -212,3 +212,12 @@ groups:
           The land itself is sinking, and it is not certain that new mud can build up quickly
           enough to keep pace.
         reason: The land itself is sinking, so new mud has to build up quickly to keep pace.
+expressions:
+  - { phrase: dealt with, sense: deal-with.handle }
+  - { phrase: nevertheless, sense: nevertheless.concession }
+  - { phrase: obvious, sense: obvious.easy-to-see }
+  - { phrase: a productive habitat, sense: habitat.home }
+  - { phrase: valuable, sense: valuable.useful }
+  - { phrase: the strength of, sense: strength.good-point }
+  - { phrase: approach, sense: approach.method }
+  - { phrase: requires, sense: require.need }

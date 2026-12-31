@@ -909,15 +909,27 @@ Every answer is checked on the server and recorded on the existing review card, 
 
 **Exit criteria:** the owner has reviewed every published passage, no answer reaches the browser before checking, and CI passes on the phase head.
 
+## Phase 32 — Language from the Passage 🚧
+
+**Status:** in progress on `phase/32-passage-language`. The owner accepted the [plan](specs/phase-32-passage-language.md) and approved all 24 links on 31 December 2026 ([review worksheet](specs/phase-32-content-review.md)). Release: `v0.32.0` ([runbook](specs/phase-32-release-runbook.md)), with a migration before the label and a content import after the merge.
+
+**Goal:** a learner takes language from what they read: after checking a passage, they open its useful expressions and save them.
+
+**In Phase 32:** eight chosen expressions for each passage, shown after checking with their meaning and sentence, linked to their language pages and savable.
+
+**Not in Phase 32:** anything before checking, new language pages, links from a language page back to a passage, Progress and Home.
+
+**Exit criteria:** the owner has reviewed every link, the list never reaches the browser before checking, and CI passes on the phase head.
+
 ---
 
 ## Planned, not yet scheduled
 
 These outlines were numbered Phases 6–10 before Phases 6 and 7 were given the scope above. They keep their content and have no phase number or order yet: the owner numbers the next phase when its specification is approved. Practice types is Phase 15 and dark mode is Phase 16. Writing Lab, Speaking Lab and Production QA are now scheduled as Phases 9–13 (see [Phase 9](#phase-9--writing-lab-core-workspace--approved-pr-122-v090) and [Phase 13](#phase-13--production-qa-polish-and-portfolio-release--approved-pr-162-v0130)); their outlines below are kept for history.
 
-### Reading Lab, after Phase 31 ⬜
+### Reading Lab, after Phase 32 ⬜
 
-Phases 32 to 35 of the [plan](specs/phase-31-reading-lab.md): language from the passage, timer and Progress, more question types, and a full practice. Each needs the owner's own yes.
+Phases 33 to 35 of the [plan](specs/phase-31-reading-lab.md): timer and Progress, more question types, and a full practice. Each needs the owner's own yes.
 
 ### Writing Lab ⬜
 

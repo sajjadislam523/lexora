@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  linked,
   PUBLISHED_PASSAGE as ID,
   readingFilesWith,
   type PassageData,
@@ -14,6 +15,10 @@ function issuesAfter(mutate: (passage: PassageData, all: Record<string, PassageD
 }
 
 describe("reading passages", () => {
+  it("accepts useful expressions with published meanings", () => {
+    expect(issuesAfter((p) => void (p.expressions = linked(p)))).toEqual([]);
+  });
+
   it("accepts the fixtures, with the default time filled in", () => {
     const result = validateContent(readingFilesWith());
     expect(result.issues).toEqual([]);
@@ -73,6 +78,32 @@ describe("reading passages", () => {
       "a first answer that isn't in the evidence",
       (p) => void p.groups[2].questions[0].accept.reverse(),
       /isn't in the evidence/,
+    ],
+    [
+      "expressions that aren't in the passage",
+      (p) => void (p.expressions = linked(p, { phrase: "very important" })),
+      /expressions\[0\]\.phrase: isn't in the passage/,
+    ],
+    [
+      "an expression found twice",
+      (p) => void (p.expressions = linked(p, { phrase: "important" }, " Important, important.")),
+      /is in the passage 2 times/,
+    ],
+    ["too few expressions", (p) => void (p.expressions = linked(p).slice(1)), /expressions/],
+    [
+      "the same meaning twice",
+      (p) => void (p.expressions = linked(p, { sense: "crucial.essential" })),
+      /duplicate sense "crucial\.essential"/,
+    ],
+    [
+      "an unknown meaning",
+      (p) => void (p.expressions = linked(p, { sense: "important.nothing" })),
+      /unknown sense "important\.nothing"/,
+    ],
+    [
+      "an expression linked to another word",
+      (p) => void (p.expressions = linked(p, { phrase: "wide" })),
+      /has no form of "important"/,
     ],
     ["no references", (p) => void (p.references = []), /references/],
     [

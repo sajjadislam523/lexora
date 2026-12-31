@@ -866,6 +866,7 @@ What the learner has done and how it's going (P12.4–P12.6): numbers and lists 
 - **Checking (P31.4):** _Check answers_ opens an `alertdialog` that names the empty questions and says the answers can't be changed afterwards. _Keep working_ has the focus first.
 - **Result:** the score is the pane's heading (`type-heading`) and takes the focus once. Each question has a bordered verdict with an icon and words: _Correct_ (`success`), _Not correct_ (`danger`), _No answer_ (`border-strong`), then the learner's answer, the right one, the reason and _Show in the passage_.
 - **Evidence:** the exact words in a `mark` with `bg-highlight`, centred and focused, with _Back to question 5_ under the paragraph. On a phone both buttons switch the view.
+- **Useful expressions (P32.3):** last in the result, after checking only, with an underlined link beside the score. One bordered `bg-card` list as in the Speaking Lab: the term linked to its language page in a new tab, its meaning (`type-caption`), a `SaveIconButton`, the passage's sentence with the words in a `mark`, and _Show in the passage_, which works as for evidence (_Back to “rely on”_). When the language can't be read, a warning `Callout`; without expressions, nothing.
 - **History (P31.5):** as in the other labs: rows with a status pill, a delete button that asks first, and `Pagination`.
 - **States:** no passages yet (`EmptyState`); a danger `Callout` with _Try again_ when they can't be read; the Reading Lab's own 404, inside the shell, for an unknown, draft or retired passage.
 

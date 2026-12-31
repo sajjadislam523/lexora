@@ -1,11 +1,8 @@
-"use client";
-
 import { CircleCheck, CircleMinus, CircleX, type LucideIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { evidenceButtonId, useWorkspace } from "./attempt-workspace";
+import { ShowInPassage } from "./show-in-passage";
 
 const STATES: Record<
   "correct" | "wrong" | "empty",
@@ -39,7 +36,6 @@ export function QuestionVerdict({
   evidence: string;
   children: React.ReactNode;
 }) {
-  const { showEvidence } = useWorkspace();
   const { label, icon: Icon, tone, box } = STATES[state];
   return (
     <div
@@ -52,17 +48,14 @@ export function QuestionVerdict({
         {label}
       </p>
       <div className="mt-1.5 space-y-1.5 type-body text-foreground">{children}</div>
-      <Button
-        id={evidenceButtonId(number)}
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => showEvidence({ number, text: evidence })}
-        className="mt-3"
-      >
-        Show in the passage
-        <span className="sr-only">for question {number}</span>
-      </Button>
+      <div className="mt-3">
+        <ShowInPassage
+          id={`evidence-button-${number}`}
+          text={evidence}
+          label={`Question ${number}`}
+          name={`question ${number}`}
+        />
+      </div>
     </div>
   );
 }

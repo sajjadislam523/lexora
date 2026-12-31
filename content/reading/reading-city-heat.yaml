@@ -205,3 +205,12 @@ groups:
           There is a price to pay in winter, when the building also receives less warmth from
           the sun.
         reason: The writer calls this the price to pay in winter.
+expressions:
+  - { phrase: urban, sense: urban.city }
+  - { phrase: slightly warmer, sense: slightly.small }
+  - { phrase: heats up rapidly, sense: rapidly.fast }
+  - { phrase: remedy, sense: remedy.cure }
+  - { phrase: a supply of, sense: supply.provision }
+  - { phrase: small compared with, sense: compared-with.comparing }
+  - { phrase: did not claim, sense: claim.state }
+  - { phrase: is likely to, sense: likely.probable }

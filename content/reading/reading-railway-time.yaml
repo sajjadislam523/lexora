@@ -205,3 +205,12 @@ groups:
           - zones
         evidence: the railroads divided the country into four time zones
         reason: The railroads introduced four time zones on 18 November 1883.
+expressions:
+  - { phrase: roughly ten, sense: roughly.about }
+  - { phrase: recommended that, sense: recommend.advise }
+  - { phrase: adopted, sense: adopt.start-using }
+  - { phrase: allowed it, sense: allow.permit }
+  - { phrase: relied on, sense: rely-on.depend }
+  - { phrase: believed that, sense: believe.think }
+  - { phrase: Something similar, sense: similar.alike }
+  - { phrase: therefore, sense: therefore.result }
