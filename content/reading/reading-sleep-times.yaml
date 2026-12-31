@@ -3,10 +3,9 @@ title: Why we do not all sleep at the same time
 summary: Age, genes and electric light all help to decide who wakes early and who stays up late.
 topic: health
 difficulty: intermediate
-status: draft
+status: published
 source: lexora-editorial
-review:
-  author: claude
+review: { author: claude, reviewer: owner, on: 2026-12-31, level: editorial }
 suggested_minutes: 20
 references:
   - title: Epidemiology of the human circadian clock and age (Nature news, 2004)
