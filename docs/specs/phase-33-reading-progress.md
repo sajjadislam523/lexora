@@ -1,6 +1,6 @@
 # Phase 33 — Reading Time and Progress: plan
 
-Written: 31 December 2026 · For: the owner · Release: `v0.33.0` · Status: **a plan only. Nothing is built, and building waits for the owner's yes.**
+Written: 31 December 2026 · For: the owner · Release: `v0.33.0` · Status: **accepted on 31 December 2026, and being built.** Its release waits for Phase 32's.
 
 On 31 December 2026 the owner said they will run Phase 32's migration later and asked for the further steps in the meantime. This is the third of the five phases in the [Reading Lab plan](phase-31-reading-lab.md#4-the-phases).
 
@@ -12,6 +12,8 @@ On 31 December 2026 the owner said they will run Phase 32's migration later and 
 - **What it needs from you:** the decisions in section 2, one small migration, and the label. **No content to review, and no import.**
 
 ## 2. Your decisions
+
+All four recommendations were accepted on 31 December 2026. The migrations on the live database, the label and the release each still need the owner's own yes.
 
 | #   | Question                                         | Recommendation                                                                                                                                                                                                                                             |
 | --- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
