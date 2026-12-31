@@ -367,4 +367,4 @@ The plan is [docs/specs/phase-31-reading-lab.md](../docs/specs/phase-31-reading-
 - [x] P31.6 Three draft passages, the blind test and the [review worksheet](../docs/specs/phase-31-content-review.md) (done before P31.2)
 - [x] P31.7 The owner reviews the passages (all three approved)
 - [x] P31.8 Publish what is approved, and write the [release runbook](../docs/specs/phase-31-release-runbook.md)
-- [ ] P31.9 The phase PR into `main`, then the release record
+- [x] P31.9 The phase PR into `main`, then the [release record](../docs/specs/phase-31-release-runbook.md#8-release-record-30-december-2026)

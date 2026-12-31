@@ -73,3 +73,16 @@ Signed in on the production site:
 ## 7. Rollback
 
 Use Vercel Instant Rollback to the `v0.30.0` deployment. Leave the tables in place: older versions ignore them. To take one passage away, don't roll back: retire it through a content PR and import again.
+
+## 8. Release record (30 December 2026)
+
+Recorded by Claude Code. The label, the merge, the tag, the deployment, the error check and the signed-out check come from GitHub, Vercel and the live site. The migration, the import and the signed-in test are reported by another Claude session, which also read production's database read-only.
+
+- **Migration: before the label (reported).** The owner ran it on their computer. `counts` listed one pending migration, `0016_reading_lab`. `migrate` ended with 17 applied and "Pending: none" at about 16:38 UTC.
+- **Label and merge.** The owner added `owner-approved` to PR #268 (head `47aecae`) at 16:57 UTC. CI ran every check, merged it as `5666adb` at 17:10 UTC and tagged `v0.31.0`, which points at the merge commit.
+- **Deploy.** Vercel's production deployment of `5666adb` was ready at 17:12 UTC.
+- **Content import: finished (reported).** The owner ran it from `v0.31.0`, and it finished by about 19:06 UTC as release 20, with 3 Reading passages. The database then held 3 passages and no attempts, with 42 Writing prompts, 17 Writing model answers and 35 Speaking model answers as before.
+- **Checked signed out:** the landing page (with the Reading Lab's card), Explore, Sign-in and the page of "rely on" load. `/reading` and its history ask for a sign-in, and the endpoint that starts an attempt answers 401.
+- **Runtime errors.** Vercel showed none in the three hours up to the evening of 30 December, which cover the deployment, the import and the test.
+- **Signed-in desktop check: reported as passed.** At about 19:09 UTC the other session tried the live site in desktop Chrome with the test account. The Reading Lab listed all three passages. In one attempt at "How the railways changed the clock", the answers saved, and with two wrong on purpose the result was "11 of 13 correct" with those two marked wrong. "corn exchange" in small letters counted as right. The reasons showed, "Show in the passage" highlighted the right sentence, and the attempt appeared under Recent attempts.
+- **Not checked yet:** the questions of the other two passages on the live site, a phone, "Start this passage again", deleting an attempt, and the second `counts` run.
