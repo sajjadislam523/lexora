@@ -6,7 +6,7 @@ import { isSameOrigin } from "@/server/http/same-origin";
 import { checkAttemptSchema } from "@/server/reading/attempt-requests";
 import { checkReadingAttempt } from "@/server/repositories/reading-attempts";
 
-/** `{ "revision": 12 }`, with plenty to spare. */
+/** `{ "revision": 12, "elapsedSeconds": 1234 }`, with plenty to spare. */
 const MAX_BODY_BYTES = 1024;
 
 /**
@@ -33,11 +33,7 @@ export function POST(
     const parsed = checkAttemptSchema.safeParse(await readJsonBody(request, MAX_BODY_BYTES));
     if (!parsed.success) return json({ error: "invalid_request" }, 400);
 
-    const result = await checkReadingAttempt(
-      session.user.id,
-      (await params).id,
-      parsed.data.revision,
-    );
+    const result = await checkReadingAttempt(session.user.id, (await params).id, parsed.data);
     switch (result.status) {
       case "checked":
         return json(

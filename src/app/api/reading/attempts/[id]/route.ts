@@ -26,10 +26,11 @@ export function PATCH(request: Request, { params }: RouteContext<"/api/reading/a
     const parsed = saveAnswersSchema.safeParse(body);
     if (!parsed.success) return json({ error: "invalid_request" }, 400);
 
-    const { answers, revision } = parsed.data;
+    const { answers, revision, elapsedSeconds } = parsed.data;
     const result = await saveReadingAnswers(session.user.id, (await params).id, {
       answers,
       expectedRevision: revision,
+      elapsedSeconds,
     });
     switch (result.status) {
       case "saved":

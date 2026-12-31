@@ -95,8 +95,8 @@ describe.skipIf(!hasDatabase)("Reading attempts over the API", () => {
     mod.collection.POST(request("POST", body, sender));
   const save = (id: string, body: unknown, sender: Sender = {}) =>
     mod.single.PATCH(request("PATCH", body, sender), context(id));
-  const check = (id: string, revision: unknown, sender: Sender = {}) =>
-    mod.check.POST(request("POST", { revision }, sender), context(id));
+  const check = (id: string, revision: unknown, sender: Sender = {}, elapsedSeconds?: number) =>
+    mod.check.POST(request("POST", { revision, elapsedSeconds }, sender), context(id));
   const remove = (id: string, sender: Sender = {}) =>
     mod.single.DELETE(request("DELETE", undefined, sender), context(id));
   const startedId = async () => {
@@ -188,6 +188,34 @@ describe.skipIf(!hasDatabase)("Reading attempts over the API", () => {
     expect((await stored(id)).answers).toEqual(first.answers);
   });
 
+  it("keeps the longest time the timer ran, up to the check", async () => {
+    const id = await startedId();
+    const time = async () => (await stored(id)).elapsedSeconds;
+    expect(await time()).toBe(0);
+    await save(id, { answers: {}, revision: 0, elapsedSeconds: 90 });
+    expect(await time()).toBe(90);
+    // Another tab that ran for less, and a page from before the timer.
+    await save(id, { answers: { spring: "true" }, revision: 1, elapsedSeconds: 30 });
+    await save(id, { answers: {}, revision: 2 });
+    expect(await time()).toBe(90);
+    // A refused save takes its time with it.
+    expect((await save(id, { answers: {}, revision: 0, elapsedSeconds: 500 })).status).toBe(409);
+    expect((await check(id, 0, {}, 500)).status).toBe(409);
+    expect(await time()).toBe(90);
+
+    expect((await check(id, 3, {}, 1234)).status).toBe(200);
+    expect(await time()).toBe(1234);
+    // A checked attempt's time can't change.
+    await check(id, 3, {}, 5000);
+    await save(id, { answers: {}, revision: 3, elapsedSeconds: 5000 });
+    expect(await time()).toBe(1234);
+    const found = await mod.attempts.getReadingAttemptWithPassage(alice.id, id);
+    expect(found!.attempt.elapsedSeconds).toBe(1234);
+    expect(await mod.attempts.listReadingAttempts(alice.id, { limit: 1 })).toMatchObject([
+      { elapsedSeconds: 1234 },
+    ]);
+  });
+
   it("refuses to change a checked attempt", async () => {
     const id = await startedId();
     expect((await check(id, 0)).status).toBe(200);
@@ -207,6 +235,8 @@ describe.skipIf(!hasDatabase)("Reading attempts over the API", () => {
       { answers: many, revision: 0 },
       { answers: { spring: 1 }, revision: 0 },
       { answers: {}, revision: -1 },
+      { answers: {}, revision: 0, elapsedSeconds: -1 },
+      { answers: {}, revision: 0, elapsedSeconds: 1.5 },
       { answers: {}, revision: 0, checkedAt: "2026-12-29" },
     ]) {
       expect((await save(id, body)).status, JSON.stringify(body).slice(0, 80)).toBe(400);

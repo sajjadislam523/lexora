@@ -1,0 +1,2 @@
+ALTER TABLE "reading_attempts" ADD COLUMN "elapsed_seconds" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "reading_attempts" ADD CONSTRAINT "reading_attempts_elapsed" CHECK ("reading_attempts"."elapsed_seconds" >= 0);
