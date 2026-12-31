@@ -1,0 +1,223 @@
+id: reading-sleep-times
+title: Why we do not all sleep at the same time
+summary: Age, genes and electric light all help to decide who wakes early and who stays up late.
+topic: health
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review:
+  author: claude
+suggested_minutes: 20
+references:
+  - title: Epidemiology of the human circadian clock and age (Nature news, 2004)
+    url: https://www.nature.com/news/2004/041229/full/news041229-5.html
+    checked_on: 2026-12-31
+  - title: "Chronotypes in the US: influence of age and sex (Fischer and others, 2017)"
+    url: https://pubmed.ncbi.nlm.nih.gov/28636610/
+    checked_on: 2026-12-31
+  - title: Sleepmore in Seattle (Dunster and others, 2018)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6291308/
+    checked_on: 2026-12-31
+  - title: High school start times study (University of Washington)
+    url: https://www.washington.edu/news/2018/12/12/high-school-start-times-study
+    checked_on: 2026-12-31
+  - title: Genome-wide association analyses of chronotype in 697,828 individuals (Jones and others, 2019)
+    url: https://www.nature.com/articles/s41467-018-08259-7
+    checked_on: 2026-12-31
+  - title: The transcriptional repressor DEC2 regulates sleep length in mammals (He and others, 2009)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2884988/
+    checked_on: 2026-12-31
+  - title:
+      The impact of Mendelian sleep and circadian genetic variants in a population setting (Weedon
+      and others, 2022)
+    url: https://pubmed.ncbi.nlm.nih.gov/36137075/
+    checked_on: 2026-12-31
+  - title:
+      Entrainment of the human circadian clock to the natural light-dark cycle (Wright and others,
+      2013)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4020279/
+    checked_on: 2026-12-31
+  - title:
+      Chronotype variation drives night-time sentinel-like behaviour in hunter-gatherers (Samson and
+      others, 2017)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5524507/
+    checked_on: 2026-12-31
+paragraphs:
+  - In many homes there is somebody who is cheerful at six in the morning and somebody who should not be
+    spoken to before ten. The first kind of person is often called a lark and the second an owl, and each
+    tends to believe that the other could change with a little effort. Scientists use the word 'chronotype'
+    for the hours at which a person's body prefers to sleep. They find that extreme larks and extreme owls
+    are both rare, and that most of us are somewhere between the two. The interesting question is why we
+    differ at all. The answer seems to involve our age, our genes and the light around us, and perhaps the
+    long history of our species.
+  - Age is the easiest of these to observe. A team in Germany asked about 25,000 people, from children of
+    eight to ninety-year-olds, when they went to sleep and when they woke up. Small children are mostly
+    larks. From about the age of ten, sleep on free days begins later and later, until it reaches its latest
+    point at around twenty. Then it slowly turns back, and older people are often larks again. Men tend
+    to go to bed later than women for much of their adult lives, but after the age of fifty this difference
+    disappears. A teenager who cannot get up is therefore not necessarily lazy. At that age the body clock
+    seems to run late.
+  - "Schools, however, rarely take any notice of it. One city that did was Seattle, which in 2016 moved
+    the beginning of the day in its high schools from 7.50 to 8.45. At two of the schools, pupils wore small
+    devices on their wrists which recorded their sleep: one group before the change, and another group of
+    the same age a year later. It would have been easy to predict that teenagers would use the extra hour
+    to stay up even longer. In fact the second group went to bed at about the same time as the first and
+    got up later, and slept for around 34 minutes more each night. In one subject their marks were better
+    too, although the researchers could not say for certain that sleep was the reason."
+  - "Genes also play a part. In 2019 an international team compared the genes of almost 700,000 people with
+    their answers to a simple question: are you a morning person? They found 351 places in our DNA that
+    were connected with the answer. For about 85,000 of these people there were also records from a device
+    worn on the wrist. The five per cent who carried the most 'morning' forms of the genes slept, on average,
+    only 25 minutes earlier than the five per cent who carried the fewest. Even taken together, in other
+    words, these genes give the body clock only a gentle push. For most of us, no single gene decides when
+    the alarm feels cruel."
+  - The number of hours we need is a separate matter, and here one gene may occasionally make a great difference.
+    In 2009 researchers in California described two members of the same family who slept for little more
+    than six hours a night, while their relatives needed about eight. Both had an unusual form of a gene
+    called DEC2, and mice that were given the same form slept less than other mice. Many busy people would
+    love to belong to this group, and quite a few believe that they do. Most of them are almost certainly
+    wrong. Later research on much larger groups has raised doubts about how strong the effect really is.
+    In any case, that form of the gene is extremely rare, and somebody who manages on six hours during the
+    week and sleeps until noon on Sunday is not a natural short sleeper, but a tired one.
+  - If genes only push us gently, something else may be pulling, and one strong candidate is the light we
+    live in. In 2013 scientists from Colorado took eight people camping in the mountains for a week. They
+    spent far more time in daylight than usual, and torches were forbidden, so after sunset there was only
+    the fire. At home, surrounded by electric light, their bodies had begun the night about two hours later
+    than they did at the end of that week. The clocks of the owls moved most of all, which brought them
+    closer to the larks. Eight people are not many, and few of us can live in a tent. But the result suggests
+    that lamps, screens and days spent indoors stretch a natural difference that would otherwise be quite
+    small.
+  - "Even where electric light plays little part, some difference remains. Why? One idea comes from a study
+    of the Hadza, a people in Tanzania who live by hunting and gathering. Researchers gave thirty-three
+    adults devices that recorded their sleep for twenty days. In all that time there were only eighteen
+    minutes when everyone was asleep at once, and at any moment of the night about eight people were usually
+    awake. Nobody had been asked to keep watch. The older adults simply tended to wake early, while the
+    younger ones stayed up late. If early humans also slept at different times, a camp in which somebody
+    was always awake would have been a safer place. This cannot be proved, and there may be other explanations.
+    Still, it is a pleasant thought for the lark and the owl who share a kitchen: perhaps they were never
+    meant to agree."
+groups:
+  - type: matching_headings
+    headings:
+      - An advantage for the whole group
+      - A pattern that changes through life
+      - A cure for people who cannot sleep
+      - An exception that few people can claim
+      - Many small influences instead of one large one
+      - What a week without lamps showed
+      - How too little sleep harms pupils
+      - A later start that gave pupils more sleep
+    questions:
+      - id: head-age
+        paragraph: b
+        answer: ii
+        evidence:
+          From about the age of ten, sleep on free days begins later and later, until it reaches its
+          latest point at around twenty.
+        reason: The paragraph follows sleep from childhood to old age.
+      - id: head-school
+        paragraph: c
+        answer: viii
+        evidence: the second group went to bed at about the same time as the first and got up later
+        reason: The schools began later, and the pupils used the time to sleep.
+      - id: head-genes
+        paragraph: d
+        answer: v
+        evidence: Even taken together, in other words, these genes give the body clock only a gentle push.
+        reason: The paragraph describes 351 places in our DNA, and shows that their effect is small.
+      - id: head-short
+        paragraph: e
+        answer: iv
+        evidence: that form of the gene is extremely rare
+        reason: Two members of one family needed little sleep, but almost nobody else can say the same.
+      - id: head-light
+        paragraph: f
+        answer: vi
+        evidence: torches were forbidden, so after sunset there was only the fire.
+        reason: The paragraph reports what happened to the body clocks of eight people during a week of camping.
+      - id: head-hadza
+        paragraph: g
+        answer: i
+        evidence: a camp in which somebody was always awake would have been a safer place
+        reason: Different hours of sleep may have kept everyone in the camp safer.
+  - type: summary_completion
+    max_words: 1
+    title: Sleep among the Hadza
+    text:
+      Researchers recorded the sleep of 33 adults with the help of ___. Over twenty days, there were
+      only eighteen ___ when nobody was awake. This was not planned, because no one had been asked to keep
+      ___ over the camp. The people who woke early were usually the ___ members of the group.
+    questions:
+      - id: gap-devices
+        accept:
+          - devices
+        evidence: Researchers gave thirty-three adults devices that recorded their sleep for twenty days.
+        reason: The devices recorded when the adults slept.
+      - id: gap-minutes
+        accept:
+          - minutes
+        evidence: there were only eighteen minutes when everyone was asleep at once
+        reason: If everyone is asleep, nobody is awake. This was true for eighteen minutes in all.
+      - id: gap-watch
+        accept:
+          - watch
+        evidence: Nobody had been asked to keep watch.
+        reason: To keep watch is to stay awake and look out for danger. Nobody had been asked to do it.
+      - id: gap-older
+        accept:
+          - older
+        evidence: The older adults simply tended to wake early
+        reason: The older adults woke early, and the younger ones stayed up late.
+  - type: multiple_choice
+    questions:
+      - id: larks-owls
+        question: What does the writer say about larks and owls in the first paragraph?
+        options:
+          a: Most people belong clearly to one group or the other.
+          b: Each group thinks the other could behave differently.
+          c: Owls are more common than larks.
+          d: Larks usually try harder than owls.
+        answer: b
+        evidence: each tends to believe that the other could change with a little effort
+        reason:
+          Both groups think that the other could change. Most people are somewhere between the two,
+          so A is wrong.
+      - id: seattle
+        question: What was found in Seattle after the change?
+        options:
+          a: The extra sleep was shown to improve pupils' marks.
+          b: The extra sleep lasted only a few weeks.
+          c: Pupils stayed up longer in the evening.
+          d: Pupils did not go to bed much later than before.
+        answer: d
+        evidence: the second group went to bed at about the same time as the first
+        reason:
+          The bedtime stayed about the same, and the pupils got up later. The researchers could not
+          say that sleep was the reason for the better marks.
+      - id: camping-owls
+        question: What happened to the owls in the camping study?
+        options:
+          a: Their body clocks changed more than those of the larks.
+          b: They slept for two hours longer each night.
+          c: They found it difficult to sleep in a tent.
+          d: They became earlier than the larks.
+        answer: a
+        evidence: The clocks of the owls moved most of all
+        reason: The owls' clocks moved the most. This brought them closer to the larks, but not past them.
+expressions:
+  - phrase: we differ
+    sense: differ.vary
+  - phrase: reaches
+    sense: reach.level
+  - phrase: therefore
+    sense: therefore.result
+  - phrase: Schools, however
+    sense: however.contrast
+  - phrase: small devices
+    sense: device.gadget
+  - phrase: although
+    sense: although.concession
+  - phrase: in other words
+    sense: in-other-words.restate
+  - phrase: the result suggests
+    sense: suggest.indicate

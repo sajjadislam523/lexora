@@ -1,0 +1,213 @@
+id: reading-container
+title: The box that moved the ports
+summary: How a plain metal box made shipping cheap and took the harbour out of the city.
+topic: transport
+difficulty: intermediate
+status: draft
+source: lexora-editorial
+review:
+  author: claude
+suggested_minutes: 20
+references:
+  - title: First containership, Ideal-X, 1956 (The Geography of Transport Systems)
+    url: https://transportgeography.org/contents/chapter1/the-setting-of-global-transportation-systems/idealx-first-containeriship-1956/
+    checked_on: 2026-12-31
+  - title: Malcom McLean (Wikipedia)
+    url: https://en.wikipedia.org/wiki/Malcom_McLean
+    checked_on: 2026-12-31
+  - title: Annual report 1954 (Federal Maritime Board and Maritime Administration)
+    url: https://www.fmc.gov/wp-content/uploads/2019/04/ANNUAL_REPORT_1954.pdf
+    checked_on: 2026-12-31
+  - title: Keith W. Tantlinger, father of modern containerization (ANSI)
+    url: https://ansi.org/standards-news/all-news/2011/09/ansi-mourns-the-loss-of-keith-w-tantlinger-father-of-modern-containerization-16
+    checked_on: 2026-12-31
+  - title: Twistlock (Wikipedia)
+    url: https://en.wikipedia.org/wiki/Twistlock
+    checked_on: 2026-12-31
+  - title: Port Newark-Elizabeth Marine Terminal (Wikipedia)
+    url: https://en.wikipedia.org/wiki/Port_Newark%E2%80%93Elizabeth_Marine_Terminal
+    checked_on: 2026-12-31
+  - title: The dockworkers' union and the ports (City Journal)
+    url: https://www.city-journal.org/article/international-longshoremens-association-dockworkers-ports-trade-technology-unions
+    checked_on: 2026-12-31
+  - title: The decline of the port of San Francisco (SPUR)
+    url: https://www.spur.org/publications/urbanist-article/1999-11-01/decline-port
+    checked_on: 2026-12-31
+  - title: What is the Port of London Authority? (London Museum)
+    url: https://www.londonmuseum.org.uk/collections/london-stories/what-is-the-port-of-london-authority/
+    checked_on: 2026-12-31
+  - title: Mechanization and Modernization Agreement 1960 (Wikipedia)
+    url: https://en.wikipedia.org/wiki/Mechanization_and_Modernization_Agreement_1960
+    checked_on: 2026-12-31
+  - title: Estimating the effects of the container revolution on world trade (Bernhofen, El-Sahli and Kneller)
+    url: https://www.nottingham.ac.uk/gep/documents/papers/2013/2013-02.pdf
+    checked_on: 2026-12-31
+paragraphs:
+  - Until the middle of the twentieth century, loading a ship was slow work done by hand. Sacks of coffee,
+    boxes of tools and barrels of oil arrived at the harbour separately. Gangs of dock workers, known as
+    dockers, carried them on board and fitted them together inside the ship like the pieces of a puzzle.
+    At the end of the voyage, other dockers took everything out again. This could take days or even weeks.
+    An American government report of 1954 noted that ships were spending about 60 per cent of their operating
+    time in port. Since a ship earns money only when it is moving, its owners were paying for a great deal
+    of waiting.
+  - The man who changed this knew more about roads than about the sea. Malcom McLean owned a lorry company
+    in the south of the United States, and he wondered why the contents of a lorry had to be unpacked at
+    the harbour at all. It would surely be easier to lift the whole body of the lorry, without its wheels,
+    on to the ship. In April 1956 an old oil tanker that he had converted, the Ideal X, sailed from Newark,
+    near New York, to Houston with 58 metal containers on its deck. They had been loaded in less than eight
+    hours. At the time, loading a ship by hand cost almost six dollars a ton. McLean's experts calculated
+    that their method had cost about sixteen cents.
+  - A box is useful only if it fits the next ship, the next crane and the next lorry. In the early years
+    each company built containers to its own measurements, so one firm's boxes could not always be lifted
+    by another firm's equipment. Part of the solution lay at the corners. Keith Tantlinger, an engineer
+    who worked with McLean, had designed a lock that held containers firmly to one another and opened with
+    a simple turn. Later the design was made free, so that any company could copy it. International talks
+    about standard sizes went on for years, but in 1967 a version of his design was approved for use around
+    the world. In time, a container packed in one country could be handled in almost any other.
+  - "For many ports, the consequences were severe. The old harbours had been built for ships that tied up
+    close to the city, beside long, narrow piers. Containers needed something different: deep water, enormous
+    cranes and, above all, land where thousands of boxes could wait for a lorry or a train. Manhattan had
+    no such land. In 1962 a terminal designed only for containers opened across the harbour in New Jersey,
+    and the traffic followed it. Between the middle of the 1960s and the middle of the 1970s, the amount
+    of work on Manhattan's docks fell by about 90 per cent."
+  - The same thing happened elsewhere. San Francisco had been the leading cargo port of its region, but
+    its piers were too small and the city had nowhere to put container yards. Oakland, on the other side
+    of the bay, had plenty, and by 1969 it was handling more cargo than its famous neighbour. In Britain
+    the new ships were too large for the docks of inner London. The trade moved down the river to Tilbury,
+    and to Felixstowe on the east coast. London's old docks closed one after another, and the last of the
+    large ones stopped work in 1981. Much of the area has since been rebuilt with offices and expensive
+    flats.
+  - The people who lost most were the dockers. Their work had been hard and sometimes dangerous, but whole
+    districts had lived on it. On the west coast of the United States their union decided in 1960 that it
+    could not stop the machines, and tried to get something in return. The employers agreed to pay 27.5
+    million dollars into a fund for the workers over five and a half years. The union, for its part, dropped
+    most of its rules against new methods. In other places there were long strikes, which delayed the containers
+    but did not keep them out.
+  - How much did the box matter to everyone else? A group of economists studied trade between 157 countries
+    from 1962 to 1990, looking at when each country began to use containers. Among the richer countries,
+    they estimated, containers had increased trade by about 700 per cent over twenty years, a much larger
+    effect than that of free trade agreements. Since moving goods had become so cheap, a factory no longer
+    had to be near its customers. A shirt could be sewn on one continent from cloth made on another and
+    sold on a third. Few of the people who buy it have ever seen a container port. Harbours used to stand
+    at the heart of the city, noisy and full of people. Today they do far more work, and almost nobody sees
+    it.
+groups:
+  - type: true_false_not_given
+    questions:
+      - id: time-in-port
+        statement: In 1954 it was reported that ships spent more of their operating time in port than at sea.
+        answer: "true"
+        evidence: ships were spending about 60 per cent of their operating time in port
+        reason: Sixty per cent is more than half, so less time was left for the sea.
+      - id: built-for-containers
+        statement: The Ideal X was originally built to carry containers.
+        answer: "false"
+        evidence: an old oil tanker that he had converted, the Ideal X
+        reason: The ship had been built to carry oil, and McLean changed it later.
+      - id: return-journey
+        statement: The Ideal X carried containers on its journey back from Houston.
+        answer: not_given
+        evidence: sailed from Newark, near New York, to Houston with 58 metal containers on its deck
+        reason:
+          Only the journey to Houston is described. The passage doesn't say what the ship carried on
+          the way back.
+      - id: same-equipment
+        statement: From the beginning, companies could lift each other's containers without difficulty.
+        answer: "false"
+        evidence: one firm's boxes could not always be lifted by another firm's equipment
+        reason: At first each company used its own measurements, so the equipment didn't always fit.
+      - id: london-ships
+        statement: The new container ships were too big to use the docks of inner London.
+        answer: "true"
+        evidence: In Britain the new ships were too large for the docks of inner London.
+        reason: The passage says this directly, and the trade moved to Tilbury and Felixstowe.
+  - type: sentence_completion
+    max_words: 1
+    questions:
+      - id: corner-design
+        sentence: Tantlinger designed a ___ that held containers together and opened with a turn.
+        accept:
+          - lock
+        evidence: had designed a lock that held containers firmly to one another
+        reason: "The lock held the containers to one another. "
+      - id: waiting-boxes
+        sentence: Manhattan could not become a container port because it did not have enough ___.
+        accept:
+          - land
+        evidence: land where thousands of boxes could wait for a lorry or a train
+        reason: Containers needed land to wait on, and Manhattan had no such land.
+      - id: docks-today
+        sentence: Offices and ___ now stand in much of the area of London's old docks.
+        accept:
+          - flats
+        evidence: Much of the area has since been rebuilt with offices and expensive flats.
+        reason: The old docks closed, and offices and flats were built there.
+      - id: union-gave-up
+        sentence: In exchange for money, a union gave up most of its ___ against new methods.
+        accept:
+          - rules
+        evidence: dropped most of its rules against new methods
+        reason: The employers paid into a fund, and the union dropped most of its rules.
+  - type: multiple_choice
+    questions:
+      - id: mclean-idea
+        question: What was McLean's idea?
+        options:
+          a: Ships should carry oil and other goods together.
+          b: Dockers should be paid for each ton they carried.
+          c: Goods should stay packed when they moved from road to sea.
+          d: Harbours should be built closer to main roads.
+        answer: c
+        evidence: he wondered why the contents of a lorry had to be unpacked at the harbour at all
+        reason:
+          McLean wanted to lift the whole body of the lorry on to the ship, with its contents still
+          inside.
+      - id: strikes
+        question: What does the writer say about the strikes?
+        options:
+          a: They slowed the change but could not prevent it.
+          b: They made the employers pay into a fund.
+          c: They began because the work was dangerous.
+          d: They were shorter than the workers had planned.
+        answer: a
+        evidence: which delayed the containers but did not keep them out
+        reason:
+          The containers came later, but they came. The fund was agreed on the west coast, and the strikes
+          were in other places.
+      - id: economists
+        question: What did the economists find?
+        options:
+          a: Poorer countries gained the most from containers.
+          b: Containers were useful only after trade agreements had been signed.
+          c: The effect of containers ended after twenty years.
+          d: Containers did more for trade among richer countries than trade agreements did.
+        answer: d
+        evidence: a much larger effect than that of free trade agreements
+        reason: The comparison is with free trade agreements, whose effect was much smaller.
+      - id: ports-today
+        question: How have harbours changed, according to the last paragraph?
+        options:
+          a: They handle fewer goods than in the past.
+          b: They have become less visible to ordinary people.
+          c: They have moved closer to the factories.
+          d: They have become noisier and more crowded.
+        answer: b
+        evidence: Today they do far more work, and almost nobody sees it.
+        reason: Harbours used to be in the middle of the city. Now they do more work, but few people see it.
+expressions:
+  - phrase: changed this
+    sense: change.verb
+  - phrase: Since a ship
+    sense: since.cause
+  - phrase: solution
+    sense: solution.answer
+  - phrase: consequences
+    sense: consequence.result
+  - phrase: something different
+    sense: different.not-same
+  - phrase: employers
+    sense: employer.company
+  - phrase: increased
+    sense: increase.verb
+  - phrase: effect
+    sense: effect.result
