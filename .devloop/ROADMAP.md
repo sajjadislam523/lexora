@@ -405,3 +405,9 @@ The plan is [docs/specs/phase-34-question-types.md](../docs/specs/phase-34-quest
 - [x] P34.5 The owner's review
 - [x] P34.6 Publish what is approved, and the release runbook with its rehearsal
 - [ ] P34.7 After Phase 33's release: the phase PR into `main`, then the release record
+
+## Phase 35: Full Reading Practice
+
+Planned, not started. The plan is [docs/specs/phase-35-full-reading-practice.md](../docs/specs/phase-35-full-reading-practice.md), and building it needs the owner's yes.
+
+- [ ] P35.0 The plan, the owner's decisions and the SPEC.md line
