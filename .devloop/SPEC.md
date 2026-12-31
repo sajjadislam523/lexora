@@ -439,6 +439,7 @@ The learner reads an original passage, answers IELTS Academic style questions, a
 
 Acceptance criteria:
 
+- There are seven question types: True / False / Not Given, multiple choice, sentence completion, and from Phase 34 matching headings, matching information, summary completion and Yes / No / Not Given.
 - Every question has a fixed answer. Marking is deterministic, happens on the server and uses no AI.
 - No answer, reason or evidence reaches the browser before the learner checks the attempt.
 - Answers save themselves, and a checked attempt can't be changed.

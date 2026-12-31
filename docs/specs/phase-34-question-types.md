@@ -1,6 +1,6 @@
 # Phase 34 — More Question Types: plan
 
-Written: 31 December 2026 · For: the owner · Release: `v0.34.0` · Status: **waiting for the owner's decisions. Nothing is built.**
+Written: 31 December 2026 · For: the owner · Release: `v0.34.0` · Status: **accepted on 31 December 2026, and being built.** Its release waits for Phases 32 and 33.
 
 The owner asked for this plan on 31 December 2026 ("Plan Phase 34"). This is the fourth of the five phases in the [Reading Lab plan](phase-31-reading-lab.md#4-the-phases).
 
@@ -12,6 +12,8 @@ The owner asked for this plan on 31 December 2026 ("Plan Phase 34"). This is the
 - **What it needs from you:** the decisions in section 2, your review of the two passages, the label, and one import.
 
 ## 2. Your decisions
+
+All five recommendations, and the two subjects in section 4, were accepted on 31 December 2026. Publishing the passages, the label, the import and the release each still need the owner's own yes.
 
 | #   | Question                                                  | Recommendation                                                                                                                                                                                                                                                                      |
 | --- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -48,7 +50,7 @@ Both follow the rules of Phase 31: original text of 700 to 900 words on a true s
 | How the barcode came to every shop (technology)     | Explains      | 6 matching headings, 4 summary gaps, 3 multiple choice            |
 | Should schools still teach handwriting? (education) | Argues a view | 5 Yes / No / Not Given, 4 matching information, 4 multiple choice |
 
-The subjects are proposals, and no facts have been checked yet. If one turns out to have weak sources, I change it and say so. If you prefer other subjects, say which.
+The facts are checked in P34.4. If a subject turns out to have weak sources, I say so before changing it.
 
 **Extra checks for the new types:**
 
