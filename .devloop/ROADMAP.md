@@ -411,7 +411,7 @@ The plan is [docs/specs/phase-34-question-types.md](../docs/specs/phase-34-quest
 The plan is [docs/specs/phase-35-full-reading-practice.md](../docs/specs/phase-35-full-reading-practice.md). It is built on top of Phase 34, and released after it.
 
 - [x] P35.0 The plan, the owner's decisions and the SPEC.md line
-- [ ] P35.0b The shorter release: its rehearsal for Phases 32 to 34, and the runbooks
+- [x] P35.0b The shorter release: its rehearsal for Phases 32 to 34, and the runbooks
 - [ ] P35.1 Tests in the content format, and migration 0019
 - [ ] P35.2 Starting, saving and handing in a sitting on the server
 - [ ] P35.3 The sitting's page: the clock, the three passages and questions 1 to 40

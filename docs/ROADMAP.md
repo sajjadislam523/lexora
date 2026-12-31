@@ -933,7 +933,7 @@ Phases 33 to 35 of the [plan](specs/phase-31-reading-lab.md): timer and Progress
 
 Phase 33 has a [detailed plan](specs/phase-33-reading-progress.md), written on 31 December 2026. The owner accepted it the same day, and it is built on `phase/33-reading-progress`. Its release waits for Phase 32's ([runbook](specs/phase-33-release-runbook.md)).
 
-Phase 34 has a [detailed plan](specs/phase-34-question-types.md), written on 31 December 2026. The owner accepted it the same day, and approved its two passages ([worksheet](specs/phase-34-content-review.md)). It is built on `phase/34-question-types` and waits for the releases of Phases 32 and 33 ([runbook](specs/phase-34-release-runbook.md)).
+Phase 34 has a [detailed plan](specs/phase-34-question-types.md), written on 31 December 2026. The owner accepted it the same day, and approved its two passages ([worksheet](specs/phase-34-content-review.md)). It is built on `phase/34-question-types` and waits for the releases of Phases 32 and 33 ([runbook](specs/phase-34-release-runbook.md)). Phases 32 to 34 can be released together with [one migration run and one import](specs/release-phases-32-34.md).
 
 Phase 35 has a [detailed plan](specs/phase-35-full-reading-practice.md), written on 31 December 2026. The owner accepted it the same day, and it is being built on `phase/35-full-reading-practice`. Its release waits for Phases 32 to 34.
 

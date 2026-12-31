@@ -108,7 +108,7 @@ Phase 35's own order is migration, label, import. An import before the label wou
 
 - **Before the import** the site works, but without the new content: no useful expressions, the three passages of today, and no full practice.
 - **It also works without Phase 35:** one run for 0017 and 0018 from Phase 34's branch, three labels, and one import from `v0.34.0`. So you don't have to wait for Phase 35 to save steps.
-- **I read the two existing migrations to check this, but it hasn't been rehearsed.** Until it has, and you agree, the runbooks stay as they are.
+- **For Phases 32 to 34 alone it was rehearsed** on 31 December 2026, and it works: [release-phases-32-34.md](release-phases-32-34.md). The way that includes Phase 35 is rehearsed in P35.7.
 
 ## 8. Steps
 
