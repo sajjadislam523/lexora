@@ -218,7 +218,18 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
       topic: "work",
       difficulty: "intermediate",
       paragraphs: ["Text."],
-      questionGroups: [],
+      questionGroups: [
+        {
+          type: "true_false_not_given",
+          questions: ["a", "b"].map((id) => ({
+            id,
+            statement: "Statement.",
+            answer: "true" as const,
+            evidence: "Text.",
+            reason: "private",
+          })),
+        },
+      ],
       suggestedMinutes: 20,
       ...authored,
     });
@@ -426,7 +437,7 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
       title: "Question part_1",
       updatedAt: at(-3, 1),
     });
-    // Everything the other learner did is finished or rated.
+    // Everything the other learner did is finished, rated or checked.
     expect(await latest(other)).toBeNull();
     expect(await latest(fresh)).toBeNull();
 
@@ -443,7 +454,23 @@ describe.skipIf(!hasDatabase)("progress (PostgreSQL)", () => {
       title: "Mine",
       updatedAt: at(-2),
     });
+    // A Reading attempt is unfinished until it is checked, and gone once it is deleted.
     const { home } = mod;
+    const passage = await read(user, at(-1, 30));
+    expect(await latest(user)).toEqual({
+      lab: "reading",
+      attemptId: passage,
+      title: "The harbour",
+      updatedAt: at(-1, 30),
+      answered: 1,
+      questions: 2,
+    });
+    expect(await home.loadHome(user, NOW)).toMatchObject({ unfinished: { attemptId: passage } });
+    await read(user, at(-1), 13);
+    expect(await latest(user)).toMatchObject({ attemptId: passage });
+    await mod.db
+      .delete(mod.schema.readingAttempts)
+      .where(eq(mod.schema.readingAttempts.id, passage));
     expect(await home.loadHome(user, NOW)).toMatchObject({
       kind: "empty",
       unfinished: { attemptId: draft },
