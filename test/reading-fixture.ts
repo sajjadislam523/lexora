@@ -111,6 +111,40 @@ export function newerGroups(): PassageData[] {
   ];
 }
 
+/** The matching types of P34.3 for a fixture's text, in place of its groups: 10 questions. */
+export function matchingGroups(): PassageData[] {
+  const heading = (id: string, paragraph: string, answer: string, evidence: string) => ({
+    id,
+    paragraph,
+    answer,
+    evidence,
+    reason,
+  });
+  return [
+    {
+      type: "matching_headings",
+      headings: ["Rules and money", "A busy opening", "Bad weather", "A new use", "War", "Fish"],
+      questions: [
+        heading("head-a", "a", "ii", "The harbour opened in spring."),
+        heading("head-b", "b", "i", "Nobody recorded the cost."),
+        heading("head-c", "c", "iii", "Storms closed the road twice."),
+        heading("head-d", "d", "iv", "Today the pier is a museum."),
+      ],
+    },
+    {
+      type: "matching_information",
+      questions: [
+        tfng("info-colour", "a colour that was chosen", "c", "painted a bright colour"),
+        tfng("info-boats", "what the boats carried", "a", "carried grey stone"),
+        tfng("info-rule", "a rule for children", "b", "Children were not allowed"),
+        tfng("info-train", "how people travel there", "d", "Visitors arrive by train."),
+        tfng("info-cost", "something nobody knows", "b", "Nobody recorded the cost."),
+        tfng("info-season", "a season of the year", "a", "The harbour opened in spring."),
+      ],
+    },
+  ];
+}
+
 function summaryGap(id: string, accept: string[], evidence: string) {
   return { id, accept, evidence, reason };
 }

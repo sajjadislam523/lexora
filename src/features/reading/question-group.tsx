@@ -1,5 +1,6 @@
 import { QUESTION_TYPE_LABEL } from "@/reading/labels";
 import type { OpenQuestionGroup } from "@/reading/questions";
+import { HEADING_IDS } from "@/reading/schema/vocabulary";
 
 const NUMBER_WORDS = ["", "one word", "two words", "three words"];
 
@@ -40,6 +41,20 @@ function Instructions({ group }: { group: OpenQuestionGroup }) {
             </li>
           </ul>
         </>
+      );
+    case "matching_headings":
+      return (
+        <p>
+          Choose the best heading for each paragraph from the list. There are more headings than
+          paragraphs, so you won’t use them all.
+        </p>
+      );
+    case "matching_information":
+      return (
+        <p>
+          Which paragraph says this? You may choose the same paragraph more than once, and you may
+          not need them all.
+        </p>
       );
     case "multiple_choice":
       return <p>Choose the best answer: A, B, C or D.</p>;
@@ -87,6 +102,7 @@ export function QuestionGroupSection({
           </div>
         ) : null}
       </div>
+      {group.type === "matching_headings" ? <Headings headings={group.headings} /> : null}
       {/* A summary is one text, not a list, until its answers are checked. */}
       {group.type === "summary_completion" && instructions ? (
         children
@@ -94,6 +110,23 @@ export function QuestionGroupSection({
         <ol className="space-y-6">{children}</ol>
       )}
     </section>
+  );
+}
+
+/** The list to choose from: i, ii, iii … A list marker isn't read out everywhere, so it is text. */
+function Headings({ headings }: { headings: readonly string[] }) {
+  return (
+    <div className="space-y-2 rounded-md border border-border p-4">
+      <h4 className="type-label text-foreground">List of headings</h4>
+      <ul className="space-y-1.5 type-body text-foreground">
+        {headings.map((heading, i) => (
+          <li key={i} className="flex gap-2">
+            <span className="w-7 shrink-0 type-label">{HEADING_IDS[i]}</span>
+            <span className="min-w-0 wrap-break-word">{heading}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

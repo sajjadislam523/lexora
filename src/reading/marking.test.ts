@@ -130,6 +130,36 @@ describe("the types of Phase 34", () => {
   });
 });
 
+it("marks headings and paragraphs, and keeps their key off the page", () => {
+  const matching: QuestionGroup[] = [
+    {
+      type: "matching_headings",
+      headings: ["Money", "War", "Fish", "Rain"],
+      questions: [
+        { ...shared, id: "one", paragraph: "a", answer: "ii" },
+        { ...shared, id: "two", paragraph: "b", answer: "i" },
+      ],
+    },
+    {
+      type: "matching_information",
+      questions: [{ ...shared, id: "three", statement: "a price", answer: "i" }],
+    },
+  ];
+  const marks = markAnswers(matching, { one: "ii", two: "iii", three: "i" });
+  expect(marks.map(({ correct }) => correct)).toEqual([true, false, true]);
+  expect(withoutAnswers(matching)).toEqual([
+    {
+      type: "matching_headings",
+      headings: ["Money", "War", "Fish", "Rain"],
+      questions: [
+        { id: "one", paragraph: "a" },
+        { id: "two", paragraph: "b" },
+      ],
+    },
+    { type: "matching_information", questions: [{ id: "three", statement: "a price" }] },
+  ]);
+});
+
 describe("a gap's own sentence", () => {
   const text = "Coins came first. The ___ was made of ___, not gold! Then paper ___ followed.";
 

@@ -1,10 +1,12 @@
 import { daysAgo } from "@/learning/days-ago";
-import { TRUTH_LABEL, VIEW_LABEL } from "@/reading/labels";
+import { paragraphName, TRUTH_LABEL, VIEW_LABEL } from "@/reading/labels";
 import type { QuestionResult } from "@/reading/marking";
 import type { PassageLanguage } from "@/reading/passage-language";
 import { firstNumbers, gapSentence, type OpenQuestionGroup } from "@/reading/questions";
 import {
   OPTION_IDS,
+  HEADING_IDS,
+  type HeadingId,
   type OptionId,
   type TruthValue,
   type ViewValue,
@@ -27,6 +29,11 @@ function choiceText(group: OpenQuestionGroup, index: number, value: string) {
   }
   if (group.type === "yes_no_not_given") {
     return Object.hasOwn(VIEW_LABEL, value) ? VIEW_LABEL[value as ViewValue] : value;
+  }
+  if (value !== "" && group.type === "matching_information") return paragraphName(value);
+  if (group.type === "matching_headings") {
+    const heading = group.headings[HEADING_IDS.indexOf(value as HeadingId)];
+    return heading ? `${value}: ${heading}` : value;
   }
   if (group.type === "multiple_choice" && OPTION_IDS.includes(value as OptionId)) {
     return `${value.toUpperCase()}: ${group.questions[index]!.options[value as OptionId]}`;
@@ -151,7 +158,10 @@ function QuestionText({
   switch (group.type) {
     case "true_false_not_given":
     case "yes_no_not_given":
+    case "matching_information":
       return group.questions[index]!.statement;
+    case "matching_headings":
+      return paragraphName(group.questions[index]!.paragraph);
     case "multiple_choice":
       return group.questions[index]!.question;
     case "sentence_completion":

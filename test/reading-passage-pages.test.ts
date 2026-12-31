@@ -297,6 +297,65 @@ describe("an open attempt's page", () => {
     expect(html).not.toContain("<input");
   });
 
+  const matching: ReadingPassage = {
+    ...passage,
+    paragraphs: ["The harbour opened.", "It rained."],
+    groups: [
+      {
+        type: "matching_headings",
+        headings: ["Weather", "An opening", "War", "Fish"],
+        questions: [
+          { id: "a", paragraph: "a" },
+          { id: "b", paragraph: "b" },
+        ],
+      },
+      { type: "matching_information", questions: [{ id: "c", statement: "how wet it was" }] },
+    ],
+  };
+
+  it("offers headings and paragraphs to choose from, and shows the letters", async () => {
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
+      attempt: { ...attempt, answers: { a: "ii", c: "b" } },
+      passage: matching,
+      result: null,
+    });
+    const html = await open();
+    expect(html).toContain("List of headings");
+    expect(html).toContain('<option value="ii" selected="">ii: An opening</option>');
+    expect(html).toContain('<option value="b" selected="">Paragraph B</option>');
+    expect(html).not.toContain(">Paragraph C</option>");
+    expect(html).toMatch(/id="paragraph-a"[^>]*>.*?A<\/span>The harbour opened\./);
+    expect(html.match(/>Read paragraph/g)).toHaveLength(2);
+    expect(html).toContain("2 of 3 answered");
+    // A passage whose questions name no paragraph has no letters.
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({ attempt, passage, result: null });
+    expect(await open()).not.toContain('id="paragraph-a"');
+  });
+
+  it("names the heading and the paragraph in the result", async () => {
+    const outcome = { correct: false, tooLong: false, reason: "So it says.", evidence: "It" };
+    vi.mocked(getReadingAttemptWithPassage).mockResolvedValue({
+      attempt,
+      passage: matching,
+      result: {
+        checkedAt: new Date(),
+        correctCount: 0,
+        questionCount: 3,
+        expressions: [],
+        questions: {
+          a: { ...outcome, answer: "iii", right: ["ii"] },
+          b: { ...outcome, answer: "", right: ["i"] },
+          c: { ...outcome, answer: "a", right: ["b"] },
+        },
+      },
+    });
+    const html = await open();
+    expect(html).toMatch(/Your answer:<\/span> iii: War</);
+    expect(html).toContain("ii: An opening</strong>");
+    expect(html).toMatch(/Your answer:<\/span> Paragraph A</);
+    expect(html).toContain("Paragraph B</strong>");
+  });
+
   it("says which questions are empty before checking", () => {
     expect(emptyText([])).toBe("You’ve answered every question.");
     expect(emptyText([3])).toBe("Question 3 is empty.");

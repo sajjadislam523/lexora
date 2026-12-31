@@ -7,6 +7,8 @@ export const QUESTION_TYPE_LABEL: Record<ReadingQuestionType, string> = {
   sentence_completion: "Sentence completion",
   yes_no_not_given: "Yes / No / Not Given",
   summary_completion: "Summary completion",
+  matching_headings: "Matching headings",
+  matching_information: "Matching information",
 };
 
 export const TRUTH_LABEL: Record<TruthValue, string> = {
@@ -20,3 +22,6 @@ export const VIEW_LABEL: Record<ViewValue, string> = {
   no: "No",
   not_given: "Not Given",
 };
+
+/** "Paragraph B". */
+export const paragraphName = (id: string) => `Paragraph ${id.toUpperCase()}`;

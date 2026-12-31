@@ -28,7 +28,10 @@ import {
   DEFAULT_SUGGESTED_MINUTES,
   GAP,
   GROUP_QUESTIONS,
+  HEADING_IDS,
+  HEADINGS,
   OPTION_IDS,
+  PARAGRAPH_IDS,
   PASSAGE_EXPRESSIONS,
   PASSAGE_ID_PREFIX,
   PASSAGE_PARAGRAPHS,
@@ -37,9 +40,11 @@ import {
   QUESTION_GROUPS,
   READING_DIFFICULTIES,
   READING_LIMITS,
+  SPARE_HEADINGS,
   SUGGESTED_MINUTES_RANGE,
   TRUTH_VALUES,
   VIEW_VALUES,
+  type ParagraphId,
 } from "./vocabulary";
 
 /** What every question has besides its wording and its answer. */
@@ -138,12 +143,44 @@ const summaryGroup = z.strictObject({
   ),
 });
 
+const headingsGroup = z.strictObject({
+  type: z.literal("matching_headings"),
+  /** Numbered i, ii, iii … in this order. An answer is one of these numbers. */
+  headings: counted(prose(READING_LIMITS.headingWords), HEADINGS, "headings"),
+  questions: counted(
+    z.strictObject({
+      ...explained,
+      /** The paragraph that needs a heading. Its evidence is the sentence with its main idea. */
+      paragraph: z.enum(PARAGRAPH_IDS),
+      answer: z.enum(HEADING_IDS),
+    }),
+    GROUP_QUESTIONS,
+    "questions",
+  ),
+});
+
+const informationGroup = z.strictObject({
+  type: z.literal("matching_information"),
+  questions: counted(
+    z.strictObject({
+      ...explained,
+      statement: prose(READING_LIMITS.questionWords),
+      /** The paragraph that says it, where the evidence is. */
+      answer: z.enum(PARAGRAPH_IDS),
+    }),
+    GROUP_QUESTIONS,
+    "questions",
+  ),
+});
+
 export const questionGroupSchema = z.discriminatedUnion("type", [
   truthGroup,
   choiceGroup,
   completionGroup,
   viewGroup,
   summaryGroup,
+  headingsGroup,
+  informationGroup,
 ]);
 export type QuestionGroup = z.output<typeof questionGroupSchema>;
 
@@ -258,6 +295,45 @@ export const readingPassageSchema = z
               `has no "${value}" answer: each is used at least once`,
             );
           }
+        }
+      }
+      if (group.type === "matching_headings" || group.type === "matching_information") {
+        for (const [q, question] of group.questions.entries()) {
+          const field = "paragraph" in question ? "paragraph" : "answer";
+          const letter = "paragraph" in question ? question.paragraph : question.answer;
+          const paragraph = passage.paragraphs[PARAGRAPH_IDS.indexOf(letter as ParagraphId)];
+          if (paragraph === undefined) {
+            issue(["groups", g, "questions", q, field], `the passage has no paragraph "${letter}"`);
+          } else if (!paragraph.includes(question.evidence)) {
+            issue(["groups", g, "questions", q, "evidence"], `isn't in paragraph "${letter}"`);
+          }
+        }
+      }
+      if (group.type === "matching_headings") {
+        const at = (field: string) => (i: number) => ["groups", g, "questions", i, field];
+        checkUnique(ctx, group.headings, "heading", (i) => ["groups", g, "headings", i]);
+        checkUnique(
+          ctx,
+          group.questions.map(({ paragraph }) => paragraph),
+          "paragraph",
+          at("paragraph"),
+        );
+        checkUnique(
+          ctx,
+          group.questions.map(({ answer }) => answer),
+          "answer",
+          at("answer"),
+        );
+        for (const [q, { answer }] of group.questions.entries()) {
+          if (HEADING_IDS.indexOf(answer) >= group.headings.length) {
+            issue(at("answer")(q), `there is no heading "${answer}"`);
+          }
+        }
+        if (group.headings.length < group.questions.length + SPARE_HEADINGS) {
+          issue(
+            ["groups", g, "headings"],
+            `needs at least ${SPARE_HEADINGS} more headings than questions`,
+          );
         }
       }
       if (group.type === "multiple_choice") {

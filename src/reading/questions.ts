@@ -1,5 +1,10 @@
 import type { QuestionGroup } from "./schema/content";
-import { GAP, type OptionId, type ReadingQuestionType } from "./schema/vocabulary";
+import {
+  GAP,
+  type OptionId,
+  type ParagraphId,
+  type ReadingQuestionType,
+} from "./schema/vocabulary";
 
 /**
  * A passage's questions as a learner sees them **before** checking: no answers, reasons or
@@ -26,7 +31,14 @@ export type OpenQuestionGroup =
       /** Has a gap for each question, in order. */
       text: string;
       questions: { id: string }[];
-    };
+    }
+  | {
+      type: "matching_headings";
+      /** Numbered by HEADING_IDS, in this order. */
+      headings: string[];
+      questions: { id: string; paragraph: ParagraphId }[];
+    }
+  | { type: "matching_information"; questions: { id: string; statement: string }[] };
 
 /**
  * Leaves the answer key out. Each field is named, so a field added to the format later stays out
@@ -37,6 +49,7 @@ export function withoutAnswers(groups: readonly QuestionGroup[]): OpenQuestionGr
     switch (group.type) {
       case "true_false_not_given":
       case "yes_no_not_given":
+      case "matching_information":
         return {
           type: group.type,
           questions: group.questions.map(({ id, statement }) => ({ id, statement })),
@@ -64,6 +77,12 @@ export function withoutAnswers(groups: readonly QuestionGroup[]): OpenQuestionGr
           text: group.text,
           questions: group.questions.map(({ id }) => ({ id })),
         };
+      case "matching_headings":
+        return {
+          type: group.type,
+          headings: group.headings,
+          questions: group.questions.map(({ id, paragraph }) => ({ id, paragraph })),
+        };
     }
   });
 }
@@ -89,6 +108,10 @@ export function firstNumbers(groups: readonly Counted[]): number[] {
  */
 export const isOpinionPiece = (groups: readonly Counted[]) =>
   groups.some((group) => group.type === "yes_no_not_given");
+
+/** Whether the passage shows its paragraphs' letters: only when a question names one (P34.3). */
+export const hasLetters = (groups: readonly Counted[]) =>
+  groups.some(({ type }) => type === "matching_headings" || type === "matching_information");
 
 /**
  * The sentence of a summary that has the gap, with only that gap in it: the others show the number

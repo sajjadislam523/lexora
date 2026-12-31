@@ -4,15 +4,20 @@ import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { AutosaveIndicator, type StoppedTexts } from "@/components/lexora/autosave-indicator";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { openAttemptTimer } from "@/lib/timer-keeper";
 import { countAnswered, packAnswers, type ReadingAnswers, unpackAnswers } from "@/reading/answers";
-import { TRUTH_LABEL, VIEW_LABEL } from "@/reading/labels";
+import { paragraphName, TRUTH_LABEL, VIEW_LABEL } from "@/reading/labels";
 import { firstNumbers, gapSentence, type OpenQuestionGroup } from "@/reading/questions";
 import {
   ANSWER_MAX_CHARS,
   GAP,
+  HEADING_IDS,
   OPTION_IDS,
+  PARAGRAPH_IDS,
+  type ParagraphId,
   TRUTH_VALUES,
   VIEW_VALUES,
 } from "@/reading/schema/vocabulary";
@@ -20,6 +25,7 @@ import { saveStatus } from "@/writing/autosave";
 
 import { answeredText, attemptHref } from "./attempt-presentation";
 import { openAnswers } from "./attempt-requests";
+import { useWorkspace } from "./attempt-workspace";
 import { CheckAnswers } from "./check-answers";
 import { GapText, QuestionGroupSection } from "./question-group";
 
@@ -57,6 +63,7 @@ const STOPPED: StoppedTexts = {
 export function AnswerSheet({
   attemptId,
   groups,
+  paragraphCount,
   initialAnswers,
   initialRevision,
   suggestedMinutes,
@@ -64,6 +71,8 @@ export function AnswerSheet({
 }: {
   attemptId: string;
   groups: OpenQuestionGroup[];
+  /** How many paragraphs a question may choose from. */
+  paragraphCount: number;
   initialAnswers: ReadingAnswers;
   initialRevision: number;
   suggestedMinutes: number;
@@ -113,6 +122,7 @@ export function AnswerSheet({
         <QuestionGroupSection key={g} group={group} first={firsts[g]!}>
           <GroupQuestions
             group={group}
+            paragraphCount={paragraphCount}
             first={firsts[g]!}
             answers={answers}
             ready={hydrated}
@@ -151,6 +161,7 @@ export function AnswerSheet({
 /** A group's questions, with the control its type needs. */
 function GroupQuestions({
   group,
+  paragraphCount,
   first,
   answers,
   ready,
@@ -158,6 +169,7 @@ function GroupQuestions({
   onLeave,
 }: {
   group: OpenQuestionGroup;
+  paragraphCount: number;
   /** The number of its first question. */
   first: number;
   answers: ReadingAnswers;
@@ -206,6 +218,33 @@ function GroupQuestions({
     case "sentence_completion":
       return group.questions.map(({ id, sentence }, q) => (
         <GapQuestion key={id} {...typed(id, q)} sentence={sentence} />
+      ));
+    case "matching_headings":
+      return group.questions.map(({ id, paragraph }, q) => (
+        <SelectQuestion
+          key={id}
+          {...choice(id, q)}
+          text={paragraphName(paragraph)}
+          hint="Choose a heading"
+          options={group.headings.map((heading, i) => ({
+            value: HEADING_IDS[i]!,
+            label: `${HEADING_IDS[i]}: ${heading}`,
+          }))}
+          paragraph={paragraph}
+        />
+      ));
+    case "matching_information":
+      return group.questions.map(({ id, statement }, q) => (
+        <SelectQuestion
+          key={id}
+          {...choice(id, q)}
+          text={statement}
+          hint="Choose a paragraph"
+          options={PARAGRAPH_IDS.slice(0, paragraphCount).map((value) => ({
+            value,
+            label: paragraphName(value),
+          }))}
+        />
       ));
     case "summary_completion":
       return (
@@ -273,6 +312,77 @@ function ChoiceQuestion({
           ))}
         </div>
       </fieldset>
+    </li>
+  );
+}
+
+/**
+ * One question answered from a list (P34.3): the browser's own control, so a phone shows its
+ * picker. The empty choice takes an answer back. A question about a paragraph leads to it.
+ */
+function SelectQuestion({
+  id,
+  number,
+  text,
+  hint,
+  options,
+  paragraph,
+  chosen,
+  disabled,
+  onChoose,
+}: {
+  id: string;
+  number: number;
+  text: string;
+  /** The empty choice: "Choose a heading". */
+  hint: string;
+  options: { value: string; label: string }[];
+  paragraph?: ParagraphId;
+  chosen: string | undefined;
+  disabled: boolean;
+  onChoose: (value: string) => void;
+}) {
+  const { showEvidence } = useWorkspace();
+  const field = `answer-${id}`;
+  const button = `read-${id}`;
+  return (
+    <li className="space-y-2">
+      <label htmlFor={field} className={`block ${QUESTION}`}>
+        <span className={NUMBER}>{number}</span>
+        {text}
+      </label>
+      <NativeSelect
+        id={field}
+        size="lg"
+        value={chosen ?? ""}
+        disabled={disabled}
+        onChange={(event) => onChoose(event.target.value)}
+      >
+        <option value="">{hint}</option>
+        {options.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </NativeSelect>
+      {paragraph ? (
+        <Button
+          id={button}
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            showEvidence({
+              paragraph,
+              label: `Question ${number}`,
+              name: `question ${number}`,
+              buttonId: button,
+            })
+          }
+        >
+          Read paragraph {paragraph.toUpperCase()}
+        </Button>
+      ) : null}
     </li>
   );
 }
