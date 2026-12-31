@@ -1,8 +1,8 @@
 # Phase 32 — Language from the Passage: plan
 
-Written: 31 December 2026 · For: the owner · Release: `v0.32.0` · Status: **a plan only. Nothing is built until the owner accepts it.**
+Written: 31 December 2026 · For: the owner · Release: `v0.32.0` · Status: **accepted on 31 December 2026. Phase 32 is being built.**
 
-The owner asked for it on 31 December 2026 ("Yes, plan Phase 32"). It is the second of the five phases in the [Reading Lab plan](phase-31-reading-lab.md#4-the-phases).
+The owner asked for it on 31 December 2026 ("Yes, plan Phase 32") and accepted all five recommendations the same day ("Yes, start Phase 32"). It is the second of the five phases in the [Reading Lab plan](phase-31-reading-lab.md#4-the-phases).
 
 ## 1. In short
 
@@ -14,6 +14,8 @@ The owner asked for it on 31 December 2026 ("Yes, plan Phase 32"). It is the sec
 **One change from the Reading Lab plan:** it said this phase needs only your review and an import. The links need somewhere to be stored, so it needs a small migration too.
 
 ## 2. Your decisions
+
+All five recommendations were accepted on 31 December 2026. The 24 links, the migration on the live database, the label and the import each still need the owner's own yes.
 
 | #   | Question                                                       | Recommendation                                                                                                                                                                                                                                                                            |
 | --- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
